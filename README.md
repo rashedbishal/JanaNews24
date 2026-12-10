@@ -26,6 +26,16 @@ change package versions.
 For local development without Redis, set `SESSION_DRIVER=database`,
 `QUEUE_CONNECTION=database`, and `CACHE_STORE=database` in `.env`.
 
+### Geography seed data
+
+`DatabaseSeeder` requires verified JSON files at
+`database/data/geography/divisions.json`, `districts.json`, and `upazilas.json`.
+No district or upazila data is bundled or generated. Each file must be a JSON
+array of objects: divisions use `name` and `name_en`; districts also require
+`division_name_en`; upazilas also require `district_name_en`. A `slug` is
+optional and is generated from `name_en` when omitted. `migrate:fresh --seed`
+fails clearly until these verified datasets are supplied.
+
 ## Development
 
 ```sh
