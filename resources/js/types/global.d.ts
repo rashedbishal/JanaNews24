@@ -9,8 +9,9 @@ declare module 'react' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            name: string;
+            app: { name: string };
             auth: Auth;
+            flash: { success: string | null; error: string | null };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

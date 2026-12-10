@@ -1,0 +1,227 @@
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Bell,
+    ChevronDown,
+    FileText,
+    FolderTree,
+    Image,
+    LayoutDashboard,
+    MessageSquare,
+    Megaphone,
+    Settings,
+    Users,
+    Video,
+} from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { AppContent } from '@/components/app-content';
+import AppLogo from '@/components/app-logo';
+import { AppShell } from '@/components/app-shell';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { useInitials } from '@/hooks/use-initials';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { dashboard } from '@/routes/admin';
+import { edit as profileSettings } from '@/routes/admin/settings/profile';
+import { logout } from '@/routes';
+import type { Auth, User } from '@/types';
+
+type Props = {
+    children: ReactNode;
+};
+
+type SharedProps = {
+    app: { name: string };
+    auth: Auth;
+    flash: { success: string | null; error: string | null };
+    sidebarOpen: boolean;
+};
+
+const moduleItems = [
+    { title: 'সংবাদ', icon: FileText },
+    { title: 'বিভাগ ও ট্যাগ', icon: FolderTree },
+    { title: 'ছবি ও মিডিয়া', icon: Image },
+    { title: 'ভিডিও', icon: Video },
+    { title: 'অবদানকারী', icon: Users },
+    { title: 'মন্তব্য', icon: MessageSquare },
+    { title: 'বিজ্ঞাপন', icon: Megaphone },
+];
+
+function UserMenu({ user }: { user: User }) {
+    const getInitials = useInitials();
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="gap-2 px-2">
+                    <Avatar className="size-8">
+                        <AvatarImage
+                            src={user.avatar ?? undefined}
+                            alt={user.name}
+                        />
+                        <AvatarFallback>
+                            {getInitials(user.name)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <span className="hidden max-w-40 truncate text-sm md:inline">
+                        {user.name}
+                    </span>
+                    <ChevronDown className="size-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                    <span className="block truncate">{user.name}</span>
+                    {user.designation && (
+                        <span className="block truncate text-xs font-normal text-muted-foreground">
+                            {user.designation}
+                        </span>
+                    )}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href={profileSettings()}>প্রোফাইল ও সেটিংস</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link
+                        href={logout()}
+                        method="post"
+                        as="button"
+                        className="w-full"
+                    >
+                        লগআউট
+                    </Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+export default function AdminLayout({ children }: Props) {
+    const { app, auth, flash } = usePage<SharedProps>().props;
+    const { isCurrentUrl } = useCurrentUrl();
+
+    useEffect(() => {
+        if (flash.success) {
+            toast.success(flash.success);
+        }
+
+        if (flash.error) {
+            toast.error(flash.error);
+        }
+    }, [flash.error, flash.success]);
+
+    return (
+        <AppShell variant="sidebar">
+            <Sidebar collapsible="icon" variant="inset">
+                <SidebarHeader>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton size="lg" asChild>
+                                <Link href={dashboard()} prefetch>
+                                    <AppLogo />
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarHeader>
+
+                <SidebarContent>
+                    <SidebarGroup>
+                        <SidebarGroupLabel>সম্পাদকীয়</SidebarGroupLabel>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(dashboard())}
+                                    tooltip="ড্যাশবোর্ড"
+                                >
+                                    <Link href={dashboard()} prefetch>
+                                        <LayoutDashboard />
+                                        <span>ড্যাশবোর্ড</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            {moduleItems.map(({ title, icon: Icon }) => (
+                                <SidebarMenuItem key={title}>
+                                    <SidebarMenuButton disabled>
+                                        <Icon />
+                                        <span>{title}</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                    <SidebarGroup>
+                        <SidebarGroupLabel>সিস্টেম</SidebarGroupLabel>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(profileSettings())}
+                                    tooltip="সেটিংস"
+                                >
+                                    <Link href={profileSettings()} prefetch>
+                                        <Settings />
+                                        <span>সেটিংস</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroup>
+                </SidebarContent>
+
+                {auth.user && (
+                    <SidebarFooter className="text-sm text-sidebar-foreground">
+                        <span className="truncate px-2">{auth.user.name}</span>
+                    </SidebarFooter>
+                )}
+            </Sidebar>
+
+            <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
+                <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 md:px-6">
+                    <div className="flex items-center gap-3">
+                        <SidebarTrigger aria-label="সাইডবার দেখান বা লুকান" />
+                        <span className="font-semibold">
+                            {app.name} · নিউজরুম
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            disabled
+                            aria-label="বিজ্ঞপ্তি (শীঘ্রই আসছে)"
+                            title="বিজ্ঞপ্তি শীঘ্রই আসছে"
+                        >
+                            <Bell />
+                        </Button>
+                        {auth.user && <UserMenu user={auth.user} />}
+                    </div>
+                </header>
+                <main className="flex-1 p-4 md:p-6">{children}</main>
+            </AppContent>
+        </AppShell>
+    );
+}

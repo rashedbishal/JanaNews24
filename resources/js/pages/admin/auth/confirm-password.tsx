@@ -9,34 +9,28 @@ import { store } from '@/routes/password/confirm';
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Confirm password" />
-
+            <Head title="পাসওয়ার্ড নিশ্চিতকরণ" />
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
+                        <p className="text-sm text-muted-foreground">
+                            নিরাপদ অংশে যেতে আপনার বর্তমান পাসওয়ার্ড নিশ্চিত করুন।
+                        </p>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">পাসওয়ার্ড</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Password"
+                                placeholder="পাসওয়ার্ড"
                                 autoComplete="current-password"
                                 autoFocus
                             />
-
                             <InputError message={errors.password} />
                         </div>
-
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                Confirm password
-                            </Button>
-                        </div>
+                        <Button className="w-full" disabled={processing}>
+                            {processing && <Spinner />}
+                            নিশ্চিত করুন
+                        </Button>
                     </div>
                 )}
             </Form>
@@ -45,7 +39,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+    title: 'পাসওয়ার্ড নিশ্চিতকরণ',
+    description: 'আপনার পরিচয় নিশ্চিত করতে পাসওয়ার্ড দিন।',
 };

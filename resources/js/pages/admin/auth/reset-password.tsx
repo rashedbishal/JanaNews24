@@ -16,8 +16,7 @@ type Props = {
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     return (
         <>
-            <Head title="Reset password" />
-
+            <Head title="নতুন পাসওয়ার্ড" />
             <Form
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
@@ -26,62 +25,45 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">ইমেইল ঠিকানা</Label>
                             <Input
                                 id="email"
                                 type="email"
-                                name="email"
-                                autoComplete="email"
                                 value={email}
-                                className="mt-1 block w-full"
                                 readOnly
                             />
-                            <InputError
-                                message={errors.email}
-                                className="mt-2"
-                            />
+                            <InputError message={errors.email} />
                         </div>
-
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">নতুন পাসওয়ার্ড</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
                                 autoFocus
-                                placeholder="Password"
                                 passwordrules={passwordRules}
+                                placeholder="নতুন পাসওয়ার্ড"
                             />
                             <InputError message={errors.password} />
                         </div>
-
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirm password
+                                পাসওয়ার্ড নিশ্চিত করুন
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder="Confirm password"
                                 passwordrules={passwordRules}
+                                placeholder="পাসওয়ার্ড আবার লিখুন"
                             />
                             <InputError
                                 message={errors.password_confirmation}
-                                className="mt-2"
                             />
                         </div>
-
-                        <Button
-                            type="submit"
-                            className="mt-4 w-full"
-                            disabled={processing}
-                            data-test="reset-password-button"
-                        >
+                        <Button className="w-full" disabled={processing}>
                             {processing && <Spinner />}
-                            Reset password
+                            পাসওয়ার্ড পরিবর্তন করুন
                         </Button>
                     </div>
                 )}
@@ -91,6 +73,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'Reset password',
-    description: 'Please enter your new password below',
+    title: 'নতুন পাসওয়ার্ড নির্ধারণ',
+    description: 'আপনার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড লিখুন।',
 };

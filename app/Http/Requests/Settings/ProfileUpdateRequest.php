@@ -2,15 +2,15 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Concerns\ProfileValidationRules;
+use App\Domains\Identity\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
-    use ProfileValidationRules;
-
     /**
      * Prepare the data for validation.
      */
@@ -28,6 +28,23 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        $userId = (int) $this->user()->getAuthIdentifier();
+
+        return [
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['nullable', 'string', 'email', 'max:191', Rule::unique(User::class)->ignore($userId)],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique(User::class)->ignore($userId)],
+            'designation' => ['nullable', 'string', 'max:150'],
+            'bio' => ['nullable', 'string'],
+        ];
+    }
+
+    protected function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if (blank($this->input('email')) && blank($this->input('phone'))) {
+                $validator->errors()->add('email', 'ইমেইল অথবা ফোন নম্বর দিতে হবে।');
+            }
+        });
     }
 }

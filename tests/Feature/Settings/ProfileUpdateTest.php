@@ -7,9 +7,9 @@ test('profile page is displayed', function () {
 
     $response = $this
         ->actingAs($user)
-        ->get(route('profile.edit'));
+        ->get(route('admin.settings.profile.edit'));
 
-    $response->assertOk();
+    $response->assertOk()->assertInertia(fn ($page) => $page->component('admin/settings/profile'));
 });
 
 test('profile information can be updated', function () {
@@ -17,19 +17,24 @@ test('profile information can be updated', function () {
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->patch(route('admin.settings.profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'phone' => null,
+            'designation' => 'বার্তা সম্পাদক',
+            'bio' => 'সম্পাদকীয় পরিচিতি',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.profile.edit'));
 
     $user->refresh();
 
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
+    expect($user->designation)->toBe('বার্তা সম্পাদক');
+    expect($user->bio)->toBe('সম্পাদকীয় পরিচিতি');
     expect($user->email_verified_at)->toBeNull();
 });
 
@@ -38,9 +43,12 @@ test('email is stored in lowercase so the user can still log in', function () {
 
     $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->patch(route('admin.settings.profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
+            'phone' => null,
+            'designation' => null,
+            'bio' => null,
         ])
         ->assertSessionHasNoErrors();
 
@@ -49,7 +57,7 @@ test('email is stored in lowercase so the user can still log in', function () {
     $this->post(route('logout'));
 
     $this->post(route('login.store'), [
-        'email' => 'Test@Example.com',
+        'login' => 'Test@Example.com',
         'password' => 'password',
     ]);
 
@@ -63,15 +71,18 @@ test('email must be unique regardless of case', function () {
 
     $response = $this
         ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->patch(route('profile.update'), [
+        ->from(route('admin.settings.profile.edit'))
+        ->patch(route('admin.settings.profile.update'), [
             'name' => 'Test User',
             'email' => 'Taken@Example.com',
+            'phone' => null,
+            'designation' => null,
+            'bio' => null,
         ]);
 
     $response
         ->assertSessionHasErrors('email')
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.profile.edit'));
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
@@ -79,48 +90,28 @@ test('email verification status is unchanged when the email address is unchanged
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->patch(route('admin.settings.profile.update'), [
             'name' => 'Test User',
             'email' => $user->email,
+            'phone' => $user->phone,
+            'designation' => $user->designation,
+            'bio' => $user->bio,
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.profile.edit'));
 
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
-test('user can delete their account', function () {
+test('staff cannot delete their own account', function () {
     $user = User::factory()->create();
 
-    $response = $this
+    $this
         ->actingAs($user)
-        ->delete(route('profile.destroy'), [
-            'password' => 'password',
-        ]);
-
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('home'));
-
-    $this->assertGuest();
-    expect($user->fresh()?->trashed())->toBeTrue();
-});
-
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
+        ->delete('/admin/settings/profile')
+        ->assertStatus(405);
 
     expect($user->fresh())->not->toBeNull();
 });
