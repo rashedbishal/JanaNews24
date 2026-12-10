@@ -3,6 +3,11 @@
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
+use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
+use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryOrderController;
+use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryTreeController;
+use App\Domains\Taxonomy\Http\Controllers\Admin\TagController;
+use App\Domains\Taxonomy\Http\Controllers\Admin\TagSearchController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureStaffEmailIsVerified;
@@ -14,6 +19,26 @@ use Inertia\Inertia;
 
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
     Route::inertia('/', 'admin/dashboard')->name('dashboard');
+
+    Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
+    Route::get('/tags/search', TagSearchController::class)->name('tags.search');
+
+    Route::middleware('can:categories.manage')->prefix('categories')->name('categories.')->group(function (): void {
+        Route::get('/', [CategoryController::class, 'index'])->name('index');
+        Route::get('/create', [CategoryController::class, 'create'])->name('create');
+        Route::post('/', [CategoryController::class, 'store'])->name('store');
+        Route::post('/reorder', [CategoryOrderController::class, 'store'])->name('reorder');
+        Route::get('/{category}/edit', [CategoryController::class, 'edit'])->name('edit');
+        Route::put('/{category}', [CategoryController::class, 'update'])->name('update');
+        Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::middleware('can:tags.manage')->prefix('tags')->name('tags.')->group(function (): void {
+        Route::get('/', [TagController::class, 'index'])->name('index');
+        Route::post('/', [TagController::class, 'store'])->name('store');
+        Route::put('/{tag}', [TagController::class, 'update'])->name('update');
+        Route::delete('/{tag}', [TagController::class, 'destroy'])->name('destroy');
+    });
 
     Route::redirect('/settings', '/admin/settings/profile')->name('settings.index');
 

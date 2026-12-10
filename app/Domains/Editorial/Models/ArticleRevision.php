@@ -133,6 +133,10 @@ class ArticleRevision extends Model
     protected static function booted(): void
     {
         static::saving(function (self $revision): void {
+            if (! $revision->exists || $revision->isDirty('category_id')) {
+                Category::assertAssignableToArticles($revision->category_id);
+            }
+
             if (! $revision->exists || $revision->getRawOriginal('status') === RevisionStatus::Draft->value) {
                 return;
             }

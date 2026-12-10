@@ -3,6 +3,7 @@
 namespace App\Domains\Taxonomy\Models;
 
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use Database\Factories\CategoryFactory;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
 
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model
@@ -94,12 +97,35 @@ class Category extends Model
     }
 
     /**
-     * @return BelongsToMany<Article, $this>
+     * @return BelongsToMany<Article, $this, ArticleCategory>
      */
     public function articles(): BelongsToMany
     {
         return $this->belongsToMany(Article::class, 'article_categories')
+            ->using(ArticleCategory::class)
             ->withPivot('is_primary');
+    }
+
+    public function hasArticleUsage(): bool
+    {
+        return $this->articles()->exists()
+            || Article::query()->where('category_id', $this->getKey())->exists()
+            || ArticleRevision::query()->where('category_id', $this->getKey())->exists();
+    }
+
+    public static function assertAssignableToArticles(int|string|null $categoryId, string $field = 'category_id'): void
+    {
+        if (
+            $categoryId !== null
+            && self::query()
+                ->whereKey($categoryId)
+                ->where('kind', CategoryKind::SystemView->value)
+                ->exists()
+        ) {
+            throw ValidationException::withMessages([
+                $field => 'সিস্টেম ভিউ বিভাগে সংবাদ যুক্ত করা যাবে না।',
+            ]);
+        }
     }
 
     /**
@@ -113,5 +139,15 @@ class Category extends Model
             'display_order' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (self $category): void {
+            Cache::forget('nav:main');
+        });
+        static::deleted(static function (self $category): void {
+            Cache::forget('nav:main');
+        });
     }
 }

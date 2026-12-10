@@ -10,9 +10,11 @@ import {
     Megaphone,
     Settings,
     ShieldCheck,
+    Tags,
     Users,
     UserCog,
     Video,
+    type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
@@ -47,6 +49,8 @@ import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as categoriesIndex } from '@/routes/admin/categories';
+import { index as tagsIndex } from '@/routes/admin/tags';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
 import type { Auth, Flash, User } from '@/types';
@@ -62,12 +66,26 @@ type SharedProps = {
     sidebarOpen: boolean;
 };
 
-const moduleItems = [
+type ModuleItem = {
+    title: string;
+    icon: LucideIcon;
+    permissions: string[];
+    href?: string;
+};
+
+const moduleItems: ModuleItem[] = [
     { title: 'সংবাদ', icon: FileText, permissions: ['articles.create'] },
     {
-        title: 'বিভাগ ও ট্যাগ',
+        title: 'বিভাগ',
         icon: FolderTree,
-        permissions: ['categories.manage', 'tags.manage'],
+        permissions: ['categories.manage'],
+        href: categoriesIndex().url,
+    },
+    {
+        title: 'ট্যাগ',
+        icon: Tags,
+        permissions: ['tags.manage'],
+        href: tagsIndex().url,
     },
     {
         title: 'ছবি ও মিডিয়া',
@@ -185,12 +203,25 @@ export default function AdminLayout({ children }: Props) {
                                         can(permission),
                                     ),
                                 )
-                                .map(({ title, icon: Icon }) => (
+                                .map(({ title, icon: Icon, href }) => (
                                     <SidebarMenuItem key={title}>
-                                        <SidebarMenuButton disabled>
-                                            <Icon />
-                                            <span>{title}</span>
-                                        </SidebarMenuButton>
+                                        {href ? (
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={isCurrentUrl(href)}
+                                                tooltip={title}
+                                            >
+                                                <Link href={href} prefetch>
+                                                    <Icon />
+                                                    <span>{title}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        ) : (
+                                            <SidebarMenuButton disabled>
+                                                <Icon />
+                                                <span>{title}</span>
+                                            </SidebarMenuButton>
+                                        )}
                                     </SidebarMenuItem>
                                 ))}
                         </SidebarMenu>

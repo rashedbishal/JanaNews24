@@ -11,6 +11,7 @@ use App\Domains\Homepage\Models\HomepageItem;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
+use App\Domains\Taxonomy\Models\ArticleCategory;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
 use Database\Factories\ArticleFactory;
@@ -83,11 +84,12 @@ class Article extends Model
     }
 
     /**
-     * @return BelongsToMany<Category, $this>
+     * @return BelongsToMany<Category, $this, ArticleCategory>
      */
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'article_categories')
+            ->using(ArticleCategory::class)
             ->withPivot('is_primary');
     }
 
@@ -292,5 +294,14 @@ class Article extends Model
             'content_updated_at' => 'datetime',
             'scheduled_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(static function (self $article): void {
+            if (! $article->exists || $article->isDirty('category_id')) {
+                Category::assertAssignableToArticles($article->category_id);
+            }
+        });
     }
 }
