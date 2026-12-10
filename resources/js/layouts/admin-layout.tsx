@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
@@ -58,13 +59,33 @@ type SharedProps = {
 };
 
 const moduleItems = [
-    { title: 'সংবাদ', icon: FileText },
-    { title: 'বিভাগ ও ট্যাগ', icon: FolderTree },
-    { title: 'ছবি ও মিডিয়া', icon: Image },
-    { title: 'ভিডিও', icon: Video },
-    { title: 'অবদানকারী', icon: Users },
-    { title: 'মন্তব্য', icon: MessageSquare },
-    { title: 'বিজ্ঞাপন', icon: Megaphone },
+    { title: 'সংবাদ', icon: FileText, permissions: ['articles.create'] },
+    {
+        title: 'বিভাগ ও ট্যাগ',
+        icon: FolderTree,
+        permissions: ['categories.manage', 'tags.manage'],
+    },
+    {
+        title: 'ছবি ও মিডিয়া',
+        icon: Image,
+        permissions: ['media.upload', 'media.delete', 'galleries.manage'],
+    },
+    { title: 'ভিডিও', icon: Video, permissions: ['videos.manage'] },
+    {
+        title: 'অবদানকারী',
+        icon: Users,
+        permissions: ['contributors.manage'],
+    },
+    {
+        title: 'মন্তব্য',
+        icon: MessageSquare,
+        permissions: ['comments.moderate'],
+    },
+    {
+        title: 'বিজ্ঞাপন',
+        icon: Megaphone,
+        permissions: ['advertisements.manage'],
+    },
 ];
 
 function UserMenu({ user }: { user: User }) {
@@ -120,6 +141,7 @@ function UserMenu({ user }: { user: User }) {
 export default function AdminLayout({ children }: Props) {
     const { app, auth, flash } = usePage<SharedProps>().props;
     const { isCurrentUrl } = useCurrentUrl();
+    const can = useCan();
 
     useEffect(() => {
         if (flash.success) {
@@ -162,14 +184,20 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                            {moduleItems.map(({ title, icon: Icon }) => (
-                                <SidebarMenuItem key={title}>
-                                    <SidebarMenuButton disabled>
-                                        <Icon />
-                                        <span>{title}</span>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
+                            {moduleItems
+                                .filter(({ permissions }) =>
+                                    permissions.some((permission) =>
+                                        can(permission),
+                                    ),
+                                )
+                                .map(({ title, icon: Icon }) => (
+                                    <SidebarMenuItem key={title}>
+                                        <SidebarMenuButton disabled>
+                                            <Icon />
+                                            <span>{title}</span>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
                         </SidebarMenu>
                     </SidebarGroup>
                     <SidebarGroup>

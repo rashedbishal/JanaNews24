@@ -5,6 +5,7 @@ namespace App\Domains\Identity\Models;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
+use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Media\Models\Media;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -80,12 +81,29 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * @return BelongsToMany<Role, $this>
+     * @return BelongsToMany<Role, $this, UserRole>
      */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'user_roles')
+            ->using(UserRole::class)
             ->withPivot(['assigned_by', 'assigned_at']);
+    }
+
+    public function hasPermission(string $name): bool
+    {
+        return in_array($name, app(PermissionResolver::class)->permissionsFor($this), true);
+    }
+
+    /**
+     * @param  list<string>  $permissions
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        return array_intersect(
+            $permissions,
+            app(PermissionResolver::class)->permissionsFor($this),
+        ) !== [];
     }
 
     /**
@@ -126,5 +144,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function editedRevisions(): HasMany
     {
         return $this->hasMany(ArticleRevision::class, 'edited_by');
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(static function (self $user): void {
+            app(PermissionResolver::class)->forgetForUser($user);
+        });
     }
 }

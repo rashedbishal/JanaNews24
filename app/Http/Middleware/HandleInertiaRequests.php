@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\PermissionResolver;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -61,7 +62,9 @@ class HandleInertiaRequests extends Middleware
                     'designation' => $user->designation,
                     'email' => $user->email,
                 ] : null,
-                'permissions' => [],
+                'permissions' => $user instanceof User
+                    ? app(PermissionResolver::class)->permissionsFor($user)
+                    : [],
             ],
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),

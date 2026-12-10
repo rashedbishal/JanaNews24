@@ -2,11 +2,15 @@
 
 namespace App\Domains\Identity\Models;
 
+use App\Domains\Audit\Concerns\Auditable;
+use App\Domains\Identity\Services\PermissionResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
+    use Auditable;
+
     /**
      * @var list<string>
      */
@@ -18,19 +22,21 @@ class Role extends Model
     ];
 
     /**
-     * @return BelongsToMany<Permission, $this>
+     * @return BelongsToMany<Permission, $this, RolePermission>
      */
     public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'role_permissions');
+        return $this->belongsToMany(Permission::class, 'role_permissions')
+            ->using(RolePermission::class);
     }
 
     /**
-     * @return BelongsToMany<User, $this>
+     * @return BelongsToMany<User, $this, UserRole>
      */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_roles')
+            ->using(UserRole::class)
             ->withPivot(['assigned_by', 'assigned_at']);
     }
 
@@ -42,5 +48,12 @@ class Role extends Model
         return [
             'is_system' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(static function (self $role): void {
+            app(PermissionResolver::class)->forgetForRole($role);
+        });
     }
 }
