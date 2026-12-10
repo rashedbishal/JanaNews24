@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { BreadcrumbItem } from '@/types/navigation';
 import type { Auth } from '@/types/auth';
+import type { DayPeriod } from '@/types/bangla';
 
 export type AppLayoutProps = {
     children: ReactNode;
@@ -24,6 +25,7 @@ export type PageProps<
     Props extends Record<string, unknown> = Record<string, unknown>,
 > = {
     app: { name: string };
+    site: { settings: { display: { day_periods: DayPeriod[] } } };
     auth: Auth;
     flash: Flash;
     sidebarOpen?: boolean;

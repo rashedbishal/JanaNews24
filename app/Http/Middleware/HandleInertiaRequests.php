@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
+use App\Support\Bangla\BanglaFormatter;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -53,6 +54,13 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'app' => [
                 'name' => config('app.name'),
+            ],
+            'site' => [
+                'settings' => [
+                    'display' => [
+                        'day_periods' => app(BanglaFormatter::class)->dayPeriods(),
+                    ],
+                ],
             ],
             'auth' => [
                 'user' => $user instanceof User ? [
