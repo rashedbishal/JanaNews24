@@ -1,5 +1,8 @@
 <?php
 
+use App\Domains\Identity\Http\Controllers\Admin\RoleController;
+use App\Domains\Identity\Http\Controllers\Admin\UserController;
+use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureStaffEmailIsVerified;
@@ -24,4 +27,20 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
 
     Route::inertia('/settings/appearance', 'admin/settings/appearance')
         ->name('settings.appearance.edit');
+
+    Route::middleware('can:users.manage')->prefix('users')->name('users.')->group(function (): void {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{user}', [UserController::class, 'update'])->name('update');
+        Route::patch('/{user}/activate', [UserStatusController::class, 'activate'])->name('activate');
+        Route::patch('/{user}/deactivate', [UserStatusController::class, 'deactivate'])->name('deactivate');
+    });
+
+    Route::middleware('can:roles.manage')->prefix('roles')->name('roles.')->group(function (): void {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
+        Route::put('/{role}', [RoleController::class, 'update'])->name('update');
+    });
 });

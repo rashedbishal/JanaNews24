@@ -9,7 +9,9 @@ import {
     MessageSquare,
     Megaphone,
     Settings,
+    ShieldCheck,
     Users,
+    UserCog,
     Video,
 } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
@@ -43,6 +45,8 @@ import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
+import { index as rolesIndex } from '@/routes/admin/roles';
+import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
 import type { Auth, User } from '@/types';
@@ -215,6 +219,34 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
+                            {can('users.manage') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(usersIndex())}
+                                        tooltip="কর্মী ব্যবস্থাপনা"
+                                    >
+                                        <Link href={usersIndex()} prefetch>
+                                            <UserCog />
+                                            <span>কর্মী ব্যবস্থাপনা</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
+                            {can('roles.manage') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(rolesIndex())}
+                                        tooltip="ভূমিকা ও অনুমতি"
+                                    >
+                                        <Link href={rolesIndex()} prefetch>
+                                            <ShieldCheck />
+                                            <span>ভূমিকা ও অনুমতি</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                         </SidebarMenu>
                     </SidebarGroup>
                 </SidebarContent>

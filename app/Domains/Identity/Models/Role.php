@@ -53,6 +53,10 @@ class Role extends Model
     protected static function booted(): void
     {
         static::deleting(static function (self $role): void {
+            if ($role->is_system) {
+                throw new \LogicException('System roles cannot be deleted.');
+            }
+
             app(PermissionResolver::class)->forgetForRole($role);
         });
     }
