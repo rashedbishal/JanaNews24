@@ -14,11 +14,11 @@ import {
     UserCog,
     Video,
 } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
-import { toast } from 'sonner';
+import type { ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
+import { FlashToaster } from '@/components/admin/flash-toaster';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,7 +49,7 @@ import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
-import type { Auth, User } from '@/types';
+import type { Auth, Flash, User } from '@/types';
 
 type Props = {
     children: ReactNode;
@@ -58,7 +58,7 @@ type Props = {
 type SharedProps = {
     app: { name: string };
     auth: Auth;
-    flash: { success: string | null; error: string | null };
+    flash: Flash;
     sidebarOpen: boolean;
 };
 
@@ -147,18 +147,9 @@ export default function AdminLayout({ children }: Props) {
     const { isCurrentUrl } = useCurrentUrl();
     const can = useCan();
 
-    useEffect(() => {
-        if (flash.success) {
-            toast.success(flash.success);
-        }
-
-        if (flash.error) {
-            toast.error(flash.error);
-        }
-    }, [flash.error, flash.success]);
-
     return (
         <AppShell variant="sidebar">
+            <FlashToaster flash={flash} />
             <Sidebar collapsible="icon" variant="inset">
                 <SidebarHeader>
                     <SidebarMenu>

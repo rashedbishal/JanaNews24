@@ -1,0 +1,326 @@
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+import { dhakaDateTimeToUtc, utcToDhakaDateTime } from '@/lib/dhaka-datetime';
+
+type FieldProps = {
+    id: string;
+    name: string;
+    label: string;
+    error?: string;
+    hint?: string;
+    required?: boolean;
+};
+
+export function FormField({
+    id,
+    label,
+    error,
+    hint,
+    required,
+    children,
+}: FieldProps & { children: ReactNode }) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={id}>
+                {label}
+                {required && (
+                    <span className="ml-1 text-destructive" aria-hidden="true">
+                        *
+                    </span>
+                )}
+            </Label>
+            {children}
+            {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+            <InputError message={error} />
+        </div>
+    );
+}
+
+type TextFieldProps = FieldProps &
+    Omit<ComponentProps<typeof Input>, 'id' | 'name' | 'type'> & {
+        type?: ComponentProps<typeof Input>['type'];
+    };
+
+export function TextField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    type = 'text',
+    className,
+    ...props
+}: TextFieldProps) {
+    return (
+        <FormField
+            id={id}
+            name={name}
+            label={label}
+            error={error}
+            hint={hint}
+            required={required}
+        >
+            <Input
+                {...props}
+                id={id}
+                name={name}
+                type={type}
+                required={required}
+                aria-invalid={Boolean(error)}
+                className={className}
+            />
+        </FormField>
+    );
+}
+
+type TextareaFieldProps = FieldProps &
+    Omit<ComponentProps<'textarea'>, 'id' | 'name'>;
+
+export function TextareaField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    className,
+    ...props
+}: TextareaFieldProps) {
+    return (
+        <FormField
+            id={id}
+            name={name}
+            label={label}
+            error={error}
+            hint={hint}
+            required={required}
+        >
+            <textarea
+                {...props}
+                id={id}
+                name={name}
+                required={required}
+                aria-invalid={Boolean(error)}
+                className={cn(
+                    'min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive',
+                    className,
+                )}
+            />
+        </FormField>
+    );
+}
+
+export type SelectOption = { value: string; label: string };
+
+type SelectFieldProps = FieldProps &
+    Omit<ComponentProps<'select'>, 'id' | 'name' | 'children'> & {
+        options: SelectOption[];
+        placeholder?: string;
+    };
+
+export function SelectField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    options,
+    placeholder = 'নির্বাচন করুন',
+    className,
+    ...props
+}: SelectFieldProps) {
+    return (
+        <FormField
+            id={id}
+            name={name}
+            label={label}
+            error={error}
+            hint={hint}
+            required={required}
+        >
+            <select
+                {...props}
+                id={id}
+                name={name}
+                required={required}
+                aria-invalid={Boolean(error)}
+                className={cn(
+                    'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive',
+                    className,
+                )}
+            >
+                <option value="">{placeholder}</option>
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+        </FormField>
+    );
+}
+
+type MultiSelectFieldProps = Omit<SelectFieldProps, 'multiple' | 'size'> & {
+    defaultValue?: string[];
+    value?: string[];
+};
+
+export function MultiSelectField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    options,
+    defaultValue,
+    value,
+    className,
+    ...props
+}: MultiSelectFieldProps) {
+    return (
+        <FormField
+            id={id}
+            name={name}
+            label={label}
+            error={error}
+            hint={hint}
+            required={required}
+        >
+            <select
+                {...props}
+                id={id}
+                name={name.endsWith('[]') ? name : `${name}[]`}
+                multiple
+                required={required}
+                defaultValue={defaultValue}
+                value={value}
+                aria-invalid={Boolean(error)}
+                className={cn(
+                    'min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive',
+                    className,
+                )}
+            >
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+        </FormField>
+    );
+}
+
+type SwitchFieldProps = FieldProps &
+    Omit<ComponentProps<'input'>, 'id' | 'name' | 'type'> & {
+        checkedValue?: string;
+    };
+
+export function SwitchField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    checkedValue = '1',
+    className,
+    ...props
+}: SwitchFieldProps) {
+    return (
+        <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-4">
+                <Label htmlFor={id}>
+                    {label}
+                    {required && (
+                        <span
+                            className="ml-1 text-destructive"
+                            aria-hidden="true"
+                        >
+                            *
+                        </span>
+                    )}
+                </Label>
+                <span className="relative inline-flex">
+                    <input
+                        {...props}
+                        id={id}
+                        name={name}
+                        type="checkbox"
+                        role="switch"
+                        value={checkedValue}
+                        required={required}
+                        aria-invalid={Boolean(error)}
+                        className={cn('peer sr-only', className)}
+                    />
+                    <span
+                        aria-hidden="true"
+                        className="pointer-events-none h-6 w-11 rounded-full bg-muted transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:opacity-50 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-background after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"
+                    />
+                </span>
+            </div>
+            {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+            <InputError message={error} />
+        </div>
+    );
+}
+
+type DateTimeFieldProps = Omit<FieldProps, 'required'> & {
+    value?: string | null;
+    defaultValue?: string | null;
+    onChange?: (utcIso: string | null) => void;
+    required?: boolean;
+};
+
+export function DateTimeField({
+    id,
+    name,
+    label,
+    error,
+    hint,
+    required,
+    value,
+    defaultValue,
+    onChange,
+}: DateTimeFieldProps) {
+    const [internalValue, setInternalValue] = useState(
+        value ?? defaultValue ?? '',
+    );
+    const utcValue = value !== undefined ? (value ?? '') : internalValue;
+
+    function updateValue(localValue: string): void {
+        const nextValue = dhakaDateTimeToUtc(localValue) ?? '';
+
+        if (value === undefined) {
+            setInternalValue(nextValue);
+        }
+
+        onChange?.(nextValue || null);
+    }
+
+    return (
+        <FormField
+            id={`${id}-local`}
+            name={name}
+            label={label}
+            error={error}
+            hint={hint ?? 'তারিখ ও সময় Asia/Dhaka সময়ে দেখানো হয়।'}
+            required={required}
+        >
+            <Input
+                id={`${id}-local`}
+                type="datetime-local"
+                value={utcToDhakaDateTime(utcValue)}
+                onChange={(event) => updateValue(event.currentTarget.value)}
+                required={required}
+                aria-invalid={Boolean(error)}
+            />
+            <input type="hidden" name={name} value={utcValue} />
+        </FormField>
+    );
+}

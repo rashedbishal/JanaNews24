@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Flash } from '@/types/ui';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -11,7 +12,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             app: { name: string };
             auth: Auth;
-            flash: { success: string | null; error: string | null };
+            flash: Flash;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

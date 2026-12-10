@@ -4,8 +4,10 @@ namespace Database\Seeders;
 
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
 use Illuminate\Database\Seeder;
@@ -26,8 +28,13 @@ class DemoSeeder extends Seeder
                     'name' => $role->display_name,
                     'password' => 'password',
                     'is_active' => true,
+                    'email_verified_at' => now(),
                 ],
             );
+
+            if ($user->email_verified_at === null) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
 
             $role->users()->syncWithoutDetaching([
                 $user->getKey() => [
@@ -36,6 +43,10 @@ class DemoSeeder extends Seeder
                 ],
             ]);
         }
+
+        $superAdminRole = Role::query()->where('name', 'super_admin')->firstOrFail();
+        $superAdminRole->permissions()->sync(Permission::query()->pluck('id')->all());
+        app(PermissionResolver::class)->forgetForRole($superAdminRole);
 
         for ($index = 1; $index <= 5; $index++) {
             $slug = "demo-contributor-{$index}";

@@ -8,7 +8,9 @@ use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureStaffEmailIsVerified;
 use App\Http\Middleware\EnsureStaffIsActive;
 use Illuminate\Auth\Middleware\RequirePassword;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
     Route::inertia('/', 'admin/dashboard')->name('dashboard');
@@ -43,4 +45,27 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
         Route::put('/{role}', [RoleController::class, 'update'])->name('update');
     });
+
+    Route::get('/_kit', static function (Request $request) {
+        abort_unless(app()->isLocal(), 404);
+
+        return Inertia::render('admin/_kit', [
+            'sortableOrder' => $request->session()->get(
+                'admin_ui_kit_sortable_order',
+                ['lead', 'latest', 'sports'],
+            ),
+        ]);
+    })->name('_kit');
+    Route::post('/_kit/reorder', static function (Request $request) {
+        abort_unless(app()->isLocal(), 404);
+
+        $validated = $request->validate([
+            'order' => ['required', 'array', 'size:3'],
+            'order.*' => ['required', 'string', 'distinct', 'in:lead,latest,sports'],
+        ]);
+
+        $request->session()->put('admin_ui_kit_sortable_order', $validated['order']);
+
+        return to_route('admin._kit')->with('success', 'পুনর্বিন্যাসের ডেমো অনুরোধ গ্রহণ করা হয়েছে।');
+    })->name('_kit.reorder');
 });
