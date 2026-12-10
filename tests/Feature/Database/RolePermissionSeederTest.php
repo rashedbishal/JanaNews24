@@ -161,7 +161,7 @@ it('seeds categories, homepage sections and site settings idempotently', functio
 
     expect(Category::query()->count())->toBe(18)
         ->and(HomepageSection::query()->count())->toBe(10)
-        ->and(DB::table('site_settings')->count())->toBe(19)
+        ->and(DB::table('site_settings')->count())->toBe(20)
         ->and(HomepageSection::query()->where('source_type', 'category')->count())->toBe(7)
         ->and(HomepageSection::query()->whereNull('source_category_id')->count())->toBe(3);
 });

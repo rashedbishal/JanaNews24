@@ -1,0 +1,419 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { FileText, Image, Pencil, Upload, Video } from 'lucide-react';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/admin/confirm-dialog';
+import { EmptyState } from '@/components/admin/empty-state';
+import {
+    FilterBar,
+    type FilterDefinition,
+} from '@/components/admin/filter-bar';
+import { MediaImage } from '@/components/admin/media-image';
+import { PageHeader } from '@/components/admin/page-header';
+import { Pagination } from '@/components/admin/pagination';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { index, store, update, destroy } from '@/routes/admin/media';
+import type { Paginated } from '@/types';
+
+type MediaItem = {
+    id: number;
+    url: string;
+    variants: Record<string, string>;
+    original_name: string;
+    file_name: string;
+    media_type: 'image' | 'video' | 'document';
+    type_label: string;
+    mime_type: string;
+    file_size: number;
+    width: number | null;
+    height: number | null;
+    alt_text: string | null;
+    caption: string | null;
+    credit: string | null;
+    uploader_name: string | null;
+    can_edit: boolean;
+    created_at: string | null;
+};
+
+type Props = {
+    media: Paginated<MediaItem>;
+    filters: { type: string; search: string };
+    mediaTypes: { value: string; label: string }[];
+    canUpload: boolean;
+    canDelete: boolean;
+};
+
+const icons = {
+    image: Image,
+    video: Video,
+    document: FileText,
+};
+
+function formatSize(bytes: number): string {
+    if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(0)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function MediaIndex({
+    media,
+    filters,
+    mediaTypes,
+    canUpload,
+    canDelete,
+}: Props) {
+    const filterDefinitions = useMemo<FilterDefinition[]>(
+        () => [
+            {
+                key: 'search',
+                label: 'খুঁজুন',
+                type: 'search',
+                placeholder: 'ফাইলের নাম, ক্যাপশন বা বিকল্প লেখা',
+            },
+            { key: 'type', label: 'ধরন', type: 'select', options: mediaTypes },
+        ],
+        [mediaTypes],
+    );
+    const uploadForm = useForm<{ files: File[] }>({ files: [] });
+    const uploadError =
+        uploadForm.errors.files ??
+        Object.entries(uploadForm.errors).find(([key]) =>
+            key.startsWith('files.'),
+        )?.[1];
+    const metadataForm = useForm<{
+        alt_text: string;
+        caption: string;
+        credit: string;
+    }>({ alt_text: '', caption: '', credit: '' });
+    const [editing, setEditing] = useState<MediaItem | null>(null);
+    const [editOpen, setEditOpen] = useState(false);
+
+    function upload(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        uploadForm.post(store.url(), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => uploadForm.reset(),
+        });
+    }
+
+    function edit(item: MediaItem): void {
+        setEditing(item);
+        metadataForm.setData({
+            alt_text: item.alt_text ?? '',
+            caption: item.caption ?? '',
+            credit: item.credit ?? '',
+        });
+        setEditOpen(true);
+    }
+
+    function saveMetadata(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+
+        if (!editing) {
+            return;
+        }
+
+        metadataForm.put(update.url({ media: editing.id }), {
+            preserveScroll: true,
+            onSuccess: () => setEditOpen(false),
+        });
+    }
+
+    return (
+        <>
+            <Head title="মিডিয়া লাইব্রেরি" />
+            <div className="space-y-6">
+                <PageHeader
+                    title="মিডিয়া লাইব্রেরি"
+                    description="ছবি, ভিডিও ও নথি আপলোড এবং ব্যবস্থাপনা করুন।"
+                    breadcrumbs={[{ title: 'মিডিয়া লাইব্রেরি' }]}
+                />
+
+                {canUpload && (
+                    <form
+                        onSubmit={upload}
+                        className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
+                    >
+                        <div className="grid min-w-64 flex-1 gap-2">
+                            <label
+                                htmlFor="media-files"
+                                className="text-sm font-medium"
+                            >
+                                ফাইল আপলোড
+                            </label>
+                            <Input
+                                id="media-files"
+                                type="file"
+                                multiple
+                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf"
+                                onChange={(event) =>
+                                    uploadForm.setData(
+                                        'files',
+                                        Array.from(
+                                            event.currentTarget.files ?? [],
+                                        ),
+                                    )
+                                }
+                                aria-invalid={Boolean(uploadForm.errors.files)}
+                            />
+                            {uploadError && (
+                                <p className="text-sm text-destructive">
+                                    {uploadError}
+                                </p>
+                            )}
+                        </div>
+                        <Button
+                            type="submit"
+                            disabled={
+                                uploadForm.processing ||
+                                uploadForm.data.files.length === 0
+                            }
+                        >
+                            <Upload />
+                            {uploadForm.processing ? 'আপলোড হচ্ছে…' : 'আপলোড'}
+                        </Button>
+                    </form>
+                )}
+
+                <FilterBar
+                    url={index.url()}
+                    filters={filterDefinitions}
+                    initialValues={filters}
+                />
+
+                {media.data.length === 0 ? (
+                    <EmptyState
+                        title="কোনো মিডিয়া পাওয়া যায়নি"
+                        description="আপলোড করা ফাইল এখানে দেখা যাবে।"
+                        icon={Image}
+                    />
+                ) : (
+                    <>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                            {media.data.map((item) => {
+                                const Icon = icons[item.media_type];
+
+                                return (
+                                    <Card
+                                        key={item.id}
+                                        className="overflow-hidden py-0"
+                                    >
+                                        <div className="grid aspect-video place-items-center bg-muted">
+                                            {item.media_type === 'image' ? (
+                                                <MediaImage
+                                                    src={item.url}
+                                                    variants={item.variants}
+                                                    alt={
+                                                        item.alt_text ??
+                                                        item.original_name
+                                                    }
+                                                    className="size-full object-cover"
+                                                />
+                                            ) : (
+                                                <Icon className="size-12 text-muted-foreground" />
+                                            )}
+                                        </div>
+                                        <CardContent className="space-y-3 p-4">
+                                            <div className="min-w-0">
+                                                <p
+                                                    className="truncate font-medium"
+                                                    title={item.original_name}
+                                                >
+                                                    {item.original_name}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {item.type_label} ·{' '}
+                                                    {formatSize(item.file_size)}
+                                                    {item.width && item.height
+                                                        ? ` · ${item.width} × ${item.height}`
+                                                        : ''}
+                                                </p>
+                                            </div>
+                                            <div className="flex flex-wrap justify-end gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    asChild
+                                                >
+                                                    <a
+                                                        href={item.url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        দেখুন
+                                                    </a>
+                                                </Button>
+                                                {item.can_edit && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            edit(item)
+                                                        }
+                                                    >
+                                                        <Pencil />
+                                                        তথ্য
+                                                    </Button>
+                                                )}
+                                                {canDelete && (
+                                                    <ConfirmDialog
+                                                        trigger={
+                                                            <Button
+                                                                variant="destructive"
+                                                                size="sm"
+                                                            >
+                                                                মুছুন
+                                                            </Button>
+                                                        }
+                                                        title="মিডিয়া মুছে ফেলবেন?"
+                                                        description="ব্যবহৃত মিডিয়া মুছতে পারবেন না। ফাইলটি soft delete করা হবে।"
+                                                        confirmLabel="মুছুন"
+                                                        onConfirm={() =>
+                                                            router.delete(
+                                                                destroy.url({
+                                                                    media: item.id,
+                                                                }),
+                                                                {
+                                                                    preserveScroll: true,
+                                                                    onError: (
+                                                                        errors,
+                                                                    ) =>
+                                                                        toast.error(
+                                                                            Object.values(
+                                                                                errors,
+                                                                            ).join(
+                                                                                ' ',
+                                                                            ) ||
+                                                                                'মিডিয়া মুছে ফেলা যায়নি।',
+                                                                        ),
+                                                                },
+                                                            )
+                                                        }
+                                                    />
+                                                )}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                );
+                            })}
+                        </div>
+                        <Pagination {...media} />
+                    </>
+                )}
+            </div>
+
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>মিডিয়ার তথ্য সম্পাদনা</DialogTitle>
+                        <DialogDescription>
+                            বিকল্প লেখা, ক্যাপশন ও কৃতিত্বের তথ্য হালনাগাদ করুন।
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={saveMetadata} className="space-y-4">
+                        <div className="grid gap-2">
+                            <label
+                                htmlFor="media-alt"
+                                className="text-sm font-medium"
+                            >
+                                বিকল্প লেখা
+                            </label>
+                            <Input
+                                id="media-alt"
+                                value={metadataForm.data.alt_text}
+                                onChange={(event) =>
+                                    metadataForm.setData(
+                                        'alt_text',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                aria-invalid={Boolean(
+                                    metadataForm.errors.alt_text,
+                                )}
+                            />
+                            {metadataForm.errors.alt_text && (
+                                <p className="text-sm text-destructive">
+                                    {metadataForm.errors.alt_text}
+                                </p>
+                            )}
+                        </div>
+                        <div className="grid gap-2">
+                            <label
+                                htmlFor="media-caption"
+                                className="text-sm font-medium"
+                            >
+                                ক্যাপশন
+                            </label>
+                            <textarea
+                                id="media-caption"
+                                value={metadataForm.data.caption}
+                                onChange={(event) =>
+                                    metadataForm.setData(
+                                        'caption',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                aria-invalid={Boolean(
+                                    metadataForm.errors.caption,
+                                )}
+                            />
+                            {metadataForm.errors.caption && (
+                                <p className="text-sm text-destructive">
+                                    {metadataForm.errors.caption}
+                                </p>
+                            )}
+                        </div>
+                        <div className="grid gap-2">
+                            <label
+                                htmlFor="media-credit"
+                                className="text-sm font-medium"
+                            >
+                                কৃতিত্ব
+                            </label>
+                            <Input
+                                id="media-credit"
+                                value={metadataForm.data.credit}
+                                onChange={(event) =>
+                                    metadataForm.setData(
+                                        'credit',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                aria-invalid={Boolean(
+                                    metadataForm.errors.credit,
+                                )}
+                            />
+                            {metadataForm.errors.credit && (
+                                <p className="text-sm text-destructive">
+                                    {metadataForm.errors.credit}
+                                </p>
+                            )}
+                        </div>
+                        <DialogFooter>
+                            <Button
+                                type="submit"
+                                disabled={metadataForm.processing || !editing}
+                            >
+                                সংরক্ষণ
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}

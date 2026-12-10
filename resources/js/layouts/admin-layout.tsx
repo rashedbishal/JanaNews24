@@ -52,6 +52,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
+import { index as mediaIndex } from '@/routes/admin/media';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
 import type { Auth, Flash, User } from '@/types';
@@ -92,6 +93,7 @@ const moduleItems: ModuleItem[] = [
         title: 'ছবি ও মিডিয়া',
         icon: Image,
         permissions: ['media.upload', 'media.delete', 'galleries.manage'],
+        href: mediaIndex().url,
     },
     { title: 'ভিডিও', icon: Video, permissions: ['videos.manage'] },
     {

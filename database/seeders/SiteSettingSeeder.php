@@ -32,6 +32,7 @@ class SiteSettingSeeder extends Seeder
         ],
         'uploads.max_image_mb' => 10,
         'uploads.max_video_mb' => 200,
+        'uploads.max_document_mb' => 10,
         'comments.enabled' => true,
         'display.numerals' => 'bn',
         'display.secondary_calendar' => false,

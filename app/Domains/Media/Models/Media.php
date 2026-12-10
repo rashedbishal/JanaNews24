@@ -9,8 +9,6 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Readers\Models\Reader as RegisteredReader;
 use Database\Factories\MediaFactory;
-use Illuminate\Contracts\Filesystem\Cloud;
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
-use LogicException;
 
 /**
  * @property array<string, string>|null $variants
@@ -139,16 +136,7 @@ class Media extends Model
 
     private function urlForPath(string $path): string
     {
-        return $this->urlDisk(Storage::disk($this->disk))->url($path);
-    }
-
-    private function urlDisk(Filesystem $disk): Cloud
-    {
-        if (! $disk instanceof Cloud) {
-            throw new LogicException('The configured media disk does not support URL generation.');
-        }
-
-        return $disk;
+        return Storage::disk($this->disk)->url($path);
     }
 
     /**

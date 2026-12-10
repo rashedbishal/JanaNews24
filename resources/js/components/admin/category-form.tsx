@@ -8,6 +8,11 @@ import {
     TextareaField,
     TextField,
 } from '@/components/admin/form-field';
+import { MediaImage } from '@/components/admin/media-image';
+import {
+    MediaPicker,
+    type MediaPickerItem,
+} from '@/components/admin/media-picker';
 import { slugFromEnglish } from '@/lib/slug';
 
 type Category = {
@@ -46,150 +51,224 @@ const routeKeyOptions = [
 export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
     const slugWasEdited = useRef(false);
     const [slug, setSlug] = useState(category?.slug ?? '');
+    const [imagePickerOpen, setImagePickerOpen] = useState(false);
+    const [selectedImageId, setSelectedImageId] = useState<number | null>(
+        category?.image_media_id ?? null,
+    );
+    const [selectedImage, setSelectedImage] = useState<MediaPickerItem | null>(
+        null,
+    );
     const isEditing = category !== undefined;
+    const selectedImageLabel =
+        selectedImage?.original_name ??
+        imageOptions.find(
+            (option) => option.value === String(selectedImageId ?? ''),
+        )?.label ??
+        null;
     const action = isEditing
         ? CategoryController.update.form({ category: category.id })
         : CategoryController.store.form();
 
     return (
-        <Form
-            {...action}
-            options={{ preserveScroll: true }}
-            className="space-y-5 rounded-lg border p-5"
-        >
-            {({ processing, errors }) => (
-                <>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <TextField
-                            id="name"
-                            name="name"
-                            label="নাম"
-                            required
-                            maxLength={100}
-                            defaultValue={category?.name ?? ''}
-                            error={errors.name}
-                        />
-                        <TextField
-                            id="name_en"
-                            name="name_en"
-                            label="ইংরেজি নাম"
-                            maxLength={100}
-                            defaultValue={category?.name_en ?? ''}
-                            error={errors.name_en}
-                            onChange={(event) => {
-                                if (!slugWasEdited.current) {
-                                    setSlug(
-                                        slugFromEnglish(
-                                            event.currentTarget.value,
-                                        ),
-                                    );
+        <>
+            <Form
+                {...action}
+                options={{ preserveScroll: true }}
+                className="space-y-5 rounded-lg border p-5"
+            >
+                {({ processing, errors }) => (
+                    <>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <TextField
+                                id="name"
+                                name="name"
+                                label="নাম"
+                                required
+                                maxLength={100}
+                                defaultValue={category?.name ?? ''}
+                                error={errors.name}
+                            />
+                            <TextField
+                                id="name_en"
+                                name="name_en"
+                                label="ইংরেজি নাম"
+                                maxLength={100}
+                                defaultValue={category?.name_en ?? ''}
+                                error={errors.name_en}
+                                onChange={(event) => {
+                                    if (!slugWasEdited.current) {
+                                        setSlug(
+                                            slugFromEnglish(
+                                                event.currentTarget.value,
+                                            ),
+                                        );
+                                    }
+                                }}
+                            />
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <TextField
+                                id="slug"
+                                name="slug"
+                                label="স্লাগ"
+                                required
+                                maxLength={191}
+                                value={slug}
+                                error={errors.slug}
+                                onChange={(event) => {
+                                    slugWasEdited.current = true;
+                                    setSlug(event.currentTarget.value);
+                                }}
+                            />
+                            <SelectField
+                                id="kind"
+                                name="kind"
+                                label="ধরন"
+                                required
+                                defaultValue={category?.kind ?? 'editorial'}
+                                options={kindOptions}
+                                error={errors.kind}
+                            />
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <SelectField
+                                id="parent_id"
+                                name="parent_id"
+                                label="অভিভাবক বিভাগ"
+                                defaultValue={
+                                    category?.parent_id
+                                        ? String(category.parent_id)
+                                        : ''
                                 }
-                            }}
-                        />
-                    </div>
+                                options={parentOptions.map((option) => ({
+                                    value: String(option.id),
+                                    label: option.label,
+                                }))}
+                                placeholder="মূল বিভাগ"
+                                error={errors.parent_id}
+                            />
+                            <SelectField
+                                id="route_key"
+                                name="route_key"
+                                label="রুট কী"
+                                defaultValue={category?.route_key ?? ''}
+                                options={routeKeyOptions}
+                                placeholder="শুধু সিস্টেম ভিউয়ের জন্য"
+                                error={errors.route_key}
+                            />
+                        </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <TextField
-                            id="slug"
-                            name="slug"
-                            label="স্লাগ"
-                            required
-                            maxLength={191}
-                            value={slug}
-                            error={errors.slug}
-                            onChange={(event) => {
-                                slugWasEdited.current = true;
-                                setSlug(event.currentTarget.value);
-                            }}
-                        />
-                        <SelectField
-                            id="kind"
-                            name="kind"
-                            label="ধরন"
-                            required
-                            defaultValue={category?.kind ?? 'editorial'}
-                            options={kindOptions}
-                            error={errors.kind}
-                        />
-                    </div>
+                        <div className="grid gap-2">
+                            <span className="text-sm font-medium">
+                                বিভাগের ছবি
+                            </span>
+                            <input
+                                type="hidden"
+                                name="image_media_id"
+                                value={selectedImageId ?? ''}
+                            />
+                            {selectedImage ? (
+                                <MediaImage
+                                    src={selectedImage.url}
+                                    variants={selectedImage.variants}
+                                    alt={
+                                        selectedImage.alt ??
+                                        selectedImage.original_name
+                                    }
+                                    className="max-h-48 w-fit rounded-md object-contain"
+                                />
+                            ) : selectedImageLabel ? (
+                                <p className="text-sm text-muted-foreground">
+                                    নির্বাচিত ছবি: {selectedImageLabel}
+                                </p>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    কোনো ছবি নির্বাচন করা হয়নি।
+                                </p>
+                            )}
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setImagePickerOpen(true)}
+                                >
+                                    ছবি নির্বাচন
+                                </Button>
+                                {selectedImageId !== null && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        onClick={() => {
+                                            setSelectedImageId(null);
+                                            setSelectedImage(null);
+                                        }}
+                                    >
+                                        ছবি সরান
+                                    </Button>
+                                )}
+                            </div>
+                            {errors.image_media_id && (
+                                <p className="text-sm text-destructive">
+                                    {errors.image_media_id}
+                                </p>
+                            )}
+                        </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <SelectField
-                            id="parent_id"
-                            name="parent_id"
-                            label="অভিভাবক বিভাগ"
-                            defaultValue={
-                                category?.parent_id
-                                    ? String(category.parent_id)
-                                    : ''
-                            }
-                            options={parentOptions.map((option) => ({
-                                value: String(option.id),
-                                label: option.label,
-                            }))}
-                            placeholder="মূল বিভাগ"
-                            error={errors.parent_id}
+                        <TextareaField
+                            id="description"
+                            name="description"
+                            label="বিবরণ"
+                            rows={4}
+                            defaultValue={category?.description ?? ''}
+                            error={errors.description}
                         />
-                        <SelectField
-                            id="route_key"
-                            name="route_key"
-                            label="রুট কী"
-                            defaultValue={category?.route_key ?? ''}
-                            options={routeKeyOptions}
-                            placeholder="শুধু সিস্টেম ভিউয়ের জন্য"
-                            error={errors.route_key}
-                        />
-                    </div>
 
-                    <SelectField
-                        id="image_media_id"
-                        name="image_media_id"
-                        label="বিভাগের ছবি"
-                        defaultValue={
-                            category?.image_media_id
-                                ? String(category.image_media_id)
-                                : ''
-                        }
-                        options={imageOptions}
-                        placeholder="ছবি নির্বাচন করুন"
-                        error={errors.image_media_id}
-                    />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <SwitchField
+                                id="show_in_menu"
+                                name="show_in_menu"
+                                label="নেভিগেশনে দেখান"
+                                defaultChecked={category?.show_in_menu ?? true}
+                                error={errors.show_in_menu}
+                            />
+                            <SwitchField
+                                id="is_active"
+                                name="is_active"
+                                label="সক্রিয়"
+                                defaultChecked={category?.is_active ?? true}
+                                error={errors.is_active}
+                            />
+                        </div>
 
-                    <TextareaField
-                        id="description"
-                        name="description"
-                        label="বিবরণ"
-                        rows={4}
-                        defaultValue={category?.description ?? ''}
-                        error={errors.description}
-                    />
+                        <Button disabled={processing}>
+                            {processing
+                                ? 'সংরক্ষণ হচ্ছে…'
+                                : isEditing
+                                  ? 'বিভাগ হালনাগাদ করুন'
+                                  : 'বিভাগ তৈরি করুন'}
+                        </Button>
+                    </>
+                )}
+            </Form>
+            <MediaPicker
+                open={imagePickerOpen}
+                onOpenChange={setImagePickerOpen}
+                type="image"
+                onSelect={(selection) => {
+                    const image = Array.isArray(selection)
+                        ? selection[0]
+                        : selection;
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <SwitchField
-                            id="show_in_menu"
-                            name="show_in_menu"
-                            label="নেভিগেশনে দেখান"
-                            defaultChecked={category?.show_in_menu ?? true}
-                            error={errors.show_in_menu}
-                        />
-                        <SwitchField
-                            id="is_active"
-                            name="is_active"
-                            label="সক্রিয়"
-                            defaultChecked={category?.is_active ?? true}
-                            error={errors.is_active}
-                        />
-                    </div>
+                    if (!image) {
+                        return;
+                    }
 
-                    <Button disabled={processing}>
-                        {processing
-                            ? 'সংরক্ষণ হচ্ছে…'
-                            : isEditing
-                              ? 'বিভাগ হালনাগাদ করুন'
-                              : 'বিভাগ তৈরি করুন'}
-                    </Button>
-                </>
-            )}
-        </Form>
+                    setSelectedImageId(image.id);
+                    setSelectedImage(image);
+                }}
+            />
+        </>
     );
 }

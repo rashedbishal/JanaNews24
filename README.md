@@ -47,7 +47,18 @@ composer dev
 The `media` disk stores files in `storage/app/media` and serves them under
 `/media`. Run `php artisan storage:link` to create the public symlink. In
 production, configure the web server to expose `/media` from that storage
-directory instead, with script execution disabled.
+directory instead, with script execution disabled. For Nginx, reject executable
+extensions under the media URL before the general PHP handler:
+
+```nginx
+location ~* ^/media/.*\.(php|phtml|phar|cgi|pl|py|sh)(/|$) {
+    return 404;
+}
+
+location /media/ {
+    try_files $uri =404;
+}
+```
 
 ## Inertia SSR
 

@@ -5,6 +5,8 @@ use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
+use App\Domains\Media\Http\Controllers\Admin\MediaController;
+use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryOrderController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryTreeController;
@@ -27,6 +29,15 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::get('/contributors/search', ContributorSearchController::class)
         ->middleware('can:articles.create')
         ->name('contributors.search');
+    Route::get('/media/picker', MediaPickerController::class)->name('media.picker');
+    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::middleware('can:media.upload')
+        ->post('/media', [MediaController::class, 'store'])
+        ->name('media.store');
+    Route::put('/media/{media}', [MediaController::class, 'update'])->name('media.update');
+    Route::middleware('can:media.delete')
+        ->delete('/media/{media}', [MediaController::class, 'destroy'])
+        ->name('media.destroy');
 
     Route::middleware('can:contributors.manage')
         ->prefix('contributors')
