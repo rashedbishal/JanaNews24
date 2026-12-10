@@ -1,0 +1,82 @@
+# JanaNews — Copilot project instructions
+
+## What we are building
+A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel application with two interfaces:
+1. Public news portal (readers): homepage, latest, breaking ticker, categories, article pages, search,
+   contributor profiles, photo galleries, video news, reader accounts, bookmarks, moderated comments, ads.
+2. Admin & editorial CMS under /admin (staff): articles, editorial review, approval, publishing, categories,
+   tags, contributors, media, homepage curation, breaking news, ads, comment moderation, analytics, users,
+   roles/permissions, notifications, audit logs, site settings.
+Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
+The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
+
+## Stack (fixed — these exact installed versions)
+Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff auth, 2FA) ·
+Laravel Wayfinder (typed routes for TypeScript) · Eloquent · Form Requests · Policies & Gates ·
+Redis queue + cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
+Frontend: React 19 · TypeScript · @inertiajs/react v3 · Tailwind CSS v4 · shadcn-style components on Radix UI
+(resources/js/components/ui) · lucide-react · sonner (toasts) · TipTap (editor) · Inertia SSR for public pages.
+Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `npm run check` (lint + format),
+`npm run types:check` (tsc); PHP: `composer lint` (Pint), `composer types:check` (Larastan/PHPStan),
+`php artisan test` (Pest 4), `composer test` (all PHP checks); Laravel Boost MCP for version-specific docs.
+
+## Hard rules (never break)
+- Never upgrade, downgrade or swap installed packages. Never run `composer update` or `npm update` unless asked.
+  Do not add ESLint, Prettier, a separate Vite, Ziggy or another build tool: Vite+ and Wayfinder are already in use.
+- For any Laravel 13, Inertia v3, Fortify, Wayfinder, Pest 4 or Vite+ API, check the Boost `search-docs` tool
+  first. Do not write Inertia v1/v2-era code from memory.
+- No Blade pages (Blade only for the Inertia root templates, emails and XML feeds). No Next.js, no NestJS,
+  no PostgreSQL, no microservices, no separate REST API for normal page interactions.
+- JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
+- Do NOT install spatie/laravel-permission or any RBAC package. RBAC uses our own tables:
+  roles, permissions, user_roles, role_permissions.
+- Every authorization decision is enforced on the backend with Policies/Gates. Hiding buttons in React is
+  never enough.
+- Every editorial state change goes through an Action class inside DB::transaction().
+- Revisions, article_workflows, corrections, article_slug_history and audit_logs are append-only.
+- All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
+- Staff (users table, guard "web", Fortify, routes under /admin) and readers (readers table, guard "reader",
+  our own controllers, routes under /account) are separate. Fortify is used for staff only.
+- Public reads come ONLY from articles with status = published and their live pivot tables.
+
+## Backend structure
+app/Domains/{Module}/ with sub-folders: Models, Enums, Actions, Policies, Http/Controllers/Admin,
+Http/Controllers/Public, Http/Requests, Events, Listeners, Jobs, Services, Support (only those needed).
+Modules: Identity, Readers, Contributors, Editorial, Taxonomy, Geography, Media, Homepage, BreakingNews,
+Engagement, Advertising, Notifications, Audit, Settings, Analytics.
+Shared helpers: app/Support (Bangla formatting, transliteration, TipTap utilities).
+Fortify customisation stays in app/Actions/Fortify and app/Providers/FortifyServiceProvider (starter kit layout).
+Routes: routes/admin.php (prefix /admin, name "admin."), routes/public.php (name "public."),
+routes/reader.php (prefix /account, name "reader."). See docs/BUILD_PLAYBOOK.md Appendix B.
+
+## Frontend structure (starter-kit conventions: lowercase folders, kebab-case file names)
+resources/js/pages/admin/{module}/index.tsx, create.tsx, edit.tsx, show.tsx …
+resources/js/pages/public/… · resources/js/pages/reader/…
+resources/js/layouts/admin-layout.tsx, public-layout.tsx (adapt the starter's app layout and sidebar for admin)
+resources/js/components/ui (existing shadcn components — reuse, do not duplicate),
+resources/js/components/{admin,public,editor} · resources/js/hooks · resources/js/lib (bangla.ts, can.ts …)
+resources/js/types. Component names are PascalCase; file names are kebab-case.
+Inertia page names are paths like `admin/articles/edit`.
+URLs in TSX come from Wayfinder-generated functions (resources/js/actions, resources/js/routes), never
+hard-coded strings.
+Shared Inertia props: auth.user, auth.permissions (string[]), flash, site settings subset.
+
+## Conventions
+- Migrations: BIGINT UNSIGNED ids, explicit foreign keys, snake_case, string-backed PHP enums stored in
+  VARCHAR columns (not MySQL ENUM).
+- Models: explicit $fillable, casts() method (enums, json, datetime, boolean), typed relationships.
+- Controllers stay thin: validate (Form Request) → authorize (Policy) → call Action/Service → return Inertia
+  response or redirect with flash.
+- Form Request messages in Bangla for public forms; English is fine for CMS validation messages.
+- TypeScript: no `any`. Shared types in resources/js/types.
+- Tests (Pest 4): every Action, Policy and workflow transition gets a feature test.
+- Before finishing any chunk run: `composer lint`, `composer types:check`, `php artisan test`,
+  `npm run check`, `npm run types:check`.
+
+## Key enums
+ArticleStatus: draft, pending_review, in_review, revision_requested, approved, scheduled, published, rejected, archived
+RevisionStatus: draft, pending_review, approved, published, rejected, superseded
+ChangeType: initial, minor, material
+CommentStatus: pending, approved, rejected, spam, hidden
+ContributorType: staff_reporter, district_correspondent, guest_writer, columnist, agency, photographer
+MediaType: image, video, document

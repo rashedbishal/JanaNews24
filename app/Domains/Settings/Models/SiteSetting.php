@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Domains\Settings\Models;
+
+use App\Domains\Identity\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property array<string, mixed> $setting_value
+ */
+class SiteSetting extends Model
+{
+    public const UPDATED_AT = 'updated_at';
+
+    public const CREATED_AT = null;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'setting_key',
+        'setting_value',
+        'description',
+        'updated_by',
+        'updated_at',
+    ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'setting_value' => 'array',
+            'updated_at' => 'datetime',
+        ];
+    }
+}

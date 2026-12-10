@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Domains\Homepage\Models;
+
+use App\Domains\Homepage\Enums\HomepageSourceType;
+use App\Domains\Taxonomy\Models\Category;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class HomepageSection extends Model
+{
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'slug',
+        'description',
+        'layout_type',
+        'source_type',
+        'source_category_id',
+        'display_order',
+        'max_items',
+        'is_active',
+    ];
+
+    /**
+     * @return HasMany<HomepageItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(HomepageItem::class)->orderBy('display_order');
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function sourceCategory(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'source_category_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'source_type' => HomepageSourceType::class,
+            'display_order' => 'integer',
+            'max_items' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
+}

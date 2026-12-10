@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Domains\Advertising\Models;
+
+use App\Domains\Advertising\Enums\AdType;
+use App\Domains\Media\Models\Media;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Advertisement extends Model
+{
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'campaign_id',
+        'ad_network_id',
+        'title',
+        'ad_type',
+        'media_id',
+        'target_url',
+        'html_code',
+        'network_slot_code',
+        'status',
+    ];
+
+    /**
+     * @return HasMany<AdPlacement, $this>
+     */
+    public function placements(): HasMany
+    {
+        return $this->hasMany(AdPlacement::class);
+    }
+
+    /**
+     * @return BelongsTo<AdNetwork, $this>
+     */
+    public function network(): BelongsTo
+    {
+        return $this->belongsTo(AdNetwork::class, 'ad_network_id');
+    }
+
+    /**
+     * @return BelongsTo<AdCampaign, $this>
+     */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(AdCampaign::class);
+    }
+
+    /**
+     * @return BelongsTo<Media, $this>
+     */
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'ad_type' => AdType::class,
+        ];
+    }
+}
