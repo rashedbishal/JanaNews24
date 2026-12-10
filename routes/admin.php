@@ -1,5 +1,7 @@
 <?php
 
+use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
+use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
@@ -22,6 +24,21 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
 
     Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
     Route::get('/tags/search', TagSearchController::class)->name('tags.search');
+    Route::get('/contributors/search', ContributorSearchController::class)
+        ->middleware('can:articles.create')
+        ->name('contributors.search');
+
+    Route::middleware('can:contributors.manage')
+        ->prefix('contributors')
+        ->name('contributors.')
+        ->group(function (): void {
+            Route::get('/', [ContributorController::class, 'index'])->name('index');
+            Route::get('/create', [ContributorController::class, 'create'])->name('create');
+            Route::post('/', [ContributorController::class, 'store'])->name('store');
+            Route::get('/{contributor}/edit', [ContributorController::class, 'edit'])->name('edit');
+            Route::put('/{contributor}', [ContributorController::class, 'update'])->name('update');
+            Route::delete('/{contributor}', [ContributorController::class, 'destroy'])->name('destroy');
+        });
 
     Route::middleware('can:categories.manage')->prefix('categories')->name('categories.')->group(function (): void {
         Route::get('/', [CategoryController::class, 'index'])->name('index');

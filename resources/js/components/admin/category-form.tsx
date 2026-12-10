@@ -8,6 +8,7 @@ import {
     TextareaField,
     TextField,
 } from '@/components/admin/form-field';
+import { slugFromEnglish } from '@/lib/slug';
 
 type Category = {
     id: number;
@@ -41,16 +42,6 @@ const routeKeyOptions = [
     { value: 'photos', label: 'ছবি' },
     { value: 'videos', label: 'ভিডিও' },
 ];
-
-function slugFromEnglish(value: string): string {
-    return value
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
 
 export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
     const slugWasEdited = useRef(false);

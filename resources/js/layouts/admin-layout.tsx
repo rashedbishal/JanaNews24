@@ -51,6 +51,7 @@ import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
+import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
 import type { Auth, Flash, User } from '@/types';
@@ -97,6 +98,7 @@ const moduleItems: ModuleItem[] = [
         title: 'অবদানকারী',
         icon: Users,
         permissions: ['contributors.manage'],
+        href: contributorsIndex().url,
     },
     {
         title: 'মন্তব্য',
