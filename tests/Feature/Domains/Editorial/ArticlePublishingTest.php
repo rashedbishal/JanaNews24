@@ -5,17 +5,24 @@ use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Actions\ApproveRevision;
 use App\Domains\Editorial\Actions\ArchiveArticle;
 use App\Domains\Editorial\Actions\ClaimArticle;
+use App\Domains\Editorial\Actions\ClassifyChange;
+use App\Domains\Editorial\Actions\CreateCorrection;
 use App\Domains\Editorial\Actions\InvalidateApproval;
 use App\Domains\Editorial\Actions\PublishDueArticles;
 use App\Domains\Editorial\Actions\PublishRevision;
+use App\Domains\Editorial\Actions\RejectRevision;
 use App\Domains\Editorial\Actions\RestoreArticle;
 use App\Domains\Editorial\Actions\ScheduleRevision;
+use App\Domains\Editorial\Actions\StartPublishedEdit;
 use App\Domains\Editorial\Actions\SubmitRevision;
 use App\Domains\Editorial\Actions\UnscheduleRevision;
 use App\Domains\Editorial\Enums\ArticleStatus;
+use App\Domains\Editorial\Enums\ChangeType;
 use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
+use App\Domains\Editorial\Services\ArticleRevisionComparator;
+use App\Domains\Editorial\Services\DetectMaterialChange;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
@@ -27,6 +34,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
     $this->seed([PermissionSeeder::class, SiteSettingSeeder::class]);
@@ -422,4 +430,293 @@ test('invalidating unpublished approval clones a draft and clears schedule point
         ->and($revision->fresh()->status)->toBe(RevisionStatus::Superseded)
         ->and($draftArticle->workflows()->where('action', 'approval_invalidated')->count())->toBe(1);
     assertArticleInvariants($draftArticle);
+});
+
+test('starting a published edit clones only the latest published revision as a working draft', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Stable published headline',
+            'body_plain_text' => 'stable body words for published article',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $publishedRevisionId = (int) $article->published_version_id;
+    $editor = publishingActor(['articles.edit_any', 'articles.edit_published']);
+
+    $draft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $reusedDraft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $article->refresh();
+
+    expect($draft->status)->toBe(RevisionStatus::Draft)
+        ->and($draft->version_number)->toBe(2)
+        ->and($reusedDraft->is($draft))->toBeTrue()
+        ->and($draft->based_on_revision_id)->toBe($publishedRevisionId)
+        ->and($article->status)->toBe(ArticleStatus::Published)
+        ->and($article->current_version_id)->toBe($draft->getKey())
+        ->and($article->published_version_id)->toBe($publishedRevisionId)
+        ->and($article->title)->toBe('Stable published headline')
+        ->and($article->revisions()->where('status', RevisionStatus::Draft->value)->count())->toBe(1);
+});
+
+test('an unflagged minor edit by a published editor publishes immediately', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Stable published headline',
+            'summary' => 'Original summary',
+            'body_plain_text' => 'stable body words for published article',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $oldPublishedRevisionId = (int) $article->published_version_id;
+    $editor = publishingActor(['articles.edit_any', 'articles.edit_published']);
+    $draft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $draft->summary = 'Revised short summary';
+    $draft->save();
+
+    $updated = app(ClassifyChange::class)->handle(
+        $article->fresh(),
+        $editor,
+        ChangeType::Minor,
+        'সারাংশের ছোট সংশোধন',
+    );
+    $publishedRevision = $updated->publishedVersion;
+
+    expect($updated->status)->toBe(ArticleStatus::Published)
+        ->and($updated->summary)->toBe('Revised short summary')
+        ->and($updated->pending_revision_id)->toBeNull()
+        ->and($updated->content_updated_at)->not->toBeNull()
+        ->and($publishedRevision->change_type)->toBe(ChangeType::Minor)
+        ->and($publishedRevision->status)->toBe(RevisionStatus::Published)
+        ->and(ArticleRevision::query()->findOrFail($oldPublishedRevisionId)->status)->toBe(RevisionStatus::Superseded)
+        ->and($updated->workflows()->where('action', 'minor_edit_published')->count())->toBe(1);
+    assertArticleInvariants($updated);
+});
+
+test('a minor edit without immediate-publish permission stays pending and preserves public content', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Stable published headline',
+            'summary' => 'Live summary',
+            'body_plain_text' => 'stable body words for published article',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $editor = publishingActor(['articles.edit_any']);
+    $draft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $draft->summary = 'New working summary';
+    $draft->save();
+
+    $classified = app(ClassifyChange::class)->handle(
+        $article->fresh(),
+        $editor,
+        ChangeType::Minor,
+        'পর্যালোচনার জন্য পাঠানো',
+    );
+
+    expect($classified->status)->toBe(ArticleStatus::Published)
+        ->and($classified->summary)->toBe('Live summary')
+        ->and($classified->pendingRevision->status)->toBe(RevisionStatus::PendingReview)
+        ->and($classified->pendingRevision->summary)->toBe('New working summary')
+        ->and($classified->workflows()->where('action', 'classify_change')->count())->toBe(1);
+
+    expect(fn () => app(StartPublishedEdit::class)->handle($classified, $editor))
+        ->toThrow(ValidationException::class);
+});
+
+test('a flagged edit cannot be downgraded to minor without classify override permission', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Stable published headline',
+            'body_plain_text' => 'stable body words for published article',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $editor = publishingActor(['articles.edit_any']);
+    $draft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $draft->title = 'Entirely unrelated headline';
+    $draft->save();
+
+    expect(fn () => app(ClassifyChange::class)->handle(
+        $article->fresh(),
+        $editor,
+        ChangeType::Minor,
+        'ভুল শ্রেণিবিন্যাস',
+    ))->toThrow(ValidationException::class);
+
+    expect($article->fresh()->pending_revision_id)->toBeNull()
+        ->and($draft->fresh()->status)->toBe(RevisionStatus::Draft);
+});
+
+test('revision comparison identifies field and word-level body changes', function (): void {
+    $article = Article::factory()->create();
+    $from = $article->currentVersion;
+    $from->fill([
+        'title' => 'আগের শিরোনাম',
+        'body_plain_text' => 'ঢাকায় আজ বৃষ্টি হয়েছে',
+    ])->save();
+    $to = $from->replicate();
+    $to->fill([
+        'version_number' => 2,
+        'based_on_revision_id' => $from->getKey(),
+        'title' => 'নতুন শিরোনাম',
+        'body_plain_text' => 'ঢাকায় আজ বৃষ্টি পড়েছে',
+    ])->save();
+
+    $comparison = app(ArticleRevisionComparator::class)->compare($from, $to);
+    $bodySegments = collect($comparison['body']);
+
+    expect($comparison['fields'])->toHaveKey('title')
+        ->and($bodySegments->contains('type', 'removed'))->toBeTrue()
+        ->and($bodySegments->contains('type', 'added'))->toBeTrue();
+});
+
+test('revision comparison endpoint returns the selected changes', function (): void {
+    $article = Article::factory()->create();
+    $from = $article->currentVersion;
+    $from->fill(['title' => 'Original title', 'body_plain_text' => 'original word'])->save();
+    $to = $from->replicate();
+    $to->fill([
+        'version_number' => 2,
+        'based_on_revision_id' => $from->getKey(),
+        'title' => 'Revised title',
+        'body_plain_text' => 'revised word',
+    ])->save();
+    $editor = publishingActor(['articles.edit_any']);
+
+    $this->actingAs($editor)
+        ->get(route('admin.articles.revisions.compare', [
+            'article' => $article,
+            'from' => $from->getKey(),
+            'to' => $to->getKey(),
+        ]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/articles/revisions/compare')
+            ->where('comparison.fields.title.from', 'Original title')
+            ->where('comparison.fields.title.to', 'Revised title')
+            ->has('comparison.body', 3));
+});
+
+test('material detection uses strict headline and body thresholds', function (): void {
+    $article = Article::factory()->create();
+    $published = $article->currentVersion;
+    $oldWords = array_map(static fn (int $index): string => 'word'.$index, range(1, 20));
+    $newWords = $oldWords;
+    $newWords[0] = 'replacement1';
+    $newWords[1] = 'replacement2';
+    $newWords[2] = 'replacement3';
+    $published->fill([
+        'title' => 'alpha bravo charlie delta echo',
+        'body_plain_text' => implode(' ', $oldWords),
+    ])->save();
+    $draft = $published->replicate();
+    $draft->fill([
+        'version_number' => 2,
+        'based_on_revision_id' => $published->getKey(),
+        'title' => 'alpha bravo charlie delta foxtrot',
+        'body_plain_text' => implode(' ', $newWords),
+    ])->save();
+
+    $detection = app(DetectMaterialChange::class)->handle($draft, $published);
+
+    expect($detection['headline_similarity'])->toBe(0.8)
+        ->and($detection['body_difference_ratio'])->toBe(0.15)
+        ->and($detection['flags'])->toBe([
+            'headline_changed' => false,
+            'primary_category_changed' => false,
+            'body_substantially_changed' => false,
+        ]);
+});
+
+test('rejecting a pending published revision keeps the prior live article published', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Published headline',
+            'summary' => 'Public summary',
+            'body_plain_text' => 'published body remains unchanged',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $editor = publishingActor(['articles.edit_any']);
+    $draft = app(StartPublishedEdit::class)->handle($article, $editor);
+    $draft->summary = 'Unapproved summary';
+    $draft->save();
+    $article = app(ClassifyChange::class)->handle(
+        $article->fresh(),
+        $editor,
+        ChangeType::Material,
+        'পর্যালোচনার জন্য পাঠানো',
+    );
+    $reviewer = publishingActor(['articles.claim', 'articles.approve']);
+    app(ClaimArticle::class)->handle($article, $reviewer);
+
+    $rejected = app(RejectRevision::class)->handle($article->fresh(), $reviewer, 'পরিবর্তনটি গ্রহণযোগ্য নয়');
+
+    expect($rejected->status)->toBe(ArticleStatus::Published)
+        ->and($rejected->summary)->toBe('Public summary')
+        ->and($rejected->pending_revision_id)->toBeNull()
+        ->and($draft->fresh()->status)->toBe(RevisionStatus::Rejected);
+});
+
+test('corrections are append-only and public correction queries exclude internal records', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle();
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $editor = publishingActor(['articles.correct']);
+
+    $public = app(CreateCorrection::class)->handle($article, $editor, [
+        'correction_note' => 'প্রকাশিত সংশোধনী',
+        'previous_text' => 'পুরোনো তথ্য',
+        'corrected_text' => 'সঠিক তথ্য',
+        'is_public' => true,
+    ]);
+    app(CreateCorrection::class)->handle($article, $editor, [
+        'correction_note' => 'অভ্যন্তরীণ নোট',
+        'is_public' => false,
+    ]);
+
+    expect($public->revision_id)->toBe($article->published_version_id)
+        ->and($article->publicCorrections()->count())->toBe(1)
+        ->and($article->corrections()->count())->toBe(2);
+});
+
+test('public article page redirects stale slugs and displays public corrections only', function (): void {
+    [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
+        $revision->fill([
+            'title' => 'Public corrections article',
+            'slug' => 'public-corrections-article',
+        ])->save();
+    });
+    $this->actingAs($publisher);
+    $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
+    $correctionEditor = publishingActor(['articles.correct']);
+    app(CreateCorrection::class)->handle($article, $correctionEditor, [
+        'correction_note' => 'সর্বসাধারণের সংশোধনী',
+        'is_public' => true,
+    ]);
+    app(CreateCorrection::class)->handle($article, $correctionEditor, [
+        'correction_note' => 'শুধু সম্পাদকের নোট',
+        'is_public' => false,
+    ]);
+
+    $this->get(route('public.articles.show', ['id' => $article->getKey()]))
+        ->assertStatus(301)
+        ->assertRedirect(route('public.articles.show', [
+            'id' => $article->getKey(),
+            'slug' => $article->slug,
+        ]));
+
+    $this->get(route('public.articles.show', [
+        'id' => $article->getKey(),
+        'slug' => $article->slug,
+    ]))->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/article')
+            ->where('article.corrections.0.correction_note', 'সর্বসাধারণের সংশোধনী')
+            ->has('article.corrections', 1));
 });

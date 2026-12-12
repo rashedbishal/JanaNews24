@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $claimed_at
  * @property CarbonImmutable|null $review_deadline_at
  * @property CarbonImmutable|null $scheduled_at
+ * @property CarbonImmutable|null $published_at
+ * @property CarbonImmutable|null $content_updated_at
  */
 #[UseFactory(ArticleFactory::class)]
 class Article extends Model
@@ -191,6 +193,14 @@ class Article extends Model
     public function corrections(): HasMany
     {
         return $this->hasMany(Correction::class);
+    }
+
+    /**
+     * @return HasMany<Correction, $this>
+     */
+    public function publicCorrections(): HasMany
+    {
+        return $this->corrections()->where('is_public', true)->latest('created_at');
     }
 
     /**

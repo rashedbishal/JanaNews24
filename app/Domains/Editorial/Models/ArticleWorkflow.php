@@ -3,10 +3,14 @@
 namespace App\Domains\Editorial\Models;
 
 use App\Domains\Identity\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
+/**
+ * @property CarbonImmutable|null $created_at
+ */
 class ArticleWorkflow extends Model
 {
     public $timestamps = false;

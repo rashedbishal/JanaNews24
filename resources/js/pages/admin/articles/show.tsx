@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArticleBody,
     type ArticleBodyContent,
@@ -11,7 +11,9 @@ import {
 } from '@/components/admin/article-workflow-panel';
 import { ArticlePublicationPanel } from '@/components/admin/article-publication-panel';
 import { Button } from '@/components/ui/button';
-import { edit, index } from '@/routes/admin/articles';
+import { ArticleCorrectionForm } from '@/components/admin/article-correction-form';
+import { edit, index, startEdit } from '@/routes/admin/articles';
+import { index as revisionsIndex } from '@/routes/admin/articles/revisions';
 import type { ArticleStatus } from '@/types';
 
 type SnapshotCategory = {
@@ -59,6 +61,17 @@ type Props = {
         sponsor_name: string | null;
     };
     canEdit: boolean;
+    canStartPublishedEdit: boolean;
+    canCorrect: boolean;
+    corrections: {
+        id: number;
+        correction_note: string;
+        previous_text: string | null;
+        corrected_text: string | null;
+        is_public: boolean;
+        corrected_by: string | null;
+        created_at: string | null;
+    }[];
     workflow: ArticleWorkflowData;
     publication: {
         scheduled_at: string | null;
@@ -77,6 +90,9 @@ export default function ShowArticle({
     article,
     revision,
     canEdit,
+    canStartPublishedEdit,
+    canCorrect,
+    corrections,
     workflow,
     publication,
 }: Props) {
@@ -97,9 +113,36 @@ export default function ShowArticle({
                                     <Link
                                         href={edit.url({ article: article.id })}
                                     >
-                                        খসড়া সম্পাদনা
+                                        সম্পাদনা চালিয়ে যান
                                     </Link>
                                 </Button>
+                            )}
+                            {canStartPublishedEdit && (
+                                <Button
+                                    onClick={() =>
+                                        router.post(
+                                            startEdit.url({
+                                                article: article.id,
+                                            }),
+                                        )
+                                    }
+                                >
+                                    সম্পাদনা শুরু করুন
+                                </Button>
+                            )}
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={
+                                        revisionsIndex({
+                                            article: article.id,
+                                        }).url
+                                    }
+                                >
+                                    সংস্করণ ইতিহাস
+                                </Link>
+                            </Button>
+                            {canCorrect && (
+                                <ArticleCorrectionForm articleId={article.id} />
                             )}
                             <StatusBadge
                                 kind="article"
@@ -189,6 +232,26 @@ export default function ShowArticle({
                         </p>
                     )}
                 </article>
+                {corrections.length > 0 && (
+                    <section className="space-y-3 rounded-lg border p-5">
+                        <h2 className="text-lg font-semibold">সংশোধনীসমূহ</h2>
+                        {corrections.map((correction) => (
+                            <article
+                                key={correction.id}
+                                className="rounded-md bg-muted p-3"
+                            >
+                                <p>{correction.correction_note}</p>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    {correction.is_public
+                                        ? 'পাঠকের জন্য প্রকাশিত'
+                                        : 'অভ্যন্তরীণ'}
+                                    {' · '}
+                                    {correction.corrected_by ?? '—'}
+                                </p>
+                            </article>
+                        ))}
+                    </section>
+                )}
             </div>
         </>
     );

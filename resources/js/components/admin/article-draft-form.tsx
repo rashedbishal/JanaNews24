@@ -114,9 +114,17 @@ export type ArticleDraftFormProps = {
     isEditing: boolean;
     articleId?: number;
     autosaveUrl?: string;
+    isPublishedEdit?: boolean;
+    classificationPreviewUrl?: string;
+    classificationUrl?: string;
 };
 
 type ErrorMap = Record<string, string>;
+type ChangeType = 'minor' | 'material';
+type ClassificationPreview = {
+    flags: Record<string, boolean>;
+    suggested_change_type: ChangeType;
+};
 
 function csrfToken(): string | undefined {
     const cookie = document.cookie
@@ -199,6 +207,9 @@ export function ArticleDraftForm({
     isEditing,
     articleId,
     autosaveUrl,
+    isPublishedEdit = false,
+    classificationPreviewUrl,
+    classificationUrl,
 }: ArticleDraftFormProps) {
     const [draft, setDraft] = useState<DraftData>(() => ({
         ...defaults,
@@ -228,6 +239,12 @@ export function ArticleDraftForm({
     const [featuredPickerOpen, setFeaturedPickerOpen] = useState(false);
     const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
     const [navigationWarningOpen, setNavigationWarningOpen] = useState(false);
+    const [classificationOpen, setClassificationOpen] = useState(false);
+    const [classificationLoading, setClassificationLoading] = useState(false);
+    const [classificationPreview, setClassificationPreview] =
+        useState<ClassificationPreview | null>(null);
+    const [changeType, setChangeType] = useState<ChangeType>('minor');
+    const [classificationRemarks, setClassificationRemarks] = useState('');
     const pendingNavigation = useRef<(() => void) | null>(null);
     const allowNavigation = useRef(false);
     const autosaveInFlight = useRef(false);
@@ -487,6 +504,122 @@ export function ArticleDraftForm({
         } else {
             router.post(ArticleController.store.url(), data, options);
         }
+    }
+
+    async function loadClassificationPreview(): Promise<void> {
+        if (!classificationPreviewUrl) {
+            return;
+        }
+
+        setClassificationLoading(true);
+        try {
+            const response = await fetch(classificationPreviewUrl, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            });
+            const result: unknown = await response.json();
+
+            if (
+                !response.ok ||
+                typeof result !== 'object' ||
+                result === null ||
+                !('flags' in result) ||
+                typeof result.flags !== 'object' ||
+                result.flags === null ||
+                !('suggested_change_type' in result) ||
+                (result.suggested_change_type !== 'minor' &&
+                    result.suggested_change_type !== 'material')
+            ) {
+                throw new Error('পরিবর্তনের শ্রেণিবিন্যাস যাচাই করা যায়নি।');
+            }
+
+            const flags = Object.fromEntries(
+                Object.entries(result.flags).filter(
+                    (entry): entry is [string, boolean] =>
+                        typeof entry[1] === 'boolean',
+                ),
+            );
+            if (
+                Object.keys(flags).length !== Object.keys(result.flags).length
+            ) {
+                throw new Error('পরিবর্তনের শ্রেণিবিন্যাসের উত্তর সঠিক নয়।');
+            }
+
+            const preview: ClassificationPreview = {
+                flags,
+                suggested_change_type: result.suggested_change_type,
+            };
+            setClassificationPreview(preview);
+            setChangeType(preview.suggested_change_type);
+            setClassificationOpen(true);
+        } catch (cause) {
+            toast.error(
+                cause instanceof Error
+                    ? cause.message
+                    : 'পরিবর্তনের শ্রেণিবিন্যাস যাচাই করা যায়নি।',
+            );
+        } finally {
+            setClassificationLoading(false);
+        }
+    }
+
+    function finishPublishedEdit(): void {
+        if (
+            !articleId ||
+            !classificationPreviewUrl ||
+            !classificationUrl ||
+            processing ||
+            classificationLoading
+        ) {
+            return;
+        }
+
+        if (!dirtyRef.current) {
+            void loadClassificationPreview();
+
+            return;
+        }
+
+        setProcessing(true);
+        setErrors({});
+        const snapshot = JSON.stringify(draftRef.current);
+        router.put(
+            ArticleController.update.url({ article: articleId }),
+            payloadFor(draftRef.current),
+            {
+                preserveScroll: true,
+                onError: setErrors,
+                onSuccess: () => {
+                    markSaved(snapshot, new Date().toISOString());
+                    void loadClassificationPreview();
+                },
+                onFinish: () => setProcessing(false),
+            },
+        );
+    }
+
+    function submitClassification(): void {
+        if (
+            !articleId ||
+            !classificationUrl ||
+            classificationRemarks.trim() === ''
+        ) {
+            return;
+        }
+
+        setProcessing(true);
+        setErrors({});
+        router.post(
+            classificationUrl,
+            { change_type: changeType, remarks: classificationRemarks },
+            {
+                preserveScroll: true,
+                onError: setErrors,
+                onSuccess: () =>
+                    toast.success('পরিবর্তনের শ্রেণিবিন্যাস জমা হয়েছে।'),
+                onFinish: () => setProcessing(false),
+            },
+        );
     }
 
     function handleTitleChange(value: string): void {
@@ -763,6 +896,19 @@ export function ArticleDraftForm({
                                   ? 'খসড়া সংরক্ষণ'
                                   : 'খসড়া তৈরি'}
                         </Button>
+                        {isPublishedEdit && (
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="w-full"
+                                disabled={processing || classificationLoading}
+                                onClick={finishPublishedEdit}
+                            >
+                                {classificationLoading
+                                    ? 'পরিবর্তন যাচাই হচ্ছে…'
+                                    : 'সম্পাদনা শেষ করুন'}
+                            </Button>
+                        )}
                         <SwitchField
                             id="allow_comments"
                             name="allow_comments"
@@ -1266,6 +1412,98 @@ export function ArticleDraftForm({
                             }}
                         >
                             পরিবর্তন ছেড়ে যান
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Dialog
+                open={classificationOpen}
+                onOpenChange={setClassificationOpen}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>পরিবর্তনের ধরন নির্ধারণ</DialogTitle>
+                        <DialogDescription>
+                            প্রকাশিত সংস্করণের সঙ্গে পরিবর্তন মিলিয়ে শ্রেণিবিন্যাস
+                            নির্বাচন করুন।
+                        </DialogDescription>
+                    </DialogHeader>
+                    {classificationPreview && (
+                        <div className="space-y-3">
+                            <ul className="list-disc space-y-1 pl-5 text-sm">
+                                {Object.entries(
+                                    classificationPreview.flags,
+                                ).map(([key, flagged]) => (
+                                    <li key={key}>
+                                        {key === 'headline_changed'
+                                            ? 'শিরোনামে গুরুত্বপূর্ণ পরিবর্তন'
+                                            : key === 'primary_category_changed'
+                                              ? 'প্রাথমিক বিভাগ পরিবর্তিত'
+                                              : 'মূল লেখায় উল্লেখযোগ্য পরিবর্তন'}
+                                        : {flagged ? 'হ্যাঁ' : 'না'}
+                                    </li>
+                                ))}
+                            </ul>
+                            <SelectField
+                                id="change_type"
+                                name="change_type"
+                                label="সম্পাদনার ধরন"
+                                value={changeType}
+                                onChange={(event) =>
+                                    setChangeType(
+                                        event.currentTarget.value as ChangeType,
+                                    )
+                                }
+                                options={[
+                                    { value: 'minor', label: 'সামান্য' },
+                                    { value: 'material', label: 'গুরুত্বপূর্ণ' },
+                                ]}
+                                error={errors.change_type}
+                                required
+                            />
+                            <TextareaField
+                                id="classification_remarks"
+                                name="remarks"
+                                label="সম্পাদনার কারণ"
+                                value={classificationRemarks}
+                                onChange={(event) =>
+                                    setClassificationRemarks(
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                error={errors.remarks}
+                                maxLength={2000}
+                                rows={3}
+                                required
+                            />
+                            {errors.article && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-destructive"
+                                >
+                                    {errors.article}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setClassificationOpen(false)}
+                            disabled={processing}
+                        >
+                            ফিরে যান
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={submitClassification}
+                            disabled={
+                                processing ||
+                                classificationRemarks.trim() === ''
+                            }
+                        >
+                            {processing ? 'জমা হচ্ছে…' : 'শ্রেণিবিন্যাস জমা দিন'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

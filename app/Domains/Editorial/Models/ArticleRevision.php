@@ -24,6 +24,9 @@ use LogicException;
  * @property ChangeType $change_type
  * @property int $version_number
  * @property CarbonImmutable|null $submitted_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $approved_at
+ * @property CarbonImmutable|null $published_at
  */
 class ArticleRevision extends Model
 {

@@ -12,7 +12,7 @@ class CloneRevisionAsDraft
     {
         $draft = $source->replicate();
         $draft->fill([
-            'version_number' => $source->version_number + 1,
+            'version_number' => (int) $source->article->revisions()->max('version_number') + 1,
             'based_on_revision_id' => $source->getKey(),
             'status' => RevisionStatus::Draft,
             'change_type' => $source->change_type,

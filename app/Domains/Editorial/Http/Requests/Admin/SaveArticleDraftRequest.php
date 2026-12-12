@@ -58,12 +58,6 @@ class SaveArticleDraftRequest extends FormRequest
     public function rules(): array
     {
         $article = $this->route('article');
-        $slugRule = Rule::unique('articles', 'slug');
-
-        if ($article instanceof Article) {
-            $slugRule->ignore($article);
-        }
-
         $activeEditorialCategory = Rule::exists('categories', 'id')
             ->where('kind', 'editorial')
             ->where('is_active', true);
@@ -73,7 +67,7 @@ class SaveArticleDraftRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:500'],
-            'slug' => ['nullable', 'string', 'max:191', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slugRule],
+            'slug' => ['nullable', 'string', 'max:191', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
             'subtitle' => ['nullable', 'string', 'max:500'],
             'summary' => ['nullable', 'string', 'max:1000'],
             'body' => ['required', 'array'],

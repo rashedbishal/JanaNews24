@@ -4,6 +4,7 @@ namespace App\Domains\Editorial\Actions;
 
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Editorial\Enums\ArticleStatus;
+use App\Domains\Editorial\Enums\ChangeType;
 use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
@@ -56,6 +57,36 @@ class PublishRevision
         });
     }
 
+    public function publishMinorEdit(
+        Article $article,
+        int $revisionId,
+        User $actor,
+        string $remarks,
+    ): Article {
+        return DB::transaction(function () use ($article, $revisionId, $actor, $remarks): Article {
+            $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
+            $revision = ArticleRevision::query()
+                ->whereKey($revisionId)
+                ->where('article_id', $lockedArticle->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                ! $revision instanceof ArticleRevision
+                || $revision->status !== RevisionStatus::Approved
+                || $revision->change_type !== ChangeType::Minor
+                || (int) $lockedArticle->pending_revision_id !== (int) $revision->getKey()
+                || $lockedArticle->status !== ArticleStatus::Published
+            ) {
+                throw ArticleWorkflowException::invalidRevision('তাৎক্ষণিক প্রকাশের জন্য সামান্য পরিবর্তনের অনুমোদিত সংস্করণটি পাওয়া যায়নি।');
+            }
+
+            Gate::forUser($actor)->authorize('articles.edit_published');
+
+            return $this->publishLocked($lockedArticle, $revision, $actor, 'minor_edit_published', $remarks);
+        });
+    }
+
     public function restoreArchived(Article $article, User $actor): Article
     {
         return DB::transaction(function () use ($article, $actor): Article {
@@ -87,6 +118,7 @@ class PublishRevision
         ArticleRevision $revision,
         ?User $actor,
         string $action,
+        ?string $remarks = null,
     ): Article {
         $this->validateRevisionSnapshots($revision);
         $wasPublished = $article->published_version_id !== null;
@@ -138,7 +170,7 @@ class PublishRevision
             $article->current_version_id = $revision->getKey();
         }
         $article->published_at ??= $now;
-        if ($wasPublished && $action === 'publish') {
+        if ($wasPublished && in_array($action, ['publish', 'minor_edit_published'], true)) {
             $article->content_updated_at = $now;
         }
         $article->scheduled_at = null;
@@ -161,13 +193,19 @@ class PublishRevision
             'from_status' => $fromStatus,
             'to_status' => ArticleStatus::Published->value,
             'action' => $action,
+            'remarks' => $remarks,
             'created_at' => $now,
         ]);
-        $this->auditLogger->log($action === 'restore' ? 'article.restored' : 'article.published', $article, null, [
-            'revision_id' => $revision->getKey(),
-            'action' => $action,
-            'slug' => $revision->slug,
-        ]);
+        $this->auditLogger->log(
+            $action === 'restore' ? 'article.restored' : ($action === 'minor_edit_published' ? 'article.minor_edit_published' : 'article.published'),
+            $article,
+            null,
+            [
+                'revision_id' => $revision->getKey(),
+                'action' => $action,
+                'slug' => $revision->slug,
+            ],
+        );
 
         DB::afterCommit(static function () use ($article, $revision, $actor): void {
             ArticlePublished::dispatch(

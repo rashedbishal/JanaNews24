@@ -5,7 +5,10 @@ use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticlePublishController;
+use App\Domains\Editorial\Http\Controllers\Admin\ArticleRevisionController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleWorkflowController;
+use App\Domains\Editorial\Http\Controllers\Admin\CorrectionController;
+use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
@@ -68,6 +71,27 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::post('/{article}/autosave', ArticleAutosaveController::class)
             ->middleware('can:update,article')
             ->name('autosave');
+        Route::post('/{article}/start-edit', [PublishedEditController::class, 'start'])
+            ->middleware('can:startPublishedEdit,article')
+            ->name('start-edit');
+        Route::get('/{article}/classification-preview', [PublishedEditController::class, 'preview'])
+            ->middleware('can:classifyPublishedEdit,article')
+            ->name('classification-preview');
+        Route::post('/{article}/classify', [PublishedEditController::class, 'classify'])
+            ->middleware('can:classifyPublishedEdit,article')
+            ->name('classify');
+        Route::get('/{article}/revisions', [ArticleRevisionController::class, 'index'])
+            ->middleware('can:view,article')
+            ->name('revisions.index');
+        Route::get('/{article}/revisions/compare', [ArticleRevisionController::class, 'compare'])
+            ->middleware('can:view,article')
+            ->name('revisions.compare');
+        Route::get('/{article}/revisions/{revision}', [ArticleRevisionController::class, 'show'])
+            ->middleware('can:view,article')
+            ->name('revisions.show');
+        Route::post('/{article}/corrections', [CorrectionController::class, 'store'])
+            ->middleware('can:correct,article')
+            ->name('corrections.store');
         Route::get('/{article}', [ArticleController::class, 'show'])
             ->middleware('can:view,article')
             ->name('show');

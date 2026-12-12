@@ -10,6 +10,7 @@ use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Http\Requests\Admin\SaveArticleDraftRequest;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
+use App\Domains\Editorial\Models\Correction;
 use App\Domains\Geography\Models\District;
 use App\Domains\Geography\Models\Division;
 use App\Domains\Geography\Models\Upazila;
@@ -198,6 +199,9 @@ class ArticleController
             'articleId' => (int) $article->getKey(),
             'status' => $article->status->value,
             'autosaveUrl' => route('admin.articles.autosave', $article),
+            'isPublishedEdit' => $article->published_version_id !== null,
+            'classificationPreviewUrl' => route('admin.articles.classification-preview', $article),
+            'classificationUrl' => route('admin.articles.classify', $article),
             'workflow' => $this->workflowData($article, request()->user()),
             'isEditing' => true,
         ]);
@@ -252,6 +256,23 @@ class ArticleController
                 'sponsor_name' => $revision->sponsor_name,
             ],
             'canEdit' => Gate::allows('update', $article),
+            'canStartPublishedEdit' => Gate::allows('startPublishedEdit', $article)
+                && $article->pending_revision_id === null
+                && ! Gate::allows('update', $article),
+            'canCorrect' => Gate::allows('correct', $article),
+            'corrections' => $article->corrections()
+                ->with('correctedBy:id,name')
+                ->latest('created_at')
+                ->get()
+                ->map(static fn (Correction $correction): array => [
+                    'id' => (int) $correction->getKey(),
+                    'correction_note' => $correction->correction_note,
+                    'previous_text' => $correction->previous_text,
+                    'corrected_text' => $correction->corrected_text,
+                    'is_public' => $correction->is_public,
+                    'corrected_by' => $correction->correctedBy?->name,
+                    'created_at' => $correction->created_at?->toIso8601String(),
+                ]),
             'workflow' => $this->workflowData($article, $user),
             'publication' => $this->publicationData($article, $user),
         ]);

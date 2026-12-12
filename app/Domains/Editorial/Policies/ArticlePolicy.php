@@ -18,7 +18,7 @@ class ArticlePolicy
 
     public function view(User $user, Article $article): bool
     {
-        return $user->hasPermission('articles.edit_any')
+        return $user->hasAnyPermission(['articles.edit_any', 'articles.edit_published', 'articles.publish'])
             || (
                 (int) $article->author_id === (int) $user->getKey()
                 && $user->hasPermission('articles.edit_own')
@@ -51,10 +51,45 @@ class ArticlePolicy
         }
 
         return $user->hasPermission('articles.edit_any')
+            || ($publishedArticleHasWorkingDraft && $user->hasPermission('articles.edit_published'))
             || (
                 (int) $article->author_id === (int) $user->getKey()
                 && $user->hasPermission('articles.edit_own')
             );
+    }
+
+    public function startPublishedEdit(User $user, Article $article): bool
+    {
+        return $article->status === ArticleStatus::Published
+            && $article->published_version_id !== null
+            && (
+                $user->hasAnyPermission(['articles.edit_any', 'articles.edit_published'])
+                || (
+                    (int) $article->author_id === (int) $user->getKey()
+                    && $user->hasPermission('articles.edit_own')
+                )
+            );
+    }
+
+    public function classifyPublishedEdit(User $user, Article $article): bool
+    {
+        return $article->status === ArticleStatus::Published
+            && $article->published_version_id !== null
+            && $article->pending_revision_id === null
+            && $this->currentRevisionIs($article, RevisionStatus::Draft)
+            && (
+                $user->hasAnyPermission(['articles.edit_any', 'articles.edit_published'])
+                || (
+                    (int) $article->author_id === (int) $user->getKey()
+                    && $user->hasPermission('articles.edit_own')
+                )
+            );
+    }
+
+    public function correct(User $user, Article $article): bool
+    {
+        return $user->hasPermission('articles.correct')
+            && $article->published_version_id !== null;
     }
 
     public function submit(User $user, Article $article): bool
