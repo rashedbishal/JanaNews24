@@ -74,6 +74,7 @@ class HomepageBuilder
                             ? $section->sourceCategory->slug
                             : null,
                     ],
+                'featured_article_id' => $this->featuredArticleId($section, $articles),
                 'items' => $this->articleListings->toCards($articles),
             ];
         }
@@ -100,6 +101,7 @@ class HomepageBuilder
                 $query->publicVisible();
                 $this->articleListings->selectCardFields($query);
             }])
+            ->orderByDesc('is_featured')
             ->orderBy('display_order')
             ->orderBy('id')
             ->limit($this->maxItems($section))
@@ -203,5 +205,26 @@ class HomepageBuilder
         return $section->layout_type === 'lead'
             ? min(5, $configuredMaximum)
             : $configuredMaximum;
+    }
+
+    /**
+     * @param  Collection<int, Article>  $articles
+     */
+    private function featuredArticleId(HomepageSection $section, Collection $articles): ?int
+    {
+        $articleIds = $articles->modelKeys();
+
+        if ($articleIds === []) {
+            return null;
+        }
+
+        $articleId = HomepageItem::query()
+            ->live()
+            ->where('section_id', $section->getKey())
+            ->where('is_featured', true)
+            ->whereIn('article_id', $articleIds)
+            ->value('article_id');
+
+        return is_numeric($articleId) ? (int) $articleId : null;
     }
 }

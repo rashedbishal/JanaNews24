@@ -7,8 +7,18 @@ use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * @property int $article_id
+ * @property int $display_order
+ * @property string|null $headline_override
+ * @property Carbon|null $starts_at
+ * @property Carbon|null $ends_at
+ * @property bool $is_active
+ * @property-read Article|null $article
+ */
 class BreakingNews extends Model
 {
     /**

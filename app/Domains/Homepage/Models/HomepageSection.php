@@ -4,6 +4,7 @@ namespace App\Domains\Homepage\Models;
 
 use App\Domains\Homepage\Enums\HomepageSourceType;
 use App\Domains\Taxonomy\Models\Category;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,12 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * @property HomepageSourceType $source_type
+ * @property int|null $source_category_id
+ * @property int $display_order
+ * @property int $max_items
+ * @property bool $is_active
+ * @property-read Collection<int, HomepageItem> $items
+ * @property-read Category|null $sourceCategory
  */
 class HomepageSection extends Model
 {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\BreakingNews\Http\Controllers\Admin\BreakingNewsController as AdminBreakingNewsController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
@@ -12,6 +13,10 @@ use App\Domains\Editorial\Http\Controllers\Admin\DashboardController;
 use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
+use App\Domains\Homepage\Http\Controllers\Admin\HomepageController;
+use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
+use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
+use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
@@ -55,6 +60,42 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         ->post('/external-videos/resolve', ExternalVideoResolveController::class)
         ->name('external-videos.resolve');
     Route::get('/review', [ReviewQueueController::class, 'index'])->name('review.index');
+    Route::get('/articles/search-published', PublishedArticleSearchController::class)
+        ->name('articles.search-published');
+
+    Route::middleware('can:homepage.manage')->group(function (): void {
+        Route::get('/homepage', [HomepageController::class, 'index'])->name('homepage.index');
+
+        Route::post('/homepage-sections/reorder', [HomepageSectionController::class, 'reorder'])
+            ->name('homepage-sections.reorder');
+        Route::post('/homepage-sections', [HomepageSectionController::class, 'store'])
+            ->name('homepage-sections.store');
+        Route::put('/homepage-sections/{section}', [HomepageSectionController::class, 'update'])
+            ->name('homepage-sections.update');
+        Route::delete('/homepage-sections/{section}', [HomepageSectionController::class, 'destroy'])
+            ->name('homepage-sections.destroy');
+
+        Route::post('/homepage-sections/{section}/items/reorder', [HomepageItemController::class, 'reorder'])
+            ->name('homepage-sections.items.reorder');
+        Route::post('/homepage-sections/{section}/items', [HomepageItemController::class, 'store'])
+            ->name('homepage-sections.items.store');
+        Route::patch('/homepage-items/{item}', [HomepageItemController::class, 'update'])
+            ->name('homepage-items.update');
+        Route::delete('/homepage-items/{item}', [HomepageItemController::class, 'destroy'])
+            ->name('homepage-items.destroy');
+    });
+
+    Route::middleware('can:breaking_news.manage')
+        ->prefix('breaking-news')
+        ->name('breaking-news.')
+        ->group(function (): void {
+            Route::get('/', [AdminBreakingNewsController::class, 'index'])->name('index');
+            Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])->name('reorder');
+            Route::post('/', [AdminBreakingNewsController::class, 'store'])->name('store');
+            Route::put('/{breakingNews}', [AdminBreakingNewsController::class, 'update'])->name('update');
+            Route::delete('/{breakingNews}', [AdminBreakingNewsController::class, 'destroy'])->name('destroy');
+        });
+
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');
     Route::middleware('can:media.upload')
         ->post('/media', [MediaController::class, 'store'])

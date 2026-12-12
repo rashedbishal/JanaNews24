@@ -9,6 +9,8 @@ import {
     LayoutDashboard,
     MessageSquare,
     Megaphone,
+    Home,
+    Radio,
     Settings,
     ShieldCheck,
     Tags,
@@ -56,6 +58,8 @@ import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { index as mediaIndex } from '@/routes/admin/media';
 import { index as reviewIndex } from '@/routes/admin/review';
+import { index as homepageIndex } from '@/routes/admin/homepage';
+import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
 import {
     index as notificationsIndex,
     read as readNotification,
@@ -118,6 +122,18 @@ const moduleItems: ModuleItem[] = [
         icon: Users,
         permissions: ['contributors.manage'],
         href: contributorsIndex().url,
+    },
+    {
+        title: 'হোমপেজ',
+        icon: Home,
+        permissions: ['homepage.manage'],
+        href: homepageIndex().url,
+    },
+    {
+        title: 'ব্রেকিং নিউজ',
+        icon: Radio,
+        permissions: ['breaking_news.manage'],
+        href: breakingNewsIndex().url,
     },
     {
         title: 'মন্তব্য',

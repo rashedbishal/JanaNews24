@@ -51,7 +51,21 @@ function ArticleImage({
     );
 }
 
-function FeatureArticle({ article }: { article: PublicArticleCard }) {
+function FeaturedBadge() {
+    return (
+        <span className="rounded bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+            বিশেষ সংবাদ
+        </span>
+    );
+}
+
+function FeatureArticle({
+    article,
+    isFeatured,
+}: {
+    article: PublicArticleCard;
+    isFeatured: boolean;
+}) {
     return (
         <article className="overflow-hidden rounded-lg border bg-card">
             <ArticleImage
@@ -64,6 +78,7 @@ function FeatureArticle({ article }: { article: PublicArticleCard }) {
                         {article.category.name}
                     </span>
                 )}
+                {isFeatured && <FeaturedBadge />}
                 <ArticleTitle
                     article={article}
                     className="block text-2xl leading-snug font-bold md:text-3xl"
@@ -78,7 +93,13 @@ function FeatureArticle({ article }: { article: PublicArticleCard }) {
     );
 }
 
-function CompactArticle({ article }: { article: PublicArticleCard }) {
+function CompactArticle({
+    article,
+    isFeatured,
+}: {
+    article: PublicArticleCard;
+    isFeatured: boolean;
+}) {
     return (
         <article className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 border-b pb-3 last:border-b-0">
             {article.featured_image?.url && (
@@ -93,6 +114,7 @@ function CompactArticle({ article }: { article: PublicArticleCard }) {
                         {article.category.name}
                     </p>
                 )}
+                {isFeatured && <FeaturedBadge />}
                 <ArticleTitle
                     article={article}
                     className="block leading-snug font-semibold"
@@ -102,7 +124,13 @@ function CompactArticle({ article }: { article: PublicArticleCard }) {
     );
 }
 
-function GridArticle({ article }: { article: PublicArticleCard }) {
+function GridArticle({
+    article,
+    isFeatured,
+}: {
+    article: PublicArticleCard;
+    isFeatured: boolean;
+}) {
     return (
         <article className="overflow-hidden rounded-lg border bg-card">
             <ArticleImage
@@ -110,6 +138,7 @@ function GridArticle({ article }: { article: PublicArticleCard }) {
                 className="aspect-video w-full object-cover"
             />
             <div className="p-4">
+                {isFeatured && <FeaturedBadge />}
                 <ArticleTitle
                     article={article}
                     className="block leading-snug font-semibold"
@@ -120,19 +149,34 @@ function GridArticle({ article }: { article: PublicArticleCard }) {
 }
 
 function SectionArticles({ section }: { section: HomepageSection }) {
-    const [lead, ...remaining] = section.items;
+    const featuredArticle =
+        section.featured_article_id === null
+            ? undefined
+            : section.items.find(
+                  (article) => article.id === section.featured_article_id,
+              );
+    const lead = featuredArticle ?? section.items[0];
+    const remaining = section.items.filter(
+        (article) => article.id !== lead?.id,
+    );
+    const isFeatured = (article: PublicArticleCard) =>
+        article.id === section.featured_article_id;
 
     switch (section.layout_type) {
         case 'lead':
             return lead ? (
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-                    <FeatureArticle article={lead} />
+                    <FeatureArticle
+                        article={lead}
+                        isFeatured={isFeatured(lead)}
+                    />
                     {remaining.length > 0 && (
                         <div className="space-y-4">
                             {remaining.slice(0, 4).map((article) => (
                                 <CompactArticle
                                     key={article.id}
                                     article={article}
+                                    isFeatured={isFeatured(article)}
                                 />
                             ))}
                         </div>
@@ -142,12 +186,16 @@ function SectionArticles({ section }: { section: HomepageSection }) {
         case 'category-block':
             return lead ? (
                 <div className="grid gap-5 lg:grid-cols-2">
-                    <FeatureArticle article={lead} />
+                    <FeatureArticle
+                        article={lead}
+                        isFeatured={isFeatured(lead)}
+                    />
                     <div className="space-y-4">
                         {remaining.map((article) => (
                             <CompactArticle
                                 key={article.id}
                                 article={article}
+                                isFeatured={isFeatured(article)}
                             />
                         ))}
                     </div>
@@ -157,7 +205,11 @@ function SectionArticles({ section }: { section: HomepageSection }) {
             return (
                 <div className="space-y-4">
                     {section.items.map((article) => (
-                        <CompactArticle key={article.id} article={article} />
+                        <CompactArticle
+                            key={article.id}
+                            article={article}
+                            isFeatured={isFeatured(article)}
+                        />
                     ))}
                 </div>
             );
@@ -166,6 +218,7 @@ function SectionArticles({ section }: { section: HomepageSection }) {
                 <ul className="divide-y rounded-lg border bg-card px-4">
                     {section.items.map((article) => (
                         <li key={article.id} className="py-3">
+                            {isFeatured(article) && <FeaturedBadge />}
                             <ArticleTitle
                                 article={article}
                                 className="font-semibold"
@@ -179,7 +232,11 @@ function SectionArticles({ section }: { section: HomepageSection }) {
             return (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {section.items.map((article) => (
-                        <GridArticle key={article.id} article={article} />
+                        <GridArticle
+                            key={article.id}
+                            article={article}
+                            isFeatured={isFeatured(article)}
+                        />
                     ))}
                 </div>
             );
@@ -187,7 +244,11 @@ function SectionArticles({ section }: { section: HomepageSection }) {
             return (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {section.items.map((article) => (
-                        <GridArticle key={article.id} article={article} />
+                        <GridArticle
+                            key={article.id}
+                            article={article}
+                            isFeatured={isFeatured(article)}
+                        />
                     ))}
                 </div>
             );

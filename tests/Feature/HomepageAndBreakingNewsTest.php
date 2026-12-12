@@ -170,6 +170,46 @@ it('shows scheduled homepage placements only within their start and end window',
         ->assertInertia(fn (Assert $page) => $page->has('sections.0.items', 0));
 });
 
+it('prioritizes the featured manual placement and exposes it only when included in the section', function (): void {
+    Cache::flush();
+    $ordinary = Article::factory()->create([
+        'title' => 'Ordinary homepage story',
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinute(),
+    ]);
+    $featured = Article::factory()->create([
+        'title' => 'Featured homepage story',
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+    ]);
+    $section = HomepageSection::query()->create([
+        'name' => 'বিশেষ সংবাদ',
+        'slug' => 'featured-priority-test',
+        'layout_type' => 'lead',
+        'source_type' => 'manual',
+        'display_order' => 1,
+        'max_items' => 1,
+        'is_active' => true,
+    ]);
+    HomepageItem::query()->create([
+        'section_id' => $section->getKey(),
+        'article_id' => $ordinary->getKey(),
+        'display_order' => 1,
+    ]);
+    HomepageItem::query()->create([
+        'section_id' => $section->getKey(),
+        'article_id' => $featured->getKey(),
+        'display_order' => 2,
+        'is_featured' => true,
+    ]);
+
+    $this->get(route('public.home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('sections.0.featured_article_id', $featured->getKey())
+            ->has('sections.0.items', 1)
+            ->where('sections.0.items.0.id', $featured->getKey()));
+});
+
 it('shares ordered live breaking news across public pages and lists it at a 30-second cache age', function (): void {
     Cache::flush();
     $first = Article::factory()->create([
