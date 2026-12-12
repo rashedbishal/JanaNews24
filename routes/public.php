@@ -8,6 +8,8 @@ use App\Domains\Editorial\Http\Controllers\Public\SearchController;
 use App\Domains\Engagement\Http\Controllers\Public\BookmarkController;
 use App\Domains\Geography\Http\Controllers\Public\LocationController;
 use App\Domains\Homepage\Http\Controllers\Public\HomeController;
+use App\Domains\Media\Http\Controllers\Public\GalleryController;
+use App\Domains\Media\Http\Controllers\Public\VideoController;
 use App\Domains\Settings\Http\Controllers\Public\PublicPageController;
 use App\Domains\Settings\Http\Controllers\Public\Seo\FeedController;
 use App\Domains\Settings\Http\Controllers\Public\Seo\RobotsController;
@@ -28,6 +30,11 @@ Route::get('/sitemap-news.xml', [SitemapController::class, 'news'])->name('sitem
 Route::get('/rss/{categorySlug?}', FeedController::class)->name('rss');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/breaking', BreakingController::class)->name('breaking');
+Route::get('/photos', [GalleryController::class, 'index'])->name('photos');
+Route::get('/gallery/{id}/{slug?}', [GalleryController::class, 'show'])
+    ->whereNumber('id')
+    ->name('gallery.show');
+Route::get('/video', VideoController::class)->name('videos');
 Route::get('/latest', LatestController::class)->name('latest');
 Route::get('/search', SearchController::class)->middleware('throttle:30,1')->name('search');
 Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('categories.show');

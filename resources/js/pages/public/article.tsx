@@ -5,6 +5,7 @@ import {
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
 import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
+import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 import { RelatedArticles } from '@/components/public/related-articles';
 import { SeoHead } from '@/components/public/seo-head';
 import { Link } from '@inertiajs/react';
@@ -71,6 +72,19 @@ type Props = {
         category: { name: string; slug: string | null } | null;
         author: { name: string; slug: string | null } | null;
         featured_image: { url: string | null; alt: string | null } | null;
+    }[];
+    video_embeds: Record<
+        string,
+        { title: string; poster_url: string | null; credit: string | null }
+    >;
+    video_files: {
+        id: number;
+        url: string;
+        mime_type: string;
+        title: string;
+        caption: string | null;
+        credit: string | null;
+        poster_url: string | null;
     }[];
 };
 
@@ -150,6 +164,8 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
 export default function PublicArticle({
     article,
     related_articles,
+    video_embeds,
+    video_files,
     seo,
 }: Props) {
     const publishedDate = formatDhakaDate(article.published_at);
@@ -280,10 +296,22 @@ export default function PublicArticle({
                     )}
                     <ArticleBody
                         content={article.body}
+                        videoEmbeds={video_embeds}
                         getArticleHref={(id) =>
                             articleRoute.url({ id, slug: '' })
                         }
                     />
+                    {video_files.map((video) => (
+                        <SelfHostedVideo
+                            key={video.id}
+                            src={video.url}
+                            mimeType={video.mime_type}
+                            title={video.title}
+                            caption={video.caption}
+                            credit={video.credit}
+                            posterUrl={video.poster_url}
+                        />
+                    ))}
                 </article>
                 {article.tags.length > 0 && (
                     <nav

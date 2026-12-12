@@ -4,11 +4,18 @@ namespace App\Domains\Media\Models;
 
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\GalleryStatus;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property GalleryStatus $status
+ * @property CarbonImmutable|null $published_at
+ * @property-read int $visible_items_count
+ */
 class Gallery extends Model
 {
     use SoftDeletes;
@@ -48,6 +55,18 @@ class Gallery extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @param  Builder<Gallery>  $query
+     * @return Builder<Gallery>
+     */
+    public function scopePublicVisible(Builder $query): Builder
+    {
+        return $query
+            ->where('status', GalleryStatus::Published->value)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 
     /**

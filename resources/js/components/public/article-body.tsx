@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { VideoFacade } from '@/components/public/video-facade';
 
 type ArticleMark = {
     type: string;
@@ -17,6 +18,10 @@ type Props = {
     content: ArticleBodyContent;
     whitelistedLinkDomains?: string[];
     getArticleHref?: (articleId: number) => string;
+    videoEmbeds?: Record<
+        string,
+        { title: string; poster_url: string | null; credit: string | null }
+    >;
 };
 
 function isSafeLink(value: string): boolean {
@@ -75,30 +80,6 @@ function isSafeImageSource(value: string): boolean {
     }
 }
 
-function safeVideoUrl(
-    provider: unknown,
-    providerVideoId: unknown,
-): string | null {
-    if (
-        typeof providerVideoId !== 'string' ||
-        !/^[A-Za-z0-9_-]{3,100}$/.test(providerVideoId)
-    ) {
-        return null;
-    }
-
-    if (provider === 'youtube') {
-        return `https://www.youtube-nocookie.com/embed/${providerVideoId}`;
-    }
-
-    if (provider === 'facebook') {
-        const canonicalUrl = `https://www.facebook.com/watch/?v=${providerVideoId}`;
-
-        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonicalUrl)}&show_text=false`;
-    }
-
-    return null;
-}
-
 function renderMark(
     child: ReactNode,
     mark: ArticleMark,
@@ -153,7 +134,11 @@ function renderNode(
     node: ArticleBodyContent,
     key: string,
     whitelistedDomains: string[],
-    getArticleHref?: (articleId: number) => string,
+    getArticleHref: ((articleId: number) => string) | undefined,
+    videoEmbeds: Record<
+        string,
+        { title: string; poster_url: string | null; credit: string | null }
+    >,
 ): ReactNode {
     const attrs = node.attrs ?? {};
     const children = node.content?.map((child, index) =>
@@ -162,6 +147,7 @@ function renderNode(
             `${key}-${index}`,
             whitelistedDomains,
             getArticleHref,
+            videoEmbeds,
         ),
     );
 
@@ -251,34 +237,28 @@ function renderNode(
             );
         }
         case 'videoEmbed': {
-            const src = safeVideoUrl(attrs.provider, attrs.providerVideoId);
+            const externalVideoId = attrs.externalVideoId;
+            const video =
+                typeof externalVideoId === 'number'
+                    ? videoEmbeds[String(externalVideoId)]
+                    : undefined;
 
-            if (!src) {
-                return null;
-            }
-
+            const title =
+                video?.title ??
+                (typeof attrs.caption === 'string' ? attrs.caption : 'ভিডিও');
             const caption =
-                typeof attrs.caption === 'string' ? attrs.caption : 'ভিডিও';
+                typeof attrs.caption === 'string' ? attrs.caption : null;
 
             return (
-                <figure key={key} className="my-6 space-y-2">
-                    <div className="aspect-video overflow-hidden rounded-lg">
-                        <iframe
-                            src={src}
-                            title={caption}
-                            loading="lazy"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                            className="size-full"
-                        />
-                    </div>
-                    {caption !== 'ভিডিও' && (
-                        <figcaption className="text-center text-sm text-muted-foreground">
-                            {caption}
-                        </figcaption>
-                    )}
-                </figure>
+                <VideoFacade
+                    key={key}
+                    provider={attrs.provider}
+                    providerVideoId={attrs.providerVideoId}
+                    title={title}
+                    caption={caption}
+                    credit={video?.credit}
+                    posterUrl={video?.poster_url}
+                />
             );
         }
         case 'relatedLink': {
@@ -321,6 +301,7 @@ export function ArticleBody({
     content,
     whitelistedLinkDomains = [],
     getArticleHref,
+    videoEmbeds = {},
 }: Props) {
     if (content.type !== 'doc') {
         return null;
@@ -333,6 +314,7 @@ export function ArticleBody({
                 'article',
                 whitelistedLinkDomains,
                 getArticleHref,
+                videoEmbeds,
             )}
         </div>
     );

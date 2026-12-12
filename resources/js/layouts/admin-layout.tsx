@@ -57,6 +57,8 @@ import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { index as mediaIndex } from '@/routes/admin/media';
+import { index as galleriesIndex } from '@/routes/admin/galleries';
+import { index as externalVideosIndex } from '@/routes/admin/external-videos';
 import { index as reviewIndex } from '@/routes/admin/review';
 import { index as homepageIndex } from '@/routes/admin/homepage';
 import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
@@ -113,10 +115,21 @@ const moduleItems: ModuleItem[] = [
     {
         title: 'ছবি ও মিডিয়া',
         icon: Image,
-        permissions: ['media.upload', 'media.delete', 'galleries.manage'],
+        permissions: ['media.upload', 'media.delete'],
         href: mediaIndex().url,
     },
-    { title: 'ভিডিও', icon: Video, permissions: ['videos.manage'] },
+    {
+        title: 'ছবির গ্যালারি',
+        icon: Image,
+        permissions: ['galleries.manage'],
+        href: galleriesIndex().url,
+    },
+    {
+        title: 'ভিডিও',
+        icon: Video,
+        permissions: ['videos.manage'],
+        href: externalVideosIndex().url,
+    },
     {
         title: 'অবদানকারী',
         icon: Users,

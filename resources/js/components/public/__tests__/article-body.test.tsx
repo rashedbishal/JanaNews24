@@ -5,6 +5,7 @@ import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
+import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 
 const fixture = JSON.parse(
     readFileSync(
@@ -46,11 +47,70 @@ describe('ArticleBody', () => {
             <ArticleBody
                 content={content}
                 getArticleHref={(articleId) => `/articles/${articleId}`}
+                videoEmbeds={{
+                    9: {
+                        title: 'ভিডিও শিরোনাম',
+                        poster_url: null,
+                        credit: null,
+                    },
+                }}
             />,
         );
 
-        expect(markup).toMatchInlineSnapshot(
-            `"<div class="article-body"><div><p>ঢাকার <strong>নতুন</strong></p><h2>সংবাদ শিরোনাম</h2><figure class="my-6"><img src="https://news.example/media/cover.webp" alt="সংবাদ সম্মেলন" loading="lazy" class="mx-auto max-h-[42rem] max-w-full object-contain"/><figcaption class="mt-2 text-center text-sm text-muted-foreground">ছবির ক্যাপশন · ছবি: সংবাদদাতা</figcaption></figure><figure class="my-6 space-y-2"><div class="aspect-video overflow-hidden rounded-lg"><iframe src="https://www.youtube-nocookie.com/embed/abc_123" title="ভিডিও ক্যাপশন" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen="" class="size-full"></iframe></div><figcaption class="text-center text-sm text-muted-foreground">ভিডিও ক্যাপশন</figcaption></figure><aside class="my-4 inline-flex rounded-md border-l-4 border-primary bg-muted px-4 py-3"><span class="mr-1 font-semibold">আরও পড়ুন:</span><a href="/articles/78" rel="noopener">আরও পড়ুন: মেট্রোরেল</a></aside><ol start="2"><li><p>দুই নম্বর</p></li></ol><p><a href="https://outside.example/path" target="_blank" rel="noopener nofollow">External</a></p></div></div>"`,
+        expect(markup).toContain('aria-label="ভিডিও চালান: ভিডিও শিরোনাম"');
+        expect(markup).not.toContain('<iframe');
+        expect(markup).not.toContain('youtube-nocookie.com');
+        expect(markup).toContain('rel="noopener nofollow"');
+        expect(markup).not.toContain('must not render');
+    });
+
+    it('does not render a facade for an unapproved provider', () => {
+        const content: ArticleBodyContent = {
+            type: 'doc',
+            content: [
+                {
+                    type: 'videoEmbed',
+                    attrs: {
+                        externalVideoId: 9,
+                        provider: 'untrusted',
+                        providerVideoId: 'abc_123',
+                        caption: 'অবিশ্বস্ত ভিডিও',
+                    },
+                },
+            ],
+        };
+        const markup = renderToStaticMarkup(
+            <ArticleBody
+                content={content}
+                videoEmbeds={{
+                    9: {
+                        title: 'অবিশ্বস্ত ভিডিও',
+                        poster_url: null,
+                        credit: null,
+                    },
+                }}
+            />,
         );
+
+        expect(markup).not.toContain('অবিশ্বস্ত ভিডিও');
+        expect(markup).not.toContain('<iframe');
+    });
+
+    it('renders local videos with a poster and no eager preload', () => {
+        const markup = renderToStaticMarkup(
+            <SelfHostedVideo
+                src="/media/report.mp4"
+                mimeType="video/mp4"
+                title="ভিডিও প্রতিবেদন"
+                caption="প্রতিবেদনের দৃশ্য"
+                credit="ভিডিও: সংবাদদাতা"
+                posterUrl="/media/poster.webp"
+            />,
+        );
+
+        expect(markup).toContain('preload="none"');
+        expect(markup).toContain('poster="/media/poster.webp"');
+        expect(markup).toContain('src="/media/report.mp4"');
+        expect(markup).toContain('type="video/mp4"');
     });
 });

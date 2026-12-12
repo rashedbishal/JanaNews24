@@ -34,6 +34,7 @@ import {
     MediaPicker,
     type MediaPickerItem,
 } from '@/components/admin/media-picker';
+import { VideoFacade } from '@/components/public/video-facade';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -102,23 +103,6 @@ function isSafeLink(value: string): boolean {
     }
 }
 
-function videoEmbedUrl(
-    provider: VideoProvider,
-    providerVideoId: string,
-): string {
-    if (!/^[A-Za-z0-9_-]{3,100}$/.test(providerVideoId)) {
-        return '';
-    }
-
-    if (provider === 'youtube') {
-        return `https://www.youtube-nocookie.com/embed/${providerVideoId}`;
-    }
-
-    const canonicalUrl = `https://www.facebook.com/watch/?v=${providerVideoId}`;
-
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonicalUrl)}&show_text=false`;
-}
-
 function MediaImageNodeView({
     node,
 }: {
@@ -152,31 +136,15 @@ function VideoEmbedNodeView({
     node: { attrs: EditorNodeAttributes };
 }) {
     const { provider, providerVideoId, caption } = node.attrs;
-    const src =
-        provider && providerVideoId
-            ? videoEmbedUrl(provider, providerVideoId)
-            : '';
 
     return (
-        <NodeViewWrapper as="figure" className="my-5 space-y-2">
-            {src && (
-                <div className="aspect-video overflow-hidden rounded-lg bg-muted">
-                    <iframe
-                        src={src}
-                        title={caption ?? 'ভিডিও'}
-                        className="size-full"
-                        loading="lazy"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                    />
-                </div>
-            )}
-            {caption && (
-                <figcaption className="text-center text-sm text-muted-foreground">
-                    {caption}
-                </figcaption>
-            )}
+        <NodeViewWrapper className="my-5">
+            <VideoFacade
+                provider={provider}
+                providerVideoId={providerVideoId}
+                title={caption ?? 'ভিডিও'}
+                caption={caption}
+            />
         </NodeViewWrapper>
     );
 }
@@ -235,12 +203,7 @@ const VideoEmbed = Node.create({
         return [];
     },
     renderHTML({ node, HTMLAttributes }) {
-        const { provider, providerVideoId, caption } =
-            node.attrs as EditorNodeAttributes;
-        const src =
-            provider && providerVideoId
-                ? videoEmbedUrl(provider, providerVideoId)
-                : '';
+        const { caption } = node.attrs as EditorNodeAttributes;
 
         return [
             'figure',
@@ -248,20 +211,6 @@ const VideoEmbed = Node.create({
                 'data-type': 'videoEmbed',
                 class: 'article-video',
             }),
-            ...(src
-                ? [
-                      [
-                          'iframe',
-                          {
-                              src,
-                              title: caption ?? 'ভিডিও',
-                              loading: 'lazy',
-                              referrerpolicy: 'strict-origin-when-cross-origin',
-                              allowfullscreen: 'true',
-                          },
-                      ],
-                  ]
-                : []),
             ...(caption ? [['figcaption', {}, caption]] : []),
         ];
     },

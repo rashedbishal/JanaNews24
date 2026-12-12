@@ -2,6 +2,8 @@
 
 namespace App\Domains\Media\Actions;
 
+use App\Domains\Audit\Services\AuditLogger;
+use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\VideoProvider;
 use App\Domains\Media\Models\ExternalVideo;
@@ -10,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class ResolveExternalVideo
 {
+    public function __construct(
+        private readonly PublicArticleCache $publicArticleCache,
+    ) {}
+
     /**
      * @return array{video: ExternalVideo, created: bool}
      */
@@ -26,7 +32,22 @@ class ResolveExternalVideo
 
             if ($video instanceof ExternalVideo) {
                 if ($video->trashed()) {
+                    $articleIds = $video->articles()
+                        ->pluck('articles.id')
+                        ->map(static fn (int|string $id): int => (int) $id)
+                        ->all();
                     $video->restore();
+                    app(AuditLogger::class)->log(
+                        'external_video.restored',
+                        $video,
+                        ['deleted_at' => $video->getRawOriginal('deleted_at')],
+                        ['deleted_at' => null],
+                    );
+                    DB::afterCommit(function () use ($articleIds): void {
+                        foreach ($articleIds as $articleId) {
+                            $this->publicArticleCache->forgetArticle($articleId);
+                        }
+                    });
                 }
 
                 return ['video' => $video, 'created' => false];
@@ -40,6 +61,16 @@ class ResolveExternalVideo
                 'title' => $reference['provider']->label().' ভিডিও',
                 'created_by' => $creator->getKey(),
             ]);
+            app(AuditLogger::class)->log(
+                'external_video.created',
+                $video,
+                null,
+                [
+                    'provider' => $video->provider->value,
+                    'provider_video_id' => $video->provider_video_id,
+                    'title' => $video->title,
+                ],
+            );
 
             return ['video' => $video, 'created' => true];
         });

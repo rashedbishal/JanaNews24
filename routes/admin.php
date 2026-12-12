@@ -20,7 +20,11 @@ use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
+use App\Domains\Media\Http\Controllers\Admin\ExternalVideoController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoResolveController;
+use App\Domains\Media\Http\Controllers\Admin\GalleryController;
+use App\Domains\Media\Http\Controllers\Admin\GalleryItemsController;
+use App\Domains\Media\Http\Controllers\Admin\GalleryStatusController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
 use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
@@ -56,9 +60,39 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::middleware('can:articles.create')
         ->post('/slugs/transliterate', [SlugController::class, 'transliterate'])
         ->name('slugs.transliterate');
-    Route::middleware('can:articles.create')
-        ->post('/external-videos/resolve', ExternalVideoResolveController::class)
+    Route::post('/external-videos/resolve', ExternalVideoResolveController::class)
         ->name('external-videos.resolve');
+
+    Route::middleware('can:galleries.manage')
+        ->prefix('galleries')
+        ->name('galleries.')
+        ->group(function (): void {
+            Route::get('/', [GalleryController::class, 'index'])->name('index');
+            Route::get('/create', [GalleryController::class, 'create'])->name('create');
+            Route::post('/', [GalleryController::class, 'store'])->name('store');
+            Route::get('/{gallery}/edit', [GalleryController::class, 'edit'])->name('edit');
+            Route::put('/{gallery}', [GalleryController::class, 'update'])->name('update');
+            Route::delete('/{gallery}', [GalleryController::class, 'destroy'])->name('destroy');
+            Route::post('/{gallery}/items', [GalleryItemsController::class, 'store'])->name('items.store');
+            Route::post('/{gallery}/items/reorder', [GalleryItemsController::class, 'reorder'])
+                ->name('items.reorder');
+            Route::patch('/{gallery}/items/{item}', [GalleryItemsController::class, 'update'])
+                ->name('items.update');
+            Route::delete('/{gallery}/items/{item}', [GalleryItemsController::class, 'destroy'])
+                ->name('items.destroy');
+            Route::post('/{gallery}/publish', [GalleryStatusController::class, 'publish'])->name('publish');
+            Route::post('/{gallery}/archive', [GalleryStatusController::class, 'archive'])->name('archive');
+        });
+
+    Route::middleware('can:videos.manage')
+        ->prefix('external-videos')
+        ->name('external-videos.')
+        ->group(function (): void {
+            Route::get('/', [ExternalVideoController::class, 'index'])->name('index');
+            Route::post('/', [ExternalVideoController::class, 'store'])->name('store');
+            Route::put('/{externalVideo}', [ExternalVideoController::class, 'update'])->name('update');
+            Route::delete('/{externalVideo}', [ExternalVideoController::class, 'destroy'])->name('destroy');
+        });
     Route::get('/review', [ReviewQueueController::class, 'index'])->name('review.index');
     Route::get('/articles/search-published', PublishedArticleSearchController::class)
         ->name('articles.search-published');

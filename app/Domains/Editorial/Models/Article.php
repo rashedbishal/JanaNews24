@@ -137,7 +137,8 @@ class Article extends Model
     public function media(): BelongsToMany
     {
         return $this->belongsToMany(Media::class, 'article_media')
-            ->withPivot(['external_video_id', 'display_order', 'caption_override']);
+            ->withPivot(['external_video_id', 'display_order', 'caption_override'])
+            ->orderByPivot('display_order');
     }
 
     /**
@@ -146,7 +147,8 @@ class Article extends Model
     public function externalVideos(): BelongsToMany
     {
         return $this->belongsToMany(ExternalVideo::class, 'article_media')
-            ->withPivot(['media_id', 'display_order', 'caption_override']);
+            ->withPivot(['media_id', 'display_order', 'caption_override'])
+            ->orderByPivot('display_order');
     }
 
     /**

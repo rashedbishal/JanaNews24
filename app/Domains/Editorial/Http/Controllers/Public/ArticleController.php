@@ -11,10 +11,13 @@ use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Editorial\Services\PublicArticleListings;
 use App\Domains\Editorial\Services\RelatedArticles;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
 use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Taxonomy\Models\Category;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -41,6 +44,21 @@ class ArticleController
                 ->with([
                     'category:id,name,slug,parent_id,is_active',
                     'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
+                    'externalVideos.thumbnail:id,storage_path,disk,variants,alt_text',
+                    'media' => static fn (BelongsToMany $media) => $media
+                        ->select([
+                            'media.id',
+                            'original_name',
+                            'storage_path',
+                            'disk',
+                            'variants',
+                            'alt_text',
+                            'media_type',
+                            'mime_type',
+                            'caption',
+                            'credit',
+                        ])
+                        ->where('media_type', MediaType::Video->value),
                     'author:id,name',
                     'authors:id,name,slug,is_active,contributor_type',
                     'tags:id,name,slug',
@@ -227,6 +245,28 @@ class ArticleController
                         'created_at' => $correction->created_at?->toIso8601String(),
                     ])->all(),
             ],
+            'video_embeds' => $article->externalVideos
+                ->mapWithKeys(static fn (ExternalVideo $video): array => [
+                    (int) $video->getKey() => [
+                        'title' => $video->title,
+                        'poster_url' => $video->thumbnail?->url,
+                        'credit' => $video->credit,
+                    ],
+                ])
+                ->all(),
+            'video_files' => $article->media
+                ->filter(static fn (Media $media): bool => $media->media_type === MediaType::Video)
+                ->map(static fn (Media $media): array => [
+                    'id' => (int) $media->getKey(),
+                    'url' => $media->url,
+                    'mime_type' => $media->mime_type,
+                    'title' => $media->original_name,
+                    'caption' => data_get($media, 'pivot.caption_override') ?: $media->caption,
+                    'credit' => $media->credit,
+                    'poster_url' => $featuredMedia?->url ?: $site['logo_url'],
+                ])
+                ->values()
+                ->all(),
             'related_articles' => $this->articleListings->toCards($relatedArticles),
         ]);
     }
