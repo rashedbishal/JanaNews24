@@ -7,6 +7,8 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleLocation;
 use App\Domains\Editorial\Models\Correction;
 use App\Domains\Editorial\Services\PublicArticleCache;
+use App\Domains\Editorial\Services\PublicArticleListings;
+use App\Domains\Editorial\Services\RelatedArticles;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
 use App\Domains\Readers\Models\Reader;
@@ -23,6 +25,8 @@ class ArticleController
     public function __construct(
         private readonly PublicArticleCache $publicArticleCache,
         private readonly PublicSiteSettings $siteSettings,
+        private readonly RelatedArticles $relatedArticles,
+        private readonly PublicArticleListings $articleListings,
     ) {}
 
     public function show(Request $request, int $id, ?string $slug = null): Response|RedirectResponse
@@ -54,6 +58,7 @@ class ArticleController
             ], 301);
         }
 
+        $relatedArticles = $this->relatedArticles->for($article);
         $author = $article->author;
         $featuredMedia = $article->featuredMedia;
         $reader = $request->user('reader');
@@ -212,6 +217,7 @@ class ArticleController
                         'created_at' => $correction->created_at?->toIso8601String(),
                     ])->all(),
             ],
+            'related_articles' => $this->articleListings->toCards($relatedArticles),
         ]);
     }
 

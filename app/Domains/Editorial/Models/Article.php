@@ -27,7 +27,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property ArticleStatus $status
+ * @property int $category_id
  * @property array<string, mixed>|null $body
+ * @property string|null $body_plain_text
  * @property CarbonImmutable|null $claimed_at
  * @property CarbonImmutable|null $review_deadline_at
  * @property CarbonImmutable|null $scheduled_at

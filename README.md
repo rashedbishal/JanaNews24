@@ -26,6 +26,20 @@ change package versions.
 For local development without Redis, set `SESSION_DRIVER=database`,
 `QUEUE_CONNECTION=database`, and `CACHE_STORE=database` in `.env`.
 
+### MySQL full-text search
+
+Bangla article search uses MySQL's ngram full-text parser. Configure the MySQL
+server with a two-character ngram token size:
+
+```ini
+[mysqld]
+ngram_token_size=2
+```
+
+Restart MySQL after changing this setting. If the full-text index was created
+with a different token size, rebuild it after the server restart; changing the
+setting alone does not re-tokenize existing indexes.
+
 ### Geography seed data
 
 `DatabaseSeeder` requires verified JSON files at

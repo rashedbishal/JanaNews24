@@ -5,6 +5,7 @@ import {
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
 import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
+import { RelatedArticles } from '@/components/public/related-articles';
 import { SeoHead } from '@/components/public/seo-head';
 import { Link } from '@inertiajs/react';
 import { show as articleRoute } from '@/routes/public/articles';
@@ -60,6 +61,17 @@ type Props = {
             created_at: string;
         }[];
     };
+    related_articles: {
+        id: number;
+        title: string;
+        slug: string;
+        summary: string | null;
+        published_at: string | null;
+        is_sponsored: boolean;
+        category: { name: string; slug: string | null } | null;
+        author: { name: string; slug: string | null } | null;
+        featured_image: { url: string | null; alt: string | null } | null;
+    }[];
 };
 
 function formatDhakaDate(value: string | null): string | null {
@@ -135,7 +147,11 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
     );
 }
 
-export default function PublicArticle({ article, seo }: Props) {
+export default function PublicArticle({
+    article,
+    related_articles,
+    seo,
+}: Props) {
     const publishedDate = formatDhakaDate(article.published_at);
     const updatedDate = formatDhakaDate(article.content_updated_at);
     const { reader } = usePage<PageProps>().props;
@@ -321,7 +337,7 @@ export default function PublicArticle({ article, seo }: Props) {
                     </nav>
                 )}
                 <ArticleCorrections corrections={article.corrections} />
-                <div data-related-articles-slot />
+                <RelatedArticles articles={related_articles} />
                 <div data-comments-slot />
                 <div data-ad-slot="article-content" />
             </main>
