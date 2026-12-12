@@ -8,6 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int|null $campaign_id
+ * @property int|null $ad_network_id
+ * @property string $title
+ * @property AdType $ad_type
+ * @property int|null $media_id
+ * @property string|null $target_url
+ * @property string|null $html_code
+ * @property string|null $network_slot_code
+ * @property string $status
+ * @property-read AdCampaign|null $campaign
+ * @property-read AdNetwork|null $network
+ * @property-read Media|null $media
+ */
 class Advertisement extends Model
 {
     /**

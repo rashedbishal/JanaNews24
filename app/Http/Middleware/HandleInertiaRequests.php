@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
@@ -111,6 +112,11 @@ class HandleInertiaRequests extends Middleware
             $shared['publicSite'] = fn (): array => app(PublicSiteSettings::class)->get();
             $shared['breakingNews'] = fn (): array => app(BreakingNewsBuilder::class)->ticker();
             $shared['reader'] = fn (): ?array => $this->readerSummary($request);
+            $shared['adPlacements'] = fn (): array => app(AdResolver::class)->for(
+                $request->routeIs('public.home')
+                    ? 'home'
+                    : ($request->routeIs('public.articles.show') ? 'article' : 'listing'),
+            );
         }
 
         return $shared;

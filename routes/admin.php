@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Advertising\Http\Controllers\Admin\AdvertisingController;
 use App\Domains\BreakingNews\Http\Controllers\Admin\BreakingNewsController as AdminBreakingNewsController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
@@ -59,6 +60,35 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::get('/', [CommentModerationController::class, 'index'])->name('index');
             Route::patch('/{comment}', [CommentModerationController::class, 'update'])->name('update');
             Route::post('/bulk', [CommentModerationController::class, 'bulk'])->name('bulk');
+        });
+
+    Route::middleware('can:advertisements.manage')
+        ->group(function (): void {
+            Route::get('/advertising', [AdvertisingController::class, 'index'])->name('advertising.index');
+
+            Route::prefix('ad-campaigns')->name('ad-campaigns.')->group(function (): void {
+                Route::post('/', [AdvertisingController::class, 'storeCampaign'])->name('store');
+                Route::put('/{campaign}', [AdvertisingController::class, 'updateCampaign'])->name('update');
+                Route::delete('/{campaign}', [AdvertisingController::class, 'destroyCampaign'])->name('destroy');
+            });
+
+            Route::prefix('ad-networks')->name('ad-networks.')->group(function (): void {
+                Route::post('/', [AdvertisingController::class, 'storeNetwork'])->name('store');
+                Route::put('/{network}', [AdvertisingController::class, 'updateNetwork'])->name('update');
+                Route::delete('/{network}', [AdvertisingController::class, 'destroyNetwork'])->name('destroy');
+            });
+
+            Route::prefix('advertisements')->name('advertisements.')->group(function (): void {
+                Route::post('/', [AdvertisingController::class, 'storeAdvertisement'])->name('store');
+                Route::put('/{advertisement}', [AdvertisingController::class, 'updateAdvertisement'])->name('update');
+                Route::delete('/{advertisement}', [AdvertisingController::class, 'destroyAdvertisement'])->name('destroy');
+            });
+
+            Route::prefix('ad-placements')->name('ad-placements.')->group(function (): void {
+                Route::post('/', [AdvertisingController::class, 'storePlacement'])->name('store');
+                Route::put('/{placement}', [AdvertisingController::class, 'updatePlacement'])->name('update');
+                Route::delete('/{placement}', [AdvertisingController::class, 'destroyPlacement'])->name('destroy');
+            });
         });
 
     Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');

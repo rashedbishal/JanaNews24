@@ -68,3 +68,21 @@ export type ReaderSummary = {
     avatar_url: string | null;
     email_verified: boolean;
 };
+
+export type AdCreative = {
+    id: number;
+    title: string;
+    type: 'image_banner' | 'html_code' | 'network_unit';
+    width: number;
+    height: number;
+    image_url: string | null;
+    target_url: string | null;
+    html_code: string | null;
+    network: {
+        provider: string;
+        publisher_id: string | null;
+        slot_code: string;
+    } | null;
+};
+
+export type AdPlacements = Record<string, AdCreative[]>;

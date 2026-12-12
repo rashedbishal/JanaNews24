@@ -5,6 +5,7 @@ import {
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
 import { ArticleComments } from '@/components/public/article-comments';
+import { AdSlot } from '@/components/public/ad-slot';
 import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
 import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 import { RelatedArticles } from '@/components/public/related-articles';
@@ -216,6 +217,7 @@ export default function PublicArticle({
                         ))}
                     </ol>
                 </nav>
+                <AdSlot placementKey="article_top" />
                 <article className="space-y-6">
                     <header className="space-y-4">
                         {article.category &&
@@ -332,6 +334,7 @@ export default function PublicArticle({
                         />
                     ))}
                 </article>
+                <AdSlot placementKey="article_inline_1" />
                 {article.tags.length > 0 && (
                     <nav
                         aria-label="সংবাদের ট্যাগ"
@@ -391,7 +394,8 @@ export default function PublicArticle({
                     enabled={comments_enabled}
                     reader={reader ?? null}
                 />
-                <div data-ad-slot="article-content" />
+                <AdSlot placementKey="article_inline_2" />
+                <AdSlot placementKey="article_bottom" />
             </main>
         </>
     );

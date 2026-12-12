@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { Link } from '@inertiajs/react';
+import { AdSlot } from '@/components/public/ad-slot';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
 import type { HomepageSection, PublicArticleCard } from '@/types/public';
@@ -79,6 +81,11 @@ function FeatureArticle({
                     </span>
                 )}
                 {isFeatured && <FeaturedBadge />}
+                {article.is_sponsored && (
+                    <span className="rounded bg-muted px-2 py-1 text-xs">
+                        স্পনসরকৃত
+                    </span>
+                )}
                 <ArticleTitle
                     article={article}
                     className="block text-2xl leading-snug font-bold md:text-3xl"
@@ -115,6 +122,11 @@ function CompactArticle({
                     </p>
                 )}
                 {isFeatured && <FeaturedBadge />}
+                {article.is_sponsored && (
+                    <span className="rounded bg-muted px-2 py-1 text-xs">
+                        স্পনসরকৃত
+                    </span>
+                )}
                 <ArticleTitle
                     article={article}
                     className="block leading-snug font-semibold"
@@ -139,6 +151,11 @@ function GridArticle({
             />
             <div className="p-4">
                 {isFeatured && <FeaturedBadge />}
+                {article.is_sponsored && (
+                    <span className="rounded bg-muted px-2 py-1 text-xs">
+                        স্পনসরকৃত
+                    </span>
+                )}
                 <ArticleTitle
                     article={article}
                     className="block leading-snug font-semibold"
@@ -219,6 +236,11 @@ function SectionArticles({ section }: { section: HomepageSection }) {
                     {section.items.map((article) => (
                         <li key={article.id} className="py-3">
                             {isFeatured(article) && <FeaturedBadge />}
+                            {article.is_sponsored && (
+                                <span className="mr-2 rounded bg-muted px-2 py-1 text-xs">
+                                    স্পনসরকৃত
+                                </span>
+                            )}
                             <ArticleTitle
                                 article={article}
                                 className="font-semibold"
@@ -266,32 +288,33 @@ export function HomepageSections({ sections }: Props) {
 
     return (
         <div className="space-y-10">
-            {sections.map((section) => (
-                <section
-                    key={section.id}
-                    aria-labelledby={`section-${section.id}`}
-                >
-                    <div className="mb-4 flex items-center justify-between gap-4 border-b pb-2">
-                        <h2
-                            id={`section-${section.id}`}
-                            className="text-xl font-bold md:text-2xl"
-                        >
-                            {section.source_category?.slug ? (
-                                <Link
-                                    href={categoryRoute({
-                                        slug: section.source_category.slug,
-                                    })}
-                                    className="hover:text-primary"
-                                >
-                                    {section.name}
-                                </Link>
-                            ) : (
-                                section.name
-                            )}
-                        </h2>
-                    </div>
-                    <SectionArticles section={section} />
-                </section>
+            {sections.map((section, index) => (
+                <Fragment key={section.id}>
+                    <section aria-labelledby={`section-${section.id}`}>
+                        <div className="mb-4 flex items-center justify-between gap-4 border-b pb-2">
+                            <h2
+                                id={`section-${section.id}`}
+                                className="text-xl font-bold md:text-2xl"
+                            >
+                                {section.source_category?.slug ? (
+                                    <Link
+                                        href={categoryRoute({
+                                            slug: section.source_category.slug,
+                                        })}
+                                        className="hover:text-primary"
+                                    >
+                                        {section.name}
+                                    </Link>
+                                ) : (
+                                    section.name
+                                )}
+                            </h2>
+                        </div>
+                        <SectionArticles section={section} />
+                    </section>
+                    {index === 0 && <AdSlot placementKey="home_mid_1" />}
+                    {index === 2 && <AdSlot placementKey="home_mid_2" />}
+                </Fragment>
             ))}
         </div>
     );

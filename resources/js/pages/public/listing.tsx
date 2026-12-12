@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { AdSlot } from '@/components/public/ad-slot';
 import {
     ArticleList,
     type PublicArticlePaginator,
@@ -106,7 +107,14 @@ export default function PublicListing({
                         ))}
                     </nav>
                 )}
-                <ArticleList articles={articles} />
+                <AdSlot placementKey="category_top" />
+                <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+                    <ArticleList articles={articles} />
+                    <aside className="space-y-6">
+                        <AdSlot placementKey="sidebar_1" />
+                        <AdSlot placementKey="sidebar_2" />
+                    </aside>
+                </div>
             </main>
         </>
     );

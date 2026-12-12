@@ -62,6 +62,7 @@ import { index as externalVideosIndex } from '@/routes/admin/external-videos';
 import { index as reviewIndex } from '@/routes/admin/review';
 import { index as homepageIndex } from '@/routes/admin/homepage';
 import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
+import { index as advertisingIndex } from '@/routes/admin/advertising';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import {
     index as notificationsIndex,
@@ -159,6 +160,7 @@ const moduleItems: ModuleItem[] = [
         title: 'বিজ্ঞাপন',
         icon: Megaphone,
         permissions: ['advertisements.manage'],
+        href: advertisingIndex().url,
     },
 ];
 

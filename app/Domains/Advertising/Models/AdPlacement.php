@@ -2,9 +2,20 @@
 
 namespace App\Domains\Advertising\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $advertisement_id
+ * @property string $placement_key
+ * @property string $page_type
+ * @property CarbonImmutable|null $start_at
+ * @property CarbonImmutable|null $end_at
+ * @property int $display_order
+ * @property bool $is_active
+ * @property-read Advertisement $advertisement
+ */
 class AdPlacement extends Model
 {
     /**

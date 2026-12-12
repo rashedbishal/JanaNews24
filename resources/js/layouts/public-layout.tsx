@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
+import { AdSlot } from '@/components/public/ad-slot';
 import {
     Sheet,
     SheetContent,
@@ -91,11 +92,13 @@ export default function PublicLayout({ children }: Props) {
         publicSite,
         breakingNews = [],
         reader,
+        adPlacements,
     } = usePage<
         PageProps<{
             navigation?: NavigationItem[];
             publicSite?: PublicSite;
             breakingNews?: BreakingTickerItem[];
+            adPlacements?: PageProps['adPlacements'];
         }>
     >().props;
 
@@ -108,7 +111,13 @@ export default function PublicLayout({ children }: Props) {
     const date = formatDate(publicSite.server_time, 'D, d F Y');
 
     return (
-        <div className="min-h-svh bg-background text-foreground">
+        <div
+            className={`min-h-svh bg-background text-foreground ${
+                adPlacements?.mobile_sticky_bottom?.length
+                    ? 'pb-32 md:pb-0'
+                    : ''
+            }`}
+        >
             <header className="border-b">
                 <div className="border-b bg-muted/40">
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm">
@@ -267,6 +276,7 @@ export default function PublicLayout({ children }: Props) {
                 <BreakingTicker items={breakingNews} />
             </header>
             {children}
+            <AdSlot placementKey="mobile_sticky_bottom" />
             <footer className="mt-12 border-t bg-muted/30">
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-[1fr_auto]">
                     <div className="space-y-4">
