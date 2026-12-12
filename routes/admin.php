@@ -15,6 +15,7 @@ use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Engagement\Http\Controllers\Admin\CommentModerationController;
+use App\Domains\Engagement\Http\Controllers\Admin\NewsletterSubscriberController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
@@ -60,6 +61,14 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::get('/', [CommentModerationController::class, 'index'])->name('index');
             Route::patch('/{comment}', [CommentModerationController::class, 'update'])->name('update');
             Route::post('/bulk', [CommentModerationController::class, 'bulk'])->name('bulk');
+        });
+
+    Route::middleware('can:settings.manage')
+        ->prefix('newsletter')
+        ->name('newsletter.')
+        ->group(function (): void {
+            Route::get('/export', [NewsletterSubscriberController::class, 'download'])->name('export');
+            Route::get('/', [NewsletterSubscriberController::class, 'index'])->name('index');
         });
 
     Route::middleware('can:advertisements.manage')

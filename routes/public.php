@@ -7,6 +7,7 @@ use App\Domains\Editorial\Http\Controllers\Public\LatestController;
 use App\Domains\Editorial\Http\Controllers\Public\SearchController;
 use App\Domains\Engagement\Http\Controllers\Public\BookmarkController;
 use App\Domains\Engagement\Http\Controllers\Public\CommentController;
+use App\Domains\Engagement\Http\Controllers\Public\NewsletterController;
 use App\Domains\Geography\Http\Controllers\Public\LocationController;
 use App\Domains\Homepage\Http\Controllers\Public\HomeController;
 use App\Domains\Media\Http\Controllers\Public\GalleryController;
@@ -58,6 +59,17 @@ Route::middleware('throttle:comments')
     ->post('/news/{id}/comments', [CommentController::class, 'store'])
     ->whereNumber('id')
     ->name('comments.store');
+Route::middleware('throttle:6,1')
+    ->post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
+    ->name('newsletter.subscribe');
+Route::middleware('throttle:30,1')
+    ->get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('newsletter.confirm');
+Route::middleware('throttle:30,1')
+    ->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('newsletter.unsubscribe');
 Route::get('/pages/{page}', [PublicPageController::class, 'show'])
     ->whereIn('page', ['about', 'editorial-policy', 'privacy-policy', 'contact'])
     ->name('pages.show');

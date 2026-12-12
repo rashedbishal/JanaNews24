@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
 import { AdSlot } from '@/components/public/ad-slot';
+import { NewsletterSignup } from '@/components/public/newsletter-signup';
 import {
     Sheet,
     SheetContent,
@@ -302,6 +303,7 @@ export default function PublicLayout({ children }: Props) {
                                 </ul>
                             </nav>
                         )}
+                        <NewsletterSignup />
                     </div>
                     <div className="space-y-4 md:text-right">
                         {publicSite.social_links.length > 0 && (
