@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @property CategoryKind $kind
+ */
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model
 {

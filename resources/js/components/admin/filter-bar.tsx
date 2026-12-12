@@ -18,6 +18,11 @@ export type FilterDefinition =
           label: string;
           type: 'select';
           options: FilterOption[];
+      }
+    | {
+          key: string;
+          label: string;
+          type: 'date';
       };
 
 type Props = {
@@ -138,6 +143,19 @@ export function FilterBar({
                                 className="pl-9"
                             />
                         </div>
+                    ) : filter.type === 'date' ? (
+                        <Input
+                            id={`filter-${filter.key}`}
+                            type="date"
+                            value={values[filter.key] ?? ''}
+                            onChange={(event) =>
+                                changeValue(
+                                    filter.key,
+                                    event.currentTarget.value,
+                                    false,
+                                )
+                            }
+                        />
                     ) : (
                         <select
                             id={`filter-${filter.key}`}

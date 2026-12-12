@@ -24,6 +24,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property ArticleStatus $status
+ * @property array<string, mixed>|null $body
+ */
 #[UseFactory(ArticleFactory::class)]
 class Article extends Model
 {

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domains\Editorial\Models\Article;
+use App\Domains\Editorial\Policies\ArticlePolicy;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\User;
 use App\Listeners\UpdateLastLoginAt;
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         Event::listen(Login::class, UpdateLastLoginAt::class);
+        Gate::policy(Article::class, ArticlePolicy::class);
 
         foreach (Permission::NAMES as $name) {
             Gate::define($name, static fn (User $user): bool => $user->hasPermission($name));

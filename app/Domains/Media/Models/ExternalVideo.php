@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property VideoProvider $provider
+ * @property string $provider_video_id
+ */
 class ExternalVideo extends Model
 {
     use SoftDeletes;

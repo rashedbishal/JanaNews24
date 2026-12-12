@@ -2,9 +2,13 @@
 
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
+use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
+use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
+use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
+use App\Domains\Media\Http\Controllers\Admin\ExternalVideoResolveController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
@@ -30,6 +34,12 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         ->middleware('can:articles.create')
         ->name('contributors.search');
     Route::get('/media/picker', MediaPickerController::class)->name('media.picker');
+    Route::middleware('can:articles.create')
+        ->post('/slugs/transliterate', [SlugController::class, 'transliterate'])
+        ->name('slugs.transliterate');
+    Route::middleware('can:articles.create')
+        ->post('/external-videos/resolve', ExternalVideoResolveController::class)
+        ->name('external-videos.resolve');
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');
     Route::middleware('can:media.upload')
         ->post('/media', [MediaController::class, 'store'])
@@ -38,6 +48,26 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::middleware('can:media.delete')
         ->delete('/media/{media}', [MediaController::class, 'destroy'])
         ->name('media.destroy');
+
+    Route::prefix('articles')->name('articles.')->group(function (): void {
+        Route::get('/', [ArticleController::class, 'index'])->name('index');
+        Route::middleware('can:articles.create')
+            ->get('/create', [ArticleController::class, 'create'])
+            ->name('create');
+        Route::post('/', [ArticleController::class, 'store'])->name('store');
+        Route::get('/{article}/edit', [ArticleController::class, 'edit'])
+            ->middleware('can:update,article')
+            ->name('edit');
+        Route::put('/{article}', [ArticleController::class, 'update'])
+            ->middleware('can:update,article')
+            ->name('update');
+        Route::post('/{article}/autosave', ArticleAutosaveController::class)
+            ->middleware('can:update,article')
+            ->name('autosave');
+        Route::get('/{article}', [ArticleController::class, 'show'])
+            ->middleware('can:view,article')
+            ->name('show');
+    });
 
     Route::middleware('can:contributors.manage')
         ->prefix('contributors')

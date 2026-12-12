@@ -19,6 +19,9 @@ use LogicException;
  * @property array<string, mixed>|null $authors_snapshot
  * @property array<string, mixed>|null $media_snapshot
  * @property array<string, mixed>|null $locations_snapshot
+ * @property RevisionStatus $status
+ * @property ChangeType $change_type
+ * @property int $version_number
  */
 class ArticleRevision extends Model
 {

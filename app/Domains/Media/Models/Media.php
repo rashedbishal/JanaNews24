@@ -16,11 +16,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 /**
  * @property array<string, string>|null $variants
+ * @property-read string $url
+ * @property MediaType $media_type
  */
 #[UseFactory(MediaFactory::class)]
 class Media extends Model
@@ -134,9 +137,12 @@ class Media extends Model
         return $this->urlForPath($path);
     }
 
-    private function urlForPath(string $path): string
+    public function urlForPath(string $path): string
     {
-        return Storage::disk($this->disk)->url($path);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($this->disk);
+
+        return $disk->url($path);
     }
 
     /**

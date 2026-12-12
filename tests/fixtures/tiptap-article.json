@@ -1,0 +1,68 @@
+{
+    "body": {
+        "type": "doc",
+        "content": [
+            {
+                "type": "paragraph",
+                "content": [
+                    { "type": "text", "text": "ঢাকার " },
+                    {
+                        "type": "text",
+                        "text": "নতুন",
+                        "marks": [{ "type": "bold" }]
+                    }
+                ]
+            },
+            {
+                "type": "heading",
+                "attrs": { "level": 2 },
+                "content": [{ "type": "text", "text": "সংবাদ শিরোনাম" }]
+            },
+            {
+                "type": "image",
+                "attrs": {
+                    "mediaId": 44,
+                    "src": "https://news.example/media/cover.webp",
+                    "alt": "সংবাদ সম্মেলন",
+                    "caption": "ছবির ক্যাপশন",
+                    "credit": "ছবি: সংবাদদাতা"
+                }
+            },
+            {
+                "type": "videoEmbed",
+                "attrs": {
+                    "externalVideoId": 9,
+                    "provider": "youtube",
+                    "providerVideoId": "abc_123",
+                    "caption": "ভিডিও ক্যাপশন"
+                }
+            },
+            {
+                "type": "relatedLink",
+                "attrs": { "articleId": 78, "title": "আরও পড়ুন: মেট্রোরেল" }
+            },
+            {
+                "type": "orderedList",
+                "attrs": { "start": 2, "type": null },
+                "content": [
+                    {
+                        "type": "listItem",
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [
+                                    { "type": "text", "text": "দুই নম্বর" }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "plain_text": "ঢাকার নতুন\nসংবাদ শিরোনাম\nছবির ক্যাপশন\nভিডিও ক্যাপশন\nআরও পড়ুন: মেট্রোরেল\nদুই নম্বর",
+    "references": {
+        "media_ids": [44],
+        "external_video_ids": [9]
+    }
+}

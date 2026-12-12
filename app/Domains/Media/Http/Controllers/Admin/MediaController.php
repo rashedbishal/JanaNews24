@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -157,7 +156,7 @@ class MediaController
         $variants = [];
 
         foreach ($media->variants ?? [] as $width => $path) {
-            $variants[(string) $width] = Storage::disk($media->disk)->url($path);
+            $variants[(string) $width] = $media->urlForPath($path);
         }
 
         $type = MediaType::from((string) $media->getRawOriginal('media_type'));

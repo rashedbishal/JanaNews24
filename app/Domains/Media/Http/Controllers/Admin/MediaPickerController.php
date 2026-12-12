@@ -7,7 +7,6 @@ use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Http\Requests\Admin\MediaPickerRequest;
 use App\Domains\Media\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class MediaPickerController
@@ -38,7 +37,7 @@ class MediaPickerController
                 $variants = [];
 
                 foreach ($media->variants ?? [] as $width => $path) {
-                    $variants[(string) $width] = Storage::disk($media->disk)->url($path);
+                    $variants[(string) $width] = $media->urlForPath($path);
                 }
 
                 return [
