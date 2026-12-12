@@ -6,6 +6,7 @@ use App\Domains\Contributors\Enums\ContributorType;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
+use App\Domains\Settings\Services\PublicSeoCache;
 use Database\Factories\ContributorFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property ContributorType $contributor_type
+ */
 #[UseFactory(ContributorFactory::class)]
 class Contributor extends Model
 {
@@ -70,5 +74,15 @@ class Contributor extends Model
             'contributor_type' => ContributorType::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            app(PublicSeoCache::class)->invalidate();
+        });
+        static::deleted(static function (): void {
+            app(PublicSeoCache::class)->invalidate();
+        });
     }
 }

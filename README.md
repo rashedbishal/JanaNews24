@@ -115,6 +115,13 @@ public GET/HEAD requests without an existing session cookie use a request-only
 session and do not emit session or CSRF cookies; writes continue through the
 normal session and CSRF middleware.
 
+## SEO feeds
+
+The public portal serves `/sitemap.xml`, monthly article and category/contributor
+sitemaps, `/sitemap-news.xml`, `/rss` and `/rss/{categorySlug}`. `/robots.txt`
+uses the `robots.rules` site setting and always includes the admin/account/search
+disallows and the sitemap URL.
+
 ## Checks
 
 ```sh

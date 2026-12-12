@@ -2,6 +2,7 @@
 
 namespace App\Domains\Editorial\Http\Controllers\Public;
 
+use App\Domains\Contributors\Enums\ContributorType;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleLocation;
@@ -41,7 +42,7 @@ class ArticleController
                     'category:id,name,slug,parent_id,is_active',
                     'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
                     'author:id,name',
-                    'authors:id,name,slug,is_active',
+                    'authors:id,name,slug,is_active,contributor_type',
                     'tags:id,name,slug',
                     'locations.division:id,name,slug',
                     'locations.district:id,name,slug',
@@ -79,7 +80,7 @@ class ArticleController
 
         $jsonLdAuthors = $article->authors
             ->map(static fn (Contributor $contributor): array => [
-                '@type' => 'Person',
+                '@type' => $contributor->contributor_type === ContributorType::Agency ? 'Organization' : 'Person',
                 'name' => $contributor->name,
                 ...($contributor->is_active ? [
                     'url' => route('public.contributors.show', ['slug' => $contributor->slug]),
@@ -92,6 +93,13 @@ class ArticleController
             $jsonLdAuthors[] = [
                 '@type' => 'Person',
                 'name' => $author->name,
+            ];
+        }
+        if ($jsonLdAuthors === []) {
+            $jsonLdAuthors[] = [
+                '@type' => 'Organization',
+                'name' => $site['name'],
+                'url' => route('public.home'),
             ];
         }
 
@@ -143,7 +151,9 @@ class ArticleController
                             'author' => $jsonLdAuthors,
                             'publisher' => [
                                 '@type' => 'Organization',
+                                '@id' => route('public.home').'#organization',
                                 'name' => $site['name'],
+                                'url' => route('public.home'),
                                 'logo' => [
                                     '@type' => 'ImageObject',
                                     'url' => $site['logo_url'],

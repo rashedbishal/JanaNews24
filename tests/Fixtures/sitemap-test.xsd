@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9"
+    targetNamespace="http://www.sitemaps.org/schemas/sitemap/0.9"
+    elementFormDefault="qualified"
+>
+    <xs:element name="urlset">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="sm:url" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="url" type="sm:UrlType"/>
+    <xs:complexType name="UrlType">
+        <xs:sequence>
+            <xs:element name="loc" type="xs:anyURI"/>
+            <xs:element name="lastmod" type="xs:dateTime" minOccurs="0"/>
+            <xs:any namespace="##other" minOccurs="0" maxOccurs="unbounded" processContents="lax"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="sitemapindex">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="sm:sitemap" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="sitemap">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="loc" type="xs:anyURI"/>
+                <xs:element name="lastmod" type="xs:dateTime" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

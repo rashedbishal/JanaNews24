@@ -3,6 +3,7 @@
 namespace App\Domains\Settings\Models;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Settings\Services\PublicSeoCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -43,5 +44,15 @@ class SiteSetting extends Model
             'setting_value' => 'array',
             'updated_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            app(PublicSeoCache::class)->invalidate();
+        });
+        static::deleted(static function (): void {
+            app(PublicSeoCache::class)->invalidate();
+        });
     }
 }

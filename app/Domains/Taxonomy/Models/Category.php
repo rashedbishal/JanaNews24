@@ -5,6 +5,7 @@ namespace App\Domains\Taxonomy\Models;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Media\Models\Media;
+use App\Domains\Settings\Services\PublicSeoCache;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -149,10 +150,12 @@ class Category extends Model
         static::saved(static function (self $category): void {
             Cache::forget('nav:main');
             Cache::forget('home:v1');
+            app(PublicSeoCache::class)->invalidate();
         });
         static::deleted(static function (self $category): void {
             Cache::forget('nav:main');
             Cache::forget('home:v1');
+            app(PublicSeoCache::class)->invalidate();
         });
     }
 }

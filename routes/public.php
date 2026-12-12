@@ -9,12 +9,24 @@ use App\Domains\Engagement\Http\Controllers\Public\BookmarkController;
 use App\Domains\Geography\Http\Controllers\Public\LocationController;
 use App\Domains\Homepage\Http\Controllers\Public\HomeController;
 use App\Domains\Settings\Http\Controllers\Public\PublicPageController;
+use App\Domains\Settings\Http\Controllers\Public\Seo\FeedController;
+use App\Domains\Settings\Http\Controllers\Public\Seo\RobotsController;
+use App\Domains\Settings\Http\Controllers\Public\Seo\SitemapController;
 use App\Domains\Taxonomy\Http\Controllers\Public\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Public\TagController;
 use App\Http\Middleware\EnsureReaderIsVerified;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
+Route::get('/sitemaps/articles-{year}-{month}.xml', [SitemapController::class, 'articles'])
+    ->where(['year' => '[0-9]{4}', 'month' => '0[1-9]|1[0-2]'])
+    ->name('sitemap.articles');
+Route::get('/sitemaps/categories.xml', [SitemapController::class, 'categories'])->name('sitemap.categories');
+Route::get('/sitemaps/contributors.xml', [SitemapController::class, 'contributors'])->name('sitemap.contributors');
+Route::get('/sitemap-news.xml', [SitemapController::class, 'news'])->name('sitemap.news');
+Route::get('/rss/{categorySlug?}', FeedController::class)->name('rss');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/breaking', BreakingController::class)->name('breaking');
 Route::get('/latest', LatestController::class)->name('latest');
 Route::get('/search', SearchController::class)->middleware('throttle:30,1')->name('search');

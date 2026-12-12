@@ -2,9 +2,9 @@
 
 namespace App\Domains\Editorial\Jobs;
 
+use App\Domains\Settings\Services\PublicSeoCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Cache;
 
 class RefreshArticleSitemap implements ShouldQueue
 {
@@ -12,8 +12,8 @@ class RefreshArticleSitemap implements ShouldQueue
 
     public function __construct(public readonly int $articleId) {}
 
-    public function handle(): void
+    public function handle(PublicSeoCache $cache): void
     {
-        Cache::forget('sitemap:articles');
+        $cache->invalidate();
     }
 }

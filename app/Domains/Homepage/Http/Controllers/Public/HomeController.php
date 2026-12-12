@@ -29,10 +29,35 @@ class HomeController
                 'image' => $site['logo_url'],
                 'json_ld' => [
                     '@context' => 'https://schema.org',
-                    '@type' => 'WebSite',
-                    'name' => $site['name'],
-                    'url' => $canonical,
-                    'inLanguage' => 'bn-BD',
+                    '@graph' => [
+                        [
+                            '@type' => 'Organization',
+                            '@id' => $canonical.'#organization',
+                            'name' => $site['name'],
+                            'url' => $canonical,
+                            'logo' => [
+                                '@type' => 'ImageObject',
+                                'url' => $site['logo_url'],
+                            ],
+                            'sameAs' => array_column($site['social_links'], 'href'),
+                        ],
+                        [
+                            '@type' => 'WebSite',
+                            '@id' => $canonical.'#website',
+                            'name' => $site['name'],
+                            'url' => $canonical,
+                            'inLanguage' => 'bn-BD',
+                            'publisher' => ['@id' => $canonical.'#organization'],
+                            'potentialAction' => [
+                                '@type' => 'SearchAction',
+                                'target' => [
+                                    '@type' => 'EntryPoint',
+                                    'urlTemplate' => route('public.search').'?q={search_term_string}',
+                                ],
+                                'query-input' => 'required name=search_term_string',
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'sections' => $this->homepageBuilder->build(),

@@ -11,6 +11,7 @@ use App\Domains\Editorial\Models\ArticleWorkflow;
 use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Identity\Models\User;
+use App\Domains\Settings\Services\PublicSeoCache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -21,6 +22,7 @@ class ArchiveArticle
         private readonly PublicArticleCache $publicArticleCache,
         private readonly HomepageBuilder $homepageBuilder,
         private readonly BreakingNewsBuilder $breakingNewsBuilder,
+        private readonly PublicSeoCache $publicSeoCache,
     ) {}
 
     public function handle(Article $article, User $actor): Article
@@ -76,6 +78,7 @@ class ArchiveArticle
         $this->publicArticleCache->invalidateLists();
         $this->homepageBuilder->invalidate();
         $this->breakingNewsBuilder->invalidate();
+        $this->publicSeoCache->invalidate();
 
         return $archived;
     }
