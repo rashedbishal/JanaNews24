@@ -41,7 +41,7 @@ class HomepageSection extends Model
      */
     public function items(): HasMany
     {
-        return $this->hasMany(HomepageItem::class)->orderBy('display_order');
+        return $this->hasMany(HomepageItem::class, 'section_id')->orderBy('display_order');
     }
 
     /**

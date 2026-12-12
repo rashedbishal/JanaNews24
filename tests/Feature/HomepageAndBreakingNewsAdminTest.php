@@ -225,6 +225,12 @@ it('manages homepage sections and placements with published-only selection, orde
         ->and(Cache::has('home:v1'))->toBeFalse()
         ->and(AuditLog::query()->where('action', 'homepage_item.added')->count())->toBe(1);
 
+    $this->get(route('admin.homepage.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/homepage/index')
+            ->has('sections', 2));
+
     $this->from(route('admin.homepage.index'))
         ->post(route('admin.homepage-sections.items.store', $firstSection), [
             'article_id' => $draft->getKey(),

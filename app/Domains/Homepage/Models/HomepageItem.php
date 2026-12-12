@@ -39,7 +39,7 @@ class HomepageItem extends Model
      */
     public function section(): BelongsTo
     {
-        return $this->belongsTo(HomepageSection::class);
+        return $this->belongsTo(HomepageSection::class, 'section_id');
     }
 
     /**
