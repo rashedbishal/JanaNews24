@@ -25,6 +25,7 @@ use LogicException;
  * @property int $version_number
  * @property CarbonImmutable|null $submitted_at
  * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $scheduled_at
  * @property CarbonImmutable|null $approved_at
  * @property CarbonImmutable|null $published_at
  */

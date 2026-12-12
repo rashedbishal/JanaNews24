@@ -39,21 +39,18 @@ it('denies the category management gate to reporters and allows editor in chief'
         ->assertNoContent();
 });
 
-it('does not grant super admins editorial permissions unless assigned', function (): void {
+it('grants super admins every seeded permission', function (): void {
     $user = User::factory()->create();
     $role = Role::query()->where('name', 'super_admin')->firstOrFail();
 
     $user->roles()->attach($role, ['assigned_at' => now()]);
 
-    expect($user->hasPermission('articles.approve'))->toBeFalse()
-        ->and($user->can('articles.approve'))->toBeFalse();
-
-    $role->permissions()->attach(
-        Permission::query()->where('name', 'articles.approve')->firstOrFail(),
-    );
-
     expect($user->hasPermission('articles.approve'))->toBeTrue()
-        ->and($user->can('articles.approve'))->toBeTrue();
+        ->and($user->can('articles.approve'))->toBeTrue()
+        ->and($user->hasPermission('categories.manage'))->toBeTrue()
+        ->and($user->hasPermission('videos.manage'))->toBeTrue()
+        ->and($role->permissions()->orderBy('permissions.name')->pluck('permissions.name')->all())
+        ->toBe(Permission::query()->orderBy('name')->pluck('name')->all());
 });
 
 it('invalidates cached permissions when role permissions or user roles change', function (): void {

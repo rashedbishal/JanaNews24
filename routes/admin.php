@@ -8,6 +8,7 @@ use App\Domains\Editorial\Http\Controllers\Admin\ArticlePublishController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleRevisionController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleWorkflowController;
 use App\Domains\Editorial\Http\Controllers\Admin\CorrectionController;
+use App\Domains\Editorial\Http\Controllers\Admin\DashboardController;
 use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
@@ -17,6 +18,7 @@ use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoResolveController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
+use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryOrderController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryTreeController;
@@ -32,7 +34,13 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
-    Route::inertia('/', 'admin/dashboard')->name('dashboard');
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->name('notifications.read-all');
 
     Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
     Route::get('/tags/search', TagSearchController::class)->name('tags.search');

@@ -3,6 +3,8 @@
 use App\Domains\Homepage\Models\HomepageSection;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
+use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Taxonomy\Models\Category;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\HomepageSectionSeeder;
@@ -36,13 +38,7 @@ it('seeds the exact permissions and permission matrix for each system role', fun
     ];
 
     $expectedPermissions = [
-        'super_admin' => [
-            'users.manage',
-            'roles.manage',
-            'settings.manage',
-            'audit_logs.view',
-            'analytics.view',
-        ],
+        'super_admin' => Permission::NAMES,
         'admin' => [
             'users.manage',
             'settings.manage',
@@ -147,6 +143,26 @@ it('seeds the exact permissions and permission matrix for each system role', fun
 
     $this->seed(RolePermissionSeeder::class);
     expect(Role::query()->where('name', 'editor_in_chief')->firstOrFail()->permissions()->count())->toBe(23);
+});
+
+it('refreshes cached super admin permissions when seeding grants all permissions', function (): void {
+    $this->seed([
+        PermissionSeeder::class,
+        RoleSeeder::class,
+    ]);
+
+    $role = Role::query()->where('name', 'super_admin')->firstOrFail();
+    $user = User::factory()->create();
+    $user->roles()->attach($role, ['assigned_at' => now()]);
+
+    expect(app(PermissionResolver::class)->permissionsFor($user))->toBe([]);
+
+    $this->seed(RolePermissionSeeder::class);
+
+    expect($user->fresh()->hasPermission('articles.publish'))->toBeTrue()
+        ->and($user->fresh()->hasPermission('roles.manage'))->toBeTrue()
+        ->and(app(PermissionResolver::class)->permissionsFor($user))
+        ->toBe(Permission::query()->orderBy('name')->pluck('name')->all());
 });
 
 it('seeds categories, homepage sections and site settings idempotently', function (): void {

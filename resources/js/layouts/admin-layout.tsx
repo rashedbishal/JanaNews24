@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
     ChevronDown,
@@ -17,7 +17,7 @@ import {
     Video,
     type LucideIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
@@ -48,6 +48,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
+import { index as articlesIndex } from '@/routes/admin/articles';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as categoriesIndex } from '@/routes/admin/categories';
@@ -55,9 +56,13 @@ import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { index as mediaIndex } from '@/routes/admin/media';
 import { index as reviewIndex } from '@/routes/admin/review';
+import {
+    index as notificationsIndex,
+    read as readNotification,
+} from '@/routes/admin/notifications';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
-import type { Auth, Flash, User } from '@/types';
+import type { Auth, Flash, NotificationSummary, User } from '@/types';
 
 type Props = {
     children: ReactNode;
@@ -68,6 +73,7 @@ type SharedProps = {
     auth: Auth;
     flash: Flash;
     sidebarOpen: boolean;
+    notifications: NotificationSummary | null;
 };
 
 type ModuleItem = {
@@ -78,7 +84,16 @@ type ModuleItem = {
 };
 
 const moduleItems: ModuleItem[] = [
-    { title: 'সংবাদ', icon: FileText, permissions: ['articles.create'] },
+    {
+        title: 'সংবাদ',
+        icon: FileText,
+        permissions: [
+            'articles.create',
+            'articles.edit_own',
+            'articles.edit_any',
+        ],
+        href: articlesIndex().url,
+    },
     {
         title: 'বিভাগ',
         icon: FolderTree,
@@ -167,9 +182,37 @@ function UserMenu({ user }: { user: User }) {
 }
 
 export default function AdminLayout({ children }: Props) {
-    const { app, auth, flash } = usePage<SharedProps>().props;
+    const { app, auth, flash, notifications } = usePage<SharedProps>().props;
     const { isCurrentUrl } = useCurrentUrl();
     const can = useCan();
+
+    useEffect(() => {
+        const interval = window.setInterval(() => {
+            router.reload({
+                only: ['notifications'],
+            });
+        }, 60_000);
+
+        return () => window.clearInterval(interval);
+    }, []);
+
+    function openNotification(
+        notificationId: string,
+        url: string | null,
+    ): void {
+        router.post(
+            readNotification(notificationId).url,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (url) {
+                        router.visit(url);
+                    }
+                },
+            },
+        );
+    }
 
     return (
         <AppShell variant="sidebar">
@@ -310,16 +353,64 @@ export default function AdminLayout({ children }: Props) {
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            disabled
-                            aria-label="বিজ্ঞপ্তি (শীঘ্রই আসছে)"
-                            title="বিজ্ঞপ্তি শীঘ্রই আসছে"
-                        >
-                            <Bell />
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`বিজ্ঞপ্তি, অপঠিত ${notifications?.unread_count ?? 0}টি`}
+                                    className="relative"
+                                >
+                                    <Bell />
+                                    {(notifications?.unread_count ?? 0) > 0 && (
+                                        <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-[10px] leading-5 text-destructive-foreground">
+                                            {notifications?.unread_count}
+                                        </span>
+                                    )}
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-80">
+                                <DropdownMenuLabel className="flex items-center justify-between gap-3">
+                                    <span>বিজ্ঞপ্তি</span>
+                                    <Link
+                                        href={notificationsIndex()}
+                                        className="text-xs font-normal text-primary"
+                                    >
+                                        সব দেখুন
+                                    </Link>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {notifications?.latest.length ? (
+                                    notifications.latest.map((notification) => (
+                                        <DropdownMenuItem
+                                            key={notification.id}
+                                            className="cursor-pointer items-start whitespace-normal"
+                                            onSelect={(event) => {
+                                                event.preventDefault();
+                                                openNotification(
+                                                    notification.id,
+                                                    notification.url,
+                                                );
+                                            }}
+                                        >
+                                            <span className="space-y-1">
+                                                <span className="block font-medium">
+                                                    {notification.title}
+                                                </span>
+                                                <span className="block text-xs text-muted-foreground">
+                                                    {notification.message}
+                                                </span>
+                                            </span>
+                                        </DropdownMenuItem>
+                                    ))
+                                ) : (
+                                    <p className="px-2 py-4 text-center text-sm text-muted-foreground">
+                                        নতুন কোনো বিজ্ঞপ্তি নেই।
+                                    </p>
+                                )}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         {auth.user && <UserMenu user={auth.user} />}
                     </div>
                 </header>

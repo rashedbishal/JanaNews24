@@ -6,6 +6,7 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
 use App\Support\Bangla\BanglaFormatter;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -74,6 +75,26 @@ class HandleInertiaRequests extends Middleware
                     ? app(PermissionResolver::class)->permissionsFor($user)
                     : [],
             ],
+            'notifications' => fn (): ?array => $user instanceof User ? [
+                'unread_count' => $user->unreadNotifications()->count(),
+                'latest' => $user->unreadNotifications()
+                    ->latest()
+                    ->limit(5)
+                    ->get()
+                    ->map(static function (DatabaseNotification $notification): array {
+                        $title = $notification->data['title'] ?? null;
+                        $message = $notification->data['message'] ?? null;
+                        $url = $notification->data['url'] ?? null;
+
+                        return [
+                            'id' => (string) $notification->getKey(),
+                            'title' => is_string($title) ? $title : 'নতুন বিজ্ঞপ্তি',
+                            'message' => is_string($message) ? $message : '',
+                            'url' => is_string($url) && str_starts_with($url, '/admin/') ? $url : null,
+                        ];
+                    })
+                    ->all(),
+            ] : null,
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),

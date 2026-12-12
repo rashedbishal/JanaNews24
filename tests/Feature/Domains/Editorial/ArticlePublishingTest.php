@@ -148,7 +148,7 @@ test('publish copies revision content and replaces every live pivot from snapsho
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    [$article, , $publisher] = approvedPublishingArticle(
+    [$article, $author, $publisher] = approvedPublishingArticle(
         function (ArticleRevision $revision, Article $article, Contributor $contributor) use (
             $secondary,
             $tag,
@@ -268,7 +268,11 @@ test('publish copies revision content and replaces every live pivot from snapsho
         ->and($published->locations()->first()->upazila_id)->toBe($upazilaId)
         ->and(DB::table('article_workflows')->where('article_id', $article->getKey())->where('action', 'publish')->count())
         ->toBe(1)
-        ->and(DB::table('audit_logs')->where('action', 'article.published')->count())->toBe(1);
+        ->and(DB::table('audit_logs')->where('action', 'article.published')->count())->toBe(1)
+        ->and(DB::table('notifications')
+            ->where('notifiable_id', $author->getKey())
+            ->where('data->action', 'article_published')
+            ->exists())->toBeTrue();
     assertArticleInvariants($published);
 });
 
@@ -347,7 +351,7 @@ test('scheduled approved revisions publish when due and can be unscheduled first
         ->and($article->fresh()->status)->toBe(ArticleStatus::Published);
 });
 
-test('a failed scheduled publish leaves the revision scheduled and notifies its editor', function (): void {
+test('a failed scheduled publish leaves the revision scheduled and notifies the scheduler and publishers', function (): void {
     [$article, $author, $publisher] = approvedPublishingArticle();
     $revision = $article->pendingRevision;
     $article->category()->update(['is_active' => false]);
@@ -363,9 +367,13 @@ test('a failed scheduled publish leaves the revision scheduled and notifies its 
         ->and($article->fresh()->status)->toBe(ArticleStatus::Scheduled)
         ->and($revision->fresh()->status)->toBe(RevisionStatus::Approved)
         ->and(DB::table('notifications')
+            ->where('notifiable_id', $publisher->getKey())
+            ->where('data->action', 'scheduled_publish_failed')
+            ->exists())->toBeTrue()
+        ->and(DB::table('notifications')
             ->where('notifiable_id', $author->getKey())
             ->where('data->action', 'scheduled_publish_failed')
-            ->exists())->toBeTrue();
+            ->exists())->toBeFalse();
 });
 
 test('archive removes homepage placement and deactivates breaking news, then restores published content', function (): void {

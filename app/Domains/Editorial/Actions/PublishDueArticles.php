@@ -5,7 +5,9 @@ namespace App\Domains\Editorial\Actions;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Editorial\Notifications\ArticleWorkflowNotification;
+use App\Domains\Identity\Models\User;
+use App\Domains\Notifications\ScheduledPublishFailed;
+use App\Domains\Notifications\Services\NotificationRecipientResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -13,7 +15,10 @@ use Throwable;
 
 class PublishDueArticles
 {
-    public function __construct(private readonly PublishRevision $publishRevision) {}
+    public function __construct(
+        private readonly PublishRevision $publishRevision,
+        private readonly NotificationRecipientResolver $recipients,
+    ) {}
 
     public function handle(): int
     {
@@ -42,22 +47,37 @@ class PublishDueArticles
                         'exception' => $exception,
                     ]);
 
-                    $editor = $revision?->editor;
-                    if ($editor !== null && $editor->is_active) {
-                        try {
-                            Notification::send($editor, new ArticleWorkflowNotification([
-                                'action' => 'scheduled_publish_failed',
-                                'article_id' => (int) $article->getKey(),
-                                'revision_id' => (int) $article->pending_revision_id,
-                                'message' => 'নির্ধারিত সময়ে সংবাদটি প্রকাশ করা যায়নি। পুনরায় চেষ্টা করুন।',
-                            ]));
-                        } catch (Throwable $notificationException) {
-                            Log::error('Could not notify the scheduling editor about a failed publish.', [
-                                'article_id' => $article->getKey(),
-                                'revision_id' => $article->pending_revision_id,
-                                'exception' => $notificationException,
-                            ]);
-                        }
+                    try {
+                        $schedulerId = DB::table('article_workflows')
+                            ->where('article_id', $article->getKey())
+                            ->where('revision_id', $article->pending_revision_id)
+                            ->where('action', 'schedule')
+                            ->latest('created_at')
+                            ->value('actor_id');
+                        $userIds = [
+                            ...$this->recipients->withAnyPermission(['articles.publish'])->modelKeys(),
+                            ...($schedulerId !== null
+                                ? [(int) $schedulerId]
+                                : ($revision?->editor instanceof User && $revision->editor->is_active
+                                    ? [(int) $revision->editor->getKey()]
+                                    : [])),
+                        ];
+                        $users = User::query()
+                            ->where('is_active', true)
+                            ->whereIn('id', array_unique($userIds))
+                            ->get();
+
+                        Notification::send($users, new ScheduledPublishFailed([
+                            'article_id' => (int) $article->getKey(),
+                            'revision_id' => (int) $article->pending_revision_id,
+                            'article_title' => $article->title,
+                        ]));
+                    } catch (Throwable $notificationException) {
+                        Log::error('Could not notify staff about a failed scheduled publish.', [
+                            'article_id' => $article->getKey(),
+                            'revision_id' => $article->pending_revision_id,
+                            'exception' => $notificationException,
+                        ]);
                     }
                 }
             }

@@ -5,7 +5,7 @@ namespace App\Domains\Editorial\Listeners;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Jobs\RefreshArticleSitemap;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Editorial\Notifications\ArticleWorkflowNotification;
+use App\Domains\Notifications\ArticlePublished as ArticlePublishedNotification;
 use Illuminate\Support\Facades\Cache;
 
 class HandleArticlePublished
@@ -21,11 +21,11 @@ class HandleArticlePublished
             Cache::forget("category:{$category->getKey()}");
         }
 
-        $article->author?->notify(new ArticleWorkflowNotification([
-            'action' => 'published',
+        $article->author?->notify(new ArticlePublishedNotification([
             'article_id' => $event->articleId,
             'revision_id' => $event->revisionId,
             'actor_id' => $event->actorId,
+            'article_title' => $article->title,
         ]));
 
         RefreshArticleSitemap::dispatch($event->articleId);

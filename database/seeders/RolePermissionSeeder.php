@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
+use App\Domains\Identity\Services\PermissionResolver;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -102,6 +103,7 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         $rolePermissions = self::ROLE_PERMISSIONS;
+        $rolePermissions['super_admin'] = Permission::NAMES;
         $rolePermissions['editor_in_chief'] = [
             ...self::ARTICLE_EDITOR_PERMISSIONS,
             'media.upload',
@@ -135,6 +137,7 @@ class RolePermissionSeeder extends Seeder
                     static fn (string $permissionName): int => (int) $permissionIds[$permissionName],
                     $permissionNames,
                 ));
+                app(PermissionResolver::class)->forgetForRole($role);
             }
         });
     }

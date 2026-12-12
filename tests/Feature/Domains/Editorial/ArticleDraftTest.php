@@ -92,6 +92,21 @@ test('creating a draft creates its first revision and points the article to it',
         ->and($revision->authors_snapshot[0]['contributor_id'])->toBe((int) $contributor->getKey());
 });
 
+test('article list access requires an article authoring permission', function (): void {
+    $reporter = articleDraftUser(['articles.create']);
+
+    $this->actingAs($reporter)
+        ->get(route('admin.articles.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/articles/index'));
+
+    $staffWithoutArticleAccess = articleDraftUser(['media.upload']);
+
+    $this->actingAs($staffWithoutArticleAccess)
+        ->get(route('admin.articles.index'))
+        ->assertForbidden();
+});
+
 test('saving a working draft updates the existing revision and mirrors unpublished content', function (): void {
     $user = articleDraftUser(['articles.create', 'articles.edit_own']);
     $this->actingAs($user);
