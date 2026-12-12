@@ -17,6 +17,8 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    'public_max_age' => (int) env('PUBLIC_CACHE_MAX_AGE', 60),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

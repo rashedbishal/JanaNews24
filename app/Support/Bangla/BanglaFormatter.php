@@ -176,6 +176,10 @@ class BanglaFormatter
             return self::DEFAULT_DAY_PERIODS;
         }
 
+        if (! is_array($configuredPeriods)) {
+            throw new UnexpectedValueException('The [display.day_periods] setting must be an array.');
+        }
+
         $periods = [];
 
         foreach ($configuredPeriods as $period) {

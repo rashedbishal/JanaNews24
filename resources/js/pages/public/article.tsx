@@ -1,11 +1,13 @@
-import { Head } from '@inertiajs/react';
 import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
+import { SeoHead } from '@/components/public/seo-head';
+import type { SeoMetadata } from '@/types/public';
 
 type Props = {
+    seo: SeoMetadata;
     article: {
         id: number;
         title: string;
@@ -49,23 +51,10 @@ function formatDhakaDate(value: string | null): string | null {
         : null;
 }
 
-export default function PublicArticle({ article }: Props) {
+export default function PublicArticle({ article, seo }: Props) {
     return (
         <>
-            <Head title={article.meta_title || article.title}>
-                {article.meta_description && (
-                    <meta
-                        head-key="description"
-                        name="description"
-                        content={article.meta_description}
-                    />
-                )}
-                <link
-                    head-key="canonical"
-                    rel="canonical"
-                    href={article.canonical_url}
-                />
-            </Head>
+            <SeoHead seo={seo} />
             <main className="mx-auto max-w-4xl space-y-8 px-5 py-10">
                 <article className="space-y-6">
                     <header className="space-y-4">

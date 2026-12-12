@@ -1,0 +1,227 @@
+import { Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import { formatDate, toBongabdo } from '@/lib/bangla';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
+import type { NavigationItem, PublicSite } from '@/types/public';
+import type { PageProps } from '@/types/ui';
+
+type Props = {
+    children: ReactNode;
+};
+
+function DesktopNavigationItem({ item }: { item: NavigationItem }) {
+    return (
+        <li className="flex items-center gap-1">
+            <Link
+                href={item.href}
+                className="rounded px-2 py-2 text-sm font-medium hover:bg-muted"
+            >
+                {item.name}
+            </Link>
+            {item.children.length > 0 && (
+                <details className="group relative">
+                    <summary
+                        aria-label={`${item.name} উপবিভাগ`}
+                        className="cursor-pointer list-none rounded px-2 py-2 text-sm hover:bg-muted"
+                    >
+                        <span aria-hidden="true">⌄</span>
+                    </summary>
+                    <ul className="absolute top-full left-0 z-20 min-w-48 rounded-md border bg-background p-2 shadow-lg">
+                        {item.children.map((child) => (
+                            <li key={child.id}>
+                                <Link
+                                    href={child.href}
+                                    className="block rounded px-3 py-2 text-sm hover:bg-muted"
+                                >
+                                    {child.name}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            )}
+        </li>
+    );
+}
+
+function MobileNavigationItem({ item }: { item: NavigationItem }) {
+    return (
+        <li className="border-b last:border-b-0">
+            <Link
+                href={item.href}
+                className="block px-4 py-3 font-medium hover:bg-muted"
+            >
+                {item.name}
+            </Link>
+            {item.children.length > 0 && (
+                <ul className="border-t bg-muted/40 py-1">
+                    {item.children.map((child) => (
+                        <li key={child.id}>
+                            <Link
+                                href={child.href}
+                                className="block px-7 py-2 text-sm hover:bg-muted"
+                            >
+                                {child.name}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </li>
+    );
+}
+
+export default function PublicLayout({ children }: Props) {
+    const { navigation, publicSite } = usePage<
+        PageProps<{
+            navigation?: NavigationItem[];
+            publicSite?: PublicSite;
+        }>
+    >().props;
+
+    if (!navigation || !publicSite) {
+        throw new Error(
+            'Public layout requires public navigation and site settings.',
+        );
+    }
+
+    const date = formatDate(publicSite.server_time, 'D, d F Y');
+
+    return (
+        <div className="min-h-svh bg-background text-foreground">
+            <header className="border-b">
+                <div className="border-b bg-muted/40">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm">
+                        <p>
+                            {date}
+                            {publicSite.secondary_calendar
+                                ? ` · ${toBongabdo(publicSite.server_time)}`
+                                : ''}
+                        </p>
+                        {publicSite.tagline && (
+                            <p className="hidden text-muted-foreground sm:block">
+                                {publicSite.tagline}
+                            </p>
+                        )}
+                    </div>
+                </div>
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
+                    <Link
+                        href={publicSite.home_url}
+                        className="flex min-w-0 items-center gap-3"
+                    >
+                        <img
+                            src={publicSite.logo_url}
+                            alt=""
+                            className="size-12 shrink-0 rounded object-contain"
+                        />
+                        <span className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                            {publicSite.name}
+                        </span>
+                    </Link>
+                    <nav aria-label="প্রধান নেভিগেশন" className="hidden lg:block">
+                        <ul className="flex items-center gap-1">
+                            {navigation.map((item) => (
+                                <DesktopNavigationItem
+                                    item={item}
+                                    key={item.id}
+                                />
+                            ))}
+                        </ul>
+                    </nav>
+                    <Sheet>
+                        <SheetTrigger className="rounded-md border px-4 py-2 font-medium lg:hidden">
+                            মেনু
+                        </SheetTrigger>
+                        <SheetContent
+                            side="right"
+                            className="overflow-y-auto p-0"
+                        >
+                            <SheetHeader>
+                                <SheetTitle>{publicSite.name}</SheetTitle>
+                                <SheetDescription className="sr-only">
+                                    প্রধান সংবাদ বিভাগসমূহ
+                                </SheetDescription>
+                            </SheetHeader>
+                            <nav aria-label="মোবাইল নেভিগেশন">
+                                <ul>
+                                    {navigation.map((item) => (
+                                        <MobileNavigationItem
+                                            item={item}
+                                            key={item.id}
+                                        />
+                                    ))}
+                                </ul>
+                            </nav>
+                        </SheetContent>
+                    </Sheet>
+                </div>
+                <div
+                    data-breaking-ticker-slot
+                    aria-hidden="true"
+                    className="hidden"
+                />
+            </header>
+            {children}
+            <footer className="mt-12 border-t bg-muted/30">
+                <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-[1fr_auto]">
+                    <div className="space-y-4">
+                        <Link
+                            href={publicSite.home_url}
+                            className="text-xl font-bold"
+                        >
+                            {publicSite.name}
+                        </Link>
+                        {publicSite.footer_links.length > 0 && (
+                            <nav aria-label="ফুটার নেভিগেশন">
+                                <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                                    {publicSite.footer_links.map((link) => (
+                                        <li key={link.href}>
+                                            <Link
+                                                href={link.href}
+                                                className="hover:underline"
+                                            >
+                                                {link.label}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        )}
+                    </div>
+                    <div className="space-y-4 md:text-right">
+                        {publicSite.social_links.length > 0 && (
+                            <nav aria-label="সামাজিক যোগাযোগমাধ্যম">
+                                <ul className="flex flex-wrap gap-4 md:justify-end">
+                                    {publicSite.social_links.map((link) => (
+                                        <li key={link.href}>
+                                            <a
+                                                href={link.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-sm hover:underline"
+                                            >
+                                                {link.label}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        )}
+                        <p className="text-sm text-muted-foreground">
+                            © {formatDate(publicSite.server_time, 'Y')}{' '}
+                            {publicSite.name} — সর্বস্বত্ব সংরক্ষিত।
+                        </p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    );
+}

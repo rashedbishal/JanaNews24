@@ -3,12 +3,17 @@
 use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PublicCacheHeaders;
+use App\Http\Middleware\StartSessionForPublicRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,11 +39,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        $middleware->web(append: [
-            HandleAppearance::class,
-            HandleInertiaRequests::class,
-            AddLinkHeadersForPreloadedAssets::class,
-        ]);
+        $middleware->web(
+            prepend: [PublicCacheHeaders::class],
+            append: [
+                HandleAppearance::class,
+                HandleInertiaRequests::class,
+                AddLinkHeadersForPreloadedAssets::class,
+            ],
+            replace: [
+                StartSession::class => StartSessionForPublicRequests::class,
+            ],
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (ArticleWorkflowException $exception, Request $request) {
@@ -47,6 +58,22 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return back()->with('error', $exception->getMessage());
+        });
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+            $status = $response->getStatusCode();
+
+            if ($request->expectsJson() || ! in_array($status, [404, 500], true)) {
+                return $response;
+            }
+
+            $errorResponse = Inertia::render('public/errors/'.$status, [
+                'homeUrl' => route('public.home', [], false),
+            ])->toResponse($request);
+
+            $errorResponse->setStatusCode($status);
+            $errorResponse->headers->set('Cache-Control', 'private, no-store, max-age=0');
+
+            return $errorResponse;
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

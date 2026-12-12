@@ -12,6 +12,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
+                bunny('Hind Siliguri', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['bengali', 'latin'],
+                    preload: [{ weight: 400 }, { weight: 700 }],
+                }),
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),

@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
+use App\Domains\Settings\Services\PublicSiteSettings;
+use App\Domains\Taxonomy\Services\NavigationBuilder;
 use App\Support\Bangla\BanglaFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -51,7 +53,7 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user('web');
 
-        return [
+        $shared = [
             ...parent::share($request),
             'app' => [
                 'name' => config('app.name'),
@@ -101,5 +103,12 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+
+        if ($request->routeIs('public.*')) {
+            $shared['navigation'] = fn (): array => app(NavigationBuilder::class)->build();
+            $shared['publicSite'] = fn (): array => app(PublicSiteSettings::class)->get();
+        }
+
+        return $shared;
     }
 }

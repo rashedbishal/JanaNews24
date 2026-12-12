@@ -75,7 +75,31 @@ php artisan inertia:start-ssr
 ```
 
 Keep the SSR server running alongside the application in development and
-production.
+production. In production, run it under a process supervisor so it starts on
+boot and restarts if it exits. For example, a Supervisor program configuration:
+
+```ini
+[program:jananews-inertia-ssr]
+directory=/var/www/jananews
+command=php artisan inertia:start-ssr
+user=www-data
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stdout_logfile=/var/log/jananews/ssr.log
+stderr_logfile=/var/log/jananews/ssr-error.log
+```
+
+Replace the directory and log paths with the deployment paths. The public
+category navigation is cached and invalidated when categories change. Anonymous
+public responses use `Cache-Control: public, max-age=60` by default; configure
+`PUBLIC_CACHE_MAX_AGE` to change this value. Authenticated, flashed, and error
+responses are not publicly cached. Bangla fonts are bundled into the Vite build
+and served from the application rather than a browser-side font CDN. Anonymous
+public GET/HEAD requests without an existing session cookie use a request-only
+session and do not emit session or CSRF cookies; writes continue through the
+normal session and CSRF middleware.
 
 ## Checks
 

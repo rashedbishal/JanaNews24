@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property array<string, mixed> $setting_value
+ * @property array<mixed>|string|int|float|bool|null $setting_value
  */
 class SiteSetting extends Model
 {
