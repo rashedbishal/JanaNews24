@@ -1,25 +1,19 @@
+import { HomepageSections } from '@/components/public/homepage-sections';
 import { SeoHead } from '@/components/public/seo-head';
-import type { SeoMetadata } from '@/types/public';
+import type { HomepageSection, SeoMetadata } from '@/types/public';
 
 type Props = {
     seo: SeoMetadata;
+    sections: HomepageSection[];
 };
 
-export default function Home({ seo }: Props) {
+export default function Home({ seo, sections }: Props) {
     return (
         <>
             <SeoHead seo={seo} />
-            <main className="mx-auto flex min-h-[55svh] max-w-5xl flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-                <p className="text-sm font-semibold tracking-wide text-primary">
-                    বাংলাদেশের সংবাদমাধ্যম
-                </p>
-                <h1 className="text-4xl leading-tight font-bold md:text-6xl">
-                    বাংলাদেশ ও বিশ্বের খবর
-                </h1>
-                <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-                    রাজনীতি, অর্থনীতি, খেলাধুলা, বিনোদন ও প্রতিদিনের গুরুত্বপূর্ণ সংবাদ
-                    নির্ভরযোগ্যভাবে জানতে থাকুন JanaNews24-এর সঙ্গে।
-                </p>
+            <main className="mx-auto max-w-7xl space-y-8 px-4 py-8">
+                <h1 className="sr-only">বাংলাদেশ ও বিশ্বের খবর</h1>
+                <HomepageSections sections={sections} />
             </main>
         </>
     );

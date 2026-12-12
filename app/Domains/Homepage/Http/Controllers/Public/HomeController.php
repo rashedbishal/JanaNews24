@@ -1,16 +1,22 @@
 <?php
 
-namespace App\Domains\Editorial\Http\Controllers\Public;
+namespace App\Domains\Homepage\Http\Controllers\Public;
 
+use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Settings\Services\PublicSiteSettings;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HomeController
 {
-    public function __invoke(PublicSiteSettings $siteSettings): Response
+    public function __construct(
+        private readonly HomepageBuilder $homepageBuilder,
+        private readonly PublicSiteSettings $siteSettings,
+    ) {}
+
+    public function __invoke(): Response
     {
-        $site = $siteSettings->get();
+        $site = $this->siteSettings->get();
         $canonical = route('public.home');
 
         return Inertia::render('public/home', [
@@ -29,6 +35,7 @@ class HomeController
                     'inLanguage' => 'bn-BD',
                 ],
             ],
+            'sections' => $this->homepageBuilder->build(),
         ]);
     }
 }

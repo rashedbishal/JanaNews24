@@ -148,9 +148,11 @@ class Category extends Model
     {
         static::saved(static function (self $category): void {
             Cache::forget('nav:main');
+            Cache::forget('home:v1');
         });
         static::deleted(static function (self $category): void {
             Cache::forget('nav:main');
+            Cache::forget('home:v1');
         });
     }
 }

@@ -7,7 +7,11 @@ use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
+/**
+ * @property HomepageSourceType $source_type
+ */
 class HomepageSection extends Model
 {
     /**
@@ -52,5 +56,11 @@ class HomepageSection extends Model
             'max_items' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static fn (): bool => Cache::forget('home:v1'));
+        static::deleted(static fn (): bool => Cache::forget('home:v1'));
     }
 }

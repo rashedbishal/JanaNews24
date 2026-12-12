@@ -2,18 +2,8 @@ import { Link } from '@inertiajs/react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
 import { show as contributorRoute } from '@/routes/public/contributors';
-
-export type PublicArticleCard = {
-    id: number;
-    title: string;
-    slug: string;
-    summary: string | null;
-    published_at: string | null;
-    is_sponsored: boolean;
-    category: { name: string; slug: string | null } | null;
-    author: { name: string; slug: string | null } | null;
-    featured_image: { url: string | null; alt: string | null } | null;
-};
+import type { PublicArticleCard } from '@/types/public';
+export type { PublicArticleCard } from '@/types/public';
 
 export type PublicArticlePaginator = {
     data: PublicArticleCard[];

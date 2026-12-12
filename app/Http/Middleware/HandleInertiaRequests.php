@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Settings\Services\PublicSiteSettings;
@@ -107,6 +108,7 @@ class HandleInertiaRequests extends Middleware
         if ($request->routeIs('public.*')) {
             $shared['navigation'] = fn (): array => app(NavigationBuilder::class)->build();
             $shared['publicSite'] = fn (): array => app(PublicSiteSettings::class)->get();
+            $shared['breakingNews'] = fn (): array => app(BreakingNewsBuilder::class)->ticker();
         }
 
         return $shared;

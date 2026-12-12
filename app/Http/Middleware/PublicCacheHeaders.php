@@ -42,7 +42,9 @@ class PublicCacheHeaders
             return $response;
         }
 
-        $maxAge = max(0, (int) config('cache.public_max_age', 60));
+        $maxAge = $request->routeIs('public.breaking')
+            ? 30
+            : max(0, (int) config('cache.public_max_age', 60));
         $response->headers->set('Cache-Control', "public, max-age={$maxAge}");
         $response->setVary(array_values(array_unique([...$response->getVary(), 'X-Inertia'])));
 

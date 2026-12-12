@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Audit\Services\AuditLogger;
+use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Actions\ApproveRevision;
 use App\Domains\Editorial\Actions\ArchiveArticle;
@@ -23,6 +24,7 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Editorial\Services\ArticleRevisionComparator;
 use App\Domains\Editorial\Services\DetectMaterialChange;
+use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
@@ -407,10 +409,15 @@ test('archive removes homepage placement and deactivates breaking news, then res
         'updated_at' => now(),
     ]);
 
+    expect(app(HomepageBuilder::class)->build()[0]['items'])->toHaveCount(1)
+        ->and(app(BreakingNewsBuilder::class)->build())->toHaveCount(1);
+
     $archived = app(ArchiveArticle::class)->handle($article, $publisher);
     expect($archived->status)->toBe(ArticleStatus::Archived)
         ->and(DB::table('homepage_items')->where('article_id', $article->getKey())->exists())->toBeFalse()
-        ->and(DB::table('breaking_news')->where('id', $breakingId)->value('is_active'))->toBe(0);
+        ->and(DB::table('breaking_news')->where('id', $breakingId)->value('is_active'))->toBe(0)
+        ->and(app(HomepageBuilder::class)->build()[0]['items'])->toBe([])
+        ->and(app(BreakingNewsBuilder::class)->build())->toBe([]);
 
     DB::table('articles')->where('id', $article->getKey())->update(['title' => 'Stale archived title']);
     $restored = app(RestoreArticle::class)->handle($archived, $publisher);

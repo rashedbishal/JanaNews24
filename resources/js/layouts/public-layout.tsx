@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
+import { BreakingTicker } from '@/components/public/breaking-ticker';
 import {
     Sheet,
     SheetContent,
@@ -9,7 +10,11 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import type { NavigationItem, PublicSite } from '@/types/public';
+import type {
+    BreakingTickerItem,
+    NavigationItem,
+    PublicSite,
+} from '@/types/public';
 import type { PageProps } from '@/types/ui';
 
 type Props = {
@@ -79,10 +84,15 @@ function MobileNavigationItem({ item }: { item: NavigationItem }) {
 }
 
 export default function PublicLayout({ children }: Props) {
-    const { navigation, publicSite } = usePage<
+    const {
+        navigation,
+        publicSite,
+        breakingNews = [],
+    } = usePage<
         PageProps<{
             navigation?: NavigationItem[];
             publicSite?: PublicSite;
+            breakingNews?: BreakingTickerItem[];
         }>
     >().props;
 
@@ -163,11 +173,7 @@ export default function PublicLayout({ children }: Props) {
                         </SheetContent>
                     </Sheet>
                 </div>
-                <div
-                    data-breaking-ticker-slot
-                    aria-hidden="true"
-                    className="hidden"
-                />
+                <BreakingTicker items={breakingNews} />
             </header>
             {children}
             <footer className="mt-12 border-t bg-muted/30">

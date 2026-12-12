@@ -7,6 +7,7 @@ use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class HomepageItem extends Model
 {
@@ -77,5 +78,11 @@ class HomepageItem extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static fn (): bool => Cache::forget('home:v1'));
+        static::deleted(static fn (): bool => Cache::forget('home:v1'));
     }
 }

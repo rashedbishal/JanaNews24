@@ -6,6 +6,7 @@ use App\Domains\Editorial\Models\Article;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class PublicArticleListings
 {
@@ -23,25 +24,8 @@ class PublicArticleListings
 
         /** @var LengthAwarePaginator<int, Article> $articles */
         $articles = $this->cache->rememberList($scope, $page, function () use ($constraints, $page): LengthAwarePaginator {
-            $query = Article::query()
-                ->publicVisible()
-                ->select([
-                    'id',
-                    'author_id',
-                    'category_id',
-                    'title',
-                    'slug',
-                    'summary',
-                    'featured_media_id',
-                    'is_sponsored',
-                    'published_at',
-                ])
-                ->with([
-                    'category:id,name,slug,is_active',
-                    'featuredMedia:id,storage_path,disk,variants,alt_text',
-                    'firstAuthor:id,name,slug,is_active',
-                    'author:id,name',
-                ]);
+            $query = Article::query()->publicVisible();
+            $this->selectCardFields($query);
 
             $constraints($query);
 
@@ -55,19 +39,39 @@ class PublicArticleListings
     }
 
     /**
+     * @param  Builder<Article>  $query
+     */
+    public function selectCardFields(Builder $query): void
+    {
+        $query
+            ->select([
+                'id',
+                'author_id',
+                'category_id',
+                'title',
+                'slug',
+                'summary',
+                'featured_media_id',
+                'is_sponsored',
+                'published_at',
+            ])
+            ->with([
+                'category:id,name,slug,is_active',
+                'featuredMedia:id,storage_path,disk,variants,alt_text',
+                'firstAuthor:id,name,slug,is_active',
+                'author:id,name',
+            ]);
+    }
+
+    /**
      * @param  LengthAwarePaginator<int, Article>  $articles
      * @return array<string, mixed>
      */
     public function toPayload(LengthAwarePaginator $articles): array
     {
-        $data = $articles->getCollection()
-            ->map(fn (Article $article): array => $this->card($article))
-            ->values()
-            ->all();
-
         return [
             'current_page' => $articles->currentPage(),
-            'data' => $data,
+            'data' => $this->toCards($articles->getCollection()),
             'first_page_url' => $articles->url(1),
             'from' => $articles->firstItem(),
             'last_page' => $articles->lastPage(),
@@ -80,6 +84,17 @@ class PublicArticleListings
             'to' => $articles->lastItem(),
             'total' => $articles->total(),
         ];
+    }
+
+    /**
+     * @param  Collection<int, Article>  $articles
+     * @return list<array<string, mixed>>
+     */
+    public function toCards(Collection $articles): array
+    {
+        return array_values($articles
+            ->map(fn (Article $article): array => $this->card($article))
+            ->all());
     }
 
     /**

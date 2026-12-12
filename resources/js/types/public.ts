@@ -28,3 +28,34 @@ export type SeoMetadata = {
     image: string;
     json_ld: Record<string, unknown>;
 };
+
+export type PublicArticleCard = {
+    id: number;
+    title: string;
+    slug: string;
+    summary: string | null;
+    published_at: string | null;
+    is_sponsored: boolean;
+    category: { name: string; slug: string | null } | null;
+    author: { name: string; slug: string | null } | null;
+    featured_image: { url: string | null; alt: string | null } | null;
+};
+
+export type HomepageSection = {
+    id: number;
+    name: string;
+    slug: string;
+    layout_type: string;
+    source_category: { name: string; slug: string | null } | null;
+    items: PublicArticleCard[];
+};
+
+export type BreakingTickerItem = {
+    id: number;
+    headline: string;
+    href: string;
+};
+
+export type BreakingPageItem = BreakingTickerItem & {
+    article: PublicArticleCard;
+};
