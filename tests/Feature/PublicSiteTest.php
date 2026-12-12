@@ -1,11 +1,18 @@
 <?php
 
+use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Editorial\Models\ArticleLocation;
+use App\Domains\Geography\Models\District;
+use App\Domains\Geography\Models\Division;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
+use App\Domains\Taxonomy\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -66,6 +73,11 @@ it('does not publicly cache authenticated public-page responses', function (): v
 });
 
 it('provides article metadata and structured data from the published article', function (): void {
+    Cache::flush();
+    $featuredMedia = Media::factory()->create([
+        'storage_path' => 'news/published.jpg',
+        'variants' => ['1200' => 'news/published-1200.jpg'],
+    ]);
     $article = Article::factory()->create([
         'title' => 'প্রকাশিত সংবাদ',
         'slug' => 'published-news',
@@ -74,6 +86,7 @@ it('provides article metadata and structured data from the published article', f
         'meta_description' => 'সংবাদের মেটা বিবরণ',
         'status' => ArticleStatus::Published,
         'published_at' => now(),
+        'featured_media_id' => $featuredMedia->getKey(),
     ]);
 
     $this->get(route('public.articles.show', [
@@ -86,11 +99,132 @@ it('provides article metadata and structured data from the published article', f
             ->where('seo.title', 'সংবাদের মেটা শিরোনাম')
             ->where('seo.description', 'সংবাদের মেটা বিবরণ')
             ->where('seo.type', 'article')
-            ->where('seo.json_ld.headline', 'প্রকাশিত সংবাদ')
+            ->where('seo.image', $featuredMedia->variantUrl(1200))
+            ->where('seo.json_ld.@graph.0.headline', 'প্রকাশিত সংবাদ')
+            ->where('seo.json_ld.@graph.1.@type', 'BreadcrumbList')
+            ->where('seo.json_ld.@graph.1.itemListElement.0.@type', 'ListItem')
+            ->has('seo.json_ld.@graph.1.itemListElement', 3)
             ->where('article.canonical_url', route('public.articles.show', [
                 'id' => $article->getKey(),
                 'slug' => $article->slug,
             ])));
+});
+
+it('hides unpublished and archived articles from public pages', function (): void {
+    Cache::flush();
+    $draft = Article::factory()->create([
+        'slug' => 'unpublished-item',
+        'status' => ArticleStatus::Draft,
+    ]);
+    $archived = Article::factory()->create([
+        'slug' => 'archived-item',
+        'status' => ArticleStatus::Archived,
+    ]);
+
+    $this->get(route('public.articles.show', [
+        'id' => $draft->getKey(),
+        'slug' => $draft->slug,
+    ]))->assertNotFound();
+
+    $this->get(route('public.articles.show', [
+        'id' => $archived->getKey(),
+        'slug' => $archived->slug,
+    ]))->assertNotFound();
+});
+
+it('lists published articles from descendant and secondary categories only', function (): void {
+    Cache::flush();
+    $parent = Category::factory()->create(['slug' => 'current-affairs']);
+    $child = Category::factory()->create([
+        'parent_id' => $parent->getKey(),
+        'slug' => 'national-affairs',
+    ]);
+    $other = Category::factory()->create(['slug' => 'sports']);
+    $descendantArticle = Article::factory()->create([
+        'category_id' => $child->getKey(),
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinute(),
+        'title' => 'Descendant news',
+    ]);
+    $secondaryArticle = Article::factory()->create([
+        'category_id' => $other->getKey(),
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+        'title' => 'Secondary category news',
+    ]);
+    $secondaryArticle->categories()->attach($parent->getKey(), ['is_primary' => false]);
+    Article::factory()->create([
+        'category_id' => $parent->getKey(),
+        'status' => ArticleStatus::Draft,
+        'title' => 'Unpublished category news',
+    ]);
+
+    $this->get(route('public.categories.show', ['slug' => $parent->slug]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/listing')
+            ->where('title', $parent->name)
+            ->has('articles.data', 2)
+            ->where('articles.data.0.id', $secondaryArticle->getKey())
+            ->where('articles.data.1.id', $descendantArticle->getKey())
+            ->where('chips.0.slug', $child->slug)
+            ->missing('articles.data.2'));
+});
+
+it('serves latest, tag, location, and contributor article listings', function (): void {
+    Cache::flush();
+    $article = Article::factory()->create([
+        'slug' => 'dhaka-public-news',
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+    ]);
+    $tag = Tag::factory()->create(['slug' => 'civic-news']);
+    $article->tags()->attach($tag->getKey());
+    $division = Division::query()->create([
+        'name' => 'ঢাকা',
+        'name_en' => 'Dhaka',
+        'slug' => 'dhaka',
+    ]);
+    $district = District::query()->create([
+        'division_id' => $division->getKey(),
+        'name' => 'ঢাকা জেলা',
+        'name_en' => 'Dhaka District',
+        'slug' => 'dhaka-district',
+    ]);
+    ArticleLocation::query()->create([
+        'article_id' => $article->getKey(),
+        'division_id' => $division->getKey(),
+        'district_id' => $district->getKey(),
+        'upazila_id' => null,
+    ]);
+    $contributor = Contributor::factory()->create(['slug' => 'reporter-one']);
+    $article->authors()->attach($contributor->getKey(), ['author_order' => 1]);
+    $secondContributor = Contributor::factory()->create(['slug' => 'reporter-two']);
+    $secondArticle = Article::factory()->create([
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinute(),
+    ]);
+    $secondArticle->authors()->attach($secondContributor->getKey(), ['author_order' => 1]);
+
+    $this->get(route('public.latest'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('articles.data.0.author.slug', $contributor->slug)
+            ->where('articles.data.1.author.slug', $secondContributor->slug));
+
+    foreach ([
+        route('public.latest'),
+        route('public.tags.show', ['slug' => $tag->slug]),
+        route('public.divisions.show', ['slug' => $division->slug]),
+        route('public.districts.show', ['slug' => $district->slug]),
+        route('public.contributors.show', ['slug' => $contributor->slug]),
+    ] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('public/listing')
+                ->where('articles.data.0.id', $article->getKey()));
+    }
 });
 
 it('renders configured static pages and a Bangla Inertia not-found page', function (): void {

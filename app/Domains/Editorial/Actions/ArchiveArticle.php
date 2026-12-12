@@ -7,17 +7,21 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleWorkflow;
+use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ArchiveArticle
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly PublicArticleCache $publicArticleCache,
+    ) {}
 
     public function handle(Article $article, User $actor): Article
     {
-        return DB::transaction(function () use ($article, $actor): Article {
+        $archived = DB::transaction(function () use ($article, $actor): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
             Gate::forUser($actor)->authorize('articles.archive');
 
@@ -63,5 +67,10 @@ class ArchiveArticle
 
             return $lockedArticle->refresh();
         });
+
+        $this->publicArticleCache->forgetArticle((int) $archived->getKey());
+        $this->publicArticleCache->invalidateLists();
+
+        return $archived;
     }
 }

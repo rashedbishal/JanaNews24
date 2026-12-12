@@ -1,10 +1,23 @@
+import { useState } from 'react';
 import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
 import { SeoHead } from '@/components/public/seo-head';
+import { Link } from '@inertiajs/react';
+import { show as articleRoute } from '@/routes/public/articles';
+import { show as categoryRoute } from '@/routes/public/categories';
+import { show as contributorRoute } from '@/routes/public/contributors';
+import { show as districtRoute } from '@/routes/public/districts';
+import { show as divisionRoute } from '@/routes/public/divisions';
+import { show as tagRoute } from '@/routes/public/tags';
 import type { SeoMetadata } from '@/types/public';
+
+type Breadcrumb = {
+    label: string;
+    href?: string;
+};
 
 type Props = {
     seo: SeoMetadata;
@@ -15,22 +28,26 @@ type Props = {
         subtitle: string | null;
         summary: string | null;
         body: ArticleBodyContent;
-        meta_title: string | null;
-        meta_description: string | null;
-        canonical_url: string;
         is_sponsored: boolean;
         sponsor_name: string | null;
         published_at: string | null;
         content_updated_at: string | null;
-        category: { name: string; slug: string } | null;
+        category: { name: string; slug: string | null } | null;
+        breadcrumbs: Breadcrumb[];
         reporter_name: string | null;
-        authors: { name: string; slug: string }[];
+        authors: { name: string; slug: string | null }[];
         featured_image: {
             url: string;
             alt: string | null;
             caption: string | null;
             credit: string | null;
         } | null;
+        tags: { name: string; slug: string }[];
+        locations: {
+            division: { name: string; slug: string };
+            district: { name: string; slug: string } | null;
+            upazila: { name: string; slug: string } | null;
+        }[];
         corrections: {
             id: number;
             correction_note: string;
@@ -51,18 +68,115 @@ function formatDhakaDate(value: string | null): string | null {
         : null;
 }
 
+function ShareLinks({ title, url }: { title: string; url: string }) {
+    const [copyMessage, setCopyMessage] = useState('');
+    const encodedUrl = encodeURIComponent(url);
+    const encodedTitle = encodeURIComponent(title);
+
+    function copyLink() {
+        if (!navigator.clipboard) {
+            setCopyMessage('এই ব্রাউজারে লিংক কপি সমর্থিত নয়');
+
+            return;
+        }
+
+        void navigator.clipboard
+            .writeText(url)
+            .then(() => setCopyMessage('লিংক কপি হয়েছে'))
+            .catch(() => setCopyMessage('লিংক কপি করা যায়নি'));
+    }
+
+    return (
+        <nav
+            aria-label="সংবাদ শেয়ার করুন"
+            className="flex flex-wrap items-center gap-3"
+        >
+            <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+            >
+                Facebook
+            </a>
+            <a
+                href={`https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+            >
+                WhatsApp
+            </a>
+            <a
+                href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+            >
+                X
+            </a>
+            <button
+                type="button"
+                onClick={copyLink}
+                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+            >
+                লিংক কপি
+            </button>
+            {copyMessage && (
+                <span role="status" className="text-sm text-muted-foreground">
+                    {copyMessage}
+                </span>
+            )}
+        </nav>
+    );
+}
+
 export default function PublicArticle({ article, seo }: Props) {
+    const publishedDate = formatDhakaDate(article.published_at);
+    const updatedDate = formatDhakaDate(article.content_updated_at);
+
     return (
         <>
             <SeoHead seo={seo} />
             <main className="mx-auto max-w-4xl space-y-8 px-5 py-10">
+                <nav aria-label="ব্রেডক্রাম্ব">
+                    <ol className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+                        {article.breadcrumbs.map((breadcrumb, index) => (
+                            <li key={`${breadcrumb.label}-${index}`}>
+                                {index > 0 && <span className="mr-2">/</span>}
+                                {breadcrumb.href ? (
+                                    <Link
+                                        href={breadcrumb.href}
+                                        className="hover:text-foreground hover:underline"
+                                    >
+                                        {breadcrumb.label}
+                                    </Link>
+                                ) : (
+                                    <span aria-current="page">
+                                        {breadcrumb.label}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
                 <article className="space-y-6">
                     <header className="space-y-4">
-                        {article.category && (
-                            <p className="text-sm font-semibold text-primary">
-                                {article.category.name}
-                            </p>
-                        )}
+                        {article.category &&
+                            (article.category.slug ? (
+                                <Link
+                                    href={categoryRoute({
+                                        slug: article.category.slug,
+                                    })}
+                                    className="text-sm font-semibold text-primary hover:underline"
+                                >
+                                    {article.category.name}
+                                </Link>
+                            ) : (
+                                <span className="text-sm font-semibold text-primary">
+                                    {article.category.name}
+                                </span>
+                            ))}
                         <h1 className="text-3xl leading-tight font-bold md:text-5xl">
                             {article.title}
                         </h1>
@@ -77,28 +191,35 @@ export default function PublicArticle({ article, seo }: Props) {
                             </p>
                         )}
                         <div className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                            {article.authors.map((author) => (
-                                <span key={author.slug}>{author.name}</span>
-                            ))}
+                            {article.authors.map((author, index) =>
+                                author.slug ? (
+                                    <Link
+                                        key={`${author.slug}-${index}`}
+                                        href={contributorRoute({
+                                            slug: author.slug,
+                                        })}
+                                        className="font-medium hover:underline"
+                                    >
+                                        {author.name}
+                                    </Link>
+                                ) : (
+                                    <span key={`author-${index}`}>
+                                        {author.name}
+                                    </span>
+                                ),
+                            )}
                             {!article.authors.length &&
                                 article.reporter_name && (
                                     <span>{article.reporter_name}</span>
                                 )}
-                            {formatDhakaDate(article.published_at) && (
+                            {publishedDate && (
                                 <time
                                     dateTime={article.published_at ?? undefined}
                                 >
-                                    {formatDhakaDate(article.published_at)}
+                                    {publishedDate}
                                 </time>
                             )}
-                            {article.content_updated_at && (
-                                <span>
-                                    হালনাগাদ:{' '}
-                                    {formatDhakaDate(
-                                        article.content_updated_at,
-                                    )}
-                                </span>
-                            )}
+                            {updatedDate && <span>হালনাগাদ: {updatedDate}</span>}
                         </div>
                         {article.is_sponsored && (
                             <p className="rounded bg-muted px-3 py-2 text-sm">
@@ -109,6 +230,7 @@ export default function PublicArticle({ article, seo }: Props) {
                             </p>
                         )}
                     </header>
+                    <ShareLinks title={article.title} url={seo.canonical} />
                     {article.featured_image && (
                         <figure>
                             <img
@@ -130,9 +252,68 @@ export default function PublicArticle({ article, seo }: Props) {
                             )}
                         </figure>
                     )}
-                    <ArticleBody content={article.body} />
+                    <ArticleBody
+                        content={article.body}
+                        getArticleHref={(id) =>
+                            articleRoute.url({ id, slug: '' })
+                        }
+                    />
                 </article>
+                {article.tags.length > 0 && (
+                    <nav
+                        aria-label="সংবাদের ট্যাগ"
+                        className="flex flex-wrap gap-2"
+                    >
+                        {article.tags.map((tag) => (
+                            <Link
+                                key={tag.slug}
+                                href={tagRoute({ slug: tag.slug })}
+                                className="rounded-full bg-muted px-3 py-1 text-sm hover:bg-muted/70"
+                            >
+                                #{tag.name}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
+                {article.locations.length > 0 && (
+                    <nav
+                        aria-label="সংবাদের স্থান"
+                        className="flex flex-wrap gap-3 text-sm"
+                    >
+                        {article.locations.map((location, index) => (
+                            <span
+                                key={`${location.division.slug}-${location.district?.slug ?? index}`}
+                                className="flex flex-wrap gap-2"
+                            >
+                                <Link
+                                    href={divisionRoute({
+                                        slug: location.division.slug,
+                                    })}
+                                    className="hover:underline"
+                                >
+                                    {location.division.name}
+                                </Link>
+                                {location.district && (
+                                    <Link
+                                        href={districtRoute({
+                                            slug: location.district.slug,
+                                        })}
+                                        className="hover:underline"
+                                    >
+                                        {location.district.name}
+                                    </Link>
+                                )}
+                                {location.upazila && (
+                                    <span>{location.upazila.name}</span>
+                                )}
+                            </span>
+                        ))}
+                    </nav>
+                )}
                 <ArticleCorrections corrections={article.corrections} />
+                <div data-related-articles-slot />
+                <div data-comments-slot />
+                <div data-ad-slot="article-content" />
             </main>
         </>
     );

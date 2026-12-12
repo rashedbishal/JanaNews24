@@ -728,3 +728,41 @@ test('public article page redirects stale slugs and displays public corrections 
             ->where('article.corrections.0.correction_note', 'সর্বসাধারণের সংশোধনী')
             ->has('article.corrections', 1));
 });
+
+test('public article and listing caches refresh after publish and archive', function (): void {
+    cache()->flush();
+    $this->get(route('public.latest'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/listing')
+            ->has('articles.data', 0));
+
+    [$article, , $publisher] = approvedPublishingArticle();
+    $article = app(PublishRevision::class)->handle(
+        $article,
+        (int) $article->pending_revision_id,
+        $publisher,
+    );
+
+    $this->get(route('public.articles.show', [
+        'id' => $article->getKey(),
+        'slug' => $article->slug,
+    ]))->assertOk();
+    $this->get(route('public.latest'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/listing')
+            ->where('articles.data.0.id', $article->getKey()));
+
+    app(ArchiveArticle::class)->handle($article, $publisher);
+
+    $this->get(route('public.articles.show', [
+        'id' => $article->getKey(),
+        'slug' => $article->slug,
+    ]))->assertNotFound();
+    $this->get(route('public.latest'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('public/listing')
+            ->has('articles.data', 0));
+});

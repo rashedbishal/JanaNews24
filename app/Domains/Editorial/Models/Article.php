@@ -122,6 +122,14 @@ class Article extends Model
     }
 
     /**
+     * @return BelongsToMany<Contributor, $this>
+     */
+    public function firstAuthor(): BelongsToMany
+    {
+        return $this->authors()->limit(1);
+    }
+
+    /**
      * @return BelongsToMany<Media, $this>
      */
     public function media(): BelongsToMany

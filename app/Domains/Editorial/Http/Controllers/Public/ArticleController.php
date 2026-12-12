@@ -4,23 +4,46 @@ namespace App\Domains\Editorial\Http\Controllers\Public;
 
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Editorial\Models\ArticleLocation;
 use App\Domains\Editorial\Models\Correction;
+use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Services\PublicSiteSettings;
+use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ArticleController
 {
+    public function __construct(
+        private readonly PublicArticleCache $publicArticleCache,
+        private readonly PublicSiteSettings $siteSettings,
+    ) {}
+
     public function show(int $id, ?string $slug = null): Response|RedirectResponse
     {
-        $article = Article::query()
-            ->publicVisible()
-            ->with(['category:id,name,slug', 'featuredMedia', 'authors'])
-            ->with('publicCorrections')
-            ->findOrFail($id);
+        /** @var Article $article */
+        $article = Cache::remember(
+            $this->publicArticleCache->articleKey($id),
+            now()->addMinutes(5),
+            static fn (): Article => Article::query()
+                ->publicVisible()
+                ->with([
+                    'category:id,name,slug,parent_id,is_active',
+                    'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
+                    'author:id,name',
+                    'authors:id,name,slug,is_active',
+                    'tags:id,name,slug',
+                    'locations.division:id,name,slug',
+                    'locations.district:id,name,slug',
+                    'locations.upazila:id,name,slug',
+                    'publicCorrections',
+                ])
+                ->findOrFail($id),
+        );
 
         if ($slug !== $article->slug) {
             return redirect()->route('public.articles.show', [
@@ -31,16 +54,26 @@ class ArticleController
 
         $author = $article->author;
         $featuredMedia = $article->featuredMedia;
-        $site = app(PublicSiteSettings::class)->get();
+        $site = $this->siteSettings->get();
         $canonical = $article->canonical_url
             ?: route('public.articles.show', ['id' => $article->getKey(), 'slug' => $article->slug]);
         $description = $article->meta_description ?: $article->summary ?: $site['default_meta_description'];
         $seoTitle = $article->meta_title ?: $article->title;
-        $imageUrl = $featuredMedia instanceof Media ? $featuredMedia->url : $site['logo_url'];
+        $imageUrl = $site['logo_url'];
+
+        if ($featuredMedia instanceof Media) {
+            $imageUrl = $featuredMedia->hasVariant(1200)
+                ? $featuredMedia->variantUrl(1200)
+                : $featuredMedia->url;
+        }
+
         $jsonLdAuthors = $article->authors
             ->map(static fn (Contributor $contributor): array => [
                 '@type' => 'Person',
                 'name' => $contributor->name,
+                ...($contributor->is_active ? [
+                    'url' => route('public.contributors.show', ['slug' => $contributor->slug]),
+                ] : []),
             ])
             ->values()
             ->all();
@@ -49,6 +82,29 @@ class ArticleController
             $jsonLdAuthors[] = [
                 '@type' => 'Person',
                 'name' => $author->name,
+            ];
+        }
+
+        $categoryPath = $this->categoryPath($article->category);
+        $breadcrumbs = [['label' => 'প্রচ্ছদ', 'href' => route('public.home')]];
+
+        foreach ($categoryPath as $category) {
+            $breadcrumbs[] = $category->is_active
+                ? [
+                    'label' => $category->name,
+                    'href' => route('public.categories.show', ['slug' => $category->slug]),
+                ]
+                : ['label' => $category->name];
+        }
+        $breadcrumbs[] = ['label' => $article->title];
+
+        $breadcrumbItems = [];
+        foreach ($breadcrumbs as $index => $breadcrumb) {
+            $breadcrumbItems[] = [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $breadcrumb['label'],
+                'item' => $breadcrumb['href'] ?? $canonical,
             ];
         }
 
@@ -62,26 +118,34 @@ class ArticleController
                 'image' => $imageUrl,
                 'json_ld' => [
                     '@context' => 'https://schema.org',
-                    '@type' => 'NewsArticle',
-                    'headline' => $article->title,
-                    'description' => $description,
-                    'datePublished' => $article->published_at?->toIso8601String(),
-                    'dateModified' => ($article->content_updated_at ?? $article->published_at)?->toIso8601String(),
-                    'mainEntityOfPage' => [
-                        '@type' => 'WebPage',
-                        '@id' => $canonical,
-                    ],
-                    'image' => [$imageUrl],
-                    'author' => $jsonLdAuthors,
-                    'publisher' => [
-                        '@type' => 'Organization',
-                        'name' => $site['name'],
-                        'logo' => [
-                            '@type' => 'ImageObject',
-                            'url' => $site['logo_url'],
+                    '@graph' => [
+                        [
+                            '@type' => 'NewsArticle',
+                            'headline' => $article->title,
+                            'description' => $description,
+                            'datePublished' => $article->published_at?->toIso8601String(),
+                            'dateModified' => ($article->content_updated_at ?? $article->published_at)?->toIso8601String(),
+                            'mainEntityOfPage' => [
+                                '@type' => 'WebPage',
+                                '@id' => $canonical,
+                            ],
+                            'image' => [$imageUrl],
+                            'author' => $jsonLdAuthors,
+                            'publisher' => [
+                                '@type' => 'Organization',
+                                'name' => $site['name'],
+                                'logo' => [
+                                    '@type' => 'ImageObject',
+                                    'url' => $site['logo_url'],
+                                ],
+                            ],
+                            'inLanguage' => 'bn-BD',
+                        ],
+                        [
+                            '@type' => 'BreadcrumbList',
+                            'itemListElement' => $breadcrumbItems,
                         ],
                     ],
-                    'inLanguage' => 'bn-BD',
                 ],
             ],
             'article' => [
@@ -91,8 +155,6 @@ class ArticleController
                 'subtitle' => $article->subtitle,
                 'summary' => $article->summary,
                 'body' => $article->body ?? ['type' => 'doc', 'content' => []],
-                'meta_title' => $article->meta_title,
-                'meta_description' => $article->meta_description,
                 'canonical_url' => $canonical,
                 'is_sponsored' => $article->is_sponsored,
                 'sponsor_name' => $article->sponsor_name,
@@ -100,20 +162,41 @@ class ArticleController
                 'content_updated_at' => $article->content_updated_at?->toIso8601String(),
                 'category' => $article->category === null ? null : [
                     'name' => $article->category->name,
-                    'slug' => $article->category->slug,
+                    'slug' => $article->category->is_active ? $article->category->slug : null,
                 ],
+                'breadcrumbs' => $breadcrumbs,
                 'reporter_name' => $author instanceof User ? $author->name : null,
                 'authors' => $article->authors
                     ->map(static fn (Contributor $contributor): array => [
                         'name' => $contributor->name,
-                        'slug' => $contributor->slug,
+                        'slug' => $contributor->is_active ? $contributor->slug : null,
                     ])->all(),
                 'featured_image' => $featuredMedia instanceof Media ? [
                     'url' => $featuredMedia->url,
                     'alt' => $featuredMedia->alt_text,
-                    'caption' => $article->featured_image_caption,
-                    'credit' => $article->featured_image_credit,
+                    'caption' => $article->featured_image_caption ?: $featuredMedia->caption,
+                    'credit' => $article->featured_image_credit ?: $featuredMedia->credit,
                 ] : null,
+                'tags' => $article->tags
+                    ->map(static fn ($tag): array => [
+                        'name' => $tag->name,
+                        'slug' => $tag->slug,
+                    ])->all(),
+                'locations' => $article->locations
+                    ->map(static fn (ArticleLocation $location): array => [
+                        'division' => [
+                            'name' => $location->division->name,
+                            'slug' => $location->division->slug,
+                        ],
+                        'district' => $location->district === null ? null : [
+                            'name' => $location->district->name,
+                            'slug' => $location->district->slug,
+                        ],
+                        'upazila' => $location->upazila === null ? null : [
+                            'name' => $location->upazila->name,
+                            'slug' => $location->upazila->slug,
+                        ],
+                    ])->all(),
                 'corrections' => $article->publicCorrections
                     ->map(static fn (Correction $correction): array => [
                         'id' => (int) $correction->getKey(),
@@ -124,5 +207,20 @@ class ArticleController
                     ])->all(),
             ],
         ]);
+    }
+
+    /**
+     * @return list<Category>
+     */
+    private function categoryPath(?Category $category): array
+    {
+        $path = [];
+
+        while ($category !== null) {
+            $path[] = $category;
+            $category = $category->parent()->first(['id', 'parent_id', 'name', 'slug']);
+        }
+
+        return array_reverse($path);
     }
 }

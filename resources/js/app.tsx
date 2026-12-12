@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -8,6 +9,16 @@ import AuthLayout from '@/layouts/auth-layout';
 import PublicLayout from '@/layouts/public-layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+function ClientOnlyToaster() {
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    return mounted ? <Toaster /> : null;
+}
 
 void createInertiaApp({
     title: (title) =>
@@ -35,7 +46,7 @@ void createInertiaApp({
         return (
             <TooltipProvider delayDuration={0}>
                 {app}
-                <Toaster />
+                <ClientOnlyToaster />
             </TooltipProvider>
         );
     },

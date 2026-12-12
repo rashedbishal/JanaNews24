@@ -5,20 +5,23 @@ namespace App\Domains\Editorial\Listeners;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Jobs\RefreshArticleSitemap;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Notifications\ArticlePublished as ArticlePublishedNotification;
-use Illuminate\Support\Facades\Cache;
 
 class HandleArticlePublished
 {
+    public function __construct(private readonly PublicArticleCache $publicArticleCache) {}
+
     public function handle(ArticlePublished $event): void
     {
         $article = Article::query()->with('categories:id')->findOrFail($event->articleId);
-        Cache::forget("article:{$event->articleId}");
-        Cache::forget('homepage:main');
-        Cache::forget('nav:main');
+        $this->publicArticleCache->forgetArticle($event->articleId);
+        $this->publicArticleCache->invalidateLists();
+        cache()->forget('homepage:main');
+        cache()->forget('nav:main');
 
         foreach ($article->categories as $category) {
-            Cache::forget("category:{$category->getKey()}");
+            cache()->forget("category:{$category->getKey()}");
         }
 
         $article->author?->notify(new ArticlePublishedNotification([

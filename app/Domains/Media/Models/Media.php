@@ -137,6 +137,13 @@ class Media extends Model
         return $this->urlForPath($path);
     }
 
+    public function hasVariant(int $width): bool
+    {
+        $variants = $this->getAttribute('variants');
+
+        return is_array($variants) && isset($variants[(string) $width]);
+    }
+
     public function urlForPath(string $path): string
     {
         /** @var FilesystemAdapter $disk */
