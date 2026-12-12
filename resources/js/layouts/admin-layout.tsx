@@ -4,6 +4,7 @@ import {
     BarChart3,
     ChevronDown,
     ClipboardCheck,
+    ClipboardList,
     FileText,
     FolderTree,
     Image,
@@ -68,11 +69,13 @@ import { index as advertisingIndex } from '@/routes/admin/advertising';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as newsletterIndex } from '@/routes/admin/newsletter';
 import { index as analyticsIndex } from '@/routes/admin/analytics';
+import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
 import {
     index as notificationsIndex,
     read as readNotification,
 } from '@/routes/admin/notifications';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
+import { index as siteSettingsIndex } from '@/routes/admin/settings';
 import { logout } from '@/routes';
 import type { Auth, Flash, NotificationSummary, User } from '@/types';
 
@@ -354,6 +357,41 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
+                            {can('settings.manage') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            siteSettingsIndex(),
+                                        )}
+                                        tooltip="সাইট সেটিংস"
+                                    >
+                                        <Link
+                                            href={siteSettingsIndex()}
+                                            prefetch
+                                        >
+                                            <Settings />
+                                            <span>সাইট সেটিংস</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
+                            {can('audit_logs.view') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            auditLogsIndex(),
+                                        )}
+                                        tooltip="অডিট লগ"
+                                    >
+                                        <Link href={auditLogsIndex()} prefetch>
+                                            <ClipboardList />
+                                            <span>অডিট লগ</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                             {can('users.manage') && (
                                 <SidebarMenuItem>
                                     <SidebarMenuButton

@@ -5,11 +5,21 @@ namespace App\Domains\Audit\Models;
 use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use LogicException;
 
 /**
+ * @property int $id
+ * @property int|null $user_id
+ * @property string $action
+ * @property string $entity_type
+ * @property int|null $entity_id
  * @property array<string, mixed>|null $old_values
  * @property array<string, mixed>|null $new_values
+ * @property string|null $ip_address
+ * @property string|null $user_agent
+ * @property Carbon $created_at
+ * @property-read User|null $user
  */
 class AuditLog extends Model
 {

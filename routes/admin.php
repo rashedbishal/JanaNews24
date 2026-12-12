@@ -2,6 +2,7 @@
 
 use App\Domains\Advertising\Http\Controllers\Admin\AdvertisingController;
 use App\Domains\Analytics\Http\Controllers\Admin\AnalyticsController;
+use App\Domains\Audit\Http\Controllers\Admin\AuditLogController;
 use App\Domains\BreakingNews\Http\Controllers\Admin\BreakingNewsController as AdminBreakingNewsController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
@@ -32,6 +33,7 @@ use App\Domains\Media\Http\Controllers\Admin\GalleryStatusController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
 use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
+use App\Domains\Settings\Http\Controllers\Admin\SiteSettingController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryOrderController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryTreeController;
@@ -48,6 +50,22 @@ use Inertia\Inertia;
 
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::middleware('can:audit_logs.view')
+        ->prefix('audit-logs')
+        ->name('audit-logs.')
+        ->group(function (): void {
+            Route::get('/', [AuditLogController::class, 'index'])->name('index');
+            Route::get('/{log}', [AuditLogController::class, 'show'])->name('show');
+        });
+
+    Route::middleware('can:settings.manage')
+        ->prefix('settings')
+        ->name('settings.')
+        ->group(function (): void {
+            Route::get('/', [SiteSettingController::class, 'index'])->name('index');
+            Route::put('/', [SiteSettingController::class, 'update'])->name('update');
+        });
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])
@@ -279,8 +297,6 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::put('/{tag}', [TagController::class, 'update'])->name('update');
         Route::delete('/{tag}', [TagController::class, 'destroy'])->name('destroy');
     });
-
-    Route::redirect('/settings', '/admin/settings/profile')->name('settings.index');
 
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
     Route::patch('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');

@@ -128,6 +128,17 @@ sitemaps, `/sitemap-news.xml`, `/rss` and `/rss/{categorySlug}`. `/robots.txt`
 uses the `robots.rules` site setting and always includes the admin/account/search
 disallows and the sitemap URL.
 
+## Audit and site settings
+
+Staff with `audit_logs.view` can inspect and filter the append-only audit log at
+`/admin/audit-logs`; there are no edit or delete routes. Staff with
+`settings.manage` can manage grouped site, contact, social, SEO, upload,
+comment, display, editorial, and static-page settings at `/admin/settings`.
+Public static pages are available at `/about`, `/contact`, `/privacy-policy`,
+and `/editorial-policy`; their rich text is rendered through the safe article
+body renderer. Configure the `contact.email` site setting to enable the
+throttled, honeypot-protected contact form and choose its recipient.
+
 ## Checks
 
 ```sh

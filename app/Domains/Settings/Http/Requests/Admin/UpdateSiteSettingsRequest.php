@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Domains\Settings\Http\Requests\Admin;
+
+use App\Support\TipTap\TipTapSchema;
+use Illuminate\Foundation\Http\FormRequest;
+use InvalidArgumentException;
+
+class UpdateSiteSettingsRequest extends FormRequest
+{
+    /**
+     * @return array<string, list<string|\Closure>>
+     */
+    public function rules(): array
+    {
+        $group = $this->input('group');
+        $groupRules = match ($group) {
+            'site' => [
+                'settings.site' => ['required', 'array'],
+                'settings.site.name' => ['required', 'string', 'max:150'],
+                'settings.site.tagline' => ['present', 'nullable', 'string', 'max:255'],
+                'settings.site.logo_media_id' => ['present', 'nullable', 'integer', 'exists:media,id'],
+            ],
+            'contact' => [
+                'settings.contact' => ['required', 'array'],
+                'settings.contact.address' => ['present', 'nullable', 'string', 'max:500'],
+                'settings.contact.phone' => ['present', 'nullable', 'string', 'max:50'],
+                'settings.contact.email' => ['present', 'nullable', 'email:rfc', 'max:191'],
+            ],
+            'social' => [
+                'settings.social' => ['required', 'array'],
+                'settings.social.facebook' => ['present', 'nullable', 'url', 'max:255'],
+                'settings.social.youtube' => ['present', 'nullable', 'url', 'max:255'],
+                'settings.social.x' => ['present', 'nullable', 'url', 'max:255'],
+            ],
+            'seo' => [
+                'settings.seo' => ['required', 'array'],
+                'settings.seo.default_meta_description' => ['present', 'nullable', 'string', 'max:320'],
+                'settings.seo.robots_rules' => ['present', 'string', 'max:5000'],
+            ],
+            'uploads' => [
+                'settings.uploads' => ['required', 'array'],
+                'settings.uploads.max_image_mb' => ['required', 'integer', 'between:1,1024'],
+                'settings.uploads.max_video_mb' => ['required', 'integer', 'between:1,4096'],
+                'settings.uploads.max_document_mb' => ['required', 'integer', 'between:1,1024'],
+            ],
+            'comments' => [
+                'settings.comments' => ['required', 'array'],
+                'settings.comments.enabled' => ['required', 'boolean'],
+            ],
+            'display' => [
+                'settings.display' => ['required', 'array'],
+                'settings.display.numerals' => ['required', 'in:bn,en'],
+                'settings.display.secondary_calendar' => ['required', 'boolean'],
+            ],
+            'editorial' => [
+                'settings.editorial' => ['required', 'array'],
+                'settings.editorial.material_body_threshold' => ['required', 'numeric', 'between:0,1'],
+                'settings.editorial.default_review_hours' => ['required', 'integer', 'between:1,168'],
+            ],
+            'pages' => [
+                'settings.pages' => ['required', 'array'],
+                'settings.pages.about' => ['required', 'array'],
+                'settings.pages.contact' => ['required', 'array'],
+                'settings.pages.editorial_policy' => ['required', 'array'],
+                'settings.pages.privacy_policy' => ['required', 'array'],
+                'settings.pages.*.title' => ['required', 'string', 'max:150'],
+                'settings.pages.*.body' => [
+                    'required',
+                    'array',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (! is_array($value)) {
+                            $fail('পৃষ্ঠার লেখা সঠিক ফরম্যাটে নেই।');
+
+                            return;
+                        }
+
+                        try {
+                            app(TipTapSchema::class)->validate($value);
+                        } catch (InvalidArgumentException) {
+                            $fail('পৃষ্ঠার লেখায় অসমর্থিত বা অনিরাপদ কনটেন্ট রয়েছে।');
+                        }
+                    },
+                ],
+            ],
+            default => [],
+        };
+
+        return [
+            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,editorial,pages'],
+            'settings' => ['required', 'array'],
+            ...$groupRules,
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'settings.site.name.required' => 'সাইটের নাম লিখুন।',
+            'settings.contact.email.email' => 'সঠিক যোগাযোগ ইমেইল লিখুন।',
+            'settings.uploads.*.integer' => 'ফাইলের আকার পূর্ণসংখ্যায় লিখুন।',
+            'settings.display.numerals.in' => 'বাংলা বা ইংরেজি অঙ্ক নির্বাচন করুন।',
+            'settings.pages.*.body.array' => 'পৃষ্ঠার লেখা সঠিক ফরম্যাটে নেই।',
+        ];
+    }
+}

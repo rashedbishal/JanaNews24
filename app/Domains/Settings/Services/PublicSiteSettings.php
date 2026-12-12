@@ -100,20 +100,20 @@ class PublicSiteSettings
     private function footerLinks(): array
     {
         $pages = [
-            ['page' => 'about', 'label' => 'আমাদের সম্পর্কে'],
-            ['page' => 'editorial-policy', 'label' => 'সম্পাদকীয় নীতিমালা'],
-            ['page' => 'privacy-policy', 'label' => 'গোপনীয়তা নীতি'],
-            ['page' => 'contact', 'label' => 'যোগাযোগ'],
+            ['route' => 'public.about', 'label' => 'আমাদের সম্পর্কে'],
+            ['route' => 'public.editorial-policy', 'label' => 'সম্পাদকীয় নীতিমালা'],
+            ['route' => 'public.privacy-policy', 'label' => 'গোপনীয়তা নীতি'],
+            ['route' => 'public.contact', 'label' => 'যোগাযোগ'],
         ];
 
-        if (! Route::has('public.pages.show')) {
+        if (! Route::has('public.about')) {
             return [];
         }
 
         return array_map(
             static fn (array $page): array => [
                 'label' => $page['label'],
-                'href' => route('public.pages.show', ['page' => $page['page']], false),
+                'href' => route($page['route'], [], false),
             ],
             $pages,
         );

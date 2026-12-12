@@ -14,7 +14,8 @@ use App\Domains\Geography\Http\Controllers\Public\LocationController;
 use App\Domains\Homepage\Http\Controllers\Public\HomeController;
 use App\Domains\Media\Http\Controllers\Public\GalleryController;
 use App\Domains\Media\Http\Controllers\Public\VideoController;
-use App\Domains\Settings\Http\Controllers\Public\PublicPageController;
+use App\Domains\Settings\Http\Controllers\Public\ContactController;
+use App\Domains\Settings\Http\Controllers\Public\PageController;
 use App\Domains\Settings\Http\Controllers\Public\Seo\FeedController;
 use App\Domains\Settings\Http\Controllers\Public\Seo\RobotsController;
 use App\Domains\Settings\Http\Controllers\Public\Seo\SitemapController;
@@ -92,6 +93,17 @@ Route::post('/t/v/{id}', ViewBeaconController::class)
     ])
     ->whereNumber('id')
     ->name('analytics.beacon');
-Route::get('/pages/{page}', [PublicPageController::class, 'show'])
+Route::get('/about', [PageController::class, 'show'])->defaults('page', 'about')->name('about');
+Route::get('/contact', [PageController::class, 'show'])->defaults('page', 'contact')->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
+Route::get('/privacy-policy', [PageController::class, 'show'])
+    ->defaults('page', 'privacy-policy')
+    ->name('privacy-policy');
+Route::get('/editorial-policy', [PageController::class, 'show'])
+    ->defaults('page', 'editorial-policy')
+    ->name('editorial-policy');
+Route::get('/pages/{page}', [PageController::class, 'show'])
     ->whereIn('page', ['about', 'editorial-policy', 'privacy-policy', 'contact'])
     ->name('pages.show');
