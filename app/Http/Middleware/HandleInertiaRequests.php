@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
+use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Taxonomy\Services\NavigationBuilder;
 use App\Support\Bangla\BanglaFormatter;
@@ -105,12 +106,33 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
 
-        if ($request->routeIs('public.*')) {
+        if ($request->routeIs('public.*', 'reader.*')) {
             $shared['navigation'] = fn (): array => app(NavigationBuilder::class)->build();
             $shared['publicSite'] = fn (): array => app(PublicSiteSettings::class)->get();
             $shared['breakingNews'] = fn (): array => app(BreakingNewsBuilder::class)->ticker();
+            $shared['reader'] = fn (): ?array => $this->readerSummary($request);
         }
 
         return $shared;
+    }
+
+    /**
+     * @return array{id: int, name: string, email: string, avatar_url: ?string, email_verified: bool}|null
+     */
+    private function readerSummary(Request $request): ?array
+    {
+        $reader = $request->user('reader');
+
+        if (! $reader instanceof Reader) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $reader->getKey(),
+            'name' => $reader->name,
+            'email' => $reader->email,
+            'avatar_url' => $reader->avatar?->url,
+            'email_verified' => $reader->hasVerifiedEmail(),
+        ];
     }
 }

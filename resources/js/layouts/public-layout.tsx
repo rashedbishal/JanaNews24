@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
@@ -16,6 +16,8 @@ import type {
     PublicSite,
 } from '@/types/public';
 import type { PageProps } from '@/types/ui';
+import { account, login, logout, register } from '@/routes/reader';
+import { index as bookmarksRoute } from '@/routes/reader/bookmarks';
 
 type Props = {
     children: ReactNode;
@@ -88,6 +90,7 @@ export default function PublicLayout({ children }: Props) {
         navigation,
         publicSite,
         breakingNews = [],
+        reader,
     } = usePage<
         PageProps<{
             navigation?: NavigationItem[];
@@ -146,6 +149,49 @@ export default function PublicLayout({ children }: Props) {
                             ))}
                         </ul>
                     </nav>
+                    <div className="hidden items-center gap-3 lg:flex">
+                        {reader ? (
+                            <>
+                                <span className="max-w-36 truncate text-sm font-medium">
+                                    {reader.name}
+                                </span>
+                                <Link
+                                    href={bookmarksRoute()}
+                                    className="text-sm hover:underline"
+                                >
+                                    বুকমার্ক
+                                </Link>
+                                <Link
+                                    href={account()}
+                                    className="text-sm hover:underline"
+                                >
+                                    অ্যাকাউন্ট
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={() => router.post(logout.url())}
+                                    className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                                >
+                                    লগআউট
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    href={login()}
+                                    className="text-sm hover:underline"
+                                >
+                                    লগইন
+                                </Link>
+                                <Link
+                                    href={register()}
+                                    className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                                >
+                                    নিবন্ধন
+                                </Link>
+                            </>
+                        )}
+                    </div>
                     <Sheet>
                         <SheetTrigger className="rounded-md border px-4 py-2 font-medium lg:hidden">
                             মেনু
@@ -170,6 +216,51 @@ export default function PublicLayout({ children }: Props) {
                                     ))}
                                 </ul>
                             </nav>
+                            <div className="grid gap-3 border-t p-4">
+                                {reader ? (
+                                    <>
+                                        <span className="font-medium">
+                                            {reader.name}
+                                        </span>
+                                        <Link
+                                            href={bookmarksRoute()}
+                                            className="text-sm hover:underline"
+                                        >
+                                            বুকমার্ক
+                                        </Link>
+                                        <Link
+                                            href={account()}
+                                            className="text-sm hover:underline"
+                                        >
+                                            অ্যাকাউন্ট
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.post(logout.url())
+                                            }
+                                            className="w-full rounded border px-3 py-2 text-left text-sm"
+                                        >
+                                            লগআউট
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href={login()}
+                                            className="text-sm hover:underline"
+                                        >
+                                            লগইন
+                                        </Link>
+                                        <Link
+                                            href={register()}
+                                            className="text-sm hover:underline"
+                                        >
+                                            নিবন্ধন
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
                         </SheetContent>
                     </Sheet>
                 </div>

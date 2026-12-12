@@ -59,3 +59,11 @@ export type BreakingTickerItem = {
 export type BreakingPageItem = BreakingTickerItem & {
     article: PublicArticleCard;
 };
+
+export type ReaderSummary = {
+    id: number;
+    name: string;
+    email: string;
+    avatar_url: string | null;
+    email_verified: boolean;
+};

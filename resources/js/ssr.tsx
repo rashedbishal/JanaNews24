@@ -25,6 +25,8 @@ createServer((page) =>
                     return null;
                 case name.startsWith('public/'):
                     return PublicLayout;
+                case name.startsWith('reader/'):
+                    return PublicLayout;
                 case name.startsWith('admin/auth/'):
                     return AuthLayout;
                 case name.startsWith('admin/'):

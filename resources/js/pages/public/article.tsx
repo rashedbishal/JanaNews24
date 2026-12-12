@@ -4,6 +4,7 @@ import {
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
+import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
 import { SeoHead } from '@/components/public/seo-head';
 import { Link } from '@inertiajs/react';
 import { show as articleRoute } from '@/routes/public/articles';
@@ -13,6 +14,8 @@ import { show as districtRoute } from '@/routes/public/districts';
 import { show as divisionRoute } from '@/routes/public/divisions';
 import { show as tagRoute } from '@/routes/public/tags';
 import type { SeoMetadata } from '@/types/public';
+import type { PageProps } from '@/types/ui';
+import { usePage } from '@inertiajs/react';
 
 type Breadcrumb = {
     label: string;
@@ -23,6 +26,7 @@ type Props = {
     seo: SeoMetadata;
     article: {
         id: number;
+        is_bookmarked: boolean;
         title: string;
         slug: string;
         subtitle: string | null;
@@ -134,6 +138,7 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
 export default function PublicArticle({ article, seo }: Props) {
     const publishedDate = formatDhakaDate(article.published_at);
     const updatedDate = formatDhakaDate(article.content_updated_at);
+    const { reader } = usePage<PageProps>().props;
 
     return (
         <>
@@ -231,6 +236,11 @@ export default function PublicArticle({ article, seo }: Props) {
                         )}
                     </header>
                     <ShareLinks title={article.title} url={seo.canonical} />
+                    <ArticleBookmarkButton
+                        articleId={article.id}
+                        isBookmarked={article.is_bookmarked}
+                        reader={reader ?? null}
+                    />
                     {article.featured_image && (
                         <figure>
                             <img

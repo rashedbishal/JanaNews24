@@ -13,6 +13,12 @@ class PublicCacheHeaders
     {
         $response = $next($request);
 
+        if ($request->routeIs('reader.*')) {
+            $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
+
+            return $response;
+        }
+
         if (! $request->routeIs('public.*')) {
             return $response;
         }

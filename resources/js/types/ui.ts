@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { BreadcrumbItem } from '@/types/navigation';
 import type { Auth } from '@/types/auth';
 import type { DayPeriod } from '@/types/bangla';
-import type { NavigationItem, PublicSite } from '@/types/public';
+import type { NavigationItem, PublicSite, ReaderSummary } from '@/types/public';
 
 export type AppLayoutProps = {
     children: ReactNode;
@@ -29,6 +29,7 @@ export type PageProps<
     site: { settings: { display: { day_periods: DayPeriod[] } } };
     navigation?: NavigationItem[];
     publicSite?: PublicSite;
+    reader?: ReaderSummary | null;
     auth: Auth;
     flash: Flash;
     sidebarOpen?: boolean;

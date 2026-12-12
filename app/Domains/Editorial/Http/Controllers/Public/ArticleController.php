@@ -9,9 +9,11 @@ use App\Domains\Editorial\Models\Correction;
 use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
+use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +25,7 @@ class ArticleController
         private readonly PublicSiteSettings $siteSettings,
     ) {}
 
-    public function show(int $id, ?string $slug = null): Response|RedirectResponse
+    public function show(Request $request, int $id, ?string $slug = null): Response|RedirectResponse
     {
         /** @var Article $article */
         $article = Cache::remember(
@@ -54,6 +56,9 @@ class ArticleController
 
         $author = $article->author;
         $featuredMedia = $article->featuredMedia;
+        $reader = $request->user('reader');
+        $isBookmarked = $reader instanceof Reader
+            && $reader->bookmarks()->where('article_id', $article->getKey())->exists();
         $site = $this->siteSettings->get();
         $canonical = $article->canonical_url
             ?: route('public.articles.show', ['id' => $article->getKey(), 'slug' => $article->slug]);
@@ -150,6 +155,7 @@ class ArticleController
             ],
             'article' => [
                 'id' => (int) $article->getKey(),
+                'is_bookmarked' => $isBookmarked,
                 'title' => $article->title,
                 'slug' => $article->slug,
                 'subtitle' => $article->subtitle,

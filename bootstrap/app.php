@@ -38,6 +38,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->redirectGuestsTo(static fn (Request $request): string => $request->routeIs(
+            'reader.*',
+            'public.bookmarks.*',
+            'public.comments.*',
+        ) ? route('reader.login') : route('login'));
+        $middleware->redirectUsersTo(static fn (Request $request): string => $request->user('reader') !== null
+            ? route('reader.account')
+            : route('admin.dashboard'));
 
         $middleware->web(
             prepend: [PublicCacheHeaders::class],
