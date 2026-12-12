@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ArticleBody,
     type ArticleBodyContent,
@@ -17,6 +17,7 @@ import { show as contributorRoute } from '@/routes/public/contributors';
 import { show as districtRoute } from '@/routes/public/districts';
 import { show as divisionRoute } from '@/routes/public/divisions';
 import { show as tagRoute } from '@/routes/public/tags';
+import { beacon as viewBeacon } from '@/routes/public/analytics';
 import type { SeoMetadata } from '@/types/public';
 import type { PageProps } from '@/types/ui';
 import type { Paginated } from '@/types';
@@ -191,6 +192,17 @@ export default function PublicArticle({
     const updatedDate = formatDhakaDate(article.content_updated_at);
     const { reader } = usePage<PageProps & { reader: ReaderSummary | null }>()
         .props;
+
+    useEffect(() => {
+        if (typeof navigator.sendBeacon !== 'function') {
+            return;
+        }
+
+        navigator.sendBeacon(
+            viewBeacon(article.id).url,
+            new Blob([], { type: 'application/json' }),
+        );
+    }, [article.id]);
 
     return (
         <>

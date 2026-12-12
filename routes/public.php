@@ -1,5 +1,7 @@
 <?php
 
+use App\Domains\Analytics\Http\Controllers\Public\ViewBeaconController;
+use App\Domains\Analytics\Http\Middleware\VerifyBeaconOrigin;
 use App\Domains\BreakingNews\Http\Controllers\Public\BreakingController;
 use App\Domains\Contributors\Http\Controllers\Public\ContributorController;
 use App\Domains\Editorial\Http\Controllers\Public\ArticleController;
@@ -19,7 +21,14 @@ use App\Domains\Settings\Http\Controllers\Public\Seo\SitemapController;
 use App\Domains\Taxonomy\Http\Controllers\Public\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Public\TagController;
 use App\Http\Middleware\EnsureReaderIsVerified;
+use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PublicCacheHeaders;
+use App\Http\Middleware\StartSessionForPublicRequests;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
@@ -70,6 +79,19 @@ Route::middleware('throttle:30,1')
     ->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('newsletter.unsubscribe');
+Route::post('/t/v/{id}', ViewBeaconController::class)
+    ->middleware(['throttle:analytics', VerifyBeaconOrigin::class])
+    ->withoutMiddleware([
+        HandleAppearance::class,
+        HandleInertiaRequests::class,
+        PublicCacheHeaders::class,
+        PreventRequestForgery::class,
+        ShareErrorsFromSession::class,
+        StartSession::class,
+        StartSessionForPublicRequests::class,
+    ])
+    ->whereNumber('id')
+    ->name('analytics.beacon');
 Route::get('/pages/{page}', [PublicPageController::class, 'show'])
     ->whereIn('page', ['about', 'editorial-policy', 'privacy-policy', 'contact'])
     ->name('pages.show');

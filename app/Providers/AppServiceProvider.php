@@ -42,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Article::class, ArticlePolicy::class);
         RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(5)
             ->by($request->ip() ?? 'unknown'));
+        RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(60)
+            ->by(hash_hmac('sha256', $request->ip() ?? 'unknown', (string) config('app.key'))));
 
         foreach (Permission::NAMES as $name) {
             Gate::define($name, static fn (User $user): bool => $user->hasPermission($name));

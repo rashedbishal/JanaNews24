@@ -2,6 +2,7 @@
 
 namespace App\Domains\Editorial\Http\Controllers\Admin;
 
+use App\Domains\Analytics\Services\AnalyticsReport;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Models\Article;
@@ -15,7 +16,7 @@ use Inertia\Response;
 
 class DashboardController
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, AnalyticsReport $analyticsReport): Response
     {
         $user = $request->user('web');
         abort_unless($user instanceof User, 403);
@@ -88,8 +89,7 @@ class DashboardController
 
         if ($user->hasPermission('analytics.view')) {
             $widgets['top_articles'] = [
-                'placeholder' => true,
-                'articles' => [],
+                'articles' => $analyticsReport->topArticles(now('UTC')->subHours(24), 5),
             ];
         }
 

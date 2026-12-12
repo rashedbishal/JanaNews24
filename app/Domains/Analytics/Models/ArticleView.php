@@ -5,7 +5,16 @@ namespace App\Domains\Analytics\Models;
 use App\Domains\Editorial\Models\Article;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $article_id
+ * @property Carbon $viewed_at
+ * @property string $visitor_hash
+ * @property string|null $referrer_domain
+ * @property string|null $device_type
+ */
 class ArticleView extends Model
 {
     public $timestamps = false;

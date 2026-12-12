@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { index as analyticsIndex } from '@/routes/admin/analytics';
 
 type DashboardWidgets = {
     my_articles?: {
@@ -22,8 +23,13 @@ type DashboardWidgets = {
     published_today?: number;
     comments_pending?: number;
     top_articles?: {
-        placeholder: boolean;
-        articles: never[];
+        articles: {
+            id: number;
+            title: string;
+            views: number;
+            category: string | null;
+            author: string | null;
+        }[];
     };
 };
 
@@ -175,8 +181,38 @@ export default function Dashboard({ widgets }: Props) {
                         <CardHeader>
                             <CardTitle>গত ২৪ ঘণ্টার জনপ্রিয় সংবাদ</CardTitle>
                         </CardHeader>
-                        <CardContent className="text-sm text-muted-foreground">
-                            অ্যানালিটিক্স ড্যাশবোর্ড পরবর্তী ধাপে যুক্ত হবে।
+                        <CardContent className="space-y-3 text-sm">
+                            {widgets.top_articles.articles.length ? (
+                                <ol className="space-y-2">
+                                    {widgets.top_articles.articles.map(
+                                        (article) => (
+                                            <li
+                                                key={article.id}
+                                                className="flex justify-between gap-3"
+                                            >
+                                                <span className="truncate">
+                                                    {article.title}
+                                                </span>
+                                                <span className="shrink-0">
+                                                    {article.views.toLocaleString(
+                                                        'bn-BD',
+                                                    )}
+                                                </span>
+                                            </li>
+                                        ),
+                                    )}
+                                </ol>
+                            ) : (
+                                <p className="text-muted-foreground">
+                                    এই সময়ে কোনো ভিউ নেই।
+                                </p>
+                            )}
+                            <Link
+                                href={analyticsIndex()}
+                                className="inline-block text-primary hover:underline"
+                            >
+                                বিস্তারিত অ্যানালিটিক্স
+                            </Link>
                         </CardContent>
                     </Card>
                 )}

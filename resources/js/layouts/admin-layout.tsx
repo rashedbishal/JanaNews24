@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
+    BarChart3,
     ChevronDown,
     ClipboardCheck,
     FileText,
@@ -66,6 +67,7 @@ import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
 import { index as advertisingIndex } from '@/routes/admin/advertising';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as newsletterIndex } from '@/routes/admin/newsletter';
+import { index as analyticsIndex } from '@/routes/admin/analytics';
 import {
     index as notificationsIndex,
     read as readNotification,
@@ -163,6 +165,12 @@ const moduleItems: ModuleItem[] = [
         icon: Mail,
         permissions: ['settings.manage'],
         href: newsletterIndex().url,
+    },
+    {
+        title: 'অ্যানালিটিক্স',
+        icon: BarChart3,
+        permissions: ['analytics.view'],
+        href: analyticsIndex().url,
     },
     {
         title: 'বিজ্ঞাপন',

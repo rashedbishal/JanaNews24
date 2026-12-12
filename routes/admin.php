@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Advertising\Http\Controllers\Admin\AdvertisingController;
+use App\Domains\Analytics\Http\Controllers\Admin\AnalyticsController;
 use App\Domains\BreakingNews\Http\Controllers\Admin\BreakingNewsController as AdminBreakingNewsController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
@@ -70,6 +71,10 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::get('/export', [NewsletterSubscriberController::class, 'download'])->name('export');
             Route::get('/', [NewsletterSubscriberController::class, 'index'])->name('index');
         });
+
+    Route::middleware('can:analytics.view')
+        ->get('/analytics', AnalyticsController::class)
+        ->name('analytics.index');
 
     Route::middleware('can:advertisements.manage')
         ->group(function (): void {

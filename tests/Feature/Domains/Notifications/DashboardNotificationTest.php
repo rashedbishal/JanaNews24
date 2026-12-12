@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Analytics\Models\ArticleView;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Actions\ApproveRevision;
 use App\Domains\Editorial\Actions\ClaimArticle;
@@ -160,13 +161,23 @@ test('dashboard includes only widgets permitted to the current staff user', func
             ]));
 
     $analyst = notificationDashboardUser(['analytics.view']);
+    $article = Article::factory()->create([
+        'author_id' => $analyst->getKey(),
+        'title' => 'সংবাদে পাঠকসংখ্যা',
+    ]);
+    ArticleView::query()->create([
+        'article_id' => $article->getKey(),
+        'viewed_at' => now(),
+        'visitor_hash' => hash('sha256', 'dashboard-test'),
+        'device_type' => 'desktop',
+    ]);
+
     $this->actingAs($analyst)
         ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('widgets', [
-                'top_articles' => ['placeholder' => true, 'articles' => []],
-            ]));
+            ->where('widgets.top_articles.articles.0.title', 'সংবাদে পাঠকসংখ্যা')
+            ->where('widgets.top_articles.articles.0.views', 1));
 });
 
 test('staff can read only their own notifications', function (): void {

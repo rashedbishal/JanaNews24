@@ -26,6 +26,12 @@ change package versions.
 For local development without Redis, set `SESSION_DRIVER=database`,
 `QUEUE_CONNECTION=database`, and `CACHE_STORE=database` in `.env`.
 
+Article-view tracking queues privacy-safe view records and requires the
+application queue worker and Laravel scheduler to be running. Raw view records
+are retained for 90 days by default; set `ANALYTICS_RAW_RETENTION_DAYS` to
+change the retention period. Daily aggregates are retained after raw records
+are pruned.
+
 ### MySQL full-text search
 
 Bangla article search uses MySQL's ngram full-text parser. Configure the MySQL
