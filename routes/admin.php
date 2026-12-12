@@ -13,6 +13,7 @@ use App\Domains\Editorial\Http\Controllers\Admin\DashboardController;
 use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
+use App\Domains\Engagement\Http\Controllers\Admin\CommentModerationController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
@@ -50,6 +51,15 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         ->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])
         ->name('notifications.read-all');
+
+    Route::middleware('can:comments.moderate')
+        ->prefix('comments')
+        ->name('comments.')
+        ->group(function (): void {
+            Route::get('/', [CommentModerationController::class, 'index'])->name('index');
+            Route::patch('/{comment}', [CommentModerationController::class, 'update'])->name('update');
+            Route::post('/bulk', [CommentModerationController::class, 'bulk'])->name('bulk');
+        });
 
     Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
     Route::get('/tags/search', TagSearchController::class)->name('tags.search');

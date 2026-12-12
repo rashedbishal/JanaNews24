@@ -2,6 +2,8 @@
 
 namespace App\Domains\Notifications;
 
+use Illuminate\Support\Facades\Route;
+
 class CommentAwaitingModeration extends NewsroomNotification
 {
     protected function action(): string
@@ -23,6 +25,6 @@ class CommentAwaitingModeration extends NewsroomNotification
 
     protected function url(): ?string
     {
-        return null;
+        return Route::has('admin.comments.index') ? route('admin.comments.index', [], false) : null;
     }
 }

@@ -62,6 +62,7 @@ import { index as externalVideosIndex } from '@/routes/admin/external-videos';
 import { index as reviewIndex } from '@/routes/admin/review';
 import { index as homepageIndex } from '@/routes/admin/homepage';
 import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
+import { index as commentsIndex } from '@/routes/admin/comments';
 import {
     index as notificationsIndex,
     read as readNotification,
@@ -152,6 +153,7 @@ const moduleItems: ModuleItem[] = [
         title: 'মন্তব্য',
         icon: MessageSquare,
         permissions: ['comments.moderate'],
+        href: commentsIndex().url,
     },
     {
         title: 'বিজ্ঞাপন',

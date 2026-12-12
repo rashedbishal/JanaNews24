@@ -6,6 +6,7 @@ use App\Domains\Editorial\Http\Controllers\Public\ArticleController;
 use App\Domains\Editorial\Http\Controllers\Public\LatestController;
 use App\Domains\Editorial\Http\Controllers\Public\SearchController;
 use App\Domains\Engagement\Http\Controllers\Public\BookmarkController;
+use App\Domains\Engagement\Http\Controllers\Public\CommentController;
 use App\Domains\Geography\Http\Controllers\Public\LocationController;
 use App\Domains\Homepage\Http\Controllers\Public\HomeController;
 use App\Domains\Media\Http\Controllers\Public\GalleryController;
@@ -53,6 +54,10 @@ Route::middleware(['auth:reader', EnsureReaderIsVerified::class, 'throttle:30,1'
     ->delete('/news/{id}/bookmark', [BookmarkController::class, 'destroy'])
     ->whereNumber('id')
     ->name('bookmarks.destroy');
+Route::middleware('throttle:comments')
+    ->post('/news/{id}/comments', [CommentController::class, 'store'])
+    ->whereNumber('id')
+    ->name('comments.store');
 Route::get('/pages/{page}', [PublicPageController::class, 'show'])
     ->whereIn('page', ['about', 'editorial-policy', 'privacy-policy', 'contact'])
     ->name('pages.show');

@@ -4,6 +4,7 @@ import {
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { ArticleCorrections } from '@/components/public/article-corrections';
+import { ArticleComments } from '@/components/public/article-comments';
 import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
 import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 import { RelatedArticles } from '@/components/public/related-articles';
@@ -17,6 +18,8 @@ import { show as divisionRoute } from '@/routes/public/divisions';
 import { show as tagRoute } from '@/routes/public/tags';
 import type { SeoMetadata } from '@/types/public';
 import type { PageProps } from '@/types/ui';
+import type { Paginated } from '@/types';
+import type { ReaderSummary } from '@/types/public';
 import { usePage } from '@inertiajs/react';
 
 type Breadcrumb = {
@@ -62,6 +65,19 @@ type Props = {
             created_at: string;
         }[];
     };
+    comments: Paginated<{
+        id: number;
+        name: string;
+        body: string;
+        created_at: string | null;
+        replies: {
+            id: number;
+            name: string;
+            body: string;
+            created_at: string | null;
+        }[];
+    }>;
+    comments_enabled: boolean;
     related_articles: {
         id: number;
         title: string;
@@ -167,10 +183,13 @@ export default function PublicArticle({
     video_embeds,
     video_files,
     seo,
+    comments,
+    comments_enabled,
 }: Props) {
     const publishedDate = formatDhakaDate(article.published_at);
     const updatedDate = formatDhakaDate(article.content_updated_at);
-    const { reader } = usePage<PageProps>().props;
+    const { reader } = usePage<PageProps & { reader: ReaderSummary | null }>()
+        .props;
 
     return (
         <>
@@ -366,7 +385,12 @@ export default function PublicArticle({
                 )}
                 <ArticleCorrections corrections={article.corrections} />
                 <RelatedArticles articles={related_articles} />
-                <div data-comments-slot />
+                <ArticleComments
+                    articleId={article.id}
+                    comments={comments}
+                    enabled={comments_enabled}
+                    reader={reader ?? null}
+                />
                 <div data-ad-slot="article-content" />
             </main>
         </>

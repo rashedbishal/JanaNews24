@@ -9,6 +9,7 @@ use App\Domains\Homepage\Models\HomepageSection;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\PermissionResolver;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -32,6 +33,7 @@ it('restricts each CMS area by permission and permits breaking managers to searc
     );
     $user = User::factory()->create();
     $user->roles()->attach($role, ['assigned_at' => now()]);
+    app(PermissionResolver::class)->forgetForUser($user);
 
     $published = Article::factory()->create([
         'title' => 'Published search result',
@@ -57,7 +59,9 @@ it('restricts each CMS area by permission and permits breaking managers to searc
         ->assertJsonPath('articles.0.id', $published->getKey())
         ->assertJsonCount(1, 'articles');
 
-    $this->actingAs(User::factory()->create())
+    $unauthorized = User::factory()->create();
+    app(PermissionResolver::class)->forgetForUser($unauthorized);
+    $this->actingAs($unauthorized)
         ->get(route('admin.breaking-news.index'))
         ->assertForbidden();
 });

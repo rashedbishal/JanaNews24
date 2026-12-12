@@ -10,6 +10,9 @@ use App\Domains\Editorial\Models\Correction;
 use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Editorial\Services\PublicArticleListings;
 use App\Domains\Editorial\Services\RelatedArticles;
+use App\Domains\Engagement\Enums\CommentStatus;
+use App\Domains\Engagement\Models\Comment;
+use App\Domains\Engagement\Services\CommentsEnabled;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\ExternalVideo;
@@ -20,6 +23,7 @@ use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +35,7 @@ class ArticleController
         private readonly PublicSiteSettings $siteSettings,
         private readonly RelatedArticles $relatedArticles,
         private readonly PublicArticleListings $articleListings,
+        private readonly CommentsEnabled $commentsEnabled,
     ) {}
 
     public function show(Request $request, int $id, ?string $slug = null): Response|RedirectResponse
@@ -268,7 +273,61 @@ class ArticleController
                 ->values()
                 ->all(),
             'related_articles' => $this->articleListings->toCards($relatedArticles),
+            'comments_enabled' => $this->commentsEnabled->isEnabled()
+                && filter_var(
+                    Article::query()->whereKey($article->getKey())->value('allow_comments'),
+                    FILTER_VALIDATE_BOOLEAN,
+                ),
+            'comments' => $this->approvedComments($article),
         ]);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, array{
+     *     id: int,
+     *     name: string,
+     *     body: string,
+     *     created_at: ?string,
+     *     replies: array<int, array{id: int, name: string, body: string, created_at: ?string}>
+     * }>
+     */
+    private function approvedComments(Article $article): LengthAwarePaginator
+    {
+        return Comment::query()
+            ->where('article_id', $article->getKey())
+            ->where('status', CommentStatus::Approved->value)
+            ->whereNull('parent_id')
+            ->with([
+                'reader:id,name',
+                'replies' => static fn ($query) => $query
+                    ->where('status', CommentStatus::Approved->value)
+                    ->with('reader:id,name')
+                    ->oldest(),
+            ])
+            ->oldest()
+            ->paginate(10)
+            ->through(fn (Comment $comment): array => [
+                'id' => (int) $comment->getKey(),
+                'name' => $this->commenterName($comment),
+                'body' => $comment->body,
+                'created_at' => $comment->created_at?->toIso8601String(),
+                'replies' => $comment->replies
+                    ->map(fn (Comment $reply): array => [
+                        'id' => (int) $reply->getKey(),
+                        'name' => $this->commenterName($reply),
+                        'body' => $reply->body,
+                        'created_at' => $reply->created_at?->toIso8601String(),
+                    ])
+                    ->values()
+                    ->all(),
+            ]);
+    }
+
+    private function commenterName(Comment $comment): string
+    {
+        $reader = $comment->getRelationValue('reader');
+
+        return $reader instanceof Reader ? $reader->name : ($comment->guest_name ?? 'পাঠক');
     }
 
     /**

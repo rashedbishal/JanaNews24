@@ -11,10 +11,13 @@ use App\Domains\Identity\Models\User;
 use App\Listeners\UpdateLastLoginAt;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -37,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
+        RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(5)
+            ->by($request->ip() ?? 'unknown'));
 
         foreach (Permission::NAMES as $name) {
             Gate::define($name, static fn (User $user): bool => $user->hasPermission($name));

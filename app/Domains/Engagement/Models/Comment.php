@@ -14,6 +14,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $article_id
+ * @property int|null $parent_id
+ * @property string|null $guest_name
+ * @property string|null $guest_email
+ * @property string $body
+ * @property CommentStatus $status
+ * @property string|null $moderation_note
+ * @property-read Article $article
+ * @property-read Comment|null $parent
+ * @property-read Reader|null $reader
+ * @property-read User|null $moderator
+ */
 #[UseFactory(CommentFactory::class)]
 class Comment extends Model
 {
