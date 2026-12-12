@@ -253,7 +253,53 @@ class ArticleController
             ],
             'canEdit' => Gate::allows('update', $article),
             'workflow' => $this->workflowData($article, $user),
+            'publication' => $this->publicationData($article, $user),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function publicationData(Article $article, User $user): array
+    {
+        $pendingRevision = $article->pendingRevision;
+        $pendingIsApproved = $pendingRevision instanceof ArticleRevision
+            && $pendingRevision->status === RevisionStatus::Approved;
+
+        return [
+            'scheduled_at' => $article->scheduled_at?->toIso8601String(),
+            'can' => [
+                'publish' => $pendingIsApproved
+                    && in_array($article->status, [
+                        ArticleStatus::Approved,
+                        ArticleStatus::Scheduled,
+                        ArticleStatus::Published,
+                    ], true)
+                    && $user->hasPermission('articles.publish'),
+                'schedule' => $pendingIsApproved
+                    && in_array($article->status, [
+                        ArticleStatus::Approved,
+                        ArticleStatus::Scheduled,
+                        ArticleStatus::Published,
+                    ], true)
+                    && $user->hasPermission('articles.publish'),
+                'unschedule' => $article->scheduled_at !== null
+                    && in_array($article->status, [ArticleStatus::Scheduled, ArticleStatus::Published], true)
+                    && $user->hasPermission('articles.publish'),
+                'archive' => in_array($article->status, [
+                    ArticleStatus::Published,
+                    ArticleStatus::Draft,
+                    ArticleStatus::Rejected,
+                ], true) && $user->hasPermission('articles.archive'),
+                'restore' => $article->status === ArticleStatus::Archived
+                    && $article->published_version_id !== null
+                    && $user->hasPermission('articles.archive')
+                    && $user->hasPermission('articles.publish'),
+                'invalidateApproval' => $article->published_version_id === null
+                    && in_array($article->status, [ArticleStatus::Approved, ArticleStatus::Scheduled], true)
+                    && $user->hasPermission('articles.edit_any'),
+            ],
+        ];
     }
 
     /**

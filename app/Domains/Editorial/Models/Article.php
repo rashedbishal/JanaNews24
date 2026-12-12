@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, mixed>|null $body
  * @property CarbonImmutable|null $claimed_at
  * @property CarbonImmutable|null $review_deadline_at
+ * @property CarbonImmutable|null $scheduled_at
  */
 #[UseFactory(ArticleFactory::class)]
 class Article extends Model

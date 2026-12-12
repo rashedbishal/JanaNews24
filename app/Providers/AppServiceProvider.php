@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domains\Editorial\Events\ArticlePublished;
+use App\Domains\Editorial\Listeners\HandleArticlePublished;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Policies\ArticlePolicy;
 use App\Domains\Identity\Models\Permission;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         Event::listen(Login::class, UpdateLastLoginAt::class);
+        Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
 
         foreach (Permission::NAMES as $name) {

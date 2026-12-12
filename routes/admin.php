@@ -4,6 +4,7 @@ use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
+use App\Domains\Editorial\Http\Controllers\Admin\ArticlePublishController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleWorkflowController;
 use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
@@ -80,6 +81,13 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::post('/{article}/approve', [ArticleWorkflowController::class, 'approve'])->name('approve');
         Route::post('/{article}/reject', [ArticleWorkflowController::class, 'reject'])->name('reject');
         Route::post('/{article}/reopen', [ArticleWorkflowController::class, 'reopen'])->name('reopen');
+        Route::post('/{article}/publish', [ArticlePublishController::class, 'publish'])->name('publish');
+        Route::post('/{article}/schedule', [ArticlePublishController::class, 'schedule'])->name('schedule');
+        Route::post('/{article}/unschedule', [ArticlePublishController::class, 'unschedule'])->name('unschedule');
+        Route::post('/{article}/archive', [ArticlePublishController::class, 'archive'])->name('archive');
+        Route::post('/{article}/restore', [ArticlePublishController::class, 'restore'])->name('restore');
+        Route::post('/{article}/invalidate-approval', [ArticlePublishController::class, 'invalidateApproval'])
+            ->name('invalidate-approval');
     });
 
     Route::middleware('can:contributors.manage')

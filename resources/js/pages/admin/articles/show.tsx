@@ -9,6 +9,7 @@ import {
     ArticleWorkflowPanel,
     type ArticleWorkflowData,
 } from '@/components/admin/article-workflow-panel';
+import { ArticlePublicationPanel } from '@/components/admin/article-publication-panel';
 import { Button } from '@/components/ui/button';
 import { edit, index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
@@ -59,6 +60,17 @@ type Props = {
     };
     canEdit: boolean;
     workflow: ArticleWorkflowData;
+    publication: {
+        scheduled_at: string | null;
+        can: {
+            publish: boolean;
+            schedule: boolean;
+            unschedule: boolean;
+            archive: boolean;
+            restore: boolean;
+            invalidateApproval: boolean;
+        };
+    };
 };
 
 export default function ShowArticle({
@@ -66,6 +78,7 @@ export default function ShowArticle({
     revision,
     canEdit,
     workflow,
+    publication,
 }: Props) {
     return (
         <>
@@ -99,6 +112,12 @@ export default function ShowArticle({
                 <ArticleWorkflowPanel
                     articleId={article.id}
                     workflow={workflow}
+                />
+                <ArticlePublicationPanel
+                    articleId={article.id}
+                    status={article.status}
+                    scheduledAt={publication.scheduled_at}
+                    can={publication.can}
                 />
 
                 <article className="space-y-6 rounded-lg border p-6">
