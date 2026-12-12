@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Bell,
     ChevronDown,
+    ClipboardCheck,
     FileText,
     FolderTree,
     Image,
@@ -53,6 +54,7 @@ import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { index as mediaIndex } from '@/routes/admin/media';
+import { index as reviewIndex } from '@/routes/admin/review';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { logout } from '@/routes';
 import type { Auth, Flash, User } from '@/types';
@@ -228,6 +230,21 @@ export default function AdminLayout({ children }: Props) {
                                         )}
                                     </SidebarMenuItem>
                                 ))}
+                            {(can('articles.claim') ||
+                                can('articles.reassign')) && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(reviewIndex())}
+                                        tooltip="সম্পাদকীয় পর্যালোচনা"
+                                    >
+                                        <Link href={reviewIndex()} prefetch>
+                                            <ClipboardCheck />
+                                            <span>পর্যালোচনা</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                         </SidebarMenu>
                     </SidebarGroup>
                     <SidebarGroup>

@@ -4,6 +4,8 @@ use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
+use App\Domains\Editorial\Http\Controllers\Admin\ArticleWorkflowController;
+use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
@@ -40,6 +42,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::middleware('can:articles.create')
         ->post('/external-videos/resolve', ExternalVideoResolveController::class)
         ->name('external-videos.resolve');
+    Route::get('/review', [ReviewQueueController::class, 'index'])->name('review.index');
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');
     Route::middleware('can:media.upload')
         ->post('/media', [MediaController::class, 'store'])
@@ -67,6 +70,16 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::get('/{article}', [ArticleController::class, 'show'])
             ->middleware('can:view,article')
             ->name('show');
+        Route::post('/{article}/submit', [ArticleWorkflowController::class, 'submit'])->name('submit');
+        Route::post('/{article}/withdraw', [ArticleWorkflowController::class, 'withdraw'])->name('withdraw');
+        Route::post('/{article}/claim', [ArticleWorkflowController::class, 'claim'])->name('claim');
+        Route::post('/{article}/release', [ArticleWorkflowController::class, 'release'])->name('release');
+        Route::post('/{article}/reassign', [ArticleWorkflowController::class, 'reassign'])->name('reassign');
+        Route::post('/{article}/request-revision', [ArticleWorkflowController::class, 'requestRevision'])
+            ->name('request-revision');
+        Route::post('/{article}/approve', [ArticleWorkflowController::class, 'approve'])->name('approve');
+        Route::post('/{article}/reject', [ArticleWorkflowController::class, 'reject'])->name('reject');
+        Route::post('/{article}/reopen', [ArticleWorkflowController::class, 'reopen'])->name('reopen');
     });
 
     Route::middleware('can:contributors.manage')

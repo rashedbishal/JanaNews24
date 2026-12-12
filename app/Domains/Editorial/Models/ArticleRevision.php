@@ -7,6 +7,7 @@ use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\Category;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
@@ -22,6 +23,7 @@ use LogicException;
  * @property RevisionStatus $status
  * @property ChangeType $change_type
  * @property int $version_number
+ * @property CarbonImmutable|null $submitted_at
  */
 class ArticleRevision extends Model
 {

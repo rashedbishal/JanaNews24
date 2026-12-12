@@ -198,6 +198,7 @@ class ArticleController
             'articleId' => (int) $article->getKey(),
             'status' => $article->status->value,
             'autosaveUrl' => route('admin.articles.autosave', $article),
+            'workflow' => $this->workflowData($article, request()->user()),
             'isEditing' => true,
         ]);
     }
@@ -218,9 +219,11 @@ class ArticleController
     public function show(Article $article): Response
     {
         Gate::authorize('view', $article);
-        $revision = $article->currentVersion;
+        $revision = $article->pendingRevision ?? $article->currentVersion;
 
         abort_unless($revision instanceof ArticleRevision, 404);
+        $user = request()->user();
+        abort_unless($user instanceof User, 403);
 
         return Inertia::render('admin/articles/show', [
             'article' => [
@@ -249,7 +252,67 @@ class ArticleController
                 'sponsor_name' => $revision->sponsor_name,
             ],
             'canEdit' => Gate::allows('update', $article),
+            'workflow' => $this->workflowData($article, $user),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function workflowData(Article $article, mixed $user): array
+    {
+        $assignedEditor = $article->assignedEditor;
+        $lastRemarks = $article->workflows()
+            ->whereNotNull('remarks')
+            ->latest('id')
+            ->value('remarks');
+        $can = [];
+        $editors = [];
+
+        if ($user instanceof User) {
+            foreach ([
+                'submit' => 'submit',
+                'withdraw' => 'withdraw',
+                'claim' => 'claim',
+                'release' => 'release',
+                'reassign' => 'reassign',
+                'request_revision' => 'requestRevision',
+                'approve' => 'approve',
+                'reject' => 'reject',
+                'reopen' => 'reopen',
+            ] as $key => $ability) {
+                $can[$key] = Gate::forUser($user)->allows($ability, $article);
+            }
+
+            if ($user->hasPermission('articles.reassign')) {
+                $editors = User::query()
+                    ->where('is_active', true)
+                    ->whereHas(
+                        'roles.permissions',
+                        static fn (Builder $builder): Builder => $builder->where('permissions.name', 'articles.claim'),
+                    )
+                    ->orderBy('name')
+                    ->get(['id', 'name'])
+                    ->map(static fn (User $editor): array => [
+                        'id' => (int) $editor->getKey(),
+                        'name' => $editor->name,
+                    ])
+                    ->all();
+            }
+        }
+
+        return [
+            'status' => $article->status->value,
+            'assigned_editor' => $assignedEditor === null ? null : [
+                'id' => (int) $assignedEditor->getKey(),
+                'name' => $assignedEditor->name,
+            ],
+            'claimed_at' => $article->claimed_at?->toIso8601String(),
+            'review_deadline_at' => $article->review_deadline_at?->toIso8601String(),
+            'last_remarks' => $lastRemarks,
+            'can' => $can,
+            'editors' => $editors,
+        ];
     }
 
     /**

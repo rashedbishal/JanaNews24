@@ -5,6 +5,10 @@ import {
 } from '@/components/public/article-body';
 import { PageHeader } from '@/components/admin/page-header';
 import { StatusBadge } from '@/components/admin/status-badge';
+import {
+    ArticleWorkflowPanel,
+    type ArticleWorkflowData,
+} from '@/components/admin/article-workflow-panel';
 import { Button } from '@/components/ui/button';
 import { edit, index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
@@ -54,9 +58,15 @@ type Props = {
         sponsor_name: string | null;
     };
     canEdit: boolean;
+    workflow: ArticleWorkflowData;
 };
 
-export default function ShowArticle({ article, revision, canEdit }: Props) {
+export default function ShowArticle({
+    article,
+    revision,
+    canEdit,
+    workflow,
+}: Props) {
     return (
         <>
             <Head title={revision.title} />
@@ -84,6 +94,11 @@ export default function ShowArticle({ article, revision, canEdit }: Props) {
                             />
                         </div>
                     }
+                />
+
+                <ArticleWorkflowPanel
+                    articleId={article.id}
+                    workflow={workflow}
                 />
 
                 <article className="space-y-6 rounded-lg border p-6">

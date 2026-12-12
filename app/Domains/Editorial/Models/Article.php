@@ -14,6 +14,7 @@ use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\ArticleCategory;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
+use Carbon\CarbonImmutable;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property ArticleStatus $status
  * @property array<string, mixed>|null $body
+ * @property CarbonImmutable|null $claimed_at
+ * @property CarbonImmutable|null $review_deadline_at
  */
 #[UseFactory(ArticleFactory::class)]
 class Article extends Model
