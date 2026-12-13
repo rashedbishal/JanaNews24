@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import TagController from '@/actions/App/Domains/Taxonomy/Http/Controllers/Admin/TagController';
 import { destroy, index, store } from '@/routes/admin/tags';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type Tag = {
     id: number;
@@ -28,13 +29,14 @@ type Props = {
 };
 
 export default function TagsIndex({ tags, filters }: Props) {
+    const { t } = useT();
     const filterDefinitions = useMemo<FilterDefinition[]>(
         () => [
             {
                 key: 'search',
-                label: 'ট্যাগ খুঁজুন',
+                label: t('tags.message_b9b960db14'),
                 type: 'search',
-                placeholder: 'নাম বা স্লাগ',
+                placeholder: t('tags.message_e1126e7d4d'),
             },
         ],
         [],
@@ -43,7 +45,7 @@ export default function TagsIndex({ tags, filters }: Props) {
         () => [
             {
                 id: 'tag',
-                header: 'ট্যাগ সম্পাদনা',
+                header: t('tags.message_2029ef497e'),
                 cell: (tag) => (
                     <Form
                         {...TagController.update.form({ tag: tag.id })}
@@ -57,13 +59,15 @@ export default function TagsIndex({ tags, filters }: Props) {
                                         htmlFor={`tag-name-${tag.id}`}
                                         className="sr-only"
                                     >
-                                        নাম
+                                        {t('tags.message_ecc6401d43')}
                                     </Label>
                                     <Input
                                         id={`tag-name-${tag.id}`}
                                         name="name"
                                         defaultValue={tag.name}
-                                        aria-label="ট্যাগের নাম"
+                                        aria-label={t(
+                                            'tags.message_5abfd90335',
+                                        )}
                                         maxLength={100}
                                     />
                                     <InputError message={errors.name} />
@@ -73,13 +77,15 @@ export default function TagsIndex({ tags, filters }: Props) {
                                         htmlFor={`tag-slug-${tag.id}`}
                                         className="sr-only"
                                     >
-                                        স্লাগ
+                                        {t('tags.message_18f1274835')}
                                     </Label>
                                     <Input
                                         id={`tag-slug-${tag.id}`}
                                         name="slug"
                                         defaultValue={tag.slug}
-                                        aria-label="ট্যাগের স্লাগ"
+                                        aria-label={t(
+                                            'tags.message_0ada291be1',
+                                        )}
                                         maxLength={191}
                                     />
                                     <InputError message={errors.slug} />
@@ -89,7 +95,7 @@ export default function TagsIndex({ tags, filters }: Props) {
                                     variant="outline"
                                     disabled={processing}
                                 >
-                                    সংরক্ষণ
+                                    {t('tags.message_7692372e6f')}
                                 </Button>
                             </>
                         )}
@@ -98,7 +104,7 @@ export default function TagsIndex({ tags, filters }: Props) {
             },
             {
                 id: 'articles',
-                header: 'সংবাদ',
+                header: t('tags.message_c33bbd9a99'),
                 cell: (tag) => tag.articles_count,
             },
         ],
@@ -107,11 +113,11 @@ export default function TagsIndex({ tags, filters }: Props) {
 
     return (
         <>
-            <Head title="ট্যাগ ব্যবস্থাপনা" />
+            <Head title={t('tags.message_aba19d20ac')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="ট্যাগ ব্যবস্থাপনা"
-                    description="ট্যাগ তৈরি, সম্পাদনা ও মুছে ফেলুন।"
+                    title={t('tags.message_aba19d20ac')}
+                    description={t('tags.message_ac8b54fb8b')}
                 />
 
                 <Form
@@ -122,18 +128,22 @@ export default function TagsIndex({ tags, filters }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="new-tag-name">নতুন ট্যাগ</Label>
+                                <Label htmlFor="new-tag-name">
+                                    {t('tags.message_8e7bacf27f')}
+                                </Label>
                                 <Input
                                     id="new-tag-name"
                                     name="name"
                                     required
                                     maxLength={100}
-                                    placeholder="ট্যাগের নাম"
+                                    placeholder={t('tags.message_5abfd90335')}
                                 />
                                 <InputError message={errors.name} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="new-tag-slug">স্লাগ</Label>
+                                <Label htmlFor="new-tag-slug">
+                                    {t('tags.message_18f1274835')}
+                                </Label>
                                 <Input
                                     id="new-tag-slug"
                                     name="slug"
@@ -145,7 +155,9 @@ export default function TagsIndex({ tags, filters }: Props) {
                             </div>
                             <div className="flex items-end">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'তৈরি হচ্ছে…' : 'ট্যাগ তৈরি'}
+                                    {processing
+                                        ? t('tags.message_155c1488c1')
+                                        : t('tags.message_3a37dcc63d')}
                                 </Button>
                             </div>
                         </>
@@ -166,12 +178,12 @@ export default function TagsIndex({ tags, filters }: Props) {
                         <ConfirmDialog
                             trigger={
                                 <Button variant="destructive" size="sm">
-                                    মুছুন
+                                    {t('tags.message_3f3d80cbbe')}
                                 </Button>
                             }
-                            title="ট্যাগ মুছে ফেলবেন?"
-                            description="ট্যাগটি মুছলে সংবাদ থেকে এর সংযোগও সরবে।"
-                            confirmLabel="ট্যাগ মুছুন"
+                            title={t('tags.message_a60d9898f2')}
+                            description={t('tags.message_bdcc2ac9a1')}
+                            confirmLabel={t('tags.message_aac860698e')}
                             onConfirm={() =>
                                 router.delete(destroy.url({ tag: tag.id }), {
                                     preserveScroll: true,

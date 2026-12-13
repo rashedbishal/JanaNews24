@@ -12,12 +12,14 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { SwitchField, TextareaField } from '@/components/admin/form-field';
+import { useT } from '@/i18n';
 
 type Props = {
     articleId: number;
 };
 
 export function ArticleCorrectionForm({ articleId }: Props) {
+    const { t } = useT();
     const [open, setOpen] = useState(false);
     const [note, setNote] = useState('');
     const [previousText, setPreviousText] = useState('');
@@ -45,7 +47,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                     setNote('');
                     setPreviousText('');
                     setCorrectedText('');
-                    toast.success('সংশোধনী নথিভুক্ত হয়েছে।');
+                    toast.success(t('articles.message_60b94d0a88'));
                 },
                 onFinish: () => setProcessing(false),
             },
@@ -55,21 +57,23 @@ export function ArticleCorrectionForm({ articleId }: Props) {
     return (
         <>
             <Button variant="outline" onClick={() => setOpen(true)}>
-                সংশোধনী যোগ করুন
+                {t('articles.message_ba7e14f0aa')}
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>সংশোধনী নথিভুক্ত করুন</DialogTitle>
+                        <DialogTitle>
+                            {t('articles.message_a12c738f1a')}
+                        </DialogTitle>
                         <DialogDescription>
-                            সংশোধনীটি append-only রেকর্ড হিসেবে সংরক্ষিত হবে।
+                            {t('articles.message_58ed7290a5')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
                         <TextareaField
                             id="correction-note"
                             name="correction_note"
-                            label="সংশোধনের বিবরণ"
+                            label={t('articles.message_e03a17f4c8')}
                             value={note}
                             onChange={(event) =>
                                 setNote(event.currentTarget.value)
@@ -81,7 +85,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                         <TextareaField
                             id="previous-text"
                             name="previous_text"
-                            label="আগের লেখা"
+                            label={t('articles.message_a97284c0da')}
                             value={previousText}
                             onChange={(event) =>
                                 setPreviousText(event.currentTarget.value)
@@ -92,7 +96,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                         <TextareaField
                             id="corrected-text"
                             name="corrected_text"
-                            label="সংশোধিত লেখা"
+                            label={t('articles.message_9a88ebac96')}
                             value={correctedText}
                             onChange={(event) =>
                                 setCorrectedText(event.currentTarget.value)
@@ -103,7 +107,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                         <SwitchField
                             id="correction-public"
                             name="is_public"
-                            label="পাঠকের জন্য প্রকাশ করুন"
+                            label={t('articles.message_ca5faeb892')}
                             checked={isPublic}
                             onChange={(event) =>
                                 setIsPublic(event.currentTarget.checked)
@@ -116,13 +120,15 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                             onClick={() => setOpen(false)}
                             disabled={processing}
                         >
-                            বাতিল
+                            {t('articles.message_6dd8610b8c')}
                         </Button>
                         <Button
                             onClick={submit}
                             disabled={processing || note.trim() === ''}
                         >
-                            {processing ? 'সংরক্ষণ হচ্ছে…' : 'সংশোধনী সংরক্ষণ'}
+                            {processing
+                                ? t('articles.message_aad59490b0')
+                                : t('articles.message_bbc49aabee')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

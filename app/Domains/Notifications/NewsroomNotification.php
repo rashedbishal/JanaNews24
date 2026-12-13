@@ -27,20 +27,25 @@ abstract class NewsroomNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $action = $this->action();
+
         return [
             ...$this->data,
-            'action' => $this->action(),
-            'title' => $this->title(),
-            'message' => $this->message(),
+            'action' => $action,
+            'translations' => [
+                'title' => "admin.notifications.{$action}.title",
+                'message' => "admin.notifications.{$action}.message",
+            ],
+            'translation_params' => array_filter([
+                'article' => $this->data['article_title'] ?? null,
+                'remarks' => $this->data['remarks'] ?? null,
+                'count' => $this->data['comment_count'] ?? null,
+            ], static fn (mixed $value): bool => is_string($value) || is_int($value)),
             'url' => $this->url(),
         ];
     }
 
     abstract protected function action(): string;
-
-    abstract protected function title(): string;
-
-    abstract protected function message(): string;
 
     protected function url(): ?string
     {
@@ -51,12 +56,5 @@ abstract class NewsroomNotification extends Notification
         }
 
         return route('admin.articles.show', ['article' => $articleId]);
-    }
-
-    protected function articleTitle(): string
-    {
-        $title = $this->data['article_title'] ?? null;
-
-        return is_string($title) && $title !== '' ? $title : 'একটি সংবাদ';
     }
 }

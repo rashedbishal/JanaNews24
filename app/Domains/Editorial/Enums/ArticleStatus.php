@@ -16,16 +16,6 @@ enum ArticleStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Draft => 'খসড়া',
-            self::PendingReview => 'পর্যালোচনার অপেক্ষায়',
-            self::InReview => 'পর্যালোচনাধীন',
-            self::RevisionRequested => 'সংশোধন প্রয়োজন',
-            self::Approved => 'অনুমোদিত',
-            self::Scheduled => 'নির্ধারিত',
-            self::Published => 'প্রকাশিত',
-            self::Rejected => 'প্রত্যাখ্যাত',
-            self::Archived => 'আর্কাইভ করা',
-        };
+        return __("admin.enums.article_status.{$this->value}");
     }
 }

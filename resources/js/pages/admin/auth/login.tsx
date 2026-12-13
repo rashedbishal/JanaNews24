@@ -7,6 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
+import { useT } from '@/i18n';
 import login from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -16,9 +18,14 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { t } = useT();
+
     return (
         <>
-            <Head title="কর্মী লগইন" />
+            <Head title={t('auth.loginTitle')} />
+            <div className="flex justify-end">
+                <AdminLocaleToggle />
+            </div>
             <Form
                 {...login.store.form()}
                 resetOnSuccess={['password']}
@@ -27,7 +34,9 @@ export default function Login({ status, canResetPassword }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="login">ইমেইল অথবা ফোন নম্বর</Label>
+                            <Label htmlFor="login">
+                                {t('auth.emailOrPhone')}
+                            </Label>
                             <Input
                                 id="login"
                                 type="text"
@@ -35,20 +44,22 @@ export default function Login({ status, canResetPassword }: Props) {
                                 required
                                 autoFocus
                                 autoComplete="username"
-                                placeholder="ইমেইল অথবা ফোন নম্বর"
+                                placeholder={t('auth.emailOrPhone')}
                             />
                             <InputError message={errors.login} />
                         </div>
 
                         <div className="grid gap-2">
                             <div className="flex items-center">
-                                <Label htmlFor="password">পাসওয়ার্ড</Label>
+                                <Label htmlFor="password">
+                                    {t('auth.password')}
+                                </Label>
                                 {canResetPassword && (
                                     <TextLink
                                         href={request()}
                                         className="ml-auto text-sm"
                                     >
-                                        পাসওয়ার্ড ভুলে গেছেন?
+                                        {t('auth.forgotPassword')}
                                     </TextLink>
                                 )}
                             </div>
@@ -57,14 +68,16 @@ export default function Login({ status, canResetPassword }: Props) {
                                 name="password"
                                 required
                                 autoComplete="current-password"
-                                placeholder="পাসওয়ার্ড"
+                                placeholder={t('auth.password')}
                             />
                             <InputError message={errors.password} />
                         </div>
 
                         <div className="flex items-center gap-3">
                             <Checkbox id="remember" name="remember" />
-                            <Label htmlFor="remember">লগইন মনে রাখুন</Label>
+                            <Label htmlFor="remember">
+                                {t('auth.rememberLogin')}
+                            </Label>
                         </div>
 
                         <Button
@@ -73,7 +86,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             disabled={processing}
                         >
                             {processing && <Spinner />}
-                            লগইন
+                            {t('auth.login')}
                         </Button>
                     </div>
                 )}
@@ -88,6 +101,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'কর্মী প্রবেশ',
-    description: 'নিউজরুমে প্রবেশ করতে আপনার ইমেইল বা ফোন নম্বর ও পাসওয়ার্ড দিন।',
+    title: 'auth.loginTitle',
+    description: 'auth.loginDescription',
 };

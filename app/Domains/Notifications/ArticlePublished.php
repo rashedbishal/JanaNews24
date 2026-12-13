@@ -8,14 +8,4 @@ class ArticlePublished extends NewsroomNotification
     {
         return 'article_published';
     }
-
-    protected function title(): string
-    {
-        return 'আপনার সংবাদ প্রকাশিত হয়েছে';
-    }
-
-    protected function message(): string
-    {
-        return '“'.$this->articleTitle().'” এখন প্রকাশিত।';
-    }
 }

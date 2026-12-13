@@ -11,6 +11,7 @@ import {
     update as updateRoute,
 } from '@/routes/admin/comments';
 import type { CommentStatus, Paginated } from '@/types';
+import { useT, type TranslationKey } from '@/i18n';
 
 type CommentRow = {
     id: number;
@@ -39,19 +40,26 @@ type Props = {
     statuses: { value: CommentStatus; label: string }[];
 };
 
-const moderationStatuses: { value: CommentStatus; label: string }[] = [
-    { value: 'approved', label: 'অনুমোদন' },
-    { value: 'rejected', label: 'প্রত্যাখ্যান' },
-    { value: 'spam', label: 'স্প্যাম' },
-    { value: 'hidden', label: 'লুকানো' },
-];
-
 export default function CommentsIndex({
     comments,
     filters,
     counts,
     statuses,
 }: Props) {
+    const { t, formatDateTime } = useT();
+    const commentStatusKeys: Record<CommentStatus, TranslationKey> = {
+        pending: 'status.comment.pending',
+        approved: 'status.comment.approved',
+        rejected: 'status.comment.rejected',
+        spam: 'status.comment.spam',
+        hidden: 'status.comment.hidden',
+    };
+    const moderationStatuses: { value: CommentStatus; label: string }[] = [
+        { value: 'approved', label: t('status.comment.approved') },
+        { value: 'rejected', label: t('status.comment.rejected') },
+        { value: 'spam', label: t('status.comment.spam') },
+        { value: 'hidden', label: t('status.comment.hidden') },
+    ];
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [search, setSearch] = useState(filters.search);
     const [articleId, setArticleId] = useState(
@@ -110,16 +118,23 @@ export default function CommentsIndex({
 
     return (
         <>
-            <Head title="মন্তব্য মডারেশন" />
+            <Head title={t('comments.message_b23fdff299')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="মন্তব্য মডারেশন"
-                    description="পাঠকের মন্তব্য যাচাই, অনুমোদন ও পরিচালনা করুন।"
+                    title={t('comments.message_b23fdff299')}
+                    description={t('comments.message_477bca8d38')}
                 />
 
-                <nav aria-label="মন্তব্যের অবস্থা" className="flex flex-wrap gap-2">
+                <nav
+                    aria-label={t('comments.message_7aa2c28d8d')}
+                    className="flex flex-wrap gap-2"
+                >
                     {[
-                        { value: 'all', label: 'সব', count: counts.all ?? 0 },
+                        {
+                            value: 'all',
+                            label: t('comments.message_dab366a429'),
+                            count: counts.all ?? 0,
+                        },
                         ...statuses.map((status) => ({
                             ...status,
                             count: counts[status.value] ?? 0,
@@ -159,7 +174,7 @@ export default function CommentsIndex({
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="comment-search">
-                            মন্তব্য, নাম, ইমেইল বা সংবাদ খুঁজুন
+                            {t('comments.message_abdf276cb7')}
                         </Label>
                         <Input
                             id="comment-search"
@@ -169,7 +184,9 @@ export default function CommentsIndex({
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="article-filter">সংবাদ আইডি</Label>
+                        <Label htmlFor="article-filter">
+                            {t('comments.message_c53ea0481f')}
+                        </Label>
                         <Input
                             id="article-filter"
                             type="number"
@@ -182,7 +199,7 @@ export default function CommentsIndex({
                     </div>
                     <div className="flex items-end">
                         <Button type="submit" variant="outline">
-                            খুঁজুন
+                            {t('comments.message_528c8838b3')}
                         </Button>
                     </div>
                 </form>
@@ -190,7 +207,9 @@ export default function CommentsIndex({
                 {selectedIds.length > 0 && (
                     <section className="flex flex-wrap items-end gap-3 rounded-lg border border-primary/40 p-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="bulk-status">নির্বাচিত মন্তব্য</Label>
+                            <Label htmlFor="bulk-status">
+                                {t('comments.message_24e97fe5af')}
+                            </Label>
                             <select
                                 id="bulk-status"
                                 value={bulkStatus}
@@ -212,7 +231,9 @@ export default function CommentsIndex({
                             </select>
                         </div>
                         <div className="grid min-w-56 flex-1 gap-2">
-                            <Label htmlFor="bulk-note">মডারেশন নোট</Label>
+                            <Label htmlFor="bulk-note">
+                                {t('comments.message_f6445cc4c0')}
+                            </Label>
                             <Input
                                 id="bulk-note"
                                 value={bulkNote}
@@ -223,7 +244,8 @@ export default function CommentsIndex({
                             />
                         </div>
                         <Button type="button" onClick={moderateSelected}>
-                            {selectedIds.length}টি মন্তব্যে প্রয়োগ
+                            {selectedIds.length}
+                            {t('comments.message_c622e503d4')}
                         </Button>
                     </section>
                 )}
@@ -259,7 +281,9 @@ export default function CommentsIndex({
                             )
                         }
                     />
-                    <Label htmlFor="select-page">এই পৃষ্ঠার সব মন্তব্য</Label>
+                    <Label htmlFor="select-page">
+                        {t('comments.message_5a2007924d')}
+                    </Label>
                 </div>
 
                 {comments.data.length ? (
@@ -272,7 +296,10 @@ export default function CommentsIndex({
                                 <div className="flex items-start gap-3">
                                     <input
                                         type="checkbox"
-                                        aria-label={`মন্তব্য ${comment.id} নির্বাচন`}
+                                        aria-label={t(
+                                            'comments.message_9280d47e22',
+                                            { p0: comment.id },
+                                        )}
                                         checked={selectedIds.includes(
                                             comment.id,
                                         )}
@@ -292,14 +319,22 @@ export default function CommentsIndex({
                                                 )}
                                             </h2>
                                             <span className="rounded-full bg-muted px-2 py-1 text-xs">
-                                                {comment.status_label}
+                                                {t(
+                                                    commentStatusKeys[
+                                                        comment.status
+                                                    ],
+                                                )}
                                             </span>
                                         </div>
                                         <p className="text-sm text-muted-foreground">
-                                            সংবাদ: {comment.article_title} · #
+                                            {t('comments.message_e68bc94bb3')}
+                                            {comment.article_title} · #
                                             {comment.article_id}
                                             {comment.parent_id !== null &&
-                                                ` · মন্তব্য #${comment.parent_id}-এর উত্তর`}
+                                                t(
+                                                    'comments.message_0770b9b571',
+                                                    { p0: comment.parent_id },
+                                                )}
                                         </p>
                                         {comment.parent_excerpt && (
                                             <blockquote className="border-l-2 pl-3 text-sm text-muted-foreground">
@@ -314,13 +349,9 @@ export default function CommentsIndex({
                                                 dateTime={comment.created_at}
                                                 className="block text-xs text-muted-foreground"
                                             >
-                                                {new Date(
+                                                {formatDateTime(
                                                     comment.created_at,
-                                                ).toLocaleString('bn-BD', {
-                                                    timeZone: 'Asia/Dhaka',
-                                                    dateStyle: 'medium',
-                                                    timeStyle: 'short',
-                                                })}
+                                                )}
                                             </time>
                                         )}
                                         <form
@@ -355,7 +386,9 @@ export default function CommentsIndex({
                                                     htmlFor={`status-${comment.id}`}
                                                     className="sr-only"
                                                 >
-                                                    মন্তব্যের অবস্থা
+                                                    {t(
+                                                        'comments.message_7aa2c28d8d',
+                                                    )}
                                                 </Label>
                                                 <select
                                                     id={`status-${comment.id}`}
@@ -389,7 +422,9 @@ export default function CommentsIndex({
                                                     htmlFor={`note-${comment.id}`}
                                                     className="sr-only"
                                                 >
-                                                    মডারেশন নোট
+                                                    {t(
+                                                        'comments.message_f6445cc4c0',
+                                                    )}
                                                 </Label>
                                                 <Input
                                                     id={`note-${comment.id}`}
@@ -399,14 +434,18 @@ export default function CommentsIndex({
                                                         ''
                                                     }
                                                     maxLength={500}
-                                                    placeholder="ঐচ্ছিক মডারেশন নোট"
+                                                    placeholder={t(
+                                                        'comments.message_d4fd501e54',
+                                                    )}
                                                 />
                                             </div>
                                             <Button
                                                 type="submit"
                                                 variant="outline"
                                             >
-                                                সংরক্ষণ
+                                                {t(
+                                                    'comments.message_f0f7c2d0fb',
+                                                )}
                                             </Button>
                                         </form>
                                     </div>
@@ -417,7 +456,7 @@ export default function CommentsIndex({
                     </div>
                 ) : (
                     <p className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
-                        এই ফিল্টারে কোনো মন্তব্য পাওয়া যায়নি।
+                        {t('comments.message_401f4f4a50')}
                     </p>
                 )}
             </div>

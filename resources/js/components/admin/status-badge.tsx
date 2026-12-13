@@ -1,30 +1,31 @@
 import { Badge } from '@/components/ui/badge';
+import { useT, type TranslationKey } from '@/i18n';
 import type { ArticleStatus, CommentStatus, RevisionStatus } from '@/types';
 
 type StatusKind = 'article' | 'revision' | 'comment';
 type Status = ArticleStatus | RevisionStatus | CommentStatus;
 
-const labels: Record<string, string> = {
-    'article:draft': 'খসড়া',
-    'article:pending_review': 'পর্যালোচনার অপেক্ষায়',
-    'article:in_review': 'পর্যালোচনাধীন',
-    'article:revision_requested': 'সংশোধন প্রয়োজন',
-    'article:approved': 'অনুমোদিত',
-    'article:scheduled': 'নির্ধারিত',
-    'article:published': 'প্রকাশিত',
-    'article:rejected': 'প্রত্যাখ্যাত',
-    'article:archived': 'আর্কাইভ করা',
-    'revision:draft': 'খসড়া',
-    'revision:pending_review': 'পর্যালোচনার অপেক্ষায়',
-    'revision:approved': 'অনুমোদিত',
-    'revision:published': 'প্রকাশিত',
-    'revision:rejected': 'প্রত্যাখ্যাত',
-    'revision:superseded': 'প্রতিস্থাপিত',
-    'comment:pending': 'অপেক্ষমাণ',
-    'comment:approved': 'অনুমোদিত',
-    'comment:rejected': 'প্রত্যাখ্যাত',
-    'comment:spam': 'স্প্যাম',
-    'comment:hidden': 'লুকানো',
+const labels: Record<string, TranslationKey> = {
+    'article:draft': 'status.article.draft',
+    'article:pending_review': 'status.article.pending_review',
+    'article:in_review': 'status.article.in_review',
+    'article:revision_requested': 'status.article.revision_requested',
+    'article:approved': 'status.article.approved',
+    'article:scheduled': 'status.article.scheduled',
+    'article:published': 'status.article.published',
+    'article:rejected': 'status.article.rejected',
+    'article:archived': 'status.article.archived',
+    'revision:draft': 'status.revision.draft',
+    'revision:pending_review': 'status.revision.pending_review',
+    'revision:approved': 'status.revision.approved',
+    'revision:published': 'status.revision.published',
+    'revision:rejected': 'status.revision.rejected',
+    'revision:superseded': 'status.revision.superseded',
+    'comment:pending': 'status.comment.pending',
+    'comment:approved': 'status.comment.approved',
+    'comment:rejected': 'status.comment.rejected',
+    'comment:spam': 'status.comment.spam',
+    'comment:hidden': 'status.comment.hidden',
 };
 
 const colors: Record<string, string> = {
@@ -59,6 +60,7 @@ export function StatusBadge({
     status: Status;
 }) {
     const key = `${kind}:${status}`;
+    const { t } = useT();
 
     return (
         <Badge
@@ -67,7 +69,7 @@ export function StatusBadge({
             data-status-kind={kind}
             data-status={status}
         >
-            {labels[key] ?? status}
+            {labels[key] ? t(labels[key]) : status}
         </Badge>
     );
 }

@@ -1,16 +1,18 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
+import { useT } from '@/i18n';
 
 export default function Appearance() {
+    const { t } = useT();
     return (
         <>
-            <Head title="দৃশ্যমানতা সেটিংস" />
+            <Head title={t('settings.message_a3cbc7ec1d')} />
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="দৃশ্যমানতা"
-                    description="আপনার পছন্দ অনুযায়ী আলো বা অন্ধকার থিম বেছে নিন।"
+                    title={t('settings.message_1ef83ffe99')}
+                    description={t('settings.message_cf90d06911')}
                 />
                 <AppearanceTabs />
             </div>

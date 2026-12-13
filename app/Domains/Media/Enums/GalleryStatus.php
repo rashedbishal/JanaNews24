@@ -10,10 +10,6 @@ enum GalleryStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Draft => 'খসড়া',
-            self::Published => 'প্রকাশিত',
-            self::Archived => 'আর্কাইভ করা',
-        };
+        return __("admin.enums.gallery_status.{$this->value}");
     }
 }

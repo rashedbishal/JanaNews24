@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { update as updateSettings } from '@/routes/admin/settings';
+import { useT } from '@/i18n';
 
 type PageKey = 'about' | 'contact' | 'editorial_policy' | 'privacy_policy';
 type GroupKey =
@@ -45,26 +46,25 @@ type SettingsForm = { group: GroupKey; settings: SettingsData };
 type SettingsErrorKey = FormDataKeys<SettingsForm>;
 type Props = { settings: SettingsData };
 
-const groups: { key: GroupKey; label: string }[] = [
-    { key: 'site', label: 'সাইট' },
-    { key: 'contact', label: 'যোগাযোগ' },
-    { key: 'social', label: 'সামাজিক মাধ্যম' },
-    { key: 'seo', label: 'SEO' },
-    { key: 'uploads', label: 'আপলোড' },
-    { key: 'comments', label: 'মন্তব্য' },
-    { key: 'display', label: 'প্রদর্শন' },
-    { key: 'editorial', label: 'সম্পাদনা' },
-    { key: 'pages', label: 'স্থির পৃষ্ঠা' },
-];
-
-const pageOptions: { key: PageKey; label: string }[] = [
-    { key: 'about', label: 'আমাদের সম্পর্কে' },
-    { key: 'contact', label: 'যোগাযোগ' },
-    { key: 'editorial_policy', label: 'সম্পাদকীয় নীতিমালা' },
-    { key: 'privacy_policy', label: 'গোপনীয়তা নীতি' },
-];
-
 export default function SiteSettingsIndex({ settings }: Props) {
+    const { t } = useT();
+    const groups: { key: GroupKey; label: string }[] = [
+        { key: 'site', label: t('settings.group.site') },
+        { key: 'contact', label: t('settings.group.contact') },
+        { key: 'social', label: t('settings.group.social') },
+        { key: 'seo', label: t('settings.group.seo') },
+        { key: 'uploads', label: t('settings.group.uploads') },
+        { key: 'comments', label: t('settings.group.comments') },
+        { key: 'display', label: t('settings.group.display') },
+        { key: 'editorial', label: t('settings.group.editorial') },
+        { key: 'pages', label: t('settings.group.pages') },
+    ];
+    const pageOptions: { key: PageKey; label: string }[] = [
+        { key: 'about', label: t('settings.page.about') },
+        { key: 'contact', label: t('settings.page.contact') },
+        { key: 'editorial_policy', label: t('settings.page.editorial_policy') },
+        { key: 'privacy_policy', label: t('settings.page.privacy_policy') },
+    ];
     const form = useForm<SettingsForm>({ group: 'site', settings });
     const [activeGroup, setActiveGroup] = useState<GroupKey>('site');
     const [activePage, setActivePage] = useState<PageKey>('about');
@@ -151,16 +151,16 @@ export default function SiteSettingsIndex({ settings }: Props) {
 
     return (
         <>
-            <Head title="সাইট সেটিংস" />
+            <Head title={t('settings.message_904ca69398')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="সাইট সেটিংস"
-                    description="সাইটের পরিচিতি, নীতিমালা এবং প্রকাশনা-সংক্রান্ত মান পরিচালনা করুন।"
+                    title={t('settings.message_904ca69398')}
+                    description={t('settings.message_38238b2c27')}
                 />
 
                 <div
                     role="tablist"
-                    aria-label="সেটিংস বিভাগ"
+                    aria-label={t('settings.message_2d229df322')}
                     className="flex flex-wrap gap-2 border-b pb-3"
                 >
                     {groups.map((group) => (
@@ -189,7 +189,9 @@ export default function SiteSettingsIndex({ settings }: Props) {
                     {activeGroup === 'site' && (
                         <section className="grid gap-5 sm:grid-cols-2">
                             <div className="grid gap-2">
-                                <Label htmlFor="site-name">সাইটের নাম</Label>
+                                <Label htmlFor="site-name">
+                                    {t('settings.message_03b5f1150b')}
+                                </Label>
                                 <Input
                                     id="site-name"
                                     value={activeSettings.site.name}
@@ -206,7 +208,9 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="site-tagline">স্লোগান</Label>
+                                <Label htmlFor="site-tagline">
+                                    {t('settings.message_3cda3f0a9d')}
+                                </Label>
                                 <Input
                                     id="site-tagline"
                                     value={activeSettings.site.tagline}
@@ -220,7 +224,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                             </div>
                             <div className="grid gap-2 sm:col-span-2">
                                 <Label htmlFor="site-logo">
-                                    লোগো মিডিয়া আইডি
+                                    {t('settings.message_0396f704f3')}
                                 </Label>
                                 <Input
                                     id="site-logo"
@@ -253,7 +257,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                         <section className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="contact-email">
-                                    যোগাযোগের ইমেইল
+                                    {t('settings.message_8a121853ec')}
                                 </Label>
                                 <Input
                                     id="contact-email"
@@ -270,11 +274,13 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     message={error('settings.contact.email')}
                                 />
                                 <p className="text-sm text-muted-foreground">
-                                    এই ঠিকানায় যোগাযোগ ফর্মের বার্তা পাঠানো হবে।
+                                    {t('settings.message_1ae6c1dde5')}
                                 </p>
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="contact-phone">ফোন</Label>
+                                <Label htmlFor="contact-phone">
+                                    {t('settings.message_4c530870ea')}
+                                </Label>
                                 <Input
                                     id="contact-phone"
                                     value={activeSettings.contact.phone}
@@ -287,7 +293,9 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="contact-address">ঠিকানা</Label>
+                                <Label htmlFor="contact-address">
+                                    {t('settings.message_f89792b10a')}
+                                </Label>
                                 <textarea
                                     id="contact-address"
                                     value={activeSettings.contact.address}
@@ -343,7 +351,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                         <section className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="seo-description">
-                                    ডিফল্ট মেটা বিবরণ
+                                    {t('settings.message_8660110599')}
                                 </Label>
                                 <textarea
                                     id="seo-description"
@@ -369,7 +377,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="robots-rules">
-                                    Robots.txt নিয়ম
+                                    {t('settings.message_1e5ab6d32b')}
                                 </Label>
                                 <textarea
                                     id="robots-rules"
@@ -390,9 +398,18 @@ export default function SiteSettingsIndex({ settings }: Props) {
                         <section className="grid gap-5 sm:grid-cols-3">
                             {(
                                 [
-                                    ['max_image_mb', 'ছবি (MB)'],
-                                    ['max_video_mb', 'ভিডিও (MB)'],
-                                    ['max_document_mb', 'ডকুমেন্ট (MB)'],
+                                    [
+                                        'max_image_mb',
+                                        t('settings.message_55248e6eb2'),
+                                    ],
+                                    [
+                                        'max_video_mb',
+                                        t('settings.message_c8a0c858d4'),
+                                    ],
+                                    [
+                                        'max_document_mb',
+                                        t('settings.message_d7dc5ceb97'),
+                                    ],
                                 ] as const
                             ).map(([key, label]) => (
                                 <div key={key} className="grid gap-2">
@@ -434,7 +451,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 className="size-4 accent-primary"
                             />
                             <span className="text-sm">
-                                সাইটজুড়ে পাঠকের মন্তব্য চালু রাখুন
+                                {t('settings.message_0a2e78a830')}
                             </span>
                         </label>
                     )}
@@ -443,7 +460,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                         <section className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="display-numerals">
-                                    অঙ্কের ধরন
+                                    {t('settings.message_94ca4a28a6')}
                                 </Label>
                                 <select
                                     id="display-numerals"
@@ -458,8 +475,12 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     }
                                     className="h-10 rounded-md border bg-background px-3"
                                 >
-                                    <option value="bn">বাংলা অঙ্ক</option>
-                                    <option value="en">ইংরেজি অঙ্ক</option>
+                                    <option value="bn">
+                                        {t('settings.message_d1df923bc3')}
+                                    </option>
+                                    <option value="en">
+                                        {t('settings.message_4982e2f333')}
+                                    </option>
                                 </select>
                             </div>
                             <label className="flex items-center gap-3">
@@ -478,7 +499,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     className="size-4 accent-primary"
                                 />
                                 <span className="text-sm">
-                                    বাংলা সনের তারিখ দেখান
+                                    {t('settings.message_67a52b8609')}
                                 </span>
                             </label>
                         </section>
@@ -488,7 +509,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                         <section className="grid gap-5 sm:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="editorial-threshold">
-                                    বড় সম্পাদনার সীমা (০–১)
+                                    {t('settings.message_c47edcb05a')}
                                 </Label>
                                 <Input
                                     id="editorial-threshold"
@@ -516,7 +537,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="editorial-review-hours">
-                                    ডিফল্ট পর্যালোচনা সময় (ঘণ্টা)
+                                    {t('settings.message_7abb4d6805')}
                                 </Label>
                                 <Input
                                     id="editorial-review-hours"
@@ -563,7 +584,9 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 ))}
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="page-title">পৃষ্ঠার শিরোনাম</Label>
+                                <Label htmlFor="page-title">
+                                    {t('settings.message_ccab06b35d')}
+                                </Label>
                                 <Input
                                     id="page-title"
                                     value={
@@ -584,13 +607,17 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label>পৃষ্ঠার লেখা</Label>
+                                <Label>
+                                    {t('settings.message_d94c68764a')}
+                                </Label>
                                 <ArticleEditor
                                     value={
                                         activeSettings.pages[activePage].body
                                     }
                                     onChange={(body) => updatePage({ body })}
-                                    placeholder="পৃষ্ঠার লেখা লিখুন…"
+                                    placeholder={t(
+                                        'settings.message_d1b3281204',
+                                    )}
                                     error={error(
                                         `settings.pages.${activePage}.body`,
                                     )}
@@ -602,8 +629,8 @@ export default function SiteSettingsIndex({ settings }: Props) {
                     <div className="flex items-center gap-3 border-t pt-4">
                         <Button disabled={form.processing}>
                             {form.processing
-                                ? 'সংরক্ষণ হচ্ছে…'
-                                : 'পরিবর্তন সংরক্ষণ'}
+                                ? t('settings.message_5b795f76d2')
+                                : t('settings.message_0b7db6a6a2')}
                         </Button>
                         {form.errors.group && (
                             <p

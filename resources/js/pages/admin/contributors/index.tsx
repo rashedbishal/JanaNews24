@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { create, destroy, index } from '@/routes/admin/contributors';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type Contributor = {
     id: number;
@@ -37,30 +38,43 @@ export default function ContributorsIndex({
     filters,
     contributorTypes,
 }: Props) {
+    const { t } = useT();
     const definitions = useMemo<FilterDefinition[]>(
         () => [
             {
                 key: 'type',
-                label: 'ধরন',
+                label: t('contributors.message_d60fbfee0f'),
                 type: 'select',
                 options: contributorTypes,
             },
             {
                 key: 'active',
-                label: 'অবস্থা',
+                label: t('contributors.message_ff47a18568'),
                 type: 'select',
                 options: [
-                    { value: 'active', label: 'সক্রিয়' },
-                    { value: 'inactive', label: 'নিষ্ক্রিয়' },
+                    {
+                        value: 'active',
+                        label: t('contributors.message_e6396cce8d'),
+                    },
+                    {
+                        value: 'inactive',
+                        label: t('contributors.message_9c9bd1b02b'),
+                    },
                 ],
             },
             {
                 key: 'linked',
-                label: 'কর্মী সংযোগ',
+                label: t('contributors.message_617340a1a7'),
                 type: 'select',
                 options: [
-                    { value: 'linked', label: 'সংযুক্ত' },
-                    { value: 'unlinked', label: 'সংযুক্ত নয়' },
+                    {
+                        value: 'linked',
+                        label: t('contributors.message_131bff49a4'),
+                    },
+                    {
+                        value: 'unlinked',
+                        label: t('contributors.message_2a96bbb8ec'),
+                    },
                 ],
             },
         ],
@@ -70,7 +84,7 @@ export default function ContributorsIndex({
         () => [
             {
                 id: 'contributor',
-                header: 'অবদানকারী',
+                header: t('contributors.message_dea85ad0c9'),
                 cell: (contributor) => (
                     <div className="space-y-1">
                         <div className="font-medium">{contributor.name}</div>
@@ -87,19 +101,23 @@ export default function ContributorsIndex({
             },
             {
                 id: 'type',
-                header: 'ধরন',
+                header: t('contributors.message_d60fbfee0f'),
                 cell: (contributor) => contributor.type_label,
             },
             {
                 id: 'user',
-                header: 'সংযুক্ত কর্মী',
-                cell: (contributor) => contributor.user_name ?? 'সংযুক্ত নয়',
+                header: t('contributors.message_8ba3c0fea8'),
+                cell: (contributor) =>
+                    contributor.user_name ??
+                    t('contributors.message_2a96bbb8ec'),
             },
             {
                 id: 'status',
-                header: 'অবস্থা',
+                header: t('contributors.message_ff47a18568'),
                 cell: (contributor) =>
-                    contributor.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়',
+                    contributor.is_active
+                        ? t('contributors.message_e6396cce8d')
+                        : t('contributors.message_9c9bd1b02b'),
             },
         ],
         [],
@@ -107,14 +125,16 @@ export default function ContributorsIndex({
 
     return (
         <>
-            <Head title="অবদানকারী ব্যবস্থাপনা" />
+            <Head title={t('contributors.message_319e30161e')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="অবদানকারী ব্যবস্থাপনা"
-                    description="সংবাদে ব্যবহৃত পরিচয়, কর্মী সংযোগ ও সক্রিয় অবস্থা পরিচালনা করুন।"
+                    title={t('contributors.message_319e30161e')}
+                    description={t('contributors.message_a7bd4a17d1')}
                     actions={
                         <Button asChild>
-                            <Link href={create()}>নতুন অবদানকারী</Link>
+                            <Link href={create()}>
+                                {t('contributors.message_7cccf163b9')}
+                            </Link>
                         </Button>
                     }
                 />
@@ -137,19 +157,25 @@ export default function ContributorsIndex({
                                         contributor: contributor.id,
                                     })}
                                 >
-                                    সম্পাদনা
+                                    {t('contributors.message_7e03d38e99')}
                                 </Link>
                             </Button>
                             {contributor.can_delete ? (
                                 <ConfirmDialog
                                     trigger={
                                         <Button variant="destructive" size="sm">
-                                            মুছুন
+                                            {t(
+                                                'contributors.message_a75e6d2b44',
+                                            )}
                                         </Button>
                                     }
-                                    title="অবদানকারী মুছে ফেলবেন?"
-                                    description="প্রোফাইলটি তালিকা থেকে সরানো হবে, তবে রেকর্ড সংরক্ষিত থাকবে।"
-                                    confirmLabel="মুছুন"
+                                    title={t('contributors.message_807efb5a07')}
+                                    description={t(
+                                        'contributors.message_d365fad968',
+                                    )}
+                                    confirmLabel={t(
+                                        'contributors.message_a75e6d2b44',
+                                    )}
                                     onConfirm={() =>
                                         router.delete(
                                             destroy.url({
@@ -164,9 +190,9 @@ export default function ContributorsIndex({
                                     variant="outline"
                                     size="sm"
                                     disabled
-                                    title="প্রকাশিত সংবাদে ব্যবহৃত; মুছবেন না, নিষ্ক্রিয় করুন।"
+                                    title={t('contributors.message_9ba64a8d40')}
                                 >
-                                    প্রকাশিত
+                                    {t('contributors.message_bf14c1327f')}
                                 </Button>
                             )}
                         </div>

@@ -3,6 +3,7 @@ import { ContributorForm } from '@/components/admin/contributor-form';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/admin/contributors';
+import { useT } from '@/i18n';
 
 type Props = {
     contributorTypes: { value: string; label: string }[];
@@ -11,19 +12,25 @@ type Props = {
 };
 
 export default function CreateContributor(props: Props) {
+    const { t } = useT();
     return (
         <>
-            <Head title="নতুন অবদানকারী" />
+            <Head title={t('contributors.message_7cccf163b9')} />
             <div className="mx-auto max-w-3xl space-y-6">
                 <PageHeader
-                    title="নতুন অবদানকারী"
+                    title={t('contributors.message_7cccf163b9')}
                     breadcrumbs={[
-                        { title: 'অবদানকারী', href: index().url },
-                        { title: 'নতুন অবদানকারী' },
+                        {
+                            title: t('contributors.message_dea85ad0c9'),
+                            href: index().url,
+                        },
+                        { title: t('contributors.message_7cccf163b9') },
                     ]}
                     actions={
                         <Button variant="outline" asChild>
-                            <Link href={index()}>ফিরে যান</Link>
+                            <Link href={index()}>
+                                {t('contributors.message_d17981bcfe')}
+                            </Link>
                         </Button>
                     }
                 />

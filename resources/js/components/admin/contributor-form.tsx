@@ -14,6 +14,7 @@ import {
 } from '@/components/admin/form-field';
 import { Button } from '@/components/ui/button';
 import { slugFromEnglish } from '@/lib/slug';
+import { useT } from '@/i18n';
 
 type Contributor = {
     id: number;
@@ -42,6 +43,7 @@ export function ContributorForm({
     userOptions,
     profileImageName,
 }: Props) {
+    const { t } = useT();
     const slugWasEdited = useRef(false);
     const [slug, setSlug] = useState(contributor?.slug ?? '');
     const [imagePickerOpen, setImagePickerOpen] = useState(false);
@@ -70,7 +72,7 @@ export function ContributorForm({
                             <TextField
                                 id="name"
                                 name="name"
-                                label="নাম"
+                                label={t('contributors.message_1efe6d9fa7')}
                                 required
                                 maxLength={150}
                                 defaultValue={contributor?.name ?? ''}
@@ -79,7 +81,7 @@ export function ContributorForm({
                             <TextField
                                 id="name_en"
                                 name="name_en"
-                                label="ইংরেজি নাম"
+                                label={t('contributors.message_47638f35c9')}
                                 maxLength={150}
                                 defaultValue={contributor?.name_en ?? ''}
                                 error={errors.name_en}
@@ -99,7 +101,7 @@ export function ContributorForm({
                             <TextField
                                 id="slug"
                                 name="slug"
-                                label="স্লাগ"
+                                label={t('contributors.message_c3a279a4f5')}
                                 required
                                 maxLength={191}
                                 value={slug}
@@ -112,7 +114,7 @@ export function ContributorForm({
                             <SelectField
                                 id="contributor_type"
                                 name="contributor_type"
-                                label="অবদানকারীর ধরন"
+                                label={t('contributors.message_9b0e611936')}
                                 required
                                 defaultValue={
                                     contributor?.contributor_type ?? ''
@@ -126,7 +128,7 @@ export function ContributorForm({
                             <TextField
                                 id="designation"
                                 name="designation"
-                                label="পদবি"
+                                label={t('contributors.message_fef05f9a46')}
                                 maxLength={150}
                                 defaultValue={contributor?.designation ?? ''}
                                 error={errors.designation}
@@ -134,7 +136,7 @@ export function ContributorForm({
                             <SelectField
                                 id="user_id"
                                 name="user_id"
-                                label="সংযুক্ত কর্মী"
+                                label={t('contributors.message_8ba3c0fea8')}
                                 defaultValue={
                                     contributor?.user_id
                                         ? String(contributor.user_id)
@@ -144,7 +146,9 @@ export function ContributorForm({
                                     value: String(user.id),
                                     label: user.label,
                                 }))}
-                                placeholder="কোনো কর্মী সংযুক্ত নয়"
+                                placeholder={t(
+                                    'contributors.message_df6ac50821',
+                                )}
                                 error={errors.user_id}
                             />
                         </div>
@@ -152,7 +156,7 @@ export function ContributorForm({
                         <TextareaField
                             id="bio"
                             name="bio"
-                            label="পরিচিতি"
+                            label={t('contributors.message_be2be9b5e6')}
                             rows={5}
                             defaultValue={contributor?.bio ?? ''}
                             error={errors.bio}
@@ -160,7 +164,7 @@ export function ContributorForm({
 
                         <div className="grid gap-2">
                             <span className="text-sm font-medium">
-                                প্রোফাইল ছবি
+                                {t('contributors.message_3519cfb00c')}
                             </span>
                             <input
                                 type="hidden"
@@ -180,8 +184,10 @@ export function ContributorForm({
                             ) : null}
                             <p className="text-sm text-muted-foreground">
                                 {selectedImageName
-                                    ? `নির্বাচিত ছবি: ${selectedImageName}`
-                                    : 'কোনো ছবি নির্বাচন করা হয়নি।'}
+                                    ? t('contributors.message_5ed21018ab', {
+                                          p0: selectedImageName,
+                                      })
+                                    : t('contributors.message_f32406f5c2')}
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 <Button
@@ -189,7 +195,7 @@ export function ContributorForm({
                                     variant="outline"
                                     onClick={() => setImagePickerOpen(true)}
                                 >
-                                    ছবি নির্বাচন
+                                    {t('contributors.message_7951d76659')}
                                 </Button>
                                 {profileMediaId !== null && (
                                     <Button
@@ -200,7 +206,7 @@ export function ContributorForm({
                                             setSelectedImage(null);
                                         }}
                                     >
-                                        ছবি সরান
+                                        {t('contributors.message_fe326b5d66')}
                                     </Button>
                                 )}
                             </div>
@@ -214,17 +220,17 @@ export function ContributorForm({
                         <SwitchField
                             id="is_active"
                             name="is_active"
-                            label="সক্রিয়"
+                            label={t('contributors.message_e6396cce8d')}
                             defaultChecked={contributor?.is_active ?? true}
                             error={errors.is_active}
                         />
 
                         <Button disabled={processing}>
                             {processing
-                                ? 'সংরক্ষণ হচ্ছে…'
+                                ? t('contributors.message_b8be733ef4')
                                 : isEditing
-                                  ? 'অবদানকারী হালনাগাদ করুন'
-                                  : 'অবদানকারী তৈরি করুন'}
+                                  ? t('contributors.message_de4f76b9ca')
+                                  : t('contributors.message_c2f8072d2f')}
                         </Button>
                     </>
                 )}

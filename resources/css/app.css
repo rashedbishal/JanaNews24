@@ -61,6 +61,13 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+html[lang='en'] {
+    --font-sans:
+        'Instrument Sans', 'Hind Siliguri', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+}
+
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);

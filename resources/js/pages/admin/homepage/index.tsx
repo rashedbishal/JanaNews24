@@ -27,6 +27,7 @@ import {
     store as itemStore,
 } from '@/routes/admin/homepage-sections/items';
 import { home as publicHome } from '@/routes/public';
+import { useT } from '@/i18n';
 
 type CategoryOption = { id: number; name: string };
 type Choice = { value: string; label: string };
@@ -93,6 +94,7 @@ function toSectionForm(section: HomepageSectionData): SectionFormData {
 }
 
 function HomepageItemEditor({ item }: { item: HomepageItemData }) {
+    const { t } = useT();
     const [error, setError] = useState('');
     const form = useForm<ItemFormData>({
         is_featured: item.is_featured,
@@ -120,20 +122,19 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                     )}
                     {item.status !== 'published' && (
                         <p className="mt-1 text-sm text-amber-700">
-                            সংবাদটি বর্তমানে প্রকাশিত নয়, তাই জনসাধারণের হোমপেজে দেখা যাবে
-                            না।
+                            {t('homepage.message_9bd83161be')}
                         </p>
                     )}
                 </div>
                 <ConfirmDialog
                     trigger={
                         <Button type="button" variant="destructive" size="sm">
-                            সরান
+                            {t('homepage.message_c29c7d58b7')}
                         </Button>
                     }
-                    title="সংবাদটি সেকশন থেকে সরাবেন?"
-                    description="সংবাদটি মুছে যাবে না; শুধু এই হোমপেজ সেকশন থেকে সরানো হবে।"
-                    confirmLabel="সেকশন থেকে সরান"
+                    title={t('homepage.message_8f3bf4dbce')}
+                    description={t('homepage.message_dfb797b405')}
+                    confirmLabel={t('homepage.message_f3311049f1')}
                     onConfirm={() =>
                         router.delete(itemDestroy.url({ item: item.id }))
                     }
@@ -150,7 +151,7 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                                 Object.values(errors).find(
                                     (message): message is string =>
                                         typeof message === 'string',
-                                ) ?? 'আইটেমটি হালনাগাদ করা যায়নি।',
+                                ) ?? t('homepage.message_4862dea4b9'),
                             ),
                     });
                 }}
@@ -159,25 +160,25 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                 <SwitchField
                     id={`homepage-item-${item.id}-featured`}
                     name="is_featured"
-                    label="বিশেষ সংবাদ হিসেবে দেখান"
+                    label={t('homepage.message_0936d96d78')}
                     checked={form.data.is_featured}
                     onChange={(event) =>
                         form.setData('is_featured', event.currentTarget.checked)
                     }
-                    hint="একটি সেকশনে একটিমাত্র বিশেষ সংবাদ রাখা যাবে।"
+                    hint={t('homepage.message_76843e8b5c')}
                 />
                 <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
                     <DateTimeField
                         id={`homepage-item-${item.id}-starts-at`}
                         name="starts_at"
-                        label="দেখানো শুরু (ঢাকা সময়)"
+                        label={t('homepage.message_2a629dc62e')}
                         value={form.data.starts_at}
                         onChange={(value) => form.setData('starts_at', value)}
                     />
                     <DateTimeField
                         id={`homepage-item-${item.id}-ends-at`}
                         name="ends_at"
-                        label="দেখানো শেষ (ঢাকা সময়)"
+                        label={t('homepage.message_c48b9f07cc')}
                         value={form.data.ends_at}
                         onChange={(value) => form.setData('ends_at', value)}
                     />
@@ -192,7 +193,7 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                 )}
                 <div className="md:col-span-2">
                     <Button type="submit" size="sm" disabled={form.processing}>
-                        পরিবর্তন সংরক্ষণ
+                        {t('homepage.message_2918987cee')}
                     </Button>
                 </div>
             </form>
@@ -211,6 +212,7 @@ function SectionEditor({
     layoutOptions: Choice[];
     sourceOptions: Choice[];
 }) {
+    const { t } = useT();
     const [itemError, setItemError] = useState('');
     const form = useForm<SectionFormData>(toSectionForm(section));
     const categoryOptions = categories.map((category) => ({
@@ -245,25 +247,29 @@ function SectionEditor({
                     <h2 className="text-lg font-semibold">{section.name}</h2>
                     <p className="text-sm text-muted-foreground">
                         {section.source_category_name
-                            ? `বিভাগ: ${section.source_category_name}`
+                            ? t('homepage.message_4e7dadc871', {
+                                  p0: section.source_category_name,
+                              })
                             : section.source_type === 'manual'
-                              ? 'সম্পাদকের নির্বাচন'
+                              ? t('homepage.message_c7eba1f356')
                               : section.source_type === 'latest'
-                                ? 'সর্বশেষ প্রকাশিত সংবাদ'
-                                : 'বিভাগভিত্তিক সংবাদ'}
+                                ? t('homepage.message_d6f213ed46')
+                                : t('homepage.message_160bafab70')}
                         {' · '}
-                        {section.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
+                        {section.is_active
+                            ? t('homepage.message_8c163a06d1')
+                            : t('homepage.message_cfbb9a4516')}
                     </p>
                 </div>
                 <ConfirmDialog
                     trigger={
                         <Button type="button" variant="destructive" size="sm">
-                            সেকশন মুছুন
+                            {t('homepage.message_f66dfbafc0')}
                         </Button>
                     }
-                    title="হোমপেজ সেকশন মুছবেন?"
-                    description="এই সেকশনের সব ম্যানুয়াল প্লেসমেন্টও সরানো হবে। সংবাদগুলো মুছে যাবে না।"
-                    confirmLabel="সেকশন মুছুন"
+                    title={t('homepage.message_2ed4218052')}
+                    description={t('homepage.message_d9bc1c2ba0')}
+                    confirmLabel={t('homepage.message_f66dfbafc0')}
                     onConfirm={() =>
                         router.delete(
                             sectionDestroy.url({ section: section.id }),
@@ -279,7 +285,7 @@ function SectionEditor({
                 <TextField
                     id={`section-${section.id}-name`}
                     name="name"
-                    label="সেকশনের নাম"
+                    label={t('homepage.message_c65ed0c744')}
                     value={form.data.name}
                     error={form.errors.name}
                     onChange={(event) =>
@@ -290,7 +296,7 @@ function SectionEditor({
                 <TextField
                     id={`section-${section.id}-slug`}
                     name="slug"
-                    label="স্লাগ"
+                    label={t('homepage.message_170462686e')}
                     value={form.data.slug}
                     error={form.errors.slug}
                     onChange={(event) =>
@@ -301,7 +307,7 @@ function SectionEditor({
                 <SelectField
                     id={`section-${section.id}-layout`}
                     name="layout_type"
-                    label="লেআউট"
+                    label={t('homepage.message_9183aa79e8')}
                     value={form.data.layout_type}
                     options={layoutOptions}
                     error={form.errors.layout_type}
@@ -321,7 +327,7 @@ function SectionEditor({
                 <SelectField
                     id={`section-${section.id}-source`}
                     name="source_type"
-                    label="সংবাদের উৎস"
+                    label={t('homepage.message_4a7ba28199')}
                     value={form.data.source_type}
                     options={sourceOptions}
                     error={form.errors.source_type}
@@ -344,7 +350,7 @@ function SectionEditor({
                     <SelectField
                         id={`section-${section.id}-category`}
                         name="source_category_id"
-                        label="বিভাগ"
+                        label={t('homepage.message_da0f13746a')}
                         value={String(form.data.source_category_id ?? '')}
                         options={categoryOptions}
                         error={form.errors.source_category_id}
@@ -362,7 +368,7 @@ function SectionEditor({
                 <TextField
                     id={`section-${section.id}-max-items`}
                     name="max_items"
-                    label="সর্বোচ্চ সংবাদ"
+                    label={t('homepage.message_a17d640d6a')}
                     type="number"
                     min={1}
                     max={form.data.layout_type === 'lead' ? 5 : 100}
@@ -379,7 +385,7 @@ function SectionEditor({
                 <SwitchField
                     id={`section-${section.id}-active`}
                     name="is_active"
-                    label="সেকশন সক্রিয়"
+                    label={t('homepage.message_930d6d7294')}
                     checked={form.data.is_active}
                     onChange={(event) =>
                         form.setData('is_active', event.currentTarget.checked)
@@ -388,7 +394,7 @@ function SectionEditor({
                 <TextareaField
                     id={`section-${section.id}-description`}
                     name="description"
-                    label="বিবরণ"
+                    label={t('homepage.message_9d7271cfe2')}
                     value={form.data.description}
                     error={form.errors.description}
                     onChange={(event) =>
@@ -406,14 +412,16 @@ function SectionEditor({
                 )}
                 <div className="md:col-span-2">
                     <Button type="submit" disabled={form.processing}>
-                        সেকশন সংরক্ষণ
+                        {t('homepage.message_e3d19af760')}
                     </Button>
                 </div>
             </form>
 
             {section.source_type !== 'latest' && (
                 <div className="space-y-3 rounded-md bg-muted/40 p-4">
-                    <h3 className="font-medium">প্রকাশিত সংবাদ যোগ করুন</h3>
+                    <h3 className="font-medium">
+                        {t('homepage.message_d1c7989019')}
+                    </h3>
                     <PublishedArticleSearch
                         onSelect={(article) => {
                             setItemError('');
@@ -425,7 +433,9 @@ function SectionEditor({
                                     onError: (errors) =>
                                         setItemError(
                                             errors.article_id ??
-                                                'সংবাদটি যোগ করা যায়নি।',
+                                                t(
+                                                    'homepage.message_1d9bc10126',
+                                                ),
                                         ),
                                 },
                             );
@@ -441,7 +451,8 @@ function SectionEditor({
 
             <div className="space-y-3">
                 <h3 className="font-medium">
-                    সেকশনের সংবাদ ({section.items.length})
+                    {t('homepage.message_bec6b680c2')}
+                    {section.items.length})
                 </h3>
                 {section.items.length > 0 ? (
                     <SortableList
@@ -453,7 +464,7 @@ function SectionEditor({
                     />
                 ) : (
                     <p className="rounded border border-dashed p-5 text-center text-sm text-muted-foreground">
-                        এই সেকশনে কোনো ম্যানুয়াল সংবাদ নেই।
+                        {t('homepage.message_d91bacf2c1')}
                     </p>
                 )}
             </div>
@@ -472,6 +483,7 @@ export default function HomepageIndex({
     layoutOptions: Choice[];
     sourceOptions: Choice[];
 }) {
+    const { t } = useT();
     const form = useForm<SectionFormData>({
         name: '',
         slug: '',
@@ -492,11 +504,11 @@ export default function HomepageIndex({
 
     return (
         <>
-            <Head title="হোমপেজ কিউরেশন" />
+            <Head title={t('homepage.message_8878037efc')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="হোমপেজ কিউরেশন"
-                    description="হোমপেজ সেকশন, সংবাদক্রম, ফিচার ও প্রকাশের সময় নিয়ন্ত্রণ করুন।"
+                    title={t('homepage.message_8878037efc')}
+                    description={t('homepage.message_9b2b9ee33a')}
                     actions={
                         <Button variant="outline" asChild>
                             <Link
@@ -504,14 +516,16 @@ export default function HomepageIndex({
                                 target="_blank"
                                 rel="noreferrer"
                             >
-                                লাইভ হোমপেজ দেখুন
+                                {t('homepage.message_b994ae0fcb')}
                             </Link>
                         </Button>
                     }
                 />
 
                 <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">নতুন সেকশন</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('homepage.message_49f152c05e')}
+                    </h2>
                     <form
                         onSubmit={createSection}
                         className="grid gap-4 md:grid-cols-2"
@@ -519,7 +533,7 @@ export default function HomepageIndex({
                         <TextField
                             id="new-section-name"
                             name="name"
-                            label="সেকশনের নাম"
+                            label={t('homepage.message_c65ed0c744')}
                             value={form.data.name}
                             error={form.errors.name}
                             onChange={(event) =>
@@ -530,7 +544,7 @@ export default function HomepageIndex({
                         <TextField
                             id="new-section-slug"
                             name="slug"
-                            label="স্লাগ"
+                            label={t('homepage.message_170462686e')}
                             value={form.data.slug}
                             error={form.errors.slug}
                             onChange={(event) =>
@@ -541,7 +555,7 @@ export default function HomepageIndex({
                         <SelectField
                             id="new-section-layout"
                             name="layout_type"
-                            label="লেআউট"
+                            label={t('homepage.message_9183aa79e8')}
                             value={form.data.layout_type}
                             options={layoutOptions}
                             error={form.errors.layout_type}
@@ -561,7 +575,7 @@ export default function HomepageIndex({
                         <SelectField
                             id="new-section-source"
                             name="source_type"
-                            label="সংবাদের উৎস"
+                            label={t('homepage.message_4a7ba28199')}
                             value={form.data.source_type}
                             options={sourceOptions}
                             error={form.errors.source_type}
@@ -584,7 +598,7 @@ export default function HomepageIndex({
                             <SelectField
                                 id="new-section-category"
                                 name="source_category_id"
-                                label="বিভাগ"
+                                label={t('homepage.message_da0f13746a')}
                                 value={String(
                                     form.data.source_category_id ?? '',
                                 )}
@@ -607,7 +621,7 @@ export default function HomepageIndex({
                         <TextField
                             id="new-section-max-items"
                             name="max_items"
-                            label="সর্বোচ্চ সংবাদ"
+                            label={t('homepage.message_a17d640d6a')}
                             type="number"
                             min={1}
                             max={form.data.layout_type === 'lead' ? 5 : 100}
@@ -624,7 +638,7 @@ export default function HomepageIndex({
                         <SwitchField
                             id="new-section-active"
                             name="is_active"
-                            label="সেকশন সক্রিয়"
+                            label={t('homepage.message_930d6d7294')}
                             checked={form.data.is_active}
                             onChange={(event) =>
                                 form.setData(
@@ -636,7 +650,7 @@ export default function HomepageIndex({
                         <TextareaField
                             id="new-section-description"
                             name="description"
-                            label="বিবরণ"
+                            label={t('homepage.message_9d7271cfe2')}
                             value={form.data.description}
                             error={form.errors.description}
                             onChange={(event) =>
@@ -652,7 +666,7 @@ export default function HomepageIndex({
                             disabled={form.processing}
                             className="md:col-span-2 md:justify-self-start"
                         >
-                            সেকশন যোগ করুন
+                            {t('homepage.message_622215576d')}
                         </Button>
                     </form>
                 </section>
@@ -672,7 +686,7 @@ export default function HomepageIndex({
                     />
                 ) : (
                     <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        এখনো কোনো হোমপেজ সেকশন তৈরি হয়নি।
+                        {t('homepage.message_8cff6a8d7d')}
                     </p>
                 )}
             </div>

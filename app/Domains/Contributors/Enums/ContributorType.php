@@ -13,13 +13,6 @@ enum ContributorType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::StaffReporter => 'স্টাফ রিপোর্টার',
-            self::DistrictCorrespondent => 'জেলা প্রতিনিধি',
-            self::GuestWriter => 'অতিথি লেখক',
-            self::Columnist => 'কলাম লেখক',
-            self::Agency => 'সংবাদ সংস্থা',
-            self::Photographer => 'ফটোসাংবাদিক',
-        };
+        return __("admin.enums.contributor_type.{$this->value}");
     }
 }

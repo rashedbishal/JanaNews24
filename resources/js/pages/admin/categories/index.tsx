@@ -6,6 +6,7 @@ import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
 import CategoryController from '@/actions/App/Domains/Taxonomy/Http/Controllers/Admin/CategoryController';
 import { create, destroy, reorder } from '@/routes/admin/categories';
+import { useT } from '@/i18n';
 
 type Category = {
     id: number;
@@ -37,6 +38,7 @@ function makeTree(
 }
 
 function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
+    const { t } = useT();
     return (
         <SortableList
             items={categories}
@@ -52,7 +54,7 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                                 </span>
                                 {!category.is_active && (
                                     <span className="rounded bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
-                                        নিষ্ক্রিয়
+                                        {t('categories.message_a631dde1f8')}
                                     </span>
                                 )}
                             </div>
@@ -69,19 +71,23 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                                         category: category.id,
                                     })}
                                 >
-                                    সম্পাদনা
+                                    {t('categories.message_8964270e4a')}
                                 </Link>
                             </Button>
                             {category.can_delete ? (
                                 <ConfirmDialog
                                     trigger={
                                         <Button variant="destructive" size="sm">
-                                            মুছুন
+                                            {t('categories.message_97eba56279')}
                                         </Button>
                                     }
-                                    title="বিভাগ মুছে ফেলবেন?"
-                                    description="এই কাজটি ফিরিয়ে নেওয়া যাবে না।"
-                                    confirmLabel="বিভাগ মুছুন"
+                                    title={t('categories.message_da68738e5e')}
+                                    description={t(
+                                        'categories.message_bcb08e6c47',
+                                    )}
+                                    confirmLabel={t(
+                                        'categories.message_e317b331c6',
+                                    )}
                                     onConfirm={() =>
                                         router.delete(
                                             destroy.url({
@@ -96,9 +102,9 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                                     variant="outline"
                                     size="sm"
                                     disabled
-                                    title="সন্তান বা সংবাদ থাকলে বিভাগ মুছবেন না; নিষ্ক্রিয় করুন।"
+                                    title={t('categories.message_d60ec6994c')}
                                 >
-                                    ব্যবহৃত
+                                    {t('categories.message_06275aab87')}
                                 </Button>
                             )}
                         </div>
@@ -119,25 +125,28 @@ export default function CategoriesIndex({
 }: {
     categories: Category[];
 }) {
+    const { t } = useT();
     const tree = makeTree(categories);
 
     return (
         <>
-            <Head title="বিভাগ ব্যবস্থাপনা" />
+            <Head title={t('categories.message_49b2ccff5d')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="বিভাগ ব্যবস্থাপনা"
-                    description="বিভাগগুলো সাজান, সম্পাদনা করুন অথবা নিষ্ক্রিয় করুন।"
+                    title={t('categories.message_49b2ccff5d')}
+                    description={t('categories.message_c103e9e214')}
                     actions={
                         <Button asChild>
-                            <Link href={create()}>নতুন বিভাগ</Link>
+                            <Link href={create()}>
+                                {t('categories.message_abef3ce479')}
+                            </Link>
                         </Button>
                     }
                 />
                 {tree.length > 0 ? (
                     <CategoryGroup categories={tree} />
                 ) : (
-                    <EmptyState title="কোনো বিভাগ নেই" />
+                    <EmptyState title={t('categories.message_b60df7b6c3')} />
                 )}
             </div>
         </>

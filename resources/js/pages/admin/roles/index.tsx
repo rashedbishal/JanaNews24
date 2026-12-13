@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { edit } from '@/routes/admin/roles';
+import { useT } from '@/i18n';
 
 type RoleRow = {
     id: number;
@@ -13,27 +14,34 @@ type RoleRow = {
 };
 
 export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
+    const { t, roleLabel } = useT();
     return (
         <>
-            <Head title="ভূমিকা ও অনুমতি" />
+            <Head title={t('roles.message_61cd17108d')} />
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">ভূমিকা ও অনুমতি</h1>
+                    <h1 className="text-2xl font-semibold">
+                        {t('roles.message_61cd17108d')}
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        প্রতিটি ভূমিকার অনুমতি পর্যালোচনা ও হালনাগাদ করুন।
+                        {t('roles.message_1ae9482b34')}
                     </p>
                 </div>
                 <div className="overflow-x-auto rounded-lg border">
                     <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-muted/50 text-muted-foreground">
                             <tr>
-                                <th className="px-4 py-3 font-medium">ভূমিকা</th>
                                 <th className="px-4 py-3 font-medium">
-                                    ব্যবহারকারী
+                                    {t('roles.message_a50eb33a07')}
                                 </th>
-                                <th className="px-4 py-3 font-medium">অনুমতি</th>
+                                <th className="px-4 py-3 font-medium">
+                                    {t('roles.message_38331291b2')}
+                                </th>
+                                <th className="px-4 py-3 font-medium">
+                                    {t('roles.message_5f429e535b')}
+                                </th>
                                 <th className="px-4 py-3 text-right font-medium">
-                                    কাজ
+                                    {t('roles.message_56b72acfaa')}
                                 </th>
                             </tr>
                         </thead>
@@ -42,10 +50,15 @@ export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
                                 <tr key={role.id}>
                                     <td className="px-4 py-3">
                                         <div className="font-medium">
-                                            {role.display_name}
+                                            {roleLabel(
+                                                role.name,
+                                                role.display_name,
+                                            )}
                                             {role.is_system && (
                                                 <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs">
-                                                    সিস্টেম
+                                                    {t(
+                                                        'roles.message_5f239a588c',
+                                                    )}
                                                 </span>
                                             )}
                                         </div>
@@ -66,7 +79,7 @@ export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
                                             asChild
                                         >
                                             <Link href={edit(role.id)}>
-                                                অনুমতি সম্পাদনা
+                                                {t('roles.message_8a0cced7e8')}
                                             </Link>
                                         </Button>
                                     </td>
@@ -76,7 +89,7 @@ export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
                     </table>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                    সিস্টেম ভূমিকা মুছে ফেলা যায় না।
+                    {t('roles.message_d424c5940a')}
                 </p>
             </div>
         </>

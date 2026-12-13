@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, LoaderCircle } from 'lucide-react';
 import { EmptyState } from '@/components/admin/empty-state';
 import { Pagination } from '@/components/admin/pagination';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 export type DataTableColumn<Row> = {
     id: string;
@@ -39,6 +40,7 @@ export function DataTable<Row>({
     sort,
 }: Props<Row>) {
     const columnCount = columns.length + (rowActions ? 1 : 0);
+    const { t } = useT();
 
     function sortBy(key: string): void {
         if (!sort) {
@@ -114,7 +116,7 @@ export function DataTable<Row>({
                                     scope="col"
                                     className="px-4 py-3 text-right"
                                 >
-                                    কাজ
+                                    {t('table.actions')}
                                 </th>
                             )}
                         </tr>
@@ -144,7 +146,7 @@ export function DataTable<Row>({
                                     className="p-4"
                                 >
                                     {emptyState ?? (
-                                        <EmptyState title="কোনো তথ্য পাওয়া যায়নি" />
+                                        <EmptyState title={t('table.empty')} />
                                     )}
                                 </td>
                             </tr>
@@ -158,7 +160,7 @@ export function DataTable<Row>({
                             className="inline-flex items-center gap-2 rounded-md bg-background px-3 py-2 text-sm shadow"
                         >
                             <LoaderCircle className="size-4 animate-spin" />
-                            লোড হচ্ছে…
+                            {t('table.loading')}
                         </span>
                     </div>
                 )}

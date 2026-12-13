@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { searchPublished } from '@/routes/admin/articles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useT } from '@/i18n';
 
 export type PublishedArticleOption = {
     id: number;
@@ -41,6 +42,7 @@ function isArticleList(value: unknown): value is {
 }
 
 export function PublishedArticleSearch({ onSelect }: Props) {
+    const { t, formatDateTime } = useT();
     const [query, setQuery] = useState('');
     const [articles, setArticles] = useState<PublishedArticleOption[]>([]);
     const [error, setError] = useState('');
@@ -52,7 +54,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
 
         if (searchTerm === '') {
             setArticles([]);
-            setError('সংবাদ খুঁজতে শিরোনামের কিছু অংশ লিখুন।');
+            setError(t('articles.message_de665d46be'));
             return;
         }
 
@@ -68,15 +70,15 @@ export function PublishedArticleSearch({ onSelect }: Props) {
             if (!response.ok) {
                 throw new Error(
                     response.status === 403
-                        ? 'প্রকাশিত সংবাদ খোঁজার অনুমতি নেই।'
-                        : 'প্রকাশিত সংবাদ খোঁজার অনুরোধ ব্যর্থ হয়েছে।',
+                        ? t('articles.message_dcb19860fc')
+                        : t('articles.message_639557f003'),
                 );
             }
 
             const payload: unknown = await response.json();
 
             if (!isArticleList(payload)) {
-                throw new Error('সংবাদ অনুসন্ধানের উত্তরটি সঠিক নয়।');
+                throw new Error(t('articles.message_ef493b22e3'));
             }
 
             setArticles(payload.articles);
@@ -85,7 +87,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
             setError(
                 caught instanceof Error
                     ? caught.message
-                    : 'সংবাদ অনুসন্ধানের সময় অপ্রত্যাশিত ত্রুটি হয়েছে।',
+                    : t('articles.message_b4e3228f60'),
             );
         } finally {
             setProcessing(false);
@@ -98,12 +100,14 @@ export function PublishedArticleSearch({ onSelect }: Props) {
                 <Input
                     value={query}
                     onChange={(event) => setQuery(event.currentTarget.value)}
-                    aria-label="প্রকাশিত সংবাদ খুঁজুন"
-                    placeholder="শিরোনাম লিখে খুঁজুন"
+                    aria-label={t('articles.message_c1406148d6')}
+                    placeholder={t('articles.message_5548b8389f')}
                     maxLength={100}
                 />
                 <Button type="submit" variant="outline" disabled={processing}>
-                    {processing ? 'খোঁজা হচ্ছে…' : 'খুঁজুন'}
+                    {processing
+                        ? t('articles.message_54ee6f0629')
+                        : t('articles.message_ea80adbeff')}
                 </Button>
             </form>
             {error && (
@@ -128,11 +132,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
                                         dateTime={article.published_at}
                                         className="text-xs text-muted-foreground"
                                     >
-                                        {new Date(
-                                            article.published_at,
-                                        ).toLocaleString('bn-BD', {
-                                            timeZone: 'Asia/Dhaka',
-                                        })}
+                                        {formatDateTime(article.published_at)}
                                     </time>
                                 )}
                             </button>
@@ -145,7 +145,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
                 !error &&
                 !processing && (
                     <p className="text-sm text-muted-foreground">
-                        কোনো প্রকাশিত সংবাদ পাওয়া যায়নি।
+                        {t('articles.message_a189e67564')}
                     </p>
                 )}
         </div>

@@ -11,6 +11,7 @@ import {
     show as auditLogShow,
 } from '@/routes/admin/audit-logs';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type AuditLog = {
     id: number;
@@ -33,13 +34,8 @@ type Props = {
     };
 };
 
-function formatDate(value: string | null): string {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' })
-        : '—';
-}
-
 export default function AuditLogsIndex({ logs, users, filters }: Props) {
+    const { t, formatDateTime } = useT();
     const [userId, setUserId] = useState(filters.user_id);
     const [action, setAction] = useState(filters.action);
     const [entityType, setEntityType] = useState(filters.entity_type);
@@ -63,11 +59,11 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
 
     return (
         <>
-            <Head title="অডিট লগ" />
+            <Head title={t('audit.message_e52878cef4')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="অডিট লগ"
-                    description="কর্মী ও সিস্টেমের পরিবর্তনের ইতিহাস দেখুন। লগ সম্পাদনা বা মুছে ফেলা যায় না।"
+                    title={t('audit.message_e52878cef4')}
+                    description={t('audit.message_e084d7de58')}
                 />
 
                 <form
@@ -75,13 +71,15 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                     className="flex flex-wrap items-end gap-3"
                 >
                     <label className="grid gap-2 text-sm">
-                        ব্যবহারকারী
+                        {t('audit.message_142b4b1c02')}
                         <select
                             value={userId}
                             onChange={(event) => setUserId(event.target.value)}
                             className="h-9 min-w-48 rounded-md border bg-background px-3"
                         >
-                            <option value="">সব ব্যবহারকারী</option>
+                            <option value="">
+                                {t('audit.message_e5fdb66e0a')}
+                            </option>
                             {users.map((user) => (
                                 <option key={user.id} value={user.id}>
                                     {user.name}
@@ -90,27 +88,27 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                         </select>
                     </label>
                     <label className="grid gap-2 text-sm">
-                        অ্যাকশন
+                        {t('audit.message_b57258050d')}
                         <Input
                             value={action}
                             onChange={(event) => setAction(event.target.value)}
                             maxLength={60}
-                            placeholder="যেমন: updated"
+                            placeholder={t('audit.message_4b8246f9ae')}
                         />
                     </label>
                     <label className="grid gap-2 text-sm">
-                        সত্তা
+                        {t('audit.message_5ef5155835')}
                         <Input
                             value={entityType}
                             onChange={(event) =>
                                 setEntityType(event.target.value)
                             }
                             maxLength={100}
-                            placeholder="যেমন: articles"
+                            placeholder={t('audit.message_db5cf2c8fb')}
                         />
                     </label>
                     <label className="grid gap-2 text-sm">
-                        থেকে
+                        {t('audit.message_ca5c24bfb7')}
                         <Input
                             type="date"
                             value={from}
@@ -118,14 +116,16 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                         />
                     </label>
                     <label className="grid gap-2 text-sm">
-                        পর্যন্ত
+                        {t('audit.message_71eaae2725')}
                         <Input
                             type="date"
                             value={to}
                             onChange={(event) => setTo(event.target.value)}
                         />
                     </label>
-                    <Button type="submit">ফিল্টার</Button>
+                    <Button type="submit">
+                        {t('audit.message_26b1473717')}
+                    </Button>
                 </form>
 
                 {logs.data.length ? (
@@ -134,22 +134,41 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                             <table className="w-full min-w-[760px] text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>
-                                        <th className="p-3">সময়</th>
-                                        <th className="p-3">ব্যবহারকারী</th>
-                                        <th className="p-3">অ্যাকশন</th>
-                                        <th className="p-3">সত্তা</th>
-                                        <th className="p-3">আইডি</th>
-                                        <th className="p-3">বিস্তারিত</th>
+                                        <th className="p-3">
+                                            {t('audit.message_74bc553921')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('audit.message_142b4b1c02')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('audit.message_b57258050d')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('audit.message_5ef5155835')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('audit.message_76531b4626')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('audit.message_a0358a9217')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {logs.data.map((log) => (
                                         <tr key={log.id} className="border-t">
                                             <td className="p-3">
-                                                {formatDate(log.created_at)}
+                                                {log.created_at
+                                                    ? formatDateTime(
+                                                          log.created_at,
+                                                      )
+                                                    : '—'}
                                             </td>
                                             <td className="p-3">
-                                                {log.user ?? 'সিস্টেম'}
+                                                {log.user ??
+                                                    t(
+                                                        'audit.message_6afbd4d3af',
+                                                    )}
                                             </td>
                                             <td className="p-3">
                                                 {log.action}
@@ -165,7 +184,9 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                                                     href={auditLogShow(log.id)}
                                                     className="text-primary underline-offset-4 hover:underline"
                                                 >
-                                                    দেখুন
+                                                    {t(
+                                                        'audit.message_cb62dd7762',
+                                                    )}
                                                 </Link>
                                             </td>
                                         </tr>
@@ -177,8 +198,8 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                     </>
                 ) : (
                     <EmptyState
-                        title="কোনো অডিট লগ নেই"
-                        description="নির্বাচিত ফিল্টারে কোনো পরিবর্তনের তথ্য পাওয়া যায়নি।"
+                        title={t('audit.message_db7955a5b5')}
+                        description={t('audit.message_1b8b2dcdc4')}
                         icon={ClipboardList}
                     />
                 )}

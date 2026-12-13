@@ -22,6 +22,7 @@ use App\Domains\Homepage\Http\Controllers\Admin\HomepageController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
 use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController;
+use App\Domains\Identity\Http\Controllers\Admin\LocaleController;
 use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
@@ -47,6 +48,8 @@ use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+Route::patch('/locale', LocaleController::class)->name('locale.update');
 
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');

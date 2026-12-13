@@ -15,6 +15,7 @@ import { ArticleCorrectionForm } from '@/components/admin/article-correction-for
 import { edit, index, startEdit } from '@/routes/admin/articles';
 import { index as revisionsIndex } from '@/routes/admin/articles/revisions';
 import type { ArticleStatus } from '@/types';
+import { useT } from '@/i18n';
 
 type SnapshotCategory = {
     id: number;
@@ -96,14 +97,18 @@ export default function ShowArticle({
     workflow,
     publication,
 }: Props) {
+    const { t } = useT();
     return (
         <>
             <Head title={revision.title} />
             <div className="mx-auto max-w-5xl space-y-6">
                 <PageHeader
-                    title="সংবাদের বিবরণ"
+                    title={t('articles.message_9d0b93b8ee')}
                     breadcrumbs={[
-                        { title: 'সংবাদ', href: index().url },
+                        {
+                            title: t('articles.message_37452fe790'),
+                            href: index().url,
+                        },
                         { title: revision.title },
                     ]}
                     actions={
@@ -113,7 +118,7 @@ export default function ShowArticle({
                                     <Link
                                         href={edit.url({ article: article.id })}
                                     >
-                                        সম্পাদনা চালিয়ে যান
+                                        {t('articles.message_89d284e641')}
                                     </Link>
                                 </Button>
                             )}
@@ -127,7 +132,7 @@ export default function ShowArticle({
                                         )
                                     }
                                 >
-                                    সম্পাদনা শুরু করুন
+                                    {t('articles.message_10f7757d54')}
                                 </Button>
                             )}
                             <Button variant="outline" asChild>
@@ -138,7 +143,7 @@ export default function ShowArticle({
                                         }).url
                                     }
                                 >
-                                    সংস্করণ ইতিহাস
+                                    {t('articles.message_2eb342579e')}
                                 </Link>
                             </Button>
                             {canCorrect && (
@@ -166,12 +171,19 @@ export default function ShowArticle({
                 <article className="space-y-6 rounded-lg border p-6">
                     <header className="space-y-3 border-b pb-5">
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-                            <span>সংস্করণ {revision.version_number}</span>
-                            <span>·</span>
-                            <span>লেখক: {article.author_name ?? '—'}</span>
+                            <span>
+                                {t('articles.message_eae38f44f4')}
+                                {revision.version_number}
+                            </span>
                             <span>·</span>
                             <span>
-                                {revision.category_name ?? 'বিভাগ নির্ধারিত নয়'}
+                                {t('articles.message_f95a458e2b')}
+                                {article.author_name ?? '—'}
+                            </span>
+                            <span>·</span>
+                            <span>
+                                {revision.category_name ??
+                                    t('articles.message_8bb8e658ce')}
                             </span>
                         </div>
                         <h1 className="text-3xl font-bold">{revision.title}</h1>
@@ -189,7 +201,9 @@ export default function ShowArticle({
 
                     <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
                         <div>
-                            <h2 className="font-semibold">বিভাগ</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_bd5f1e7928')}
+                            </h2>
                             <p className="text-sm text-muted-foreground">
                                 {revision.categories_snapshot
                                     .map((category) => category.name)
@@ -197,7 +211,9 @@ export default function ShowArticle({
                             </p>
                         </div>
                         <div>
-                            <h2 className="font-semibold">ট্যাগ</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_ec68846ba3')}
+                            </h2>
                             <p className="text-sm text-muted-foreground">
                                 {revision.tags_snapshot
                                     .map((tag) => tag.name)
@@ -205,7 +221,9 @@ export default function ShowArticle({
                             </p>
                         </div>
                         <div>
-                            <h2 className="font-semibold">বাইলাইন</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_b854d1f8f4')}
+                            </h2>
                             <p className="text-sm text-muted-foreground">
                                 {revision.authors_snapshot
                                     .map((author) => author.name)
@@ -213,7 +231,9 @@ export default function ShowArticle({
                             </p>
                         </div>
                         <div>
-                            <h2 className="font-semibold">অবস্থান</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_3aca3dabe4')}
+                            </h2>
                             <p className="text-sm text-muted-foreground">
                                 {revision.locations_snapshot
                                     .map((location) =>
@@ -228,13 +248,16 @@ export default function ShowArticle({
 
                     {revision.is_sponsored && (
                         <p className="rounded-md bg-muted p-3 text-sm">
-                            স্পনসরকৃত সংবাদ · {revision.sponsor_name}
+                            {t('articles.message_d550b41ee8')}
+                            {revision.sponsor_name}
                         </p>
                     )}
                 </article>
                 {corrections.length > 0 && (
                     <section className="space-y-3 rounded-lg border p-5">
-                        <h2 className="text-lg font-semibold">সংশোধনীসমূহ</h2>
+                        <h2 className="text-lg font-semibold">
+                            {t('articles.message_e55b330178')}
+                        </h2>
                         {corrections.map((correction) => (
                             <article
                                 key={correction.id}
@@ -243,8 +266,8 @@ export default function ShowArticle({
                                 <p>{correction.correction_note}</p>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {correction.is_public
-                                        ? 'পাঠকের জন্য প্রকাশিত'
-                                        : 'অভ্যন্তরীণ'}
+                                        ? t('articles.message_1fd3532fbe')
+                                        : t('articles.message_78afec8acf')}
                                     {' · '}
                                     {correction.corrected_by ?? '—'}
                                 </p>

@@ -24,6 +24,7 @@ import {
     reorder as reorderGalleryItems,
 } from '@/routes/admin/galleries/items';
 import { show as publicGallery } from '@/routes/public/gallery';
+import { useT } from '@/i18n';
 
 type GalleryItem = {
     id: number;
@@ -41,8 +42,7 @@ type Gallery = {
     description: string | null;
     cover_media_id: number | null;
     cover: { url: string; alt: string | null } | null;
-    status: string;
-    status_label: string;
+    status: 'draft' | 'published' | 'archived';
     items: GalleryItem[];
 };
 
@@ -62,6 +62,7 @@ function GalleryItemEditor({
     item: GalleryItem;
     galleryId: number;
 }) {
+    const { t } = useT();
     const form = useForm<{ caption: string }>({
         caption: item.caption ?? '',
     });
@@ -89,7 +90,10 @@ function GalleryItemEditor({
             />
             <div className="min-w-0 flex-1 space-y-2">
                 <p className="text-sm text-muted-foreground">
-                    {item.credit || `মিডিয়া #${item.media_id}`}
+                    {item.credit ||
+                        t('galleries.message_e164b75989', {
+                            p0: item.media_id,
+                        })}
                 </p>
                 <form onSubmit={save} className="flex gap-2">
                     <Input
@@ -97,22 +101,22 @@ function GalleryItemEditor({
                         onChange={(event) =>
                             form.setData('caption', event.currentTarget.value)
                         }
-                        placeholder="ছবির ক্যাপশন"
+                        placeholder={t('galleries.message_2a2b9d5613')}
                     />
                     <Button type="submit" size="sm" disabled={form.processing}>
-                        সংরক্ষণ
+                        {t('galleries.message_a84738fef8')}
                     </Button>
                 </form>
             </div>
             <ConfirmDialog
                 trigger={
                     <Button type="button" variant="destructive" size="sm">
-                        সরান
+                        {t('galleries.message_6829f55db4')}
                     </Button>
                 }
-                title="ছবিটি সরাবেন?"
-                description="ছবিটি মিডিয়া লাইব্রেরি থেকে মুছবে না।"
-                confirmLabel="গ্যালারি থেকে সরান"
+                title={t('galleries.message_4b71bc5e68')}
+                description={t('galleries.message_2793a86738')}
+                confirmLabel={t('galleries.message_2903211a22')}
                 onConfirm={() =>
                     router.delete(
                         removeGalleryItem.url({
@@ -127,6 +131,12 @@ function GalleryItemEditor({
 }
 
 export default function GalleryEdit({ gallery }: Props) {
+    const { t } = useT();
+    const galleryStatusKeys = {
+        draft: 'status.gallery.draft',
+        published: 'status.gallery.published',
+        archived: 'status.gallery.archived',
+    } as const;
     const form = useForm<GalleryForm>({
         title: gallery.title,
         slug: gallery.slug,
@@ -182,13 +192,20 @@ export default function GalleryEdit({ gallery }: Props) {
 
     return (
         <>
-            <Head title={`গ্যালারি: ${gallery.title}`} />
+            <Head
+                title={t('galleries.message_49870f2c6a', { p0: gallery.title })}
+            />
             <div className="space-y-6">
                 <PageHeader
                     title={gallery.title}
-                    description={`অবস্থা: ${gallery.status_label}`}
+                    description={t('galleries.message_c54a2c6b92', {
+                        p0: t(galleryStatusKeys[gallery.status]),
+                    })}
                     breadcrumbs={[
-                        { title: 'গ্যালারি', href: index().url },
+                        {
+                            title: t('galleries.message_3ac23aff2d'),
+                            href: index().url,
+                        },
                         { title: gallery.title },
                     ]}
                     actions={
@@ -202,7 +219,7 @@ export default function GalleryEdit({ gallery }: Props) {
                                 }
                                 disabled={gallery.status === 'published'}
                             >
-                                প্রকাশ
+                                {t('galleries.message_d32d3caa5b')}
                             </Button>
                             <Button
                                 type="button"
@@ -214,7 +231,7 @@ export default function GalleryEdit({ gallery }: Props) {
                                 }
                                 disabled={gallery.status === 'archived'}
                             >
-                                আর্কাইভ
+                                {t('galleries.message_2bff747077')}
                             </Button>
                             {gallery.status === 'published' && (
                                 <Button asChild variant="outline">
@@ -226,7 +243,7 @@ export default function GalleryEdit({ gallery }: Props) {
                                         target="_blank"
                                         rel="noreferrer"
                                     >
-                                        প্রকাশ্য গ্যালারি দেখুন
+                                        {t('galleries.message_51b7628f64')}
                                     </a>
                                 </Button>
                             )}
@@ -238,7 +255,9 @@ export default function GalleryEdit({ gallery }: Props) {
                     className="grid max-w-3xl gap-4 rounded-lg border p-4"
                 >
                     <div className="grid gap-2">
-                        <label htmlFor="gallery-title">শিরোনাম</label>
+                        <label htmlFor="gallery-title">
+                            {t('galleries.message_3d26e770ac')}
+                        </label>
                         <Input
                             id="gallery-title"
                             value={form.data.title}
@@ -254,7 +273,9 @@ export default function GalleryEdit({ gallery }: Props) {
                         )}
                     </div>
                     <div className="grid gap-2">
-                        <label htmlFor="gallery-slug">স্লাগ</label>
+                        <label htmlFor="gallery-slug">
+                            {t('galleries.message_fe4e2063bd')}
+                        </label>
                         <Input
                             id="gallery-slug"
                             value={form.data.slug}
@@ -273,7 +294,7 @@ export default function GalleryEdit({ gallery }: Props) {
                         <TextareaField
                             id="gallery-description"
                             name="description"
-                            label="বিবরণ"
+                            label={t('galleries.message_e9a22eb8ea')}
                             value={form.data.description}
                             onChange={(event) =>
                                 form.setData(
@@ -296,7 +317,7 @@ export default function GalleryEdit({ gallery }: Props) {
                             variant="outline"
                             onClick={() => setCoverPickerOpen(true)}
                         >
-                            কভার ছবি নির্বাচন
+                            {t('galleries.message_e9d7616d4f')}
                         </Button>
                         {form.errors.cover_media_id && (
                             <p className="text-sm text-destructive">
@@ -306,7 +327,7 @@ export default function GalleryEdit({ gallery }: Props) {
                     </div>
                     <div>
                         <Button type="submit" disabled={form.processing}>
-                            গ্যালারি সংরক্ষণ
+                            {t('galleries.message_77ca67ddf1')}
                         </Button>
                     </div>
                 </form>
@@ -315,10 +336,10 @@ export default function GalleryEdit({ gallery }: Props) {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-xl font-semibold">
-                                গ্যালারির ছবি
+                                {t('galleries.message_97de0673f1')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                টেনে ছবি সাজান; প্রতিটি ছবির ক্যাপশন সম্পাদনা করুন।
+                                {t('galleries.message_b32e0e843f')}
                             </p>
                         </div>
                         <Button
@@ -326,7 +347,7 @@ export default function GalleryEdit({ gallery }: Props) {
                             variant="outline"
                             onClick={() => setItemsPickerOpen(true)}
                         >
-                            ছবি যোগ করুন
+                            {t('galleries.message_614da2debf')}
                         </Button>
                     </div>
                     {gallery.items.length > 0 ? (
@@ -344,21 +365,27 @@ export default function GalleryEdit({ gallery }: Props) {
                         />
                     ) : (
                         <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
-                            এখনো কোনো ছবি যোগ করা হয়নি।
+                            {t('galleries.message_dd2c97abca')}
                         </p>
                     )}
                 </section>
                 <ConfirmDialog
-                    trigger={<Button variant="destructive">গ্যালারি মুছুন</Button>}
-                    title="গ্যালারি মুছবেন?"
-                    description="গ্যালারি মুছে যাবে, তবে মিডিয়া লাইব্রেরির ছবিগুলো অক্ষত থাকবে।"
-                    confirmLabel="গ্যালারি মুছুন"
+                    trigger={
+                        <Button variant="destructive">
+                            {t('galleries.message_d4dee7dc37')}
+                        </Button>
+                    }
+                    title={t('galleries.message_6866ff87f4')}
+                    description={t('galleries.message_8123a47426')}
+                    confirmLabel={t('galleries.message_d4dee7dc37')}
                     onConfirm={() =>
                         router.delete(destroy.url({ gallery: gallery.id }))
                     }
                 />
                 <Button asChild variant="outline">
-                    <Link href={index()}>গ্যালারি তালিকায় ফিরুন</Link>
+                    <Link href={index()}>
+                        {t('galleries.message_a59021c073')}
+                    </Link>
                 </Button>
             </div>
             <MediaPicker

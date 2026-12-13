@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/users';
+import { useT } from '@/i18n';
 
 type RoleOption = { id: number; name: string; display_name: string };
 
@@ -23,17 +24,25 @@ type ManagedUser = {
 type Props = { user: ManagedUser; roles: RoleOption[] };
 
 export default function EditUser({ user, roles }: Props) {
+    const { t, roleLabel } = useT();
     return (
         <>
-            <Head title={`কর্মী সম্পাদনা · ${user.name}`} />
+            <Head title={t('users.message_32cb2d37bf', { p0: user.name })} />
             <div className="mx-auto max-w-3xl space-y-6">
                 <div>
                     <Button variant="link" asChild className="px-0">
-                        <Link href={index()}>কর্মী তালিকায় ফিরুন</Link>
+                        <Link href={index()}>
+                            {t('users.message_ef29c88ed0')}
+                        </Link>
                     </Button>
-                    <h1 className="text-2xl font-semibold">কর্মী সম্পাদনা</h1>
+                    <h1 className="text-2xl font-semibold">
+                        {t('users.message_b13bd044d3')}
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        {user.name} · {user.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
+                        {user.name} ·{' '}
+                        {user.is_active
+                            ? t('users.message_b9e86ce2c4')
+                            : t('users.message_591617d809')}
                     </p>
                 </div>
 
@@ -50,7 +59,9 @@ export default function EditUser({ user, roles }: Props) {
                                 value="1"
                             />
                             <div className="grid gap-2">
-                                <Label htmlFor="name">নাম</Label>
+                                <Label htmlFor="name">
+                                    {t('users.message_794a7cf08b')}
+                                </Label>
                                 <Input
                                     id="name"
                                     name="name"
@@ -62,7 +73,9 @@ export default function EditUser({ user, roles }: Props) {
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">ইমেইল</Label>
+                                    <Label htmlFor="email">
+                                        {t('users.message_b22ba22729')}
+                                    </Label>
                                     <Input
                                         id="email"
                                         name="email"
@@ -73,7 +86,9 @@ export default function EditUser({ user, roles }: Props) {
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="phone">ফোন</Label>
+                                    <Label htmlFor="phone">
+                                        {t('users.message_5651aff90b')}
+                                    </Label>
                                     <Input
                                         id="phone"
                                         name="phone"
@@ -86,7 +101,9 @@ export default function EditUser({ user, roles }: Props) {
                                 </div>
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="designation">পদবি</Label>
+                                <Label htmlFor="designation">
+                                    {t('users.message_901cfabf95')}
+                                </Label>
                                 <Input
                                     id="designation"
                                     name="designation"
@@ -96,7 +113,9 @@ export default function EditUser({ user, roles }: Props) {
                                 <InputError message={errors.designation} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="bio">পরিচিতি</Label>
+                                <Label htmlFor="bio">
+                                    {t('users.message_cc39e2cb30')}
+                                </Label>
                                 <textarea
                                     id="bio"
                                     name="bio"
@@ -108,7 +127,7 @@ export default function EditUser({ user, roles }: Props) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="password">
-                                    নতুন পাসওয়ার্ড (ঐচ্ছিক)
+                                    {t('users.message_0094a93927')}
                                 </Label>
                                 <Input
                                     id="password"
@@ -120,7 +139,7 @@ export default function EditUser({ user, roles }: Props) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    নতুন পাসওয়ার্ড নিশ্চিত করুন
+                                    {t('users.message_099742e364')}
                                 </Label>
                                 <Input
                                     id="password_confirmation"
@@ -131,7 +150,9 @@ export default function EditUser({ user, roles }: Props) {
                             </div>
 
                             <fieldset className="space-y-3">
-                                <legend className="font-medium">ভূমিকা</legend>
+                                <legend className="font-medium">
+                                    {t('users.message_a321bda849')}
+                                </legend>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     {roles.map((role) => (
                                         <Label
@@ -145,7 +166,10 @@ export default function EditUser({ user, roles }: Props) {
                                                     role.id,
                                                 )}
                                             />
-                                            {role.display_name}
+                                            {roleLabel(
+                                                role.name,
+                                                role.display_name,
+                                            )}
                                         </Label>
                                     ))}
                                 </div>
@@ -153,7 +177,9 @@ export default function EditUser({ user, roles }: Props) {
                             </fieldset>
 
                             <Button disabled={processing}>
-                                {processing ? 'সংরক্ষণ হচ্ছে…' : 'পরিবর্তন সংরক্ষণ'}
+                                {processing
+                                    ? t('users.message_26e09a6ad9')
+                                    : t('users.message_2c9304f760')}
                             </Button>
                         </>
                     )}

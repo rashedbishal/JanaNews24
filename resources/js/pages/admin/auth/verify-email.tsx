@@ -4,31 +4,33 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
+import { useT } from '@/i18n';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useT();
     return (
         <>
-            <Head title="ইমেইল যাচাই" />
+            <Head title={t('auth.message_cbc0ebe2d1')} />
             {status === 'verification-link-sent' && (
                 <p className="text-center text-sm font-medium text-green-600">
-                    আপনার ইমেইলে নতুন যাচাইকরণ লিংক পাঠানো হয়েছে।
+                    {t('auth.message_f719b63555')}
                 </p>
             )}
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
                         <p className="text-sm text-muted-foreground">
-                            ইমেইলে পাঠানো লিংকে ক্লিক করে আপনার ঠিকানা যাচাই করুন।
+                            {t('auth.message_09737192f6')}
                         </p>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            যাচাইকরণ ইমেইল আবার পাঠান
+                            {t('auth.message_0623113b62')}
                         </Button>
                         <TextLink
                             href={logout()}
                             className="mx-auto block text-sm"
                         >
-                            লগআউট
+                            {t('auth.message_ce4da5d99d')}
                         </TextLink>
                     </>
                 )}
@@ -38,6 +40,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'ইমেইল যাচাই',
-    description: 'নিউজরুমে প্রবেশের আগে আপনার ইমেইল ঠিকানা যাচাই করুন।',
+    title: 'auth.verifyEmailTitle',
+    description: 'auth.verifyEmailDescription',
 };

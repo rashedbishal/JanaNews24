@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { create, index as usersIndex } from '@/routes/admin/users';
+import { useT } from '@/i18n';
 
 type UserRow = {
     id: number;
@@ -17,7 +18,7 @@ type UserRow = {
     roles: string[];
 };
 
-type RoleOption = { id: number; display_name: string };
+type RoleOption = { id: number; name: string; display_name: string };
 
 type Props = {
     users: {
@@ -32,19 +33,24 @@ type Props = {
 };
 
 export default function UsersIndex({ users, roles, filters }: Props) {
+    const { t, roleLabel } = useT();
     return (
         <>
-            <Head title="কর্মী ব্যবস্থাপনা" />
+            <Head title={t('users.message_a6266b7daf')} />
             <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-semibold">কর্মী ব্যবস্থাপনা</h1>
+                        <h1 className="text-2xl font-semibold">
+                            {t('users.message_a6266b7daf')}
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            কর্মী অ্যাকাউন্ট, ভূমিকা ও সক্রিয় অবস্থা পরিচালনা করুন।
+                            {t('users.message_3b9652f894')}
                         </p>
                     </div>
                     <Button asChild>
-                        <Link href={create()}>নতুন কর্মী</Link>
+                        <Link href={create()}>
+                            {t('users.message_84780dffbc')}
+                        </Link>
                     </Button>
                 </div>
 
@@ -54,45 +60,61 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                     className="grid gap-4 rounded-lg border p-4 md:grid-cols-[2fr_1fr_1fr_auto]"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="search">নাম, ইমেইল বা ফোন</Label>
+                        <Label htmlFor="search">
+                            {t('users.message_3fc66676b4')}
+                        </Label>
                         <Input
                             id="search"
                             name="search"
                             defaultValue={filters.search}
-                            placeholder="খুঁজুন"
+                            placeholder={t('users.message_506c8c9a0f')}
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="role">ভূমিকা</Label>
+                        <Label htmlFor="role">
+                            {t('users.message_a321bda849')}
+                        </Label>
                         <select
                             id="role"
                             name="role"
                             defaultValue={String(filters.role)}
                             className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="">সব ভূমিকা</option>
+                            <option value="">
+                                {t('users.message_2c41e95279')}
+                            </option>
                             {roles.map((role) => (
                                 <option key={role.id} value={role.id}>
-                                    {role.display_name}
+                                    {roleLabel(role.name, role.display_name)}
                                 </option>
                             ))}
                         </select>
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="status">অবস্থা</Label>
+                        <Label htmlFor="status">
+                            {t('users.message_ee78303f2b')}
+                        </Label>
                         <select
                             id="status"
                             name="status"
                             defaultValue={filters.status}
                             className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="">সব</option>
-                            <option value="active">সক্রিয়</option>
-                            <option value="inactive">নিষ্ক্রিয়</option>
+                            <option value="">
+                                {t('users.message_3ab7356c28')}
+                            </option>
+                            <option value="active">
+                                {t('users.message_b9e86ce2c4')}
+                            </option>
+                            <option value="inactive">
+                                {t('users.message_591617d809')}
+                            </option>
                         </select>
                     </div>
                     <div className="flex items-end">
-                        <Button type="submit">ফিল্টার</Button>
+                        <Button type="submit">
+                            {t('users.message_645ec3ffff')}
+                        </Button>
                     </div>
                 </Form>
 
@@ -100,14 +122,20 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                     <table className="w-full min-w-[720px] text-left text-sm">
                         <thead className="bg-muted/50 text-muted-foreground">
                             <tr>
-                                <th className="px-4 py-3 font-medium">কর্মী</th>
                                 <th className="px-4 py-3 font-medium">
-                                    যোগাযোগ
+                                    {t('users.message_00c8835b24')}
                                 </th>
-                                <th className="px-4 py-3 font-medium">ভূমিকা</th>
-                                <th className="px-4 py-3 font-medium">অবস্থা</th>
+                                <th className="px-4 py-3 font-medium">
+                                    {t('users.message_e986eda493')}
+                                </th>
+                                <th className="px-4 py-3 font-medium">
+                                    {t('users.message_a321bda849')}
+                                </th>
+                                <th className="px-4 py-3 font-medium">
+                                    {t('users.message_ee78303f2b')}
+                                </th>
                                 <th className="px-4 py-3 text-right font-medium">
-                                    কাজ
+                                    {t('users.message_4b6ee1be26')}
                                 </th>
                             </tr>
                         </thead>
@@ -132,11 +160,17 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                     </td>
                                     <td className="px-4 py-3">
                                         {user.roles.length > 0
-                                            ? user.roles.join(', ')
-                                            : 'ভূমিকা নেই'}
+                                            ? user.roles
+                                                  .map((name) =>
+                                                      roleLabel(name),
+                                                  )
+                                                  .join(', ')
+                                            : t('users.message_24cda6ea73')}
                                     </td>
                                     <td className="px-4 py-3">
-                                        {user.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
+                                        {user.is_active
+                                            ? t('users.message_b9e86ce2c4')
+                                            : t('users.message_591617d809')}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex justify-end gap-2">
@@ -150,7 +184,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                         user.id,
                                                     )}
                                                 >
-                                                    সম্পাদনা
+                                                    {t(
+                                                        'users.message_496e745667',
+                                                    )}
                                                 </Link>
                                             </Button>
                                             {user.is_active ? (
@@ -167,7 +203,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                         size="sm"
                                                         disabled={user.is_self}
                                                     >
-                                                        নিষ্ক্রিয়
+                                                        {t(
+                                                            'users.message_591617d809',
+                                                        )}
                                                     </Button>
                                                 </Form>
                                             ) : (
@@ -182,7 +220,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                         type="submit"
                                                         size="sm"
                                                     >
-                                                        সক্রিয়
+                                                        {t(
+                                                            'users.message_b9e86ce2c4',
+                                                        )}
                                                     </Button>
                                                 </Form>
                                             )}
@@ -196,7 +236,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                         colSpan={5}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
-                                        কোনো কর্মী পাওয়া যায়নি।
+                                        {t('users.message_924cd5842f')}
                                     </td>
                                 </tr>
                             )}
@@ -208,7 +248,10 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                     <p className="text-muted-foreground">
                         {users.from ?? 0}–{users.to ?? 0} / {users.total}
                     </p>
-                    <nav className="flex gap-1" aria-label="পৃষ্ঠা নির্বাচন">
+                    <nav
+                        className="flex gap-1"
+                        aria-label={t('users.message_c7fa889382')}
+                    >
                         {users.links.map((link, index) =>
                             link.url ? (
                                 <Link
@@ -222,9 +265,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                     }`}
                                 >
                                     {link.label === '&laquo; Previous'
-                                        ? 'আগের'
+                                        ? t('users.message_e4103b5651')
                                         : link.label === 'Next &raquo;'
-                                          ? 'পরের'
+                                          ? t('users.message_2daaa81f2f')
                                           : link.label}
                                 </Link>
                             ) : (
@@ -233,9 +276,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                     className="rounded border px-3 py-1.5 text-muted-foreground"
                                 >
                                     {link.label === '&laquo; Previous'
-                                        ? 'আগের'
+                                        ? t('users.message_e4103b5651')
                                         : link.label === 'Next &raquo;'
-                                          ? 'পরের'
+                                          ? t('users.message_2daaa81f2f')
                                           : link.label}
                                 </span>
                             ),

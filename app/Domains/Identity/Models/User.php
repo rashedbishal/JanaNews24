@@ -52,6 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'designation',
         'bio',
         'is_active',
+        'ui_locale',
         'last_login_at',
     ];
 

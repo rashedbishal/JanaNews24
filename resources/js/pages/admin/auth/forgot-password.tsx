@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { email } from '@/routes/password';
 import { login } from '@/routes';
+import { useT } from '@/i18n';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const { t } = useT();
     return (
         <>
-            <Head title="পাসওয়ার্ড পুনরুদ্ধার" />
+            <Head title={t('auth.message_fccf81a91d')} />
             {status && (
                 <p className="text-center text-sm font-medium text-green-600">
                     {status}
@@ -21,7 +23,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">ইমেইল ঠিকানা</Label>
+                            <Label htmlFor="email">
+                                {t('auth.message_86940c8927')}
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -36,19 +40,21 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             {processing && (
                                 <LoaderCircle className="size-4 animate-spin" />
                             )}
-                            পুনরুদ্ধার লিংক পাঠান
+                            {t('auth.message_63cbfc0c59')}
                         </Button>
                     </>
                 )}
             </Form>
             <p className="text-center text-sm text-muted-foreground">
-                <TextLink href={login()}>লগইন পাতায় ফিরে যান</TextLink>
+                <TextLink href={login()}>
+                    {t('auth.message_60d124c819')}
+                </TextLink>
             </p>
         </>
     );
 }
 
 ForgotPassword.layout = {
-    title: 'পাসওয়ার্ড পুনরুদ্ধার',
-    description: 'আপনার ইমেইলে পাসওয়ার্ড পুনরুদ্ধারের লিংক পাঠানো হবে।',
+    title: 'auth.forgotPasswordTitle',
+    description: 'auth.forgotPasswordDescription',
 };

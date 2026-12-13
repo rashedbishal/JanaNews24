@@ -10,10 +10,6 @@ enum MediaType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Image => 'ছবি',
-            self::Video => 'ভিডিও',
-            self::Document => 'নথি',
-        };
+        return __("admin.enums.media_type.{$this->value}");
     }
 }

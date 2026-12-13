@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { dhakaDateTimeToUtc, utcToDhakaDateTime } from '@/lib/dhaka-datetime';
+import { useT } from '@/i18n';
 
 type FieldProps = {
     id: string;
@@ -130,10 +131,12 @@ export function SelectField({
     hint,
     required,
     options,
-    placeholder = 'নির্বাচন করুন',
+    placeholder,
     className,
     ...props
 }: SelectFieldProps) {
+    const { t } = useT();
+    const emptyOptionLabel = placeholder ?? t('common.message_100d5bb4b3');
     return (
         <FormField
             id={id}
@@ -154,7 +157,7 @@ export function SelectField({
                     className,
                 )}
             >
-                <option value="">{placeholder}</option>
+                <option value="">{emptyOptionLabel}</option>
                 {options.map((option) => (
                     <option key={option.value} value={option.value}>
                         {option.label}
@@ -288,6 +291,7 @@ export function DateTimeField({
     defaultValue,
     onChange,
 }: DateTimeFieldProps) {
+    const { t } = useT();
     const [internalValue, setInternalValue] = useState(
         value ?? defaultValue ?? '',
     );
@@ -309,7 +313,7 @@ export function DateTimeField({
             name={name}
             label={label}
             error={error}
-            hint={hint ?? 'তারিখ ও সময় Asia/Dhaka সময়ে দেখানো হয়।'}
+            hint={hint ?? t('common.message_5b8e76d7a1')}
             required={required}
         >
             <Input

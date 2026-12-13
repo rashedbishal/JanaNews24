@@ -22,6 +22,7 @@ import {
     update as breakingUpdate,
 } from '@/routes/admin/breaking-news';
 import { breaking as publicBreaking } from '@/routes/public';
+import { useT } from '@/i18n';
 
 type BreakingItem = {
     id: number;
@@ -45,6 +46,7 @@ type BreakingFormData = {
 };
 
 function BreakingItemEditor({ item }: { item: BreakingItem }) {
+    const { t } = useT();
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(
             item.article_slug
@@ -106,20 +108,19 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                     <p className="font-semibold">{item.article_title}</p>
                     {item.article_status !== 'published' && (
                         <p className="mt-1 text-sm text-amber-700">
-                            সংবাদটি আর প্রকাশিত নয়। ব্রেকিং নিউজে সক্রিয় রাখতে প্রকাশিত
-                            সংবাদ নির্বাচন করুন অথবা এন্ট্রিটি সরান।
+                            {t('breakingNews.message_818488d330')}
                         </p>
                     )}
                 </div>
                 <ConfirmDialog
                     trigger={
                         <Button type="button" variant="destructive" size="sm">
-                            মুছুন
+                            {t('breakingNews.message_6c31f3d41d')}
                         </Button>
                     }
-                    title="ব্রেকিং নিউজ এন্ট্রি মুছবেন?"
-                    description="শুধু ব্রেকিং নিউজের এন্ট্রিটি মুছবে; মূল সংবাদ অক্ষত থাকবে।"
-                    confirmLabel="এন্ট্রি মুছুন"
+                    title={t('breakingNews.message_18768c64ac')}
+                    description={t('breakingNews.message_fcc5db300a')}
+                    confirmLabel={t('breakingNews.message_fdbec5947d')}
                     onConfirm={() =>
                         router.delete(
                             breakingDestroy.url({ breakingNews: item.id }),
@@ -130,10 +131,13 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
 
             <form onSubmit={update} className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-3 md:col-span-2">
-                    <p className="text-sm font-medium">সংবাদ নির্বাচন</p>
+                    <p className="text-sm font-medium">
+                        {t('breakingNews.message_b765d00825')}
+                    </p>
                     {selectedArticle && (
                         <p className="rounded border bg-muted/40 p-3 text-sm">
-                            নির্বাচিত: {selectedArticle.title}
+                            {t('breakingNews.message_1f7911ee45')}
+                            {selectedArticle.title}
                         </p>
                     )}
                     <PublishedArticleSearch
@@ -151,7 +155,7 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                 <TextField
                     id={`breaking-${item.id}-headline`}
                     name="headline_override"
-                    label="বিকল্প শিরোনাম (ঐচ্ছিক)"
+                    label={t('breakingNews.message_59dd469552')}
                     value={form.data.headline_override}
                     error={form.errors.headline_override}
                     onChange={(event) =>
@@ -165,7 +169,7 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                 <SwitchField
                     id={`breaking-${item.id}-active`}
                     name="is_active"
-                    label="ব্রেকিং নিউজ সক্রিয়"
+                    label={t('breakingNews.message_0d0b7388ca')}
                     checked={form.data.is_active}
                     onChange={(event) =>
                         form.setData('is_active', event.currentTarget.checked)
@@ -174,14 +178,14 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                 <DateTimeField
                     id={`breaking-${item.id}-starts-at`}
                     name="starts_at"
-                    label="শুরুর সময় (ঢাকা সময়)"
+                    label={t('breakingNews.message_167a4a1ece')}
                     value={form.data.starts_at}
                     onChange={(value) => form.setData('starts_at', value)}
                 />
                 <DateTimeField
                     id={`breaking-${item.id}-ends-at`}
                     name="ends_at"
-                    label="শেষের সময় (ঢাকা সময়)"
+                    label={t('breakingNews.message_5f5c63c0c6')}
                     value={form.data.ends_at}
                     onChange={(value) => form.setData('ends_at', value)}
                 />
@@ -192,7 +196,7 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                 )}
                 <div className="md:col-span-2">
                     <Button type="submit" disabled={form.processing}>
-                        এন্ট্রি সংরক্ষণ
+                        {t('breakingNews.message_5f44318a23')}
                     </Button>
                 </div>
             </form>
@@ -205,6 +209,7 @@ export default function BreakingNewsIndex({
 }: {
     items: BreakingItem[];
 }) {
+    const { t } = useT();
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(null);
     const form = useForm<BreakingFormData>({
@@ -227,11 +232,11 @@ export default function BreakingNewsIndex({
 
     return (
         <>
-            <Head title="ব্রেকিং নিউজ ব্যবস্থাপনা" />
+            <Head title={t('breakingNews.message_fe6bc2c866')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="ব্রেকিং নিউজ"
-                    description="প্রকাশিত সংবাদ নির্বাচন করে ব্রেকিং টিকার সাজান ও সময় নির্ধারণ করুন।"
+                    title={t('breakingNews.message_78ebfc6952')}
+                    description={t('breakingNews.message_7b4235f9a3')}
                     actions={
                         <Button variant="outline" asChild>
                             <a
@@ -239,14 +244,16 @@ export default function BreakingNewsIndex({
                                 target="_blank"
                                 rel="noreferrer"
                             >
-                                লাইভ ব্রেকিং পৃষ্ঠা
+                                {t('breakingNews.message_1b2aef37e4')}
                             </a>
                         </Button>
                     }
                 />
 
                 <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">নতুন ব্রেকিং এন্ট্রি</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('breakingNews.message_992698d052')}
+                    </h2>
                     <form
                         onSubmit={create}
                         className="grid gap-4 md:grid-cols-2"
@@ -254,7 +261,8 @@ export default function BreakingNewsIndex({
                         <div className="space-y-3 md:col-span-2">
                             {selectedArticle && (
                                 <p className="rounded border bg-muted/40 p-3 text-sm">
-                                    নির্বাচিত: {selectedArticle.title}
+                                    {t('breakingNews.message_1f7911ee45')}
+                                    {selectedArticle.title}
                                 </p>
                             )}
                             <PublishedArticleSearch
@@ -275,7 +283,7 @@ export default function BreakingNewsIndex({
                         <TextField
                             id="new-breaking-headline"
                             name="headline_override"
-                            label="বিকল্প শিরোনাম (ঐচ্ছিক)"
+                            label={t('breakingNews.message_59dd469552')}
                             value={form.data.headline_override}
                             error={form.errors.headline_override}
                             onChange={(event) =>
@@ -289,7 +297,7 @@ export default function BreakingNewsIndex({
                         <SwitchField
                             id="new-breaking-active"
                             name="is_active"
-                            label="ব্রেকিং নিউজ সক্রিয়"
+                            label={t('breakingNews.message_0d0b7388ca')}
                             checked={form.data.is_active}
                             onChange={(event) =>
                                 form.setData(
@@ -301,7 +309,7 @@ export default function BreakingNewsIndex({
                         <DateTimeField
                             id="new-breaking-starts-at"
                             name="starts_at"
-                            label="শুরুর সময় (ঢাকা সময়)"
+                            label={t('breakingNews.message_167a4a1ece')}
                             value={form.data.starts_at}
                             onChange={(value) =>
                                 form.setData('starts_at', value)
@@ -310,7 +318,7 @@ export default function BreakingNewsIndex({
                         <DateTimeField
                             id="new-breaking-ends-at"
                             name="ends_at"
-                            label="শেষের সময় (ঢাকা সময়)"
+                            label={t('breakingNews.message_5f5c63c0c6')}
                             value={form.data.ends_at}
                             onChange={(value) => form.setData('ends_at', value)}
                         />
@@ -329,7 +337,7 @@ export default function BreakingNewsIndex({
                             }
                             className="md:col-span-2 md:justify-self-start"
                         >
-                            ব্রেকিং নিউজ যোগ করুন
+                            {t('breakingNews.message_152abf4ad0')}
                         </Button>
                     </form>
                 </section>
@@ -344,7 +352,7 @@ export default function BreakingNewsIndex({
                     />
                 ) : (
                     <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        কোনো ব্রেকিং নিউজ এন্ট্রি নেই।
+                        {t('breakingNews.message_289543c6cf')}
                     </p>
                 )}
             </div>

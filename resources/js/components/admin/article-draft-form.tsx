@@ -32,6 +32,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
+import { useT } from '@/i18n';
 
 type AuthorDraft = {
     contributor_id: number;
@@ -185,14 +186,6 @@ function payloadFor(data: DraftData): DraftPayload {
     };
 }
 
-function formatSavedAt(value: string): string {
-    return new Date(value).toLocaleString('bn-BD', {
-        timeZone: 'Asia/Dhaka',
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
-}
-
 export function ArticleDraftForm({
     defaults,
     categories,
@@ -211,6 +204,7 @@ export function ArticleDraftForm({
     classificationPreviewUrl,
     classificationUrl,
 }: ArticleDraftFormProps) {
+    const { t, formatDateTime } = useT();
     const [draft, setDraft] = useState<DraftData>(() => ({
         ...defaults,
         attached_media: defaults.attached_media.map((attachment) => ({
@@ -309,7 +303,7 @@ export function ArticleDraftForm({
             try {
                 result = await response.json();
             } catch {
-                throw new Error('স্বয়ংক্রিয় সংরক্ষণের উত্তর পড়া যায়নি।');
+                throw new Error(t('articles.message_83edf07161'));
             }
 
             if (!response.ok) {
@@ -321,7 +315,7 @@ export function ArticleDraftForm({
                     setErrors(parseErrors(result.errors));
                 }
 
-                throw new Error('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষণ করা যায়নি।');
+                throw new Error(t('articles.message_fb6f3eaa7b'));
             }
 
             if (
@@ -330,13 +324,15 @@ export function ArticleDraftForm({
                 !('saved_at' in result) ||
                 typeof result.saved_at !== 'string'
             ) {
-                throw new Error('সংরক্ষণের সময় সার্ভারের উত্তর সঠিক নয়।');
+                throw new Error(t('articles.message_038506c9e7'));
             }
 
             markSaved(snapshot, result.saved_at);
         } catch (cause) {
             const message =
-                cause instanceof Error ? cause.message : 'খসড়া সংরক্ষণ করা যায়নি।';
+                cause instanceof Error
+                    ? cause.message
+                    : t('articles.message_5d6f9f3df5');
 
             setSaveState('error');
             toast.error(message);
@@ -442,7 +438,7 @@ export function ArticleDraftForm({
                     !('slug' in result) ||
                     typeof result.slug !== 'string'
                 ) {
-                    throw new Error('শিরোনাম থেকে স্লাগ তৈরি করা যায়নি।');
+                    throw new Error(t('articles.message_816f45e8a7'));
                 }
 
                 if (
@@ -462,7 +458,7 @@ export function ArticleDraftForm({
                 toast.error(
                     cause instanceof Error
                         ? cause.message
-                        : 'স্লাগ তৈরি করা যায়নি।',
+                        : t('articles.message_f2ba4337e4'),
                 );
             }
         }, 300);
@@ -487,7 +483,7 @@ export function ArticleDraftForm({
             },
             onSuccess: () => {
                 markSaved(snapshot, new Date().toISOString());
-                toast.success('খসড়া সংরক্ষণ হয়েছে।');
+                toast.success(t('articles.message_66cbbfe6d8'));
             },
             onFinish: () => {
                 setProcessing(false);
@@ -530,7 +526,7 @@ export function ArticleDraftForm({
                 (result.suggested_change_type !== 'minor' &&
                     result.suggested_change_type !== 'material')
             ) {
-                throw new Error('পরিবর্তনের শ্রেণিবিন্যাস যাচাই করা যায়নি।');
+                throw new Error(t('articles.message_7d68dc1655'));
             }
 
             const flags = Object.fromEntries(
@@ -542,7 +538,7 @@ export function ArticleDraftForm({
             if (
                 Object.keys(flags).length !== Object.keys(result.flags).length
             ) {
-                throw new Error('পরিবর্তনের শ্রেণিবিন্যাসের উত্তর সঠিক নয়।');
+                throw new Error(t('articles.message_d0ebc03341'));
             }
 
             const preview: ClassificationPreview = {
@@ -556,7 +552,7 @@ export function ArticleDraftForm({
             toast.error(
                 cause instanceof Error
                     ? cause.message
-                    : 'পরিবর্তনের শ্রেণিবিন্যাস যাচাই করা যায়নি।',
+                    : t('articles.message_7d68dc1655'),
             );
         } finally {
             setClassificationLoading(false);
@@ -616,7 +612,7 @@ export function ArticleDraftForm({
                 preserveScroll: true,
                 onError: setErrors,
                 onSuccess: () =>
-                    toast.success('পরিবর্তনের শ্রেণিবিন্যাস জমা হয়েছে।'),
+                    toast.success(t('articles.message_4898619b5b')),
                 onFinish: () => setProcessing(false),
             },
         );
@@ -711,10 +707,21 @@ export function ArticleDraftForm({
     return (
         <div className="mx-auto max-w-7xl space-y-6">
             <PageHeader
-                title={isEditing ? 'সংবাদ সম্পাদনা' : 'নতুন সংবাদ'}
+                title={
+                    isEditing
+                        ? t('articles.message_1ca3260918')
+                        : t('articles.message_fee0dbeabd')
+                }
                 breadcrumbs={[
-                    { title: 'সংবাদ', href: index().url },
-                    { title: isEditing ? 'খসড়া সম্পাদনা' : 'নতুন সংবাদ' },
+                    {
+                        title: t('articles.message_37452fe790'),
+                        href: index().url,
+                    },
+                    {
+                        title: isEditing
+                            ? t('articles.message_fa1e9b831b')
+                            : t('articles.message_fee0dbeabd'),
+                    },
                 ]}
                 actions={
                     <div className="flex items-center gap-2">
@@ -729,7 +736,7 @@ export function ArticleDraftForm({
                                     })}
                                 >
                                     <ExternalLink className="mr-2 size-4" />
-                                    দেখুন
+                                    {t('articles.message_eee689c7bc')}
                                 </Link>
                             </Button>
                         )}
@@ -751,7 +758,7 @@ export function ArticleDraftForm({
                         <TextField
                             id="title"
                             name="title"
-                            label="শিরোনাম"
+                            label={t('articles.message_1e3475191c')}
                             required
                             maxLength={500}
                             value={draft.title}
@@ -763,7 +770,7 @@ export function ArticleDraftForm({
                         <TextField
                             id="subtitle"
                             name="subtitle"
-                            label="উপশিরোনাম"
+                            label={t('articles.message_3b8b2eef1d')}
                             maxLength={500}
                             value={draft.subtitle}
                             onChange={(event) =>
@@ -774,7 +781,7 @@ export function ArticleDraftForm({
                         <TextareaField
                             id="summary"
                             name="summary"
-                            label="সংক্ষিপ্তসার"
+                            label={t('articles.message_8f9e94e566')}
                             rows={3}
                             maxLength={1000}
                             value={draft.summary}
@@ -787,10 +794,11 @@ export function ArticleDraftForm({
 
                     <section className="space-y-3 rounded-lg border p-5">
                         <div>
-                            <h2 className="font-semibold">সংবাদের মূল লেখা</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_67202d8bcd')}
+                            </h2>
                             <p className="text-sm text-muted-foreground">
-                                লেখা পরিবর্তন হলে প্রতি ৩০ সেকেন্ডে এবং ফোকাস ছাড়লে
-                                সংরক্ষণ হবে।
+                                {t('articles.message_dbc6d6c710')}
                             </p>
                         </div>
                         <ArticleEditor
@@ -801,11 +809,13 @@ export function ArticleDraftForm({
                     </section>
 
                     <section className="space-y-4 rounded-lg border p-5">
-                        <h2 className="font-semibold">সার্চ ইঞ্জিন তথ্য</h2>
+                        <h2 className="font-semibold">
+                            {t('articles.message_10d7e1e827')}
+                        </h2>
                         <TextField
                             id="meta_title"
                             name="meta_title"
-                            label="মেটা শিরোনাম"
+                            label={t('articles.message_648abe003b')}
                             maxLength={255}
                             value={draft.meta_title}
                             onChange={(event) =>
@@ -816,7 +826,7 @@ export function ArticleDraftForm({
                         <TextareaField
                             id="meta_description"
                             name="meta_description"
-                            label="মেটা বিবরণ"
+                            label={t('articles.message_3ef2bcd9f7')}
                             rows={2}
                             maxLength={500}
                             value={draft.meta_description}
@@ -831,7 +841,7 @@ export function ArticleDraftForm({
                         <TextField
                             id="canonical_url"
                             name="canonical_url"
-                            label="ক্যানোনিক্যাল URL"
+                            label={t('articles.message_80b5fe56b9')}
                             type="url"
                             maxLength={500}
                             value={draft.canonical_url}
@@ -845,15 +855,18 @@ export function ArticleDraftForm({
                         />
                         <div className="rounded-md border bg-muted/30 p-3">
                             <p className="truncate text-sm text-emerald-700">
-                                jananews24.com/{draft.slug || 'সংবাদের-স্লাগ'}
+                                jananews24.com/
+                                {draft.slug || t('articles.message_89f51623e7')}
                             </p>
                             <p className="mt-1 line-clamp-1 font-medium">
-                                {draft.meta_title || draft.title || 'শিরোনাম'}
+                                {draft.meta_title ||
+                                    draft.title ||
+                                    t('articles.message_1e3475191c')}
                             </p>
                             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                                 {draft.meta_description ||
                                     draft.summary ||
-                                    'সার্চ ফলাফলের বিবরণ'}
+                                    t('articles.message_3d2afaf653')}
                             </p>
                         </div>
                     </section>
@@ -862,20 +875,27 @@ export function ArticleDraftForm({
                 <aside className="space-y-5">
                     <section className="space-y-4 rounded-lg border p-5">
                         <div className="flex items-center justify-between gap-2">
-                            <h2 className="font-semibold">খসড়ার অবস্থা</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_36cd44a161')}
+                            </h2>
                             <StatusBadge kind="article" status={status} />
                         </div>
                         <p
                             aria-live="polite"
                             className="text-sm text-muted-foreground"
                         >
-                            {saveState === 'saving' && 'সংরক্ষণ হচ্ছে…'}
-                            {saveState === 'unsaved' && 'পরিবর্তন সংরক্ষিত হয়নি'}
-                            {saveState === 'error' && 'সংরক্ষণ ব্যর্থ হয়েছে'}
+                            {saveState === 'saving' &&
+                                t('articles.message_aad59490b0')}
+                            {saveState === 'unsaved' &&
+                                t('articles.message_ec9223c9f4')}
+                            {saveState === 'error' &&
+                                t('articles.message_6101faa8d8')}
                             {saveState === 'saved' &&
                                 (savedAt
-                                    ? `সর্বশেষ সংরক্ষণ: ${formatSavedAt(savedAt)}`
-                                    : 'সংরক্ষিত')}
+                                    ? t('articles.message_62409cd0d9', {
+                                          p0: formatDateTime(savedAt),
+                                      })
+                                    : t('articles.message_f0d2eceb40'))}
                         </p>
                         {errors.article && (
                             <p
@@ -891,10 +911,10 @@ export function ArticleDraftForm({
                             disabled={processing}
                         >
                             {processing
-                                ? 'সংরক্ষণ হচ্ছে…'
+                                ? t('articles.message_aad59490b0')
                                 : isEditing
-                                  ? 'খসড়া সংরক্ষণ'
-                                  : 'খসড়া তৈরি'}
+                                  ? t('articles.message_19bc210bbb')
+                                  : t('articles.message_5f7448ee38')}
                         </Button>
                         {isPublishedEdit && (
                             <Button
@@ -905,14 +925,14 @@ export function ArticleDraftForm({
                                 onClick={finishPublishedEdit}
                             >
                                 {classificationLoading
-                                    ? 'পরিবর্তন যাচাই হচ্ছে…'
-                                    : 'সম্পাদনা শেষ করুন'}
+                                    ? t('articles.message_f8ab42b395')
+                                    : t('articles.message_6d6a80a0be')}
                             </Button>
                         )}
                         <SwitchField
                             id="allow_comments"
                             name="allow_comments"
-                            label="মন্তব্য চালু রাখুন"
+                            label={t('articles.message_017aa00995')}
                             checked={draft.allow_comments}
                             onChange={(event) =>
                                 update(
@@ -924,7 +944,7 @@ export function ArticleDraftForm({
                         <TextField
                             id="priority"
                             name="priority"
-                            label="অগ্রাধিকার"
+                            label={t('articles.message_26f21ca3d9')}
                             type="number"
                             min={0}
                             max={255}
@@ -940,11 +960,13 @@ export function ArticleDraftForm({
                     </section>
 
                     <section className="space-y-4 rounded-lg border p-5">
-                        <h2 className="font-semibold">বিভাগ ও ট্যাগ</h2>
+                        <h2 className="font-semibold">
+                            {t('articles.message_18c3cfc1b5')}
+                        </h2>
                         <SelectField
                             id="primary_category_id"
                             name="primary_category_id"
-                            label="প্রাথমিক বিভাগ"
+                            label={t('articles.message_4f893a735f')}
                             required
                             value={draft.primary_category_id}
                             options={categories.map((category) => ({
@@ -962,7 +984,7 @@ export function ArticleDraftForm({
                         <MultiSelectField
                             id="secondary_category_ids"
                             name="secondary_category_ids"
-                            label="অতিরিক্ত বিভাগ"
+                            label={t('articles.message_f354bcdd68')}
                             value={draft.secondary_category_ids}
                             options={secondaryCategoryOptions}
                             onChange={(event) =>
@@ -979,7 +1001,7 @@ export function ArticleDraftForm({
                         <MultiSelectField
                             id="tag_ids"
                             name="tag_ids"
-                            label="ট্যাগ"
+                            label={t('articles.message_ec68846ba3')}
                             value={draft.tag_ids}
                             options={tags.map((tag) => ({
                                 value: String(tag.id),
@@ -999,7 +1021,9 @@ export function ArticleDraftForm({
                     </section>
 
                     <section className="space-y-4 rounded-lg border p-5">
-                        <h2 className="font-semibold">লেখক</h2>
+                        <h2 className="font-semibold">
+                            {t('articles.message_66400fd751')}
+                        </h2>
                         <div className="max-h-60 space-y-2 overflow-auto">
                             {contributors.map((contributor) => {
                                 const authorIndex = draft.authors.findIndex(
@@ -1049,7 +1073,9 @@ export function ArticleDraftForm({
 
                     <section className="space-y-3 rounded-lg border p-5">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-semibold">প্রচ্ছদ ছবি</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_ea5e3e58e8')}
+                            </h2>
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1057,7 +1083,7 @@ export function ArticleDraftForm({
                                 onClick={() => setFeaturedPickerOpen(true)}
                             >
                                 <ImagePlus className="mr-2 size-4" />
-                                নির্বাচন
+                                {t('articles.message_c47ce7f3f4')}
                             </Button>
                         </div>
                         {featuredImage ? (
@@ -1072,7 +1098,7 @@ export function ArticleDraftForm({
                             />
                         ) : (
                             <p className="text-sm text-muted-foreground">
-                                কোনো ছবি নির্বাচন করা হয়নি।
+                                {t('articles.message_a5a68714ae')}
                             </p>
                         )}
                         {featuredImage && (
@@ -1085,13 +1111,13 @@ export function ArticleDraftForm({
                                     update('featured_media_id', null);
                                 }}
                             >
-                                ছবি সরান
+                                {t('articles.message_b69c5a0faf')}
                             </Button>
                         )}
                         <TextField
                             id="featured_image_caption"
                             name="featured_image_caption"
-                            label="ছবির ক্যাপশন"
+                            label={t('articles.message_fce9270e32')}
                             maxLength={500}
                             value={draft.featured_image_caption}
                             onChange={(event) =>
@@ -1105,7 +1131,7 @@ export function ArticleDraftForm({
                         <TextField
                             id="featured_image_credit"
                             name="featured_image_credit"
-                            label="ছবির কৃতিত্ব"
+                            label={t('articles.message_4b1f51bc1f')}
                             maxLength={255}
                             value={draft.featured_image_credit}
                             onChange={(event) =>
@@ -1120,7 +1146,9 @@ export function ArticleDraftForm({
 
                     <section className="space-y-4 rounded-lg border p-5">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-semibold">সংযুক্ত মিডিয়া</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_ea2c212603')}
+                            </h2>
                             <Button
                                 type="button"
                                 size="sm"
@@ -1128,12 +1156,12 @@ export function ArticleDraftForm({
                                 onClick={() => setAttachmentPickerOpen(true)}
                             >
                                 <Plus className="mr-2 size-4" />
-                                যোগ করুন
+                                {t('articles.message_f749a0177c')}
                             </Button>
                         </div>
                         {draft.attached_media.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                কোনো মিডিয়া সংযুক্ত নেই।
+                                {t('articles.message_fcb87e4ab6')}
                             </p>
                         ) : (
                             <ul className="space-y-2">
@@ -1145,13 +1173,24 @@ export function ArticleDraftForm({
                                         >
                                             <span className="truncate">
                                                 {attachment.label ??
-                                                    `মিডিয়া #${attachment.media_id ?? attachment.external_video_id}`}
+                                                    t(
+                                                        'articles.message_57c36a280a',
+                                                        {
+                                                            p0:
+                                                                attachment.media_id ??
+                                                                String(
+                                                                    attachment.external_video_id,
+                                                                ),
+                                                        },
+                                                    )}
                                             </span>
                                             <Button
                                                 type="button"
                                                 size="icon"
                                                 variant="ghost"
-                                                aria-label="মিডিয়া সরান"
+                                                aria-label={t(
+                                                    'articles.message_f09b16032a',
+                                                )}
                                                 onClick={() =>
                                                     update(
                                                         'attached_media',
@@ -1192,7 +1231,9 @@ export function ArticleDraftForm({
 
                     <section className="space-y-4 rounded-lg border p-5">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-semibold">অবস্থান</h2>
+                            <h2 className="font-semibold">
+                                {t('articles.message_3aca3dabe4')}
+                            </h2>
                             <Button
                                 type="button"
                                 size="sm"
@@ -1209,7 +1250,7 @@ export function ArticleDraftForm({
                                 }
                             >
                                 <Plus className="mr-2 size-4" />
-                                যোগ করুন
+                                {t('articles.message_f749a0177c')}
                             </Button>
                         </div>
                         {draft.locations.map((location, locationIndex) => {
@@ -1232,7 +1273,7 @@ export function ArticleDraftForm({
                                     <SelectField
                                         id={`division-${locationIndex}`}
                                         name={`locations[${locationIndex}][division_id]`}
-                                        label="বিভাগ"
+                                        label={t('articles.message_bd5f1e7928')}
                                         value={location.division_id}
                                         options={divisions.map((division) => ({
                                             value: String(division.id),
@@ -1255,7 +1296,7 @@ export function ArticleDraftForm({
                                     <SelectField
                                         id={`district-${locationIndex}`}
                                         name={`locations[${locationIndex}][district_id]`}
-                                        label="জেলা"
+                                        label={t('articles.message_3d7e903453')}
                                         value={location.district_id}
                                         options={districtOptions.map(
                                             (district) => ({
@@ -1280,7 +1321,7 @@ export function ArticleDraftForm({
                                     <SelectField
                                         id={`upazila-${locationIndex}`}
                                         name={`locations[${locationIndex}][upazila_id]`}
-                                        label="উপজেলা"
+                                        label={t('articles.message_5dbb7579d9')}
                                         value={location.upazila_id}
                                         options={upazilaOptions.map(
                                             (upazila) => ({
@@ -1315,7 +1356,7 @@ export function ArticleDraftForm({
                                             )
                                         }
                                     >
-                                        অবস্থান সরান
+                                        {t('articles.message_366022ff93')}
                                     </Button>
                                 </div>
                             );
@@ -1331,11 +1372,13 @@ export function ArticleDraftForm({
                     </section>
 
                     <section className="space-y-4 rounded-lg border p-5">
-                        <h2 className="font-semibold">প্রকাশক পরিচিতি</h2>
+                        <h2 className="font-semibold">
+                            {t('articles.message_c807d572f9')}
+                        </h2>
                         <SwitchField
                             id="is_sponsored"
                             name="is_sponsored"
-                            label="স্পনসরকৃত সংবাদ"
+                            label={t('articles.message_acc74b4b06')}
                             checked={draft.is_sponsored}
                             onChange={(event) =>
                                 update(
@@ -1348,7 +1391,7 @@ export function ArticleDraftForm({
                             <TextField
                                 id="sponsor_name"
                                 name="sponsor_name"
-                                label="স্পনসরের নাম"
+                                label={t('articles.message_5307daef96')}
                                 required
                                 maxLength={150}
                                 value={draft.sponsor_name}
@@ -1384,9 +1427,11 @@ export function ArticleDraftForm({
             >
                 <DialogContent role="alertdialog">
                     <DialogHeader>
-                        <DialogTitle>অসংরক্ষিত পরিবর্তন আছে</DialogTitle>
+                        <DialogTitle>
+                            {t('articles.message_87d2a2b690')}
+                        </DialogTitle>
                         <DialogDescription>
-                            এই পৃষ্ঠা ছাড়লে সর্বশেষ পরিবর্তন হারিয়ে যেতে পারে।
+                            {t('articles.message_44ae637515')}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -1398,7 +1443,7 @@ export function ArticleDraftForm({
                                 setNavigationWarningOpen(false);
                             }}
                         >
-                            পৃষ্ঠায় থাকুন
+                            {t('articles.message_c8ed031cf9')}
                         </Button>
                         <Button
                             type="button"
@@ -1411,7 +1456,7 @@ export function ArticleDraftForm({
                                 continueNavigation?.();
                             }}
                         >
-                            পরিবর্তন ছেড়ে যান
+                            {t('articles.message_eb50ce57b4')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -1422,10 +1467,11 @@ export function ArticleDraftForm({
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>পরিবর্তনের ধরন নির্ধারণ</DialogTitle>
+                        <DialogTitle>
+                            {t('articles.message_0bb2e846a5')}
+                        </DialogTitle>
                         <DialogDescription>
-                            প্রকাশিত সংস্করণের সঙ্গে পরিবর্তন মিলিয়ে শ্রেণিবিন্যাস
-                            নির্বাচন করুন।
+                            {t('articles.message_3fb6f2b734')}
                         </DialogDescription>
                     </DialogHeader>
                     {classificationPreview && (
@@ -1436,18 +1482,23 @@ export function ArticleDraftForm({
                                 ).map(([key, flagged]) => (
                                     <li key={key}>
                                         {key === 'headline_changed'
-                                            ? 'শিরোনামে গুরুত্বপূর্ণ পরিবর্তন'
+                                            ? t('articles.message_c0525dfe49')
                                             : key === 'primary_category_changed'
-                                              ? 'প্রাথমিক বিভাগ পরিবর্তিত'
-                                              : 'মূল লেখায় উল্লেখযোগ্য পরিবর্তন'}
-                                        : {flagged ? 'হ্যাঁ' : 'না'}
+                                              ? t('articles.message_c86ddd45c6')
+                                              : t(
+                                                    'articles.message_0c53c4e3d6',
+                                                )}
+                                        :{' '}
+                                        {flagged
+                                            ? t('articles.message_1430591de8')
+                                            : t('articles.message_a5211d609d')}
                                     </li>
                                 ))}
                             </ul>
                             <SelectField
                                 id="change_type"
                                 name="change_type"
-                                label="সম্পাদনার ধরন"
+                                label={t('articles.message_d8cb64c16c')}
                                 value={changeType}
                                 onChange={(event) =>
                                     setChangeType(
@@ -1455,8 +1506,14 @@ export function ArticleDraftForm({
                                     )
                                 }
                                 options={[
-                                    { value: 'minor', label: 'সামান্য' },
-                                    { value: 'material', label: 'গুরুত্বপূর্ণ' },
+                                    {
+                                        value: 'minor',
+                                        label: t('articles.message_08ac238742'),
+                                    },
+                                    {
+                                        value: 'material',
+                                        label: t('articles.message_65241a09d7'),
+                                    },
                                 ]}
                                 error={errors.change_type}
                                 required
@@ -1464,7 +1521,7 @@ export function ArticleDraftForm({
                             <TextareaField
                                 id="classification_remarks"
                                 name="remarks"
-                                label="সম্পাদনার কারণ"
+                                label={t('articles.message_d0b5b0453f')}
                                 value={classificationRemarks}
                                 onChange={(event) =>
                                     setClassificationRemarks(
@@ -1493,7 +1550,7 @@ export function ArticleDraftForm({
                             onClick={() => setClassificationOpen(false)}
                             disabled={processing}
                         >
-                            ফিরে যান
+                            {t('articles.message_b48d34b6e2')}
                         </Button>
                         <Button
                             type="button"
@@ -1503,7 +1560,9 @@ export function ArticleDraftForm({
                                 classificationRemarks.trim() === ''
                             }
                         >
-                            {processing ? 'জমা হচ্ছে…' : 'শ্রেণিবিন্যাস জমা দিন'}
+                            {processing
+                                ? t('articles.message_10ac6ae9b4')
+                                : t('articles.message_c83a2a50d0')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

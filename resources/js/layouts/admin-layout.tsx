@@ -26,6 +26,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
+import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { FlashToaster } from '@/components/admin/flash-toaster';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useT, type TranslationKey } from '@/i18n';
 import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
 import { index as articlesIndex } from '@/routes/admin/articles';
@@ -92,7 +94,7 @@ type SharedProps = {
 };
 
 type ModuleItem = {
-    title: string;
+    title: TranslationKey;
     icon: LucideIcon;
     permissions: string[];
     href?: string;
@@ -100,7 +102,7 @@ type ModuleItem = {
 
 const moduleItems: ModuleItem[] = [
     {
-        title: 'সংবাদ',
+        title: 'nav.articles',
         icon: FileText,
         permissions: [
             'articles.create',
@@ -110,73 +112,73 @@ const moduleItems: ModuleItem[] = [
         href: articlesIndex().url,
     },
     {
-        title: 'বিভাগ',
+        title: 'nav.categories',
         icon: FolderTree,
         permissions: ['categories.manage'],
         href: categoriesIndex().url,
     },
     {
-        title: 'ট্যাগ',
+        title: 'nav.tags',
         icon: Tags,
         permissions: ['tags.manage'],
         href: tagsIndex().url,
     },
     {
-        title: 'ছবি ও মিডিয়া',
+        title: 'nav.media',
         icon: Image,
         permissions: ['media.upload', 'media.delete'],
         href: mediaIndex().url,
     },
     {
-        title: 'ছবির গ্যালারি',
+        title: 'nav.galleries',
         icon: Image,
         permissions: ['galleries.manage'],
         href: galleriesIndex().url,
     },
     {
-        title: 'ভিডিও',
+        title: 'nav.videos',
         icon: Video,
         permissions: ['videos.manage'],
         href: externalVideosIndex().url,
     },
     {
-        title: 'অবদানকারী',
+        title: 'nav.contributors',
         icon: Users,
         permissions: ['contributors.manage'],
         href: contributorsIndex().url,
     },
     {
-        title: 'হোমপেজ',
+        title: 'nav.homepage',
         icon: Home,
         permissions: ['homepage.manage'],
         href: homepageIndex().url,
     },
     {
-        title: 'ব্রেকিং নিউজ',
+        title: 'nav.breakingNews',
         icon: Radio,
         permissions: ['breaking_news.manage'],
         href: breakingNewsIndex().url,
     },
     {
-        title: 'মন্তব্য',
+        title: 'nav.comments',
         icon: MessageSquare,
         permissions: ['comments.moderate'],
         href: commentsIndex().url,
     },
     {
-        title: 'নিউজলেটার',
+        title: 'nav.newsletter',
         icon: Mail,
         permissions: ['settings.manage'],
         href: newsletterIndex().url,
     },
     {
-        title: 'অ্যানালিটিক্স',
+        title: 'nav.analytics',
         icon: BarChart3,
         permissions: ['analytics.view'],
         href: analyticsIndex().url,
     },
     {
-        title: 'বিজ্ঞাপন',
+        title: 'nav.advertising',
         icon: Megaphone,
         permissions: ['advertisements.manage'],
         href: advertisingIndex().url,
@@ -185,6 +187,7 @@ const moduleItems: ModuleItem[] = [
 
 function UserMenu({ user }: { user: User }) {
     const getInitials = useInitials();
+    const { t } = useT();
 
     return (
         <DropdownMenu>
@@ -216,7 +219,9 @@ function UserMenu({ user }: { user: User }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                    <Link href={profileSettings()}>প্রোফাইল ও সেটিংস</Link>
+                    <Link href={profileSettings()}>
+                        {t('common.profileSettings')}
+                    </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                     <Link
@@ -225,7 +230,7 @@ function UserMenu({ user }: { user: User }) {
                         as="button"
                         className="w-full"
                     >
-                        লগআউট
+                        {t('common.logout')}
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -237,6 +242,7 @@ export default function AdminLayout({ children }: Props) {
     const { app, auth, flash, notifications } = usePage<SharedProps>().props;
     const { isCurrentUrl } = useCurrentUrl();
     const can = useCan();
+    const { t } = useT();
 
     useEffect(() => {
         const interval = window.setInterval(() => {
@@ -284,17 +290,19 @@ export default function AdminLayout({ children }: Props) {
 
                 <SidebarContent>
                     <SidebarGroup>
-                        <SidebarGroupLabel>সম্পাদকীয়</SidebarGroupLabel>
+                        <SidebarGroupLabel>
+                            {t('nav.editorial')}
+                        </SidebarGroupLabel>
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton
                                     asChild
                                     isActive={isCurrentUrl(dashboard())}
-                                    tooltip="ড্যাশবোর্ড"
+                                    tooltip={t('nav.dashboard')}
                                 >
                                     <Link href={dashboard()} prefetch>
                                         <LayoutDashboard />
-                                        <span>ড্যাশবোর্ড</span>
+                                        <span>{t('nav.dashboard')}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -310,17 +318,21 @@ export default function AdminLayout({ children }: Props) {
                                             <SidebarMenuButton
                                                 asChild
                                                 isActive={isCurrentUrl(href)}
-                                                tooltip={title}
+                                                tooltip={t(title)}
                                             >
                                                 <Link href={href} prefetch>
                                                     <Icon />
-                                                    <span>{title}</span>
+                                                    <span className="min-w-0 truncate">
+                                                        {t(title)}
+                                                    </span>
                                                 </Link>
                                             </SidebarMenuButton>
                                         ) : (
                                             <SidebarMenuButton disabled>
                                                 <Icon />
-                                                <span>{title}</span>
+                                                <span className="min-w-0 truncate">
+                                                    {t(title)}
+                                                </span>
                                             </SidebarMenuButton>
                                         )}
                                     </SidebarMenuItem>
@@ -331,11 +343,11 @@ export default function AdminLayout({ children }: Props) {
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isCurrentUrl(reviewIndex())}
-                                        tooltip="সম্পাদকীয় পর্যালোচনা"
+                                        tooltip={t('nav.review')}
                                     >
                                         <Link href={reviewIndex()} prefetch>
                                             <ClipboardCheck />
-                                            <span>পর্যালোচনা</span>
+                                            <span>{t('nav.review')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -343,17 +355,17 @@ export default function AdminLayout({ children }: Props) {
                         </SidebarMenu>
                     </SidebarGroup>
                     <SidebarGroup>
-                        <SidebarGroupLabel>সিস্টেম</SidebarGroupLabel>
+                        <SidebarGroupLabel>{t('nav.system')}</SidebarGroupLabel>
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton
                                     asChild
                                     isActive={isCurrentUrl(profileSettings())}
-                                    tooltip="সেটিংস"
+                                    tooltip={t('nav.settings')}
                                 >
                                     <Link href={profileSettings()} prefetch>
                                         <Settings />
-                                        <span>সেটিংস</span>
+                                        <span>{t('nav.settings')}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -364,14 +376,14 @@ export default function AdminLayout({ children }: Props) {
                                         isActive={isCurrentUrl(
                                             siteSettingsIndex(),
                                         )}
-                                        tooltip="সাইট সেটিংস"
+                                        tooltip={t('nav.siteSettings')}
                                     >
                                         <Link
                                             href={siteSettingsIndex()}
                                             prefetch
                                         >
                                             <Settings />
-                                            <span>সাইট সেটিংস</span>
+                                            <span>{t('nav.siteSettings')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -383,11 +395,11 @@ export default function AdminLayout({ children }: Props) {
                                         isActive={isCurrentUrl(
                                             auditLogsIndex(),
                                         )}
-                                        tooltip="অডিট লগ"
+                                        tooltip={t('nav.auditLogs')}
                                     >
                                         <Link href={auditLogsIndex()} prefetch>
                                             <ClipboardList />
-                                            <span>অডিট লগ</span>
+                                            <span>{t('nav.auditLogs')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -397,11 +409,11 @@ export default function AdminLayout({ children }: Props) {
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isCurrentUrl(usersIndex())}
-                                        tooltip="কর্মী ব্যবস্থাপনা"
+                                        tooltip={t('nav.users')}
                                     >
                                         <Link href={usersIndex()} prefetch>
                                             <UserCog />
-                                            <span>কর্মী ব্যবস্থাপনা</span>
+                                            <span>{t('nav.users')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -411,11 +423,11 @@ export default function AdminLayout({ children }: Props) {
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isCurrentUrl(rolesIndex())}
-                                        tooltip="ভূমিকা ও অনুমতি"
+                                        tooltip={t('nav.roles')}
                                     >
                                         <Link href={rolesIndex()} prefetch>
                                             <ShieldCheck />
-                                            <span>ভূমিকা ও অনুমতি</span>
+                                            <span>{t('nav.roles')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -434,19 +446,29 @@ export default function AdminLayout({ children }: Props) {
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 md:px-6">
                     <div className="flex items-center gap-3">
-                        <SidebarTrigger aria-label="সাইডবার দেখান বা লুকান" />
-                        <span className="font-semibold">
-                            {app.name} · নিউজরুম
+                        <SidebarTrigger
+                            aria-label={t('common.showHideSidebar')}
+                        />
+                        <span className="max-w-[40vw] truncate font-semibold">
+                            {app.name} · {t('common.staff')}
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
+                        <AdminLocaleToggle />
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`বিজ্ঞপ্তি, অপঠিত ${notifications?.unread_count ?? 0}টি`}
+                                    aria-label={t(
+                                        'common.unreadNotifications',
+                                        {
+                                            count:
+                                                notifications?.unread_count ??
+                                                0,
+                                        },
+                                    )}
                                     className="relative"
                                 >
                                     <Bell />
@@ -459,12 +481,12 @@ export default function AdminLayout({ children }: Props) {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-80">
                                 <DropdownMenuLabel className="flex items-center justify-between gap-3">
-                                    <span>বিজ্ঞপ্তি</span>
+                                    <span>{t('common.notifications')}</span>
                                     <Link
                                         href={notificationsIndex()}
                                         className="text-xs font-normal text-primary"
                                     >
-                                        সব দেখুন
+                                        {t('common.viewAll')}
                                     </Link>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
@@ -493,7 +515,7 @@ export default function AdminLayout({ children }: Props) {
                                     ))
                                 ) : (
                                     <p className="px-2 py-4 text-center text-sm text-muted-foreground">
-                                        নতুন কোনো বিজ্ঞপ্তি নেই।
+                                        {t('common.noNotifications')}
                                     </p>
                                 )}
                             </DropdownMenuContent>

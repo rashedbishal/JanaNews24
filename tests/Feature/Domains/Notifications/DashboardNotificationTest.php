@@ -200,6 +200,27 @@ test('staff can read only their own notifications', function (): void {
         ->assertNotFound();
 });
 
+test('database notifications are translated using each staff member locale', function (): void {
+    $user = User::factory()->create(['ui_locale' => 'en']);
+    $user->notify(new ArticleSubmitted([
+        'article_id' => 12,
+        'article_title' => 'Test headline',
+    ]));
+
+    $storedData = $user->notifications()->firstOrFail()->data;
+
+    expect($storedData['translations']['title'])
+        ->toBe('admin.notifications.article_submitted.title')
+        ->and($storedData['translation_params']['article'])->toBe('Test headline');
+
+    $this->actingAs($user)
+        ->get(route('admin.notifications.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('notifications.data.0.title', 'A new article was submitted for review')
+            ->where('notifications.data.0.message', '“Test headline” is awaiting review.'));
+});
+
 test('hourly overdue review notices go only to users with reassignment permission', function (): void {
     $author = notificationDashboardUser(['articles.submit', 'articles.edit_own']);
     $editor = notificationDashboardUser(['articles.claim']);

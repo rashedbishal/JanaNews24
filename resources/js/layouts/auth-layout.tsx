@@ -1,16 +1,22 @@
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
+import { useT, type TranslationKey } from '@/i18n';
 
 export default function AuthLayout({
-    title = '',
-    description = '',
+    title,
+    description,
     children,
 }: {
-    title?: string;
-    description?: string;
+    title?: TranslationKey;
+    description?: TranslationKey;
     children: React.ReactNode;
 }) {
+    const { t } = useT();
+
     return (
-        <AuthLayoutTemplate title={title} description={description}>
+        <AuthLayoutTemplate
+            title={title ? t(title) : ''}
+            description={description ? t(description) : ''}
+        >
             {children}
         </AuthLayoutTemplate>
     );

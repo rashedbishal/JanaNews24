@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useT } from '@/i18n';
 
 type ArticleMetric = {
     id: number;
@@ -34,6 +35,7 @@ function ArticleList({
     title: string;
     articles: ArticleMetric[];
 }) {
+    const { t, formatNumber } = useT();
     return (
         <Card>
             <CardHeader>
@@ -58,19 +60,22 @@ function ArticleList({
                                         <p className="text-xs text-muted-foreground">
                                             {[article.category, article.author]
                                                 .filter(Boolean)
-                                                .join(' · ') || 'তথ্য নেই'}
+                                                .join(' · ') ||
+                                                t(
+                                                    'analytics.message_6b122db3fc',
+                                                )}
                                         </p>
                                     </div>
                                 </div>
                                 <span className="shrink-0 font-semibold">
-                                    {article.views.toLocaleString('bn-BD')}
+                                    {formatNumber(article.views)}
                                 </span>
                             </li>
                         ))}
                     </ol>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        এই সময়ে কোনো ভিউ নেই।
+                        {t('analytics.message_47b172be3e')}
                     </p>
                 )}
             </CardContent>
@@ -79,6 +84,7 @@ function ArticleList({
 }
 
 function BreakdownCard({ title, rows }: { title: string; rows: Breakdown[] }) {
+    const { t, formatNumber } = useT();
     return (
         <Card>
             <CardHeader>
@@ -94,14 +100,14 @@ function BreakdownCard({ title, rows }: { title: string; rows: Breakdown[] }) {
                             >
                                 <span className="truncate">{row.name}</span>
                                 <span className="shrink-0 font-medium">
-                                    {row.views.toLocaleString('bn-BD')}
+                                    {formatNumber(row.views)}
                                 </span>
                             </li>
                         ))}
                     </ol>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        দেখানোর মতো তথ্য নেই।
+                        {t('analytics.message_64cb63c314')}
                     </p>
                 )}
             </CardContent>
@@ -117,27 +123,33 @@ export default function AnalyticsIndex({
     by_referrer,
     by_author,
 }: Props) {
+    const { t, formatNumber, formatDate } = useT();
     const maxViews = Math.max(1, ...views_by_day.map((day) => day.views));
+    const lastDay = views_by_day.at(-1);
 
     return (
         <>
-            <Head title="অ্যানালিটিক্স" />
+            <Head title={t('analytics.message_1c7a5f9b17')} />
             <div className="space-y-6">
                 <header>
-                    <h1 className="text-2xl font-semibold">অ্যানালিটিক্স</h1>
+                    <h1 className="text-2xl font-semibold">
+                        {t('analytics.message_1c7a5f9b17')}
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        গত ৩০ দিনের সংবাদ পাঠের সারসংক্ষেপ।
+                        {t('analytics.message_937c22f0aa')}
                     </p>
                 </header>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>প্রতিদিনের ভিউ · ৩০ দিন</CardTitle>
+                        <CardTitle>
+                            {t('analytics.message_ebd8dfb3d4')}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div
                             role="img"
-                            aria-label="গত ৩০ দিনের প্রতিদিনের সংবাদ ভিউ"
+                            aria-label={t('analytics.message_ba4cad789a')}
                             className="flex h-48 items-end gap-1 border-b"
                         >
                             {views_by_day.map((day) => (
@@ -156,10 +168,15 @@ export default function AnalyticsIndex({
                             ))}
                         </div>
                         <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                            <span>{views_by_day[0]?.date}</span>
                             <span>
-                                {views_by_day.at(-1)?.date} · সর্বোচ্চ{' '}
-                                {maxViews.toLocaleString('bn-BD')}
+                                {views_by_day[0]
+                                    ? formatDate(views_by_day[0].date)
+                                    : ''}
+                            </span>
+                            <span>
+                                {lastDay ? formatDate(lastDay.date) : ''}{' '}
+                                {t('analytics.message_60df922155')}{' '}
+                                {formatNumber(maxViews)}
                             </span>
                         </div>
                     </CardContent>
@@ -167,24 +184,36 @@ export default function AnalyticsIndex({
 
                 <div className="grid gap-4 xl:grid-cols-3">
                     <ArticleList
-                        title="শীর্ষ সংবাদ · ২৪ ঘণ্টা"
+                        title={t('analytics.message_88a2744619')}
                         articles={top_articles['24h']}
                     />
                     <ArticleList
-                        title="শীর্ষ সংবাদ · ৭ দিন"
+                        title={t('analytics.message_3c84b4d0ac')}
                         articles={top_articles['7d']}
                     />
                     <ArticleList
-                        title="শীর্ষ সংবাদ · ৩০ দিন"
+                        title={t('analytics.message_fe3ba9280a')}
                         articles={top_articles['30d']}
                     />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <BreakdownCard title="বিভাগ অনুযায়ী" rows={by_category} />
-                    <BreakdownCard title="ডিভাইস অনুযায়ী" rows={by_device} />
-                    <BreakdownCard title="রেফারার ডোমেইন" rows={by_referrer} />
-                    <BreakdownCard title="লেখক অনুযায়ী" rows={by_author} />
+                    <BreakdownCard
+                        title={t('analytics.message_6af2b9e711')}
+                        rows={by_category}
+                    />
+                    <BreakdownCard
+                        title={t('analytics.message_5352de43ca')}
+                        rows={by_device}
+                    />
+                    <BreakdownCard
+                        title={t('analytics.message_e7f0c4de4f')}
+                        rows={by_referrer}
+                    />
+                    <BreakdownCard
+                        title={t('analytics.message_f11ed89625')}
+                        rows={by_author}
+                    />
                 </div>
             </div>
         </>

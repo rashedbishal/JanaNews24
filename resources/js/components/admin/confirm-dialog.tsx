@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useT } from '@/i18n';
 
 type Props = {
     trigger: ReactElement;
@@ -23,11 +24,12 @@ export function ConfirmDialog({
     trigger,
     title,
     description,
-    confirmLabel = 'নিশ্চিত করুন',
-    cancelLabel = 'বাতিল',
+    confirmLabel,
+    cancelLabel,
     onConfirm,
 }: Props) {
     const [open, setOpen] = useState(false);
+    const { t } = useT();
 
     function confirm(): void {
         setOpen(false);
@@ -48,14 +50,14 @@ export function ConfirmDialog({
                         variant="outline"
                         onClick={() => setOpen(false)}
                     >
-                        {cancelLabel}
+                        {cancelLabel ?? t('form.cancel')}
                     </Button>
                     <Button
                         type="button"
                         variant="destructive"
                         onClick={confirm}
                     >
-                        {confirmLabel}
+                        {confirmLabel ?? t('form.confirm')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

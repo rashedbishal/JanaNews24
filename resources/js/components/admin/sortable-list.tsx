@@ -18,6 +18,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { router } from '@inertiajs/react';
 import { GripVertical } from 'lucide-react';
+import { useT } from '@/i18n';
 
 type SortableItem = { id: string | number };
 
@@ -35,6 +36,7 @@ function SortableRow({
     id: string | number;
     children: ReactNode;
 }) {
+    const { t } = useT();
     const {
         attributes,
         listeners,
@@ -59,7 +61,7 @@ function SortableRow({
                 type="button"
                 {...attributes}
                 {...listeners}
-                aria-label="ক্রম পরিবর্তন করুন"
+                aria-label={t('common.reorder')}
                 className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
             >
                 <GripVertical aria-hidden="true" className="size-5" />

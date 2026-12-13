@@ -14,6 +14,7 @@ import {
     type MediaPickerItem,
 } from '@/components/admin/media-picker';
 import { slugFromEnglish } from '@/lib/slug';
+import { useT } from '@/i18n';
 
 type Category = {
     id: number;
@@ -35,20 +36,19 @@ type Props = {
     imageOptions: { value: string; label: string }[];
 };
 
-const kindOptions = [
-    { value: 'editorial', label: 'সম্পাদকীয় বিভাগ' },
-    { value: 'system_view', label: 'সিস্টেম ভিউ' },
-];
-
-const routeKeyOptions = [
-    { value: 'home', label: 'প্রচ্ছদ' },
-    { value: 'latest', label: 'সর্বশেষ' },
-    { value: 'breaking', label: 'ব্রেকিং নিউজ' },
-    { value: 'photos', label: 'ছবি' },
-    { value: 'videos', label: 'ভিডিও' },
-];
-
 export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
+    const { t } = useT();
+    const kindOptions = [
+        { value: 'editorial', label: t('categories.kind.editorial') },
+        { value: 'system_view', label: t('categories.kind.systemView') },
+    ];
+    const routeKeyOptions = [
+        { value: 'home', label: t('categories.route.home') },
+        { value: 'latest', label: t('categories.route.latest') },
+        { value: 'breaking', label: t('categories.route.breaking') },
+        { value: 'photos', label: t('categories.route.photos') },
+        { value: 'videos', label: t('categories.route.videos') },
+    ];
     const slugWasEdited = useRef(false);
     const [slug, setSlug] = useState(category?.slug ?? '');
     const [imagePickerOpen, setImagePickerOpen] = useState(false);
@@ -82,7 +82,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <TextField
                                 id="name"
                                 name="name"
-                                label="নাম"
+                                label={t('categories.message_5c513e479e')}
                                 required
                                 maxLength={100}
                                 defaultValue={category?.name ?? ''}
@@ -91,7 +91,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <TextField
                                 id="name_en"
                                 name="name_en"
-                                label="ইংরেজি নাম"
+                                label={t('categories.message_ffd9e2869a')}
                                 maxLength={100}
                                 defaultValue={category?.name_en ?? ''}
                                 error={errors.name_en}
@@ -111,7 +111,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <TextField
                                 id="slug"
                                 name="slug"
-                                label="স্লাগ"
+                                label={t('categories.message_85b02d189a')}
                                 required
                                 maxLength={191}
                                 value={slug}
@@ -124,7 +124,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <SelectField
                                 id="kind"
                                 name="kind"
-                                label="ধরন"
+                                label={t('categories.message_23ce3dd042')}
                                 required
                                 defaultValue={category?.kind ?? 'editorial'}
                                 options={kindOptions}
@@ -136,7 +136,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <SelectField
                                 id="parent_id"
                                 name="parent_id"
-                                label="অভিভাবক বিভাগ"
+                                label={t('categories.message_3e3f44c02c')}
                                 defaultValue={
                                     category?.parent_id
                                         ? String(category.parent_id)
@@ -146,23 +146,23 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                     value: String(option.id),
                                     label: option.label,
                                 }))}
-                                placeholder="মূল বিভাগ"
+                                placeholder={t('categories.message_ca1cfd9174')}
                                 error={errors.parent_id}
                             />
                             <SelectField
                                 id="route_key"
                                 name="route_key"
-                                label="রুট কী"
+                                label={t('categories.message_b345013ac2')}
                                 defaultValue={category?.route_key ?? ''}
                                 options={routeKeyOptions}
-                                placeholder="শুধু সিস্টেম ভিউয়ের জন্য"
+                                placeholder={t('categories.message_a014feedab')}
                                 error={errors.route_key}
                             />
                         </div>
 
                         <div className="grid gap-2">
                             <span className="text-sm font-medium">
-                                বিভাগের ছবি
+                                {t('categories.message_062c33af45')}
                             </span>
                             <input
                                 type="hidden"
@@ -181,11 +181,12 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 />
                             ) : selectedImageLabel ? (
                                 <p className="text-sm text-muted-foreground">
-                                    নির্বাচিত ছবি: {selectedImageLabel}
+                                    {t('categories.message_8938fc605f')}
+                                    {selectedImageLabel}
                                 </p>
                             ) : (
                                 <p className="text-sm text-muted-foreground">
-                                    কোনো ছবি নির্বাচন করা হয়নি।
+                                    {t('categories.message_9ab5abb658')}
                                 </p>
                             )}
                             <div className="flex flex-wrap gap-2">
@@ -194,7 +195,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                     variant="outline"
                                     onClick={() => setImagePickerOpen(true)}
                                 >
-                                    ছবি নির্বাচন
+                                    {t('categories.message_b1e06c06a6')}
                                 </Button>
                                 {selectedImageId !== null && (
                                     <Button
@@ -205,7 +206,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                             setSelectedImage(null);
                                         }}
                                     >
-                                        ছবি সরান
+                                        {t('categories.message_88f916a54d')}
                                     </Button>
                                 )}
                             </div>
@@ -219,7 +220,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                         <TextareaField
                             id="description"
                             name="description"
-                            label="বিবরণ"
+                            label={t('categories.message_3f880371b2')}
                             rows={4}
                             defaultValue={category?.description ?? ''}
                             error={errors.description}
@@ -229,14 +230,14 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             <SwitchField
                                 id="show_in_menu"
                                 name="show_in_menu"
-                                label="নেভিগেশনে দেখান"
+                                label={t('categories.message_3c56a4d01e')}
                                 defaultChecked={category?.show_in_menu ?? true}
                                 error={errors.show_in_menu}
                             />
                             <SwitchField
                                 id="is_active"
                                 name="is_active"
-                                label="সক্রিয়"
+                                label={t('categories.message_3469d98d6a')}
                                 defaultChecked={category?.is_active ?? true}
                                 error={errors.is_active}
                             />
@@ -244,10 +245,10 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
 
                         <Button disabled={processing}>
                             {processing
-                                ? 'সংরক্ষণ হচ্ছে…'
+                                ? t('categories.message_bf515606ef')
                                 : isEditing
-                                  ? 'বিভাগ হালনাগাদ করুন'
-                                  : 'বিভাগ তৈরি করুন'}
+                                  ? t('categories.message_e5d4afecb9')
+                                  : t('categories.message_ec0ff2ad73')}
                         </Button>
                     </>
                 )}

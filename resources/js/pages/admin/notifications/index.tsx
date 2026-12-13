@@ -9,6 +9,7 @@ import {
     readAll,
 } from '@/routes/admin/notifications';
 import type { NotificationItem, Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type Props = {
     notifications: Paginated<NotificationItem>;
@@ -19,6 +20,7 @@ export default function NotificationsIndex({
     notifications,
     unreadCount,
 }: Props) {
+    const { t, formatDateTime } = useT();
     function openNotification(notification: NotificationItem): void {
         router.post(
             readNotification(notification.id).url,
@@ -36,13 +38,16 @@ export default function NotificationsIndex({
 
     return (
         <>
-            <Head title="বিজ্ঞপ্তি" />
+            <Head title={t('notifications.message_496a0bca3b')} />
             <div className="space-y-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-semibold">বিজ্ঞপ্তি</h1>
+                        <h1 className="text-2xl font-semibold">
+                            {t('notifications.message_496a0bca3b')}
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            {unreadCount}টি অপঠিত বিজ্ঞপ্তি
+                            {unreadCount}
+                            {t('notifications.message_6967e7aff9')}
                         </p>
                     </div>
                     {unreadCount > 0 && (
@@ -51,7 +56,7 @@ export default function NotificationsIndex({
                             onClick={() => router.post(readAll().url)}
                         >
                             <CheckCheck />
-                            সব পড়া হয়েছে হিসেবে চিহ্নিত করুন
+                            {t('notifications.message_b665601e5d')}
                         </Button>
                     )}
                 </div>
@@ -84,11 +89,9 @@ export default function NotificationsIndex({
                                     </p>
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <time className="text-xs text-muted-foreground">
-                                            {new Date(
+                                            {formatDateTime(
                                                 notification.created_at,
-                                            ).toLocaleString('bn-BD', {
-                                                timeZone: 'Asia/Dhaka',
-                                            })}
+                                            )}
                                         </time>
                                         <Button
                                             variant="outline"
@@ -98,10 +101,16 @@ export default function NotificationsIndex({
                                             }
                                         >
                                             {notification.url
-                                                ? 'সংবাদ দেখুন'
+                                                ? t(
+                                                      'notifications.message_ca8d8709b6',
+                                                  )
                                                 : notification.read
-                                                  ? 'পড়া হয়েছে'
-                                                  : 'পড়া হয়েছে চিহ্নিত করুন'}
+                                                  ? t(
+                                                        'notifications.message_3c20c48820',
+                                                    )
+                                                  : t(
+                                                        'notifications.message_50b4b66ac5',
+                                                    )}
                                         </Button>
                                     </div>
                                 </CardContent>
@@ -111,8 +120,8 @@ export default function NotificationsIndex({
                     </div>
                 ) : (
                     <EmptyState
-                        title="কোনো বিজ্ঞপ্তি নেই"
-                        description="আপনার জন্য নতুন বিজ্ঞপ্তি এলে এখানে দেখা যাবে।"
+                        title={t('notifications.message_bf786ae9c1')}
+                        description={t('notifications.message_64b11605ca')}
                         icon={Bell}
                     />
                 )}

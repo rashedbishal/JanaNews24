@@ -10,10 +10,6 @@ enum ChangeType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Initial => 'প্রাথমিক',
-            self::Minor => 'সামান্য',
-            self::Material => 'গুরুত্বপূর্ণ',
-        };
+        return __("admin.enums.change_type.{$this->value}");
     }
 }

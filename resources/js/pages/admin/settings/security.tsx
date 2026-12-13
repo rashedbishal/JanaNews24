@@ -13,6 +13,7 @@ import {
     regenerateRecoveryCodes,
 } from '@/routes/two-factor';
 import { update as updatePassword } from '@/routes/admin/settings/password';
+import { useT } from '@/i18n';
 
 type Props = {
     passwordRules: string;
@@ -26,18 +27,19 @@ type Props = {
 };
 
 export default function Security(props: Props) {
+    const { t } = useT();
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
     return (
         <>
-            <Head title="নিরাপত্তা সেটিংস" />
+            <Head title={t('settings.message_889e2c59b4')} />
             <div className="space-y-10">
                 <section className="space-y-6">
                     <Heading
                         variant="small"
-                        title="পাসওয়ার্ড পরিবর্তন"
-                        description="অ্যাকাউন্ট সুরক্ষিত রাখতে শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।"
+                        title={t('settings.message_240d7ddbae')}
+                        description={t('settings.message_0794e6abbd')}
                     />
                     <Form
                         {...updatePassword.form()}
@@ -59,7 +61,7 @@ export default function Security(props: Props) {
                             <>
                                 <div className="grid gap-2">
                                     <Label htmlFor="current_password">
-                                        বর্তমান পাসওয়ার্ড
+                                        {t('settings.message_a5873a70bc')}
                                     </Label>
                                     <PasswordInput
                                         id="current_password"
@@ -72,7 +74,9 @@ export default function Security(props: Props) {
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="password">নতুন পাসওয়ার্ড</Label>
+                                    <Label htmlFor="password">
+                                        {t('settings.message_6da0312d8a')}
+                                    </Label>
                                     <PasswordInput
                                         id="password"
                                         ref={passwordInput}
@@ -84,7 +88,7 @@ export default function Security(props: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="password_confirmation">
-                                        নতুন পাসওয়ার্ড নিশ্চিত করুন
+                                        {t('settings.message_edc4a4e0a5')}
                                     </Label>
                                     <PasswordInput
                                         id="password_confirmation"
@@ -97,7 +101,7 @@ export default function Security(props: Props) {
                                     />
                                 </div>
                                 <Button disabled={processing}>
-                                    পাসওয়ার্ড সংরক্ষণ
+                                    {t('settings.message_3874778c37')}
                                 </Button>
                             </>
                         )}
@@ -108,13 +112,13 @@ export default function Security(props: Props) {
                     <section className="space-y-6 border-t pt-8">
                         <Heading
                             variant="small"
-                            title="দুই ধাপ যাচাইকরণ"
-                            description="প্রমাণীকরণ অ্যাপ ব্যবহার করে অ্যাকাউন্টে অতিরিক্ত সুরক্ষা যোগ করুন। এটি ডিফল্টভাবে বন্ধ থাকে।"
+                            title={t('settings.message_50bc1b8529')}
+                            description={t('settings.message_de4bb590b0')}
                         />
                         {props.twoFactorEnabled ? (
                             <div className="space-y-4">
                                 <p className="text-sm text-green-700 dark:text-green-400">
-                                    দুই ধাপ যাচাইকরণ চালু আছে।
+                                    {t('settings.message_cd26b8889c')}
                                 </p>
                                 <ul className="grid gap-2 rounded-md border p-4 font-mono text-sm sm:grid-cols-2">
                                     {(props.recoveryCodes ?? []).map((code) => (
@@ -124,12 +128,12 @@ export default function Security(props: Props) {
                                 <div className="flex flex-wrap gap-3">
                                     <Form {...regenerateRecoveryCodes.form()}>
                                         <Button variant="outline">
-                                            রিকভারি কোড নতুন করে তৈরি করুন
+                                            {t('settings.message_a135e3e0cb')}
                                         </Button>
                                     </Form>
                                     <Form {...disable.form()}>
                                         <Button variant="destructive">
-                                            দুই ধাপ যাচাইকরণ বন্ধ করুন
+                                            {t('settings.message_7e53df5bd9')}
                                         </Button>
                                     </Form>
                                 </div>
@@ -138,12 +142,11 @@ export default function Security(props: Props) {
                           props.twoFactorSecretKey ? (
                             <div className="space-y-4">
                                 <p className="text-sm text-muted-foreground">
-                                    অ্যাপ দিয়ে QR কোড স্ক্যান করুন, অথবা গোপন কী হাতে
-                                    লিখুন।
+                                    {t('settings.message_ea933f209e')}
                                 </p>
                                 <img
                                     src={`data:image/svg+xml;base64,${props.twoFactorQrCode}`}
-                                    alt="দুই ধাপ যাচাইকরণের QR কোড"
+                                    alt={t('settings.message_963580e393')}
                                     className="size-48 rounded border bg-white p-2"
                                 />
                                 <code className="block rounded bg-muted p-3 text-sm break-all">
@@ -157,7 +160,9 @@ export default function Security(props: Props) {
                                         {({ errors, processing }) => (
                                             <>
                                                 <Label htmlFor="code">
-                                                    অ্যাপের যাচাইকরণ কোড
+                                                    {t(
+                                                        'settings.message_ba7a0e9600',
+                                                    )}
                                                 </Label>
                                                 <Input
                                                     id="code"
@@ -169,7 +174,9 @@ export default function Security(props: Props) {
                                                     message={errors.code}
                                                 />
                                                 <Button disabled={processing}>
-                                                    যাচাইকরণ চালু করুন
+                                                    {t(
+                                                        'settings.message_02dca79da2',
+                                                    )}
                                                 </Button>
                                             </>
                                         )}
@@ -178,7 +185,9 @@ export default function Security(props: Props) {
                             </div>
                         ) : (
                             <Form {...enable.form()}>
-                                <Button>দুই ধাপ যাচাইকরণ চালু করুন</Button>
+                                <Button>
+                                    {t('settings.message_2828a53876')}
+                                </Button>
                             </Form>
                         )}
                     </section>

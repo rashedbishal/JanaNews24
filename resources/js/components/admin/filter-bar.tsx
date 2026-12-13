@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { router } from '@inertiajs/react';
+import { useT } from '@/i18n';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,6 +39,8 @@ export function FilterBar({
     initialValues = {},
     debounceMs = 300,
 }: Props) {
+    const { t } = useT();
+
     const [values, setValues] = useState<Record<string, string>>(() =>
         Object.fromEntries(
             filters.map((filter) => [
@@ -169,7 +172,7 @@ export function FilterBar({
                             }
                             className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="">সব</option>
+                            <option value="">{t('common.all')}</option>
                             {filter.options.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}

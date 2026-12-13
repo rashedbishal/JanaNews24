@@ -12,12 +12,6 @@ enum CommentStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pending => 'অপেক্ষমাণ',
-            self::Approved => 'অনুমোদিত',
-            self::Rejected => 'প্রত্যাখ্যাত',
-            self::Spam => 'স্প্যাম',
-            self::Hidden => 'লুকানো',
-        };
+        return __("admin.enums.comment_status.{$this->value}");
     }
 }

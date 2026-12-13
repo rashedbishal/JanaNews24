@@ -5,6 +5,7 @@ import { SelectField, TextareaField } from '@/components/admin/form-field';
 import { StatusBadge } from '@/components/admin/status-badge';
 import ArticleWorkflowController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/ArticleWorkflowController';
 import type { ArticleStatus } from '@/types';
+import { useT } from '@/i18n';
 
 type WorkflowAction =
     | 'submit'
@@ -39,16 +40,6 @@ const actionUrls = {
     reopen: ArticleWorkflowController.reopen.url,
 };
 
-function formatDhakaDate(value: string | null): string {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', {
-              timeZone: 'Asia/Dhaka',
-              dateStyle: 'medium',
-              timeStyle: 'short',
-          })
-        : '—';
-}
-
 export function ArticleWorkflowPanel({
     articleId,
     workflow,
@@ -56,6 +47,7 @@ export function ArticleWorkflowPanel({
     articleId: number;
     workflow: ArticleWorkflowData;
 }) {
+    const { t, formatDateTime } = useT();
     const [remarks, setRemarks] = useState('');
     const [assigneeId, setAssigneeId] = useState(
         String(workflow.assigned_editor?.id ?? workflow.editors[0]?.id ?? ''),
@@ -68,13 +60,13 @@ export function ArticleWorkflowPanel({
             action === 'request_revision' || action === 'reject';
 
         if (requiresRemarks && remarks.trim() === '') {
-            setErrors({ remarks: 'এই কাজের জন্য মন্তব্য লিখুন।' });
+            setErrors({ remarks: t('articles.message_181937ead7') });
 
             return;
         }
 
         if (action === 'reassign' && assigneeId === '') {
-            setErrors({ assigned_editor_id: 'নতুন সম্পাদক নির্বাচন করুন।' });
+            setErrors({ assigned_editor_id: t('articles.message_6da2a9d61c') });
 
             return;
         }
@@ -103,30 +95,51 @@ export function ArticleWorkflowPanel({
     return (
         <section className="space-y-4 rounded-lg border p-5">
             <header className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-semibold">সম্পাদকীয় কার্যপ্রবাহ</h2>
+                <h2 className="font-semibold">
+                    {t('articles.message_c3fe7a64ae')}
+                </h2>
                 <StatusBadge kind="article" status={workflow.status} />
             </header>
 
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                    <dt className="text-muted-foreground">দাবিদার সম্পাদক</dt>
-                    <dd>{workflow.assigned_editor?.name ?? 'দাবি করা হয়নি'}</dd>
+                    <dt className="text-muted-foreground">
+                        {t('articles.message_2acee1a5ac')}
+                    </dt>
+                    <dd>
+                        {workflow.assigned_editor?.name ??
+                            t('articles.message_067807021d')}
+                    </dd>
                 </div>
                 <div>
-                    <dt className="text-muted-foreground">দাবির সময়সীমা</dt>
-                    <dd>{formatDhakaDate(workflow.review_deadline_at)}</dd>
+                    <dt className="text-muted-foreground">
+                        {t('articles.message_4bc4ac7796')}
+                    </dt>
+                    <dd>
+                        {workflow.review_deadline_at
+                            ? formatDateTime(workflow.review_deadline_at)
+                            : '—'}
+                    </dd>
                 </div>
                 {workflow.claimed_at && (
                     <div>
-                        <dt className="text-muted-foreground">দাবি করা হয়েছে</dt>
-                        <dd>{formatDhakaDate(workflow.claimed_at)}</dd>
+                        <dt className="text-muted-foreground">
+                            {t('articles.message_5b51f8179c')}
+                        </dt>
+                        <dd>
+                            {workflow.claimed_at
+                                ? formatDateTime(workflow.claimed_at)
+                                : '—'}
+                        </dd>
                     </div>
                 )}
             </dl>
 
             {workflow.last_remarks && (
                 <div className="rounded-md bg-muted/50 p-3 text-sm">
-                    <p className="font-medium">সর্বশেষ মন্তব্য</p>
+                    <p className="font-medium">
+                        {t('articles.message_77c1c48d02')}
+                    </p>
                     <p className="mt-1 whitespace-pre-wrap">
                         {workflow.last_remarks}
                     </p>
@@ -143,7 +156,7 @@ export function ArticleWorkflowPanel({
                         <TextareaField
                             id={`workflow-remarks-${articleId}`}
                             name="remarks"
-                            label="মন্তব্য / কারণ"
+                            label={t('articles.message_fbeeba92fd')}
                             rows={3}
                             value={remarks}
                             onChange={(event) =>
@@ -157,7 +170,7 @@ export function ArticleWorkflowPanel({
                         <SelectField
                             id={`workflow-assignee-${articleId}`}
                             name="assigned_editor_id"
-                            label="নতুন সম্পাদক"
+                            label={t('articles.message_cd42bc8e81')}
                             value={assigneeId}
                             options={workflow.editors.map((editor) => ({
                                 value: String(editor.id),
@@ -182,7 +195,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('submit')}
                             >
-                                পর্যালোচনায় জমা দিন
+                                {t('articles.message_d55a216a06')}
                             </Button>
                         )}
                         {workflow.can.withdraw && (
@@ -191,7 +204,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('withdraw')}
                             >
-                                জমা প্রত্যাহার
+                                {t('articles.message_a139c5ed06')}
                             </Button>
                         )}
                         {workflow.can.claim && (
@@ -199,7 +212,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('claim')}
                             >
-                                দাবি করুন
+                                {t('articles.message_d93214cadb')}
                             </Button>
                         )}
                         {workflow.can.release && (
@@ -208,7 +221,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('release')}
                             >
-                                দাবি ছেড়ে দিন
+                                {t('articles.message_d11104fd56')}
                             </Button>
                         )}
                         {workflow.can.reassign && (
@@ -217,7 +230,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing || assigneeId === ''}
                                 onClick={() => perform('reassign')}
                             >
-                                পুনরায় বরাদ্দ
+                                {t('articles.message_6fc3b0059d')}
                             </Button>
                         )}
                         {workflow.can.request_revision && (
@@ -226,7 +239,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('request_revision')}
                             >
-                                সংশোধন চাই
+                                {t('articles.message_287c5babde')}
                             </Button>
                         )}
                         {workflow.can.approve && (
@@ -234,7 +247,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('approve')}
                             >
-                                অনুমোদন
+                                {t('articles.message_74dc8dae35')}
                             </Button>
                         )}
                         {workflow.can.reject && (
@@ -243,7 +256,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('reject')}
                             >
-                                প্রত্যাখ্যান
+                                {t('articles.message_873eeaa8b7')}
                             </Button>
                         )}
                         {workflow.can.reopen && (
@@ -251,7 +264,7 @@ export function ArticleWorkflowPanel({
                                 disabled={processing}
                                 onClick={() => perform('reopen')}
                             >
-                                নতুন খসড়া খুলুন
+                                {t('articles.message_9511fc872a')}
                             </Button>
                         )}
                     </div>

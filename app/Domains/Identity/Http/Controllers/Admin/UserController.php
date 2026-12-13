@@ -58,12 +58,12 @@ class UserController
                 'designation' => $user->designation,
                 'is_active' => $user->is_active,
                 'is_self' => $request->user()?->is($user) ?? false,
-                'roles' => $user->roles->pluck('display_name')->all(),
+                'roles' => $user->roles->pluck('name')->all(),
             ]);
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
-            'roles' => Role::query()->orderBy('display_name')->get(['id', 'display_name']),
+            'roles' => Role::query()->orderBy('display_name')->get(['id', 'name', 'display_name']),
             'filters' => [
                 'search' => $filters['search'] ?? '',
                 'role' => $filters['role'] ?? '',

@@ -4,6 +4,7 @@ use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PublicCacheHeaders;
+use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\StartSessionForPublicRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: [PublicCacheHeaders::class],
             append: [
                 HandleAppearance::class,
+                SetAdminLocale::class,
                 HandleInertiaRequests::class,
                 AddLinkHeadersForPreloadedAssets::class,
             ],

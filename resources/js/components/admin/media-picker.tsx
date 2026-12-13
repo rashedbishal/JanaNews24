@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { MediaImage } from '@/components/admin/media-image';
 import { picker, store } from '@/routes/admin/media';
+import { useT } from '@/i18n';
 
 export type MediaPickerItem = {
     id: number;
@@ -42,7 +43,10 @@ type PickerResponse = {
     can_upload: boolean;
 };
 
-function parseResponse(value: unknown): PickerResponse {
+function parseResponse(
+    value: unknown,
+    t: ReturnType<typeof useT>['t'],
+): PickerResponse {
     if (
         typeof value !== 'object' ||
         value === null ||
@@ -55,10 +59,10 @@ function parseResponse(value: unknown): PickerResponse {
         !('can_upload' in value) ||
         typeof value.can_upload !== 'boolean'
     ) {
-        throw new Error('মিডিয়া তালিকার সার্ভার প্রতিক্রিয়া সঠিক নয়।');
+        throw new Error(t('media.error.invalidList'));
     }
 
-    const data = value.data.map(parseItem);
+    const data = value.data.map((item) => parseItem(item, t));
 
     return {
         data,
@@ -68,7 +72,10 @@ function parseResponse(value: unknown): PickerResponse {
     };
 }
 
-function parseItem(value: unknown): MediaPickerItem {
+function parseItem(
+    value: unknown,
+    t: ReturnType<typeof useT>['t'],
+): MediaPickerItem {
     if (
         typeof value !== 'object' ||
         value === null ||
@@ -96,14 +103,14 @@ function parseItem(value: unknown): MediaPickerItem {
         !('credit' in value) ||
         (value.credit !== null && typeof value.credit !== 'string')
     ) {
-        throw new Error('মিডিয়া তালিকার কোনো ফাইলের তথ্য সঠিক নয়।');
+        throw new Error(t('media.error.invalidItem'));
     }
 
     const variants: Record<string, string> = {};
 
     for (const [key, url] of Object.entries(value.variants)) {
         if (typeof url !== 'string') {
-            throw new Error('মিডিয়া ভ্যারিয়েন্টের URL সঠিক নয়।');
+            throw new Error(t('media.error.invalidVariant'));
         }
 
         variants[key] = url;
@@ -154,6 +161,7 @@ export function MediaPicker({
     multiple = false,
     type,
 }: Props) {
+    const { t } = useT();
     const [items, setItems] = useState<MediaPickerItem[]>([]);
     const [selected, setSelected] = useState<MediaPickerItem[]>([]);
     const [search, setSearch] = useState('');
@@ -189,10 +197,10 @@ export function MediaPicker({
             )
                 .then(async (response) => {
                     if (!response.ok) {
-                        throw new Error('মিডিয়া তালিকা লোড করা যায়নি।');
+                        throw new Error(t('media.message_f69141ca95'));
                     }
 
-                    return parseResponse(await response.json());
+                    return parseResponse(await response.json(), t);
                 })
                 .then((response) => {
                     setItems(response.data);
@@ -210,7 +218,7 @@ export function MediaPicker({
                     setError(
                         cause instanceof Error
                             ? cause.message
-                            : 'মিডিয়া তালিকা লোড করা যায়নি।',
+                            : t('media.message_f69141ca95'),
                     );
                 })
                 .finally(() => setLoading(false));
@@ -271,8 +279,8 @@ export function MediaPicker({
                 },
                 onError: (errors) => {
                     const message = Object.values(errors).join(' ');
-                    setError(message || 'ফাইল আপলোড করা যায়নি।');
-                    toast.error(message || 'ফাইল আপলোড করা যায়নি।');
+                    setError(message || t('media.message_cb95e21af7'));
+                    toast.error(message || t('media.message_cb95e21af7'));
                 },
                 onFinish: () => setUploading(false),
             },
@@ -291,9 +299,9 @@ export function MediaPicker({
         >
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
                 <DialogHeader>
-                    <DialogTitle>মিডিয়া নির্বাচন</DialogTitle>
+                    <DialogTitle>{t('media.message_b0e2e4884b')}</DialogTitle>
                     <DialogDescription>
-                        লাইব্রেরি থেকে একটি বা একাধিক মিডিয়া নির্বাচন করুন।
+                        {t('media.message_becc1589c5')}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex gap-2">
@@ -302,7 +310,7 @@ export function MediaPicker({
                         variant={tab === 'library' ? 'default' : 'outline'}
                         onClick={() => setTab('library')}
                     >
-                        লাইব্রেরি
+                        {t('media.message_a90b21b053')}
                     </Button>
                     {canUpload && (
                         <Button
@@ -311,7 +319,7 @@ export function MediaPicker({
                             onClick={() => setTab('upload')}
                         >
                             <Upload />
-                            আপলোড
+                            {t('media.message_faa9383d4f')}
                         </Button>
                     )}
                 </div>
@@ -322,11 +330,11 @@ export function MediaPicker({
                                 <Upload className="mx-auto size-8 text-muted-foreground" />
                                 <span className="block font-medium">
                                     {uploading
-                                        ? 'আপলোড হচ্ছে…'
-                                        : 'ফাইল নির্বাচন করুন'}
+                                        ? t('media.message_07b050ba63')
+                                        : t('media.message_0eb5c867cd')}
                                 </span>
                                 <span className="block text-sm text-muted-foreground">
-                                    JPG, PNG, WebP, GIF, MP4, WebM বা PDF
+                                    {t('media.message_87d48fa808')}
                                 </span>
                             </span>
                             <input
@@ -354,7 +362,7 @@ export function MediaPicker({
                         <Input
                             type="search"
                             value={search}
-                            placeholder="নাম, ক্যাপশন বা বিকল্প লেখা খুঁজুন"
+                            placeholder={t('media.message_bf19455c31')}
                             onChange={(event) => {
                                 setSearch(event.currentTarget.value);
                                 setPage(1);
@@ -370,7 +378,7 @@ export function MediaPicker({
                         )}
                         {loading ? (
                             <p className="py-8 text-center text-sm text-muted-foreground">
-                                মিডিয়া লোড হচ্ছে…
+                                {t('media.message_9cd4ae314f')}
                             </p>
                         ) : (
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -432,10 +440,11 @@ export function MediaPicker({
                                     setPage((current) => current - 1)
                                 }
                             >
-                                আগের
+                                {t('media.message_d82d03a996')}
                             </Button>
                             <span className="text-sm text-muted-foreground">
-                                পৃষ্ঠা {page} / {lastPage}
+                                {t('media.message_af08a86351')}
+                                {page} / {lastPage}
                             </span>
                             <Button
                                 type="button"
@@ -445,7 +454,7 @@ export function MediaPicker({
                                     setPage((current) => current + 1)
                                 }
                             >
-                                পরের
+                                {t('media.message_d10b6abf02')}
                             </Button>
                         </div>
                     </>
@@ -456,7 +465,7 @@ export function MediaPicker({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        বাতিল
+                        {t('media.message_f9ea4afb04')}
                     </Button>
                     {tab === 'library' && (
                         <Button
@@ -464,7 +473,8 @@ export function MediaPicker({
                             disabled={selected.length === 0}
                             onClick={confirmSelection}
                         >
-                            নির্বাচন করুন ({selected.length})
+                            {t('media.message_296cf9a844')}
+                            {selected.length})
                         </Button>
                     )}
                 </div>

@@ -3,6 +3,7 @@ import { CategoryForm } from '@/components/admin/category-form';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/admin/categories';
+import { useT } from '@/i18n';
 
 type Category = {
     id: number;
@@ -25,19 +26,29 @@ type Props = {
 };
 
 export default function EditCategory({ category, ...options }: Props) {
+    const { t } = useT();
     return (
         <>
-            <Head title={`বিভাগ · ${category.name}`} />
+            <Head
+                title={t('categories.message_be1d09a14d', {
+                    p0: category.name,
+                })}
+            />
             <div className="mx-auto max-w-3xl space-y-6">
                 <PageHeader
-                    title="বিভাগ সম্পাদনা"
+                    title={t('categories.message_f50c17379d')}
                     breadcrumbs={[
-                        { title: 'বিভাগ', href: index().url },
+                        {
+                            title: t('categories.message_1b86f54ad0'),
+                            href: index().url,
+                        },
                         { title: category.name },
                     ]}
                     actions={
                         <Button variant="outline" asChild>
-                            <Link href={index()}>ফিরে যান</Link>
+                            <Link href={index()}>
+                                {t('categories.message_61a8d7c16d')}
+                            </Link>
                         </Button>
                     }
                 />

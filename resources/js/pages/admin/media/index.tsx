@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { index, store, update, destroy } from '@/routes/admin/media';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type MediaItem = {
     id: number;
@@ -74,15 +75,21 @@ export default function MediaIndex({
     canUpload,
     canDelete,
 }: Props) {
+    const { t } = useT();
     const filterDefinitions = useMemo<FilterDefinition[]>(
         () => [
             {
                 key: 'search',
-                label: 'খুঁজুন',
+                label: t('media.message_a48bdb8136'),
                 type: 'search',
-                placeholder: 'ফাইলের নাম, ক্যাপশন বা বিকল্প লেখা',
+                placeholder: t('media.message_6d8a29477f'),
             },
-            { key: 'type', label: 'ধরন', type: 'select', options: mediaTypes },
+            {
+                key: 'type',
+                label: t('media.message_d80ff07c93'),
+                type: 'select',
+                options: mediaTypes,
+            },
         ],
         [mediaTypes],
     );
@@ -134,12 +141,12 @@ export default function MediaIndex({
 
     return (
         <>
-            <Head title="মিডিয়া লাইব্রেরি" />
+            <Head title={t('media.message_05dfa686bb')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="মিডিয়া লাইব্রেরি"
-                    description="ছবি, ভিডিও ও নথি আপলোড এবং ব্যবস্থাপনা করুন।"
-                    breadcrumbs={[{ title: 'মিডিয়া লাইব্রেরি' }]}
+                    title={t('media.message_05dfa686bb')}
+                    description={t('media.message_fc8f06839c')}
+                    breadcrumbs={[{ title: t('media.message_05dfa686bb') }]}
                 />
 
                 {canUpload && (
@@ -152,7 +159,7 @@ export default function MediaIndex({
                                 htmlFor="media-files"
                                 className="text-sm font-medium"
                             >
-                                ফাইল আপলোড
+                                {t('media.message_eaff0dc838')}
                             </label>
                             <Input
                                 id="media-files"
@@ -183,7 +190,9 @@ export default function MediaIndex({
                             }
                         >
                             <Upload />
-                            {uploadForm.processing ? 'আপলোড হচ্ছে…' : 'আপলোড'}
+                            {uploadForm.processing
+                                ? t('media.message_07b050ba63')
+                                : t('media.message_faa9383d4f')}
                         </Button>
                     </form>
                 )}
@@ -196,8 +205,8 @@ export default function MediaIndex({
 
                 {media.data.length === 0 ? (
                     <EmptyState
-                        title="কোনো মিডিয়া পাওয়া যায়নি"
-                        description="আপলোড করা ফাইল এখানে দেখা যাবে।"
+                        title={t('media.message_3c2587ebf2')}
+                        description={t('media.message_50637980c1')}
                         icon={Image}
                     />
                 ) : (
@@ -253,7 +262,9 @@ export default function MediaIndex({
                                                         target="_blank"
                                                         rel="noreferrer"
                                                     >
-                                                        দেখুন
+                                                        {t(
+                                                            'media.message_658a637f9e',
+                                                        )}
                                                     </a>
                                                 </Button>
                                                 {item.can_edit && (
@@ -265,7 +276,9 @@ export default function MediaIndex({
                                                         }
                                                     >
                                                         <Pencil />
-                                                        তথ্য
+                                                        {t(
+                                                            'media.message_d02c1de037',
+                                                        )}
                                                     </Button>
                                                 )}
                                                 {canDelete && (
@@ -275,12 +288,20 @@ export default function MediaIndex({
                                                                 variant="destructive"
                                                                 size="sm"
                                                             >
-                                                                মুছুন
+                                                                {t(
+                                                                    'media.message_3b9a69b6e0',
+                                                                )}
                                                             </Button>
                                                         }
-                                                        title="মিডিয়া মুছে ফেলবেন?"
-                                                        description="ব্যবহৃত মিডিয়া মুছতে পারবেন না। ফাইলটি soft delete করা হবে।"
-                                                        confirmLabel="মুছুন"
+                                                        title={t(
+                                                            'media.message_3422571c1c',
+                                                        )}
+                                                        description={t(
+                                                            'media.message_1ec73f578a',
+                                                        )}
+                                                        confirmLabel={t(
+                                                            'media.message_3b9a69b6e0',
+                                                        )}
                                                         onConfirm={() =>
                                                             router.delete(
                                                                 destroy.url({
@@ -297,7 +318,9 @@ export default function MediaIndex({
                                                                             ).join(
                                                                                 ' ',
                                                                             ) ||
-                                                                                'মিডিয়া মুছে ফেলা যায়নি।',
+                                                                                t(
+                                                                                    'media.message_dd4a21db82',
+                                                                                ),
                                                                         ),
                                                                 },
                                                             )
@@ -318,9 +341,11 @@ export default function MediaIndex({
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>মিডিয়ার তথ্য সম্পাদনা</DialogTitle>
+                        <DialogTitle>
+                            {t('media.message_dcd34d20b7')}
+                        </DialogTitle>
                         <DialogDescription>
-                            বিকল্প লেখা, ক্যাপশন ও কৃতিত্বের তথ্য হালনাগাদ করুন।
+                            {t('media.message_df50349ba8')}
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={saveMetadata} className="space-y-4">
@@ -329,7 +354,7 @@ export default function MediaIndex({
                                 htmlFor="media-alt"
                                 className="text-sm font-medium"
                             >
-                                বিকল্প লেখা
+                                {t('media.message_c65bf6d490')}
                             </label>
                             <Input
                                 id="media-alt"
@@ -355,7 +380,7 @@ export default function MediaIndex({
                                 htmlFor="media-caption"
                                 className="text-sm font-medium"
                             >
-                                ক্যাপশন
+                                {t('media.message_4ec8ac8437')}
                             </label>
                             <textarea
                                 id="media-caption"
@@ -382,7 +407,7 @@ export default function MediaIndex({
                                 htmlFor="media-credit"
                                 className="text-sm font-medium"
                             >
-                                কৃতিত্ব
+                                {t('media.message_59c85bd886')}
                             </label>
                             <Input
                                 id="media-credit"
@@ -408,7 +433,7 @@ export default function MediaIndex({
                                 type="submit"
                                 disabled={metadataForm.processing || !editing}
                             >
-                                সংরক্ষণ
+                                {t('media.message_62465ce8b0')}
                             </Button>
                         </DialogFooter>
                     </form>

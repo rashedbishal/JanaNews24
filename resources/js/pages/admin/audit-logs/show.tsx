@@ -3,6 +3,7 @@ import { ArrowLeft, ClipboardList } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
+import { useT } from '@/i18n';
 
 type DiffEntry = {
     key: string;
@@ -26,12 +27,6 @@ type Props = {
     diff: DiffEntry[];
 };
 
-function formatDate(value: string | null): string {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' })
-        : '—';
-}
-
 function formatValue(value: unknown, exists: boolean): string {
     if (!exists) {
         return '—';
@@ -41,18 +36,19 @@ function formatValue(value: unknown, exists: boolean): string {
 }
 
 export default function AuditLogShow({ log, diff }: Props) {
+    const { t, formatDateTime } = useT();
     return (
         <>
-            <Head title={`অডিট লগ #${log.id}`} />
+            <Head title={t('audit.message_119b6197e7', { p0: log.id })} />
             <div className="space-y-6">
                 <PageHeader
-                    title={`অডিট লগ #${log.id}`}
-                    description="এই রেকর্ডটি কেবল দেখার জন্য; এটি সম্পাদনা বা মুছে ফেলা যায় না।"
+                    title={t('audit.message_119b6197e7', { p0: log.id })}
+                    description={t('audit.message_e4c86ff0d8')}
                     actions={
                         <Button asChild variant="outline">
                             <Link href={auditLogsIndex()}>
                                 <ArrowLeft />
-                                সব লগ
+                                {t('audit.message_5e80f198e3')}
                             </Link>
                         </Button>
                     }
@@ -60,32 +56,48 @@ export default function AuditLogShow({ log, diff }: Props) {
 
                 <dl className="grid gap-4 rounded-md border p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <dt className="text-muted-foreground">অ্যাকশন</dt>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_b57258050d')}
+                        </dt>
                         <dd className="font-medium">{log.action}</dd>
                     </div>
                     <div>
-                        <dt className="text-muted-foreground">ব্যবহারকারী</dt>
-                        <dd className="font-medium">{log.user ?? 'সিস্টেম'}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground">সময়</dt>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_142b4b1c02')}
+                        </dt>
                         <dd className="font-medium">
-                            {formatDate(log.created_at)}
+                            {log.user ?? t('audit.message_6afbd4d3af')}
                         </dd>
                     </div>
                     <div>
-                        <dt className="text-muted-foreground">সত্তা</dt>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_74bc553921')}
+                        </dt>
+                        <dd className="font-medium">
+                            {log.created_at
+                                ? formatDateTime(log.created_at)
+                                : '—'}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_5ef5155835')}
+                        </dt>
                         <dd className="font-medium">
                             {log.entity_type}
                             {log.entity_id ? ` #${log.entity_id}` : ''}
                         </dd>
                     </div>
                     <div>
-                        <dt className="text-muted-foreground">আইপি ঠিকানা</dt>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_830ae0fe67')}
+                        </dt>
                         <dd className="font-medium">{log.ip_address ?? '—'}</dd>
                     </div>
                     <div className="min-w-0">
-                        <dt className="text-muted-foreground">ব্রাউজার</dt>
+                        <dt className="text-muted-foreground">
+                            {t('audit.message_2bc5b643de')}
+                        </dt>
                         <dd className="font-medium break-all">
                             {log.user_agent ?? '—'}
                         </dd>
@@ -97,9 +109,15 @@ export default function AuditLogShow({ log, diff }: Props) {
                         <table className="w-full min-w-[700px] text-sm">
                             <thead className="bg-muted/50 text-left">
                                 <tr>
-                                    <th className="p-3">ক্ষেত্র</th>
-                                    <th className="p-3">আগের মান</th>
-                                    <th className="p-3">নতুন মান</th>
+                                    <th className="p-3">
+                                        {t('audit.message_4d48eac25b')}
+                                    </th>
+                                    <th className="p-3">
+                                        {t('audit.message_bbe8684df8')}
+                                    </th>
+                                    <th className="p-3">
+                                        {t('audit.message_ae1c50feea')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -132,7 +150,7 @@ export default function AuditLogShow({ log, diff }: Props) {
                 ) : (
                     <div className="flex items-center gap-3 rounded-md border p-4 text-sm text-muted-foreground">
                         <ClipboardList className="size-4" />
-                        এই লগে পুরোনো বা নতুন কোনো মান নেই।
+                        {t('audit.message_c1d8f9d833')}
                     </div>
                 )}
             </div>

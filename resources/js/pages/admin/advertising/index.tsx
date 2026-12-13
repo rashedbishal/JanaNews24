@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import AdvertisingController from '@/actions/App/Domains/Advertising/Http/Controllers/Admin/AdvertisingController';
 import type { Paginated } from '@/types';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
 
 function showValidationError(errors: Record<string, string>): void {
     const message = Object.values(errors).find(Boolean);
@@ -81,19 +82,6 @@ type Props = {
     adTypes: { value: string; label: string }[];
 };
 
-const campaignStatuses = [
-    { value: 'draft', label: 'খসড়া' },
-    { value: 'active', label: 'সক্রিয়' },
-    { value: 'paused', label: 'স্থগিত' },
-    { value: 'completed', label: 'সম্পন্ন' },
-];
-
-const adStatuses = [
-    { value: 'draft', label: 'খসড়া' },
-    { value: 'active', label: 'সক্রিয়' },
-    { value: 'paused', label: 'স্থগিত' },
-];
-
 function Field({
     label,
     name,
@@ -146,6 +134,7 @@ function SelectField({
     options: { value: string | number; label: string }[];
     required?: boolean;
 }) {
+    const { t } = useT();
     const id = `${name}-${value === undefined ? 'new' : value}`;
 
     return (
@@ -158,7 +147,11 @@ function SelectField({
                 required={required}
                 className="h-9 w-full rounded-md border bg-background px-3 text-sm"
             >
-                {!required && <option value="">কোনোটিই নয়</option>}
+                {!required && (
+                    <option value="">
+                        {t('advertising.message_7da05a78dd')}
+                    </option>
+                )}
                 {options.map((option) => (
                     <option key={option.value} value={option.value}>
                         {option.label}
@@ -179,16 +172,17 @@ function DeleteAction({
     description: string;
     onDelete: () => void;
 }) {
+    const { t } = useT();
     return (
         <ConfirmDialog
             trigger={
                 <Button type="button" variant="destructive" size="sm">
-                    মুছুন
+                    {t('advertising.message_3f9b7cf788')}
                 </Button>
             }
             title={title}
             description={description}
-            confirmLabel="মুছে ফেলুন"
+            confirmLabel={t('advertising.message_a8231c4496')}
             onConfirm={onDelete}
         />
     );
@@ -229,6 +223,14 @@ export default function AdvertisingIndex({
     pageTypes,
     adTypes,
 }: Props) {
+    const { t } = useT();
+    const campaignStatuses = [
+        { value: 'draft', label: t('advertising.status.draft') },
+        { value: 'active', label: t('advertising.status.active') },
+        { value: 'paused', label: t('advertising.status.paused') },
+        { value: 'completed', label: t('advertising.status.completed') },
+    ];
+    const adStatuses = campaignStatuses.slice(0, 3);
     const campaignChoices = campaignOptions.map((item) => ({
         value: item.id,
         label: item.name,
@@ -248,16 +250,16 @@ export default function AdvertisingIndex({
 
     return (
         <>
-            <Head title="বিজ্ঞাপন ব্যবস্থাপনা" />
+            <Head title={t('advertising.message_4eb82572ad')} />
             <div className="space-y-8">
                 <PageHeader
-                    title="বিজ্ঞাপন ব্যবস্থাপনা"
-                    description="ক্যাম্পেইন, বিজ্ঞাপন নেটওয়ার্ক, ক্রিয়েটিভ এবং সাইটের বিজ্ঞাপন স্থান পরিচালনা করুন।"
+                    title={t('advertising.message_4eb82572ad')}
+                    description={t('advertising.message_6b2e5d06ac')}
                 />
 
                 <Section
-                    title="ক্যাম্পেইন"
-                    description="ক্যাম্পেইনের সময়সীমা ঢাকা সময়ে দিন; ডেটাবেসে সময় UTC-তে সংরক্ষিত হবে।"
+                    title={t('advertising.message_7ae4f70473')}
+                    description={t('advertising.message_2a84162160')}
                 >
                     <Form
                         {...AdvertisingController.storeCampaign.form()}
@@ -266,42 +268,44 @@ export default function AdvertisingIndex({
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
-                            label="ক্যাম্পেইনের নাম"
+                            label={t('advertising.message_cf3bd8b20b')}
                             name="name"
                             required
                             maxLength={150}
                         />
                         <Field
-                            label="বিজ্ঞাপনদাতা"
+                            label={t('advertising.message_de49d1b532')}
                             name="advertiser_name"
                             required
                             maxLength={150}
                         />
                         <SelectField
-                            label="অবস্থা"
+                            label={t('advertising.message_b14925f716')}
                             name="status"
                             options={campaignStatuses}
                             value="draft"
                         />
                         <Field
-                            label="শুরু"
+                            label={t('advertising.message_80922c5a7a')}
                             name="start_at"
                             type="datetime-local"
                         />
                         <Field
-                            label="শেষ"
+                            label={t('advertising.message_636e04a27f')}
                             name="end_at"
                             type="datetime-local"
                         />
                         <Field
-                            label="বাজেট (৳)"
+                            label={t('advertising.message_551f148cdb')}
                             name="budget_bdt"
                             type="number"
                             min="0"
                             step="0.01"
                         />
                         <div className="md:col-span-3">
-                            <Button type="submit">ক্যাম্পেইন তৈরি</Button>
+                            <Button type="submit">
+                                {t('advertising.message_86ead67830')}
+                            </Button>
                         </div>
                     </Form>
                     <div className="space-y-3">
@@ -316,39 +320,39 @@ export default function AdvertisingIndex({
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
-                                    label="ক্যাম্পেইনের নাম"
+                                    label={t('advertising.message_cf3bd8b20b')}
                                     name="name"
                                     value={campaign.name}
                                     required
                                     maxLength={150}
                                 />
                                 <Field
-                                    label="বিজ্ঞাপনদাতা"
+                                    label={t('advertising.message_de49d1b532')}
                                     name="advertiser_name"
                                     value={campaign.advertiser_name}
                                     required
                                     maxLength={150}
                                 />
                                 <SelectField
-                                    label="অবস্থা"
+                                    label={t('advertising.message_b14925f716')}
                                     name="status"
                                     options={campaignStatuses}
                                     value={campaign.status}
                                 />
                                 <Field
-                                    label="শুরু"
+                                    label={t('advertising.message_80922c5a7a')}
                                     name="start_at"
                                     type="datetime-local"
                                     value={campaign.start_at}
                                 />
                                 <Field
-                                    label="শেষ"
+                                    label={t('advertising.message_636e04a27f')}
                                     name="end_at"
                                     type="datetime-local"
                                     value={campaign.end_at}
                                 />
                                 <Field
-                                    label="বাজেট (৳)"
+                                    label={t('advertising.message_551f148cdb')}
                                     name="budget_bdt"
                                     type="number"
                                     min="0"
@@ -357,15 +361,22 @@ export default function AdvertisingIndex({
                                 />
                                 <div className="flex items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
-                                        বিজ্ঞাপন: {campaign.advertisements_count}
+                                        {t('advertising.message_d1f3d9adb7')}
+                                        {campaign.advertisements_count}
                                     </span>
                                     <div className="flex gap-2">
                                         <Button type="submit" variant="outline">
-                                            হালনাগাদ
+                                            {t(
+                                                'advertising.message_4fa09cb561',
+                                            )}
                                         </Button>
                                         <DeleteAction
-                                            title="ক্যাম্পেইন মুছবেন?"
-                                            description="ক্যাম্পেইন মুছলে এর বিজ্ঞাপনগুলো ক্যাম্পেইনবিহীন থাকবে।"
+                                            title={t(
+                                                'advertising.message_9a406132ee',
+                                            )}
+                                            description={t(
+                                                'advertising.message_d327cd04e5',
+                                            )}
                                             onDelete={() =>
                                                 router.delete(
                                                     AdvertisingController.destroyCampaign(
@@ -386,8 +397,8 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
-                    title="বিজ্ঞাপন নেটওয়ার্ক"
-                    description="এখন Google AdSense ইউনিট সমর্থিত; স্ক্রিপ্ট কেবল নেটওয়ার্ক বিজ্ঞাপন থাকলে লোড হয়।"
+                    title={t('advertising.message_b101547863')}
+                    description={t('advertising.message_7066ee555b')}
                 >
                     <Form
                         {...AdvertisingController.storeNetwork.form()}
@@ -396,7 +407,7 @@ export default function AdvertisingIndex({
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
-                            label="নেটওয়ার্কের নাম"
+                            label={t('advertising.message_1c6cd02b4f')}
                             name="name"
                             required
                             maxLength={100}
@@ -412,16 +423,24 @@ export default function AdvertisingIndex({
                             maxLength={100}
                         />
                         <SelectField
-                            label="অবস্থা"
+                            label={t('advertising.message_b14925f716')}
                             name="is_active"
                             options={[
-                                { value: '1', label: 'সক্রিয়' },
-                                { value: '0', label: 'নিষ্ক্রিয়' },
+                                {
+                                    value: '1',
+                                    label: t('advertising.message_917758f708'),
+                                },
+                                {
+                                    value: '0',
+                                    label: t('advertising.message_99ab44affd'),
+                                },
                             ]}
                             value="1"
                         />
                         <div className="md:col-span-3">
-                            <Button type="submit">নেটওয়ার্ক তৈরি</Button>
+                            <Button type="submit">
+                                {t('advertising.message_cb3cbaeaa5')}
+                            </Button>
                         </div>
                     </Form>
                     <div className="space-y-3">
@@ -436,7 +455,7 @@ export default function AdvertisingIndex({
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
-                                    label="নেটওয়ার্কের নাম"
+                                    label={t('advertising.message_1c6cd02b4f')}
                                     name="name"
                                     value={network.name}
                                     required
@@ -454,21 +473,35 @@ export default function AdvertisingIndex({
                                     maxLength={100}
                                 />
                                 <SelectField
-                                    label="অবস্থা"
+                                    label={t('advertising.message_b14925f716')}
                                     name="is_active"
                                     options={[
-                                        { value: '1', label: 'সক্রিয়' },
-                                        { value: '0', label: 'নিষ্ক্রিয়' },
+                                        {
+                                            value: '1',
+                                            label: t(
+                                                'advertising.message_917758f708',
+                                            ),
+                                        },
+                                        {
+                                            value: '0',
+                                            label: t(
+                                                'advertising.message_99ab44affd',
+                                            ),
+                                        },
                                     ]}
                                     value={network.is_active ? '1' : '0'}
                                 />
                                 <div className="flex justify-end gap-2 md:col-span-3">
                                     <Button type="submit" variant="outline">
-                                        হালনাগাদ
+                                        {t('advertising.message_4fa09cb561')}
                                     </Button>
                                     <DeleteAction
-                                        title="নেটওয়ার্ক মুছবেন?"
-                                        description="নেটওয়ার্ক মুছলে সংশ্লিষ্ট বিজ্ঞাপনে নেটওয়ার্ক সংযোগ সরবে।"
+                                        title={t(
+                                            'advertising.message_64b0588ce3',
+                                        )}
+                                        description={t(
+                                            'advertising.message_3b51ccf3a3',
+                                        )}
                                         onDelete={() =>
                                             router.delete(
                                                 AdvertisingController.destroyNetwork(
@@ -485,8 +518,8 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
-                    title="বিজ্ঞাপন"
-                    description="HTML বিজ্ঞাপন sandbox iframe-এ চলে; এতে script ও parent-page access অনুমোদিত নয়।"
+                    title={t('advertising.message_b780ca5304')}
+                    description={t('advertising.message_d956d1d902')}
                 >
                     <Form
                         {...AdvertisingController.storeAdvertisement.form()}
@@ -495,53 +528,55 @@ export default function AdvertisingIndex({
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
-                            label="শিরোনাম"
+                            label={t('advertising.message_65789d7a47')}
                             name="title"
                             required
                             maxLength={255}
                         />
                         <SelectField
-                            label="ধরন"
+                            label={t('advertising.message_a23d367f1c')}
                             name="ad_type"
                             options={adTypes}
                             value="image_banner"
                         />
                         <SelectField
-                            label="ক্যাম্পেইন"
+                            label={t('advertising.message_7ae4f70473')}
                             name="campaign_id"
                             options={campaignChoices}
                             required={false}
                         />
                         <SelectField
-                            label="ছবি"
+                            label={t('advertising.message_d24e407c13')}
                             name="media_id"
                             options={mediaChoices}
                             required={false}
                         />
                         <Field
-                            label="গন্তব্য URL (HTTPS)"
+                            label={t('advertising.message_7da48b3b81')}
                             name="target_url"
                             maxLength={500}
                         />
                         <SelectField
-                            label="নেটওয়ার্ক"
+                            label={t('advertising.message_8f16da38fd')}
                             name="ad_network_id"
                             options={networkChoices}
                             required={false}
                         />
                         <Field
-                            label="নেটওয়ার্ক স্লট কোড"
+                            label={t('advertising.message_187da5c2f5')}
                             name="network_slot_code"
                             maxLength={255}
                         />
                         <SelectField
-                            label="অবস্থা"
+                            label={t('advertising.message_b14925f716')}
                             name="status"
                             options={adStatuses}
                             value="active"
                         />
                         <div className="grid gap-1.5 md:col-span-3">
-                            <Label htmlFor="html-code-new">HTML কোড</Label>
+                            <Label htmlFor="html-code-new">
+                                {t('advertising.message_e1dd031d7e')}
+                            </Label>
                             <textarea
                                 id="html-code-new"
                                 name="html_code"
@@ -552,7 +587,9 @@ export default function AdvertisingIndex({
                             <InputError />
                         </div>
                         <div className="md:col-span-3">
-                            <Button type="submit">বিজ্ঞাপন তৈরি</Button>
+                            <Button type="submit">
+                                {t('advertising.message_666c3ef43d')}
+                            </Button>
                         </div>
                     </Form>
                     <div className="space-y-3">
@@ -567,53 +604,53 @@ export default function AdvertisingIndex({
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
-                                    label="শিরোনাম"
+                                    label={t('advertising.message_65789d7a47')}
                                     name="title"
                                     value={advertisement.title}
                                     required
                                     maxLength={255}
                                 />
                                 <SelectField
-                                    label="ধরন"
+                                    label={t('advertising.message_a23d367f1c')}
                                     name="ad_type"
                                     options={adTypes}
                                     value={advertisement.ad_type}
                                 />
                                 <SelectField
-                                    label="অবস্থা"
+                                    label={t('advertising.message_b14925f716')}
                                     name="status"
                                     options={adStatuses}
                                     value={advertisement.status}
                                 />
                                 <SelectField
-                                    label="ক্যাম্পেইন"
+                                    label={t('advertising.message_7ae4f70473')}
                                     name="campaign_id"
                                     options={campaignChoices}
                                     value={advertisement.campaign_id}
                                     required={false}
                                 />
                                 <SelectField
-                                    label="ছবি"
+                                    label={t('advertising.message_d24e407c13')}
                                     name="media_id"
                                     options={mediaChoices}
                                     value={advertisement.media_id}
                                     required={false}
                                 />
                                 <Field
-                                    label="গন্তব্য URL (HTTPS)"
+                                    label={t('advertising.message_7da48b3b81')}
                                     name="target_url"
                                     value={advertisement.target_url}
                                     maxLength={500}
                                 />
                                 <SelectField
-                                    label="নেটওয়ার্ক"
+                                    label={t('advertising.message_8f16da38fd')}
                                     name="ad_network_id"
                                     options={networkChoices}
                                     value={advertisement.network_id}
                                     required={false}
                                 />
                                 <Field
-                                    label="নেটওয়ার্ক স্লট কোড"
+                                    label={t('advertising.message_187da5c2f5')}
                                     name="network_slot_code"
                                     value={advertisement.network_slot_code}
                                     maxLength={255}
@@ -622,7 +659,7 @@ export default function AdvertisingIndex({
                                     <Label
                                         htmlFor={`html-code-${advertisement.id}`}
                                     >
-                                        HTML কোড
+                                        {t('advertising.message_e1dd031d7e')}
                                     </Label>
                                     <textarea
                                         id={`html-code-${advertisement.id}`}
@@ -638,18 +675,26 @@ export default function AdvertisingIndex({
                                 </div>
                                 <div className="flex items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
-                                        {advertisement.placements_count}টি
-                                        প্লেসমেন্ট ·{' '}
+                                        {advertisement.placements_count}
+                                        {t(
+                                            'advertising.message_8224c00dbb',
+                                        )}{' '}
                                         {advertisement.campaign_name ??
-                                            'ক্যাম্পেইন নেই'}
+                                            t('advertising.message_a278fc63b1')}
                                     </span>
                                     <div className="flex gap-2">
                                         <Button type="submit" variant="outline">
-                                            হালনাগাদ
+                                            {t(
+                                                'advertising.message_4fa09cb561',
+                                            )}
                                         </Button>
                                         <DeleteAction
-                                            title="বিজ্ঞাপন মুছবেন?"
-                                            description="বিজ্ঞাপনটি মুছলে এর সব প্লেসমেন্টও সরানো হবে।"
+                                            title={t(
+                                                'advertising.message_029df9b493',
+                                            )}
+                                            description={t(
+                                                'advertising.message_341720c795',
+                                            )}
                                             onDelete={() =>
                                                 router.delete(
                                                     AdvertisingController.destroyAdvertisement(
@@ -670,8 +715,8 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
-                    title="প্লেসমেন্ট"
-                    description="প্রতিটি প্লেসমেন্টের নির্ধারিত মাপ config/ads.php থেকে নেওয়া হয়।"
+                    title={t('advertising.message_9a62252512')}
+                    description={t('advertising.message_a10965484c')}
                 >
                     <Form
                         {...AdvertisingController.storePlacement.form()}
@@ -680,12 +725,12 @@ export default function AdvertisingIndex({
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <SelectField
-                            label="বিজ্ঞাপন"
+                            label={t('advertising.message_b780ca5304')}
                             name="advertisement_id"
                             options={adChoices}
                         />
                         <SelectField
-                            label="প্লেসমেন্ট"
+                            label={t('advertising.message_9a62252512')}
                             name="placement_key"
                             options={Object.entries(placementRegistry).map(
                                 ([value, item]) => ({
@@ -695,7 +740,7 @@ export default function AdvertisingIndex({
                             )}
                         />
                         <SelectField
-                            label="পৃষ্ঠা"
+                            label={t('advertising.message_4f0c6e9fe3')}
                             name="page_type"
                             options={Object.entries(pageTypes).map(
                                 ([value, label]) => ({ value, label }),
@@ -703,17 +748,17 @@ export default function AdvertisingIndex({
                             value="all"
                         />
                         <Field
-                            label="শুরু"
+                            label={t('advertising.message_80922c5a7a')}
                             name="start_at"
                             type="datetime-local"
                         />
                         <Field
-                            label="শেষ"
+                            label={t('advertising.message_636e04a27f')}
                             name="end_at"
                             type="datetime-local"
                         />
                         <Field
-                            label="ক্রম"
+                            label={t('advertising.message_985a510a7e')}
                             name="display_order"
                             type="number"
                             min={0}
@@ -721,16 +766,24 @@ export default function AdvertisingIndex({
                             required
                         />
                         <SelectField
-                            label="অবস্থা"
+                            label={t('advertising.message_b14925f716')}
                             name="is_active"
                             options={[
-                                { value: '1', label: 'সক্রিয়' },
-                                { value: '0', label: 'নিষ্ক্রিয়' },
+                                {
+                                    value: '1',
+                                    label: t('advertising.message_917758f708'),
+                                },
+                                {
+                                    value: '0',
+                                    label: t('advertising.message_99ab44affd'),
+                                },
                             ]}
                             value="1"
                         />
                         <div className="md:col-span-3">
-                            <Button type="submit">প্লেসমেন্ট তৈরি</Button>
+                            <Button type="submit">
+                                {t('advertising.message_31ba9b08b4')}
+                            </Button>
                         </div>
                     </Form>
                     <div className="space-y-3">
@@ -745,13 +798,13 @@ export default function AdvertisingIndex({
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <SelectField
-                                    label="বিজ্ঞাপন"
+                                    label={t('advertising.message_b780ca5304')}
                                     name="advertisement_id"
                                     options={adChoices}
                                     value={placement.advertisement_id}
                                 />
                                 <SelectField
-                                    label="প্লেসমেন্ট"
+                                    label={t('advertising.message_9a62252512')}
                                     name="placement_key"
                                     options={Object.entries(
                                         placementRegistry,
@@ -762,7 +815,7 @@ export default function AdvertisingIndex({
                                     value={placement.placement_key}
                                 />
                                 <SelectField
-                                    label="পৃষ্ঠা"
+                                    label={t('advertising.message_4f0c6e9fe3')}
                                     name="page_type"
                                     options={Object.entries(pageTypes).map(
                                         ([value, label]) => ({ value, label }),
@@ -770,19 +823,19 @@ export default function AdvertisingIndex({
                                     value={placement.page_type}
                                 />
                                 <Field
-                                    label="শুরু"
+                                    label={t('advertising.message_80922c5a7a')}
                                     name="start_at"
                                     type="datetime-local"
                                     value={placement.start_at}
                                 />
                                 <Field
-                                    label="শেষ"
+                                    label={t('advertising.message_636e04a27f')}
                                     name="end_at"
                                     type="datetime-local"
                                     value={placement.end_at}
                                 />
                                 <Field
-                                    label="ক্রম"
+                                    label={t('advertising.message_985a510a7e')}
                                     name="display_order"
                                     type="number"
                                     min={0}
@@ -790,21 +843,35 @@ export default function AdvertisingIndex({
                                     required
                                 />
                                 <SelectField
-                                    label="অবস্থা"
+                                    label={t('advertising.message_b14925f716')}
                                     name="is_active"
                                     options={[
-                                        { value: '1', label: 'সক্রিয়' },
-                                        { value: '0', label: 'নিষ্ক্রিয়' },
+                                        {
+                                            value: '1',
+                                            label: t(
+                                                'advertising.message_917758f708',
+                                            ),
+                                        },
+                                        {
+                                            value: '0',
+                                            label: t(
+                                                'advertising.message_99ab44affd',
+                                            ),
+                                        },
                                     ]}
                                     value={placement.is_active ? '1' : '0'}
                                 />
                                 <div className="flex justify-end gap-2 md:col-span-3">
                                     <Button type="submit" variant="outline">
-                                        হালনাগাদ
+                                        {t('advertising.message_4fa09cb561')}
                                     </Button>
                                     <DeleteAction
-                                        title="প্লেসমেন্ট মুছবেন?"
-                                        description="এই প্লেসমেন্ট সাইট থেকে সরিয়ে দেওয়া হবে।"
+                                        title={t(
+                                            'advertising.message_ee85286c22',
+                                        )}
+                                        description={t(
+                                            'advertising.message_102ae03796',
+                                        )}
                                         onDelete={() =>
                                             router.delete(
                                                 AdvertisingController.destroyPlacement(

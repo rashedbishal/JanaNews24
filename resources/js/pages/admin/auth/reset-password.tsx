@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
+import { useT } from '@/i18n';
 
 type Props = {
     token: string;
@@ -14,9 +15,10 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
+    const { t } = useT();
     return (
         <>
-            <Head title="নতুন পাসওয়ার্ড" />
+            <Head title={t('auth.message_b5689b3c2f')} />
             <Form
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
@@ -25,7 +27,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">ইমেইল ঠিকানা</Label>
+                            <Label htmlFor="email">
+                                {t('auth.message_86940c8927')}
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -35,27 +39,29 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             <InputError message={errors.email} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">নতুন পাসওয়ার্ড</Label>
+                            <Label htmlFor="password">
+                                {t('auth.message_b5689b3c2f')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
                                 autoFocus
                                 passwordrules={passwordRules}
-                                placeholder="নতুন পাসওয়ার্ড"
+                                placeholder={t('auth.message_b5689b3c2f')}
                             />
                             <InputError message={errors.password} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                পাসওয়ার্ড নিশ্চিত করুন
+                                {t('auth.message_d2feec02dd')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 passwordrules={passwordRules}
-                                placeholder="পাসওয়ার্ড আবার লিখুন"
+                                placeholder={t('auth.message_a532c1fcf1')}
                             />
                             <InputError
                                 message={errors.password_confirmation}
@@ -63,7 +69,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         </div>
                         <Button className="w-full" disabled={processing}>
                             {processing && <Spinner />}
-                            পাসওয়ার্ড পরিবর্তন করুন
+                            {t('auth.message_5a313f5c45')}
                         </Button>
                     </div>
                 )}
@@ -73,6 +79,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'নতুন পাসওয়ার্ড নির্ধারণ',
-    description: 'আপনার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড লিখুন।',
+    title: 'auth.resetPasswordTitle',
+    description: 'auth.resetPasswordDescription',
 };

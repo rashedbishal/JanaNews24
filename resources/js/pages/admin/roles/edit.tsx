@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/roles';
+import { useT } from '@/i18n';
 
 type Permission = {
     id: number;
@@ -22,25 +23,6 @@ type Role = {
     permission_ids: number[];
 };
 
-const moduleLabels: Record<string, string> = {
-    articles: 'সংবাদ',
-    media: 'মিডিয়া',
-    videos: 'ভিডিও',
-    galleries: 'ছবির গ্যালারি',
-    categories: 'বিভাগ',
-    tags: 'ট্যাগ',
-    contributors: 'অবদানকারী',
-    homepage: 'হোমপেজ',
-    breaking_news: 'ব্রেকিং নিউজ',
-    comments: 'মন্তব্য',
-    advertisements: 'বিজ্ঞাপন',
-    analytics: 'পরিসংখ্যান',
-    users: 'কর্মী',
-    roles: 'ভূমিকা',
-    audit_logs: 'অডিট লগ',
-    settings: 'সেটিংস',
-};
-
 export default function EditRole({
     role,
     permissionGroups,
@@ -48,20 +30,46 @@ export default function EditRole({
     role: Role;
     permissionGroups: Record<string, Permission[]>;
 }) {
+    const { t, roleLabel, permissionLabel } = useT();
+    const moduleLabels: Record<string, string> = {
+        articles: t('nav.articles'),
+        media: t('nav.media'),
+        videos: t('nav.videos'),
+        galleries: t('nav.galleries'),
+        categories: t('nav.categories'),
+        tags: t('nav.tags'),
+        contributors: t('nav.contributors'),
+        homepage: t('nav.homepage'),
+        breaking_news: t('nav.breakingNews'),
+        comments: t('nav.comments'),
+        advertisements: t('nav.advertising'),
+        analytics: t('nav.analytics'),
+        users: t('nav.users'),
+        roles: t('nav.roles'),
+        audit_logs: t('nav.auditLogs'),
+        settings: t('nav.settings'),
+    };
     return (
         <>
-            <Head title={`অনুমতি · ${role.display_name}`} />
+            <Head
+                title={t('roles.message_ec63bbb1b6', {
+                    p0: roleLabel(role.name, role.display_name),
+                })}
+            />
             <div className="mx-auto max-w-4xl space-y-6">
                 <div>
                     <Button variant="link" asChild className="px-0">
-                        <Link href={index()}>ভূমিকা তালিকায় ফিরুন</Link>
+                        <Link href={index()}>
+                            {t('roles.message_078d2eee31')}
+                        </Link>
                     </Button>
                     <h1 className="text-2xl font-semibold">
-                        {role.display_name} — অনুমতি
+                        {roleLabel(role.name, role.display_name)}{' '}
+                        {t('roles.message_33bdb7ceae')}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        {role.description ?? role.name}
-                        {role.is_system && ' · সিস্টেম ভূমিকা'}
+                        {role.description ?? roleLabel(role.name)}
+                        {role.is_system && t('roles.message_ac0d16cdee')}
                     </p>
                 </div>
 
@@ -103,7 +111,9 @@ export default function EditRole({
                                                     />
                                                     <span>
                                                         <span className="block font-medium">
-                                                            {permission.name}
+                                                            {permissionLabel(
+                                                                permission.name,
+                                                            )}
                                                         </span>
                                                         {permission.description && (
                                                             <span className="text-xs text-muted-foreground">
@@ -121,7 +131,9 @@ export default function EditRole({
                             )}
                             <InputError message={errors.permission_ids} />
                             <Button disabled={processing}>
-                                {processing ? 'সংরক্ষণ হচ্ছে…' : 'অনুমতি সংরক্ষণ'}
+                                {processing
+                                    ? t('roles.message_ac14947089')
+                                    : t('roles.message_f7ab261d52')}
                             </Button>
                         </>
                     )}

@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/users';
+import { useT } from '@/i18n';
 
 type RoleOption = { id: number; name: string; display_name: string };
 type ContributorType = { value: string; label: string };
@@ -16,15 +17,20 @@ type Props = {
 };
 
 export default function CreateUser({ roles, contributorTypes }: Props) {
+    const { t, roleLabel } = useT();
     return (
         <>
-            <Head title="নতুন কর্মী" />
+            <Head title={t('users.message_84780dffbc')} />
             <div className="mx-auto max-w-3xl space-y-6">
                 <div>
                     <Button variant="link" asChild className="px-0">
-                        <Link href={index()}>কর্মী তালিকায় ফিরুন</Link>
+                        <Link href={index()}>
+                            {t('users.message_ef29c88ed0')}
+                        </Link>
                     </Button>
-                    <h1 className="text-2xl font-semibold">নতুন কর্মী অ্যাকাউন্ট</h1>
+                    <h1 className="text-2xl font-semibold">
+                        {t('users.message_06e215fa24')}
+                    </h1>
                 </div>
 
                 <Form
@@ -40,7 +46,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                 value="1"
                             />
                             <div className="grid gap-2">
-                                <Label htmlFor="name">নাম</Label>
+                                <Label htmlFor="name">
+                                    {t('users.message_794a7cf08b')}
+                                </Label>
                                 <Input
                                     id="name"
                                     name="name"
@@ -51,7 +59,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">ইমেইল</Label>
+                                    <Label htmlFor="email">
+                                        {t('users.message_b22ba22729')}
+                                    </Label>
                                     <Input
                                         id="email"
                                         name="email"
@@ -61,7 +71,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                     <InputError message={errors.email} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="phone">ফোন</Label>
+                                    <Label htmlFor="phone">
+                                        {t('users.message_5651aff90b')}
+                                    </Label>
                                     <Input
                                         id="phone"
                                         name="phone"
@@ -73,7 +85,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                 </div>
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="designation">পদবি</Label>
+                                <Label htmlFor="designation">
+                                    {t('users.message_901cfabf95')}
+                                </Label>
                                 <Input
                                     id="designation"
                                     name="designation"
@@ -82,7 +96,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                 <InputError message={errors.designation} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="bio">পরিচিতি</Label>
+                                <Label htmlFor="bio">
+                                    {t('users.message_cc39e2cb30')}
+                                </Label>
                                 <textarea
                                     id="bio"
                                     name="bio"
@@ -93,7 +109,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="password">পাসওয়ার্ড</Label>
+                                    <Label htmlFor="password">
+                                        {t('users.message_9859be34bf')}
+                                    </Label>
                                     <Input
                                         id="password"
                                         name="password"
@@ -105,7 +123,7 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="password_confirmation">
-                                        পাসওয়ার্ড নিশ্চিত করুন
+                                        {t('users.message_183e499eee')}
                                     </Label>
                                     <Input
                                         id="password_confirmation"
@@ -118,7 +136,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                             </div>
 
                             <fieldset className="space-y-3">
-                                <legend className="font-medium">ভূমিকা</legend>
+                                <legend className="font-medium">
+                                    {t('users.message_a321bda849')}
+                                </legend>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     {roles.map((role) => (
                                         <Label
@@ -129,7 +149,10 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                                 name="roles[]"
                                                 value={String(role.id)}
                                             />
-                                            {role.display_name}
+                                            {roleLabel(
+                                                role.name,
+                                                role.display_name,
+                                            )}
                                         </Label>
                                     ))}
                                 </div>
@@ -138,18 +161,18 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
 
                             <fieldset className="space-y-3 border-t pt-5">
                                 <legend className="font-medium">
-                                    অবদানকারী প্রোফাইল
+                                    {t('users.message_cd3cde81fd')}
                                 </legend>
                                 <Label className="flex items-center gap-2 font-normal">
                                     <Checkbox
                                         name="create_contributor"
                                         value="1"
                                     />
-                                    এই কর্মীর জন্য প্রোফাইল তৈরি করুন
+                                    {t('users.message_0cda0acdaf')}
                                 </Label>
                                 <div className="grid gap-2">
                                     <Label htmlFor="contributor_type">
-                                        প্রোফাইলের ধরন
+                                        {t('users.message_773aabf0dc')}
                                     </Label>
                                     <select
                                         id="contributor_type"
@@ -157,7 +180,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                         defaultValue=""
                                         className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                                     >
-                                        <option value="">ধরন নির্বাচন করুন</option>
+                                        <option value="">
+                                            {t('users.message_eda9228620')}
+                                        </option>
                                         {contributorTypes.map((type) => (
                                             <option
                                                 key={type.value}
@@ -174,7 +199,9 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                             </fieldset>
 
                             <Button disabled={processing}>
-                                {processing ? 'তৈরি হচ্ছে…' : 'কর্মী তৈরি করুন'}
+                                {processing
+                                    ? t('users.message_8b886311c1')
+                                    : t('users.message_a426177786')}
                             </Button>
                         </>
                     )}

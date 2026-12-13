@@ -11,6 +11,7 @@ import {
     index as newsletterIndex,
 } from '@/routes/admin/newsletter';
 import type { Paginated } from '@/types';
+import { useT, type TranslationKey } from '@/i18n';
 
 type Subscriber = {
     id: number;
@@ -28,20 +29,19 @@ type Props = {
     filters: { status: string; search: string };
 };
 
-const statuses = [
-    { value: 'all', label: 'সব' },
-    { value: 'active', label: 'সক্রিয়' },
-    { value: 'pending', label: 'নিশ্চিতকরণ অপেক্ষমাণ' },
-    { value: 'unsubscribed', label: 'বাতিল' },
-];
-
-function formatDate(value: string | null): string {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' })
-        : '—';
-}
-
 export default function NewsletterIndex({ subscribers, filters }: Props) {
+    const { t, formatDateTime } = useT();
+    const statuses = [
+        { value: 'all', label: t('common.all') },
+        { value: 'active', label: t('newsletter.status.active') },
+        { value: 'pending', label: t('newsletter.status.pending') },
+        { value: 'unsubscribed', label: t('newsletter.status.unsubscribed') },
+    ];
+    const subscriberStatusKeys: Record<Subscriber['status'], TranslationKey> = {
+        active: 'newsletter.status.active',
+        pending: 'newsletter.status.pending',
+        unsubscribed: 'newsletter.status.unsubscribed',
+    };
     const [status, setStatus] = useState(filters.status);
     const [search, setSearch] = useState(filters.search);
 
@@ -60,16 +60,16 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
 
     return (
         <>
-            <Head title="নিউজলেটার সাবস্ক্রাইবার" />
+            <Head title={t('newsletter.message_3172046419')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="নিউজলেটার সাবস্ক্রাইবার"
-                    description="সাবস্ক্রিপশনের অবস্থা দেখুন এবং তালিকা CSV হিসেবে রপ্তানি করুন।"
+                    title={t('newsletter.message_3172046419')}
+                    description={t('newsletter.message_2d7dc50035')}
                     actions={
                         <Button asChild variant="outline">
                             <a href={exportUrl}>
                                 <Download />
-                                CSV রপ্তানি
+                                {t('newsletter.message_f9cb96a279')}
                             </a>
                         </Button>
                     }
@@ -80,7 +80,7 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                     className="flex flex-wrap items-end gap-3"
                 >
                     <label className="grid gap-2 text-sm">
-                        অবস্থা
+                        {t('newsletter.message_debe9867ef')}
                         <select
                             value={status}
                             onChange={(event) => setStatus(event.target.value)}
@@ -94,14 +94,16 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                         </select>
                     </label>
                     <label className="grid gap-2 text-sm">
-                        ইমেইল বা নাম
+                        {t('newsletter.message_0db2b16c05')}
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             maxLength={100}
                         />
                     </label>
-                    <Button type="submit">ফিল্টার</Button>
+                    <Button type="submit">
+                        {t('newsletter.message_8a2bbba98d')}
+                    </Button>
                 </form>
 
                 {subscribers.data.length > 0 ? (
@@ -110,12 +112,24 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                             <table className="w-full min-w-[760px] text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>
-                                        <th className="p-3">ইমেইল</th>
-                                        <th className="p-3">নাম</th>
-                                        <th className="p-3">অবস্থা</th>
-                                        <th className="p-3">সম্মতি</th>
-                                        <th className="p-3">নিশ্চিত</th>
-                                        <th className="p-3">বাতিল</th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_2d82bc10d2')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_dc7c4980f4')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_debe9867ef')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_8b8e42e682')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_c347dc354a')}
+                                        </th>
+                                        <th className="p-3">
+                                            {t('newsletter.message_b6b8536c34')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -131,22 +145,32 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                                                 {subscriber.name ?? '—'}
                                             </td>
                                             <td className="p-3">
-                                                {subscriber.status_label}
-                                            </td>
-                                            <td className="p-3">
-                                                {formatDate(
-                                                    subscriber.consented_at,
+                                                {t(
+                                                    subscriberStatusKeys[
+                                                        subscriber.status
+                                                    ],
                                                 )}
                                             </td>
                                             <td className="p-3">
-                                                {formatDate(
-                                                    subscriber.confirmed_at,
-                                                )}
+                                                {subscriber.consented_at
+                                                    ? formatDateTime(
+                                                          subscriber.consented_at,
+                                                      )
+                                                    : '—'}
                                             </td>
                                             <td className="p-3">
-                                                {formatDate(
-                                                    subscriber.unsubscribed_at,
-                                                )}
+                                                {subscriber.confirmed_at
+                                                    ? formatDateTime(
+                                                          subscriber.confirmed_at,
+                                                      )
+                                                    : '—'}
+                                            </td>
+                                            <td className="p-3">
+                                                {subscriber.unsubscribed_at
+                                                    ? formatDateTime(
+                                                          subscriber.unsubscribed_at,
+                                                      )
+                                                    : '—'}
                                             </td>
                                         </tr>
                                     ))}
@@ -157,8 +181,8 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                     </>
                 ) : (
                     <EmptyState
-                        title="কোনো সাবস্ক্রাইবার নেই"
-                        description="নির্বাচিত ফিল্টারে কোনো নিউজলেটার সাবস্ক্রাইবার পাওয়া যায়নি।"
+                        title={t('newsletter.message_f4025c11e9')}
+                        description={t('newsletter.message_b270983210')}
                         icon={Mail}
                     />
                 )}

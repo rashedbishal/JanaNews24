@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { create, edit } from '@/routes/admin/galleries';
 import type { Paginated } from '@/types';
+import { useT, type TranslationKey } from '@/i18n';
 
 type Gallery = {
     id: number;
     title: string;
     slug: string;
-    status: string;
-    status_label: string;
+    status: 'draft' | 'published' | 'archived';
     items_count: number;
     cover_url: string | null;
     updated_at: string | null;
@@ -24,24 +24,35 @@ type Props = {
 };
 
 export default function GalleryIndex({ galleries }: Props) {
+    const { t } = useT();
+    const galleryStatusKeys: Record<Gallery['status'], TranslationKey> = {
+        draft: 'status.gallery.draft',
+        published: 'status.gallery.published',
+        archived: 'status.gallery.archived',
+    };
     return (
         <>
-            <Head title="গ্যালারি" />
+            <Head title={t('galleries.message_3ac23aff2d')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="গ্যালারি"
-                    description="ছবির গ্যালারি তৈরি, সাজানো ও প্রকাশ করুন।"
-                    breadcrumbs={[{ title: 'মিডিয়া' }, { title: 'গ্যালারি' }]}
+                    title={t('galleries.message_3ac23aff2d')}
+                    description={t('galleries.message_56cf4a6fb4')}
+                    breadcrumbs={[
+                        { title: t('galleries.message_ab73fccaad') },
+                        { title: t('galleries.message_3ac23aff2d') },
+                    ]}
                     actions={
                         <Button asChild>
-                            <Link href={create()}>নতুন গ্যালারি</Link>
+                            <Link href={create()}>
+                                {t('galleries.message_bc08bab33c')}
+                            </Link>
                         </Button>
                     }
                 />
                 {galleries.data.length === 0 ? (
                     <EmptyState
-                        title="কোনো গ্যালারি নেই"
-                        description="প্রথম গ্যালারিটি তৈরি করুন।"
+                        title={t('galleries.message_f48783ecd6')}
+                        description={t('galleries.message_191853673e')}
                     />
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -55,7 +66,7 @@ export default function GalleryIndex({ galleries }: Props) {
                                     />
                                 ) : (
                                     <div className="grid aspect-video place-items-center bg-muted text-muted-foreground">
-                                        কভার ছবি নেই
+                                        {t('galleries.message_9ce8c813d7')}
                                     </div>
                                 )}
                                 <CardContent className="space-y-3 p-4">
@@ -65,8 +76,15 @@ export default function GalleryIndex({ galleries }: Props) {
                                                 {gallery.title}
                                             </h2>
                                             <p className="text-sm text-muted-foreground">
-                                                {gallery.items_count}টি ছবি ·{' '}
-                                                {gallery.status_label}
+                                                {gallery.items_count}
+                                                {t(
+                                                    'galleries.message_028226535f',
+                                                )}{' '}
+                                                {t(
+                                                    galleryStatusKeys[
+                                                        gallery.status
+                                                    ],
+                                                )}
                                             </p>
                                         </div>
                                         <Button
@@ -79,7 +97,9 @@ export default function GalleryIndex({ galleries }: Props) {
                                                     gallery: gallery.id,
                                                 })}
                                             >
-                                                সম্পাদনা
+                                                {t(
+                                                    'galleries.message_ac5940b5dd',
+                                                )}
                                             </Link>
                                         </Button>
                                     </div>

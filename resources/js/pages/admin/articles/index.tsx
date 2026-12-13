@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
 import { create, index } from '@/routes/admin/articles';
 import type { ArticleStatus, Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type ArticleRow = {
     id: number;
@@ -42,20 +43,31 @@ export default function ArticlesIndex({
     categoryOptions,
     authorOptions,
 }: Props) {
+    const { t, formatDateTime } = useT();
     const filterDefinitions: FilterDefinition[] = [
         {
             key: 'scope',
-            label: 'তালিকা',
+            label: t('articles.message_98f742c382'),
             type: 'select',
             options: [
-                { value: 'mine_drafts', label: 'আমার খসড়া' },
-                { value: 'mine', label: 'আমার সংবাদ' },
-                ...(canSeeAll ? [{ value: 'all', label: 'সব সংবাদ' }] : []),
+                {
+                    value: 'mine_drafts',
+                    label: t('articles.message_ef67fb3ca0'),
+                },
+                { value: 'mine', label: t('articles.message_5ed5816e47') },
+                ...(canSeeAll
+                    ? [
+                          {
+                              value: 'all',
+                              label: t('articles.message_7dca8035a3'),
+                          },
+                      ]
+                    : []),
             ],
         },
         {
             key: 'status',
-            label: 'অবস্থা',
+            label: t('articles.message_e2669a159f'),
             type: 'select',
             options: statusOptions.map(({ value, label }) => ({
                 value,
@@ -64,7 +76,7 @@ export default function ArticlesIndex({
         },
         {
             key: 'category_id',
-            label: 'বিভাগ',
+            label: t('articles.message_bd5f1e7928'),
             type: 'select',
             options: categoryOptions.map(({ id, name }) => ({
                 value: String(id),
@@ -73,35 +85,43 @@ export default function ArticlesIndex({
         },
         {
             key: 'author_id',
-            label: 'লেখক',
+            label: t('articles.message_66400fd751'),
             type: 'select',
             options: authorOptions.map(({ id, name }) => ({
                 value: String(id),
                 label: name,
             })),
         },
-        { key: 'date_from', label: 'শুরুর তারিখ', type: 'date' },
-        { key: 'date_to', label: 'শেষের তারিখ', type: 'date' },
+        {
+            key: 'date_from',
+            label: t('articles.message_60668ce81a'),
+            type: 'date',
+        },
+        {
+            key: 'date_to',
+            label: t('articles.message_42c6ee79ab'),
+            type: 'date',
+        },
         {
             key: 'search',
-            label: 'শিরোনাম খুঁজুন',
+            label: t('articles.message_5118194a29'),
             type: 'search',
-            placeholder: 'শিরোনামের অংশ লিখুন',
+            placeholder: t('articles.message_b8337e55e9'),
         },
     ];
 
     return (
         <>
-            <Head title="সংবাদ ব্যবস্থাপনা" />
+            <Head title={t('articles.message_511bfcb64c')} />
             <div className="mx-auto max-w-7xl space-y-6">
                 <PageHeader
-                    title="সংবাদ"
-                    description="খসড়া তৈরি, সম্পাদনা ও অবস্থা অনুযায়ী সংবাদ দেখুন।"
+                    title={t('articles.message_37452fe790')}
+                    description={t('articles.message_ae16ebafca')}
                     actions={
                         <Button asChild>
                             <Link href={create().url}>
                                 <Plus className="mr-2 size-4" />
-                                নতুন সংবাদ
+                                {t('articles.message_fee0dbeabd')}
                             </Link>
                         </Button>
                     }
@@ -114,8 +134,8 @@ export default function ArticlesIndex({
 
                 {articles.data.length === 0 ? (
                     <EmptyState
-                        title="কোনো সংবাদ পাওয়া যায়নি"
-                        description="ফিল্টার পরিবর্তন করুন অথবা নতুন সংবাদ তৈরি করুন।"
+                        title={t('articles.message_78a064ad35')}
+                        description={t('articles.message_5ac0e2f168')}
                         icon={Newspaper}
                     />
                 ) : (
@@ -124,22 +144,22 @@ export default function ArticlesIndex({
                             <thead className="bg-muted/50">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">
-                                        শিরোনাম
+                                        {t('articles.message_1e3475191c')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        বিভাগ
+                                        {t('articles.message_bd5f1e7928')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        লেখক
+                                        {t('articles.message_66400fd751')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        অবস্থা
+                                        {t('articles.message_e2669a159f')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        সংস্করণ
+                                        {t('articles.message_eae38f44f4')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        হালনাগাদ
+                                        {t('articles.message_74d05e497d')}
                                     </th>
                                 </tr>
                             </thead>
@@ -176,11 +196,9 @@ export default function ArticlesIndex({
                                         </td>
                                         <td className="px-4 py-3 text-muted-foreground">
                                             {article.updated_at
-                                                ? new Date(
+                                                ? formatDateTime(
                                                       article.updated_at,
-                                                  ).toLocaleString('bn-BD', {
-                                                      timeZone: 'Asia/Dhaka',
-                                                  })
+                                                  )
                                                 : '—'}
                                         </td>
                                     </tr>

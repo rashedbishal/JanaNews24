@@ -16,6 +16,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             flash: Flash;
             sidebarOpen: boolean;
+            adminLocale?: 'bn' | 'en';
             [key: string]: unknown;
         };
     }

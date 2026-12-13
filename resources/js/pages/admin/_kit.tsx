@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { _kit, dashboard } from '@/routes/admin';
 import { reorder } from '@/routes/admin/_kit';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type DemoArticle = {
     id: number;
@@ -33,35 +34,19 @@ type DemoArticle = {
 };
 
 const demoArticles: DemoArticle[] = [
-    { id: 1, title: 'নিউজরুম UI কিট', section: 'প্রযুক্তি', status: 'published' },
+    {
+        id: 1,
+        title: 'Newsroom UI kit',
+        section: 'Technology',
+        status: 'published',
+    },
     {
         id: 2,
-        title: 'সম্পাদনা পর্যালোচনা',
-        section: 'বাংলাদেশ',
+        title: 'Editorial review',
+        section: 'Bangladesh',
         status: 'pending_review',
     },
-    { id: 3, title: 'নতুন প্রতিবেদন', section: 'খেলাধুলা', status: 'draft' },
-];
-
-const articleColumns: DataTableColumn<DemoArticle>[] = [
-    {
-        id: 'title',
-        header: 'শিরোনাম',
-        sortKey: 'title',
-        cell: (article) => <span className="font-medium">{article.title}</span>,
-    },
-    {
-        id: 'section',
-        header: 'বিভাগ',
-        cell: (article) => article.section,
-    },
-    {
-        id: 'status',
-        header: 'অবস্থা',
-        cell: (article) => (
-            <StatusBadge kind="article" status={article.status} />
-        ),
-    },
+    { id: 3, title: 'New report', section: 'Sports', status: 'draft' },
 ];
 
 const articlePaginator: Paginated<DemoArticle> = {
@@ -85,9 +70,9 @@ const articlePaginator: Paginated<DemoArticle> = {
 };
 
 const sortableItems = [
-    { id: 'lead', title: 'প্রধান সংবাদ' },
-    { id: 'latest', title: 'সর্বশেষ সংবাদ' },
-    { id: 'sports', title: 'খেলাধুলা' },
+    { id: 'lead', title: 'Lead story' },
+    { id: 'latest', title: 'Latest news' },
+    { id: 'sports', title: 'Sports' },
 ];
 
 type SortableDemoItem = (typeof sortableItems)[number];
@@ -97,6 +82,29 @@ export default function AdminKitDemo({
 }: {
     sortableOrder: string[];
 }) {
+    const { t } = useT();
+    const articleColumns: DataTableColumn<DemoArticle>[] = [
+        {
+            id: 'title',
+            header: t('table.title'),
+            sortKey: 'title',
+            cell: (article) => (
+                <span className="font-medium">{article.title}</span>
+            ),
+        },
+        {
+            id: 'section',
+            header: t('table.category'),
+            cell: (article) => article.section,
+        },
+        {
+            id: 'status',
+            header: t('table.status'),
+            cell: (article) => (
+                <StatusBadge kind="article" status={article.status} />
+            ),
+        },
+    ];
     const filterUrl = _kit.url();
     const orderedDemoItems = sortableOrder
         .map((id) => sortableItems.find((item) => item.id === id))
@@ -104,44 +112,57 @@ export default function AdminKitDemo({
 
     return (
         <>
-            <Head title="অ্যাডমিন UI কিট" />
+            <Head title={t('common.message_0dad17a333')} />
             <div className="space-y-8">
                 <PageHeader
-                    title="অ্যাডমিন UI কিট"
-                    description="নিউজরুম CMS-এর পুনর্ব্যবহারযোগ্য উপাদানের স্থানীয় ডেমো।"
+                    title={t('common.message_0dad17a333')}
+                    description={t('common.message_dc6b3015e7')}
                     breadcrumbs={[
-                        { title: 'ড্যাশবোর্ড', href: dashboard.url() },
-                        { title: 'UI কিট' },
+                        {
+                            title: t('common.message_08f615a91e'),
+                            href: dashboard.url(),
+                        },
+                        { title: t('common.message_223397eaf8') },
                     ]}
                     actions={
                         <Button
-                            onClick={() => toast.success('নতুন আইটেমের ডেমো')}
+                            onClick={() =>
+                                toast.success(t('common.message_9fe106c10e'))
+                            }
                         >
                             <Plus />
-                            নতুন আইটেম
+                            {t('common.message_01c01c9214')}
                         </Button>
                     }
                 />
 
                 <section className="space-y-4">
-                    <h2 className="text-lg font-semibold">ফিল্টার ও টেবিল</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('common.message_56e2d33e1f')}
+                    </h2>
                     <FilterBar
                         url={filterUrl}
                         initialValues={{ search: '', status: '' }}
                         filters={[
                             {
                                 key: 'search',
-                                label: 'খুঁজুন',
+                                label: t('common.message_249df9ef5c'),
                                 type: 'search',
-                                placeholder: 'শিরোনাম লিখুন',
+                                placeholder: t('common.message_98c7bca6af'),
                             },
                             {
                                 key: 'status',
-                                label: 'অবস্থা',
+                                label: t('common.message_506957726f'),
                                 type: 'select',
                                 options: [
-                                    { value: 'draft', label: 'খসড়া' },
-                                    { value: 'published', label: 'প্রকাশিত' },
+                                    {
+                                        value: 'draft',
+                                        label: t('common.message_8a03f14e38'),
+                                    },
+                                    {
+                                        value: 'published',
+                                        label: t('common.message_9db8b8032f'),
+                                    },
                                 ],
                             },
                         ]}
@@ -161,9 +182,11 @@ export default function AdminKitDemo({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => toast.info('ডেমো সম্পাদনা')}
+                                onClick={() =>
+                                    toast.info(t('common.message_35ea2036c2'))
+                                }
                             >
-                                সম্পাদনা
+                                {t('common.message_0f40071ab5')}
                             </Button>
                         )}
                     />
@@ -176,10 +199,14 @@ export default function AdminKitDemo({
                 </section>
 
                 <section className="space-y-4">
-                    <h2 className="text-lg font-semibold">ফর্ম ফিল্ড</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('common.message_2efc0efee1')}
+                    </h2>
                     <Card>
                         <CardHeader>
-                            <CardTitle>সংবাদ ফর্মের উদাহরণ</CardTitle>
+                            <CardTitle>
+                                {t('common.message_6e4a51e4b8')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form
@@ -189,57 +216,79 @@ export default function AdminKitDemo({
                                 <TextField
                                     id="kit-title"
                                     name="title"
-                                    label="শিরোনাম"
-                                    placeholder="শিরোনাম লিখুন"
-                                    error="এই ক্ষেত্রটি একটি উদাহরণ ত্রুটি।"
+                                    label={t('common.message_42319792d8')}
+                                    placeholder={t('common.message_98c7bca6af')}
+                                    error={t('common.message_15fdb7daa1')}
                                 />
                                 <SelectField
                                     id="kit-category"
                                     name="category"
-                                    label="বিভাগ"
+                                    label={t('common.message_62333e6205')}
                                     options={[
                                         {
                                             value: 'bangladesh',
-                                            label: 'বাংলাদেশ',
+                                            label: t(
+                                                'common.message_a49ea993dc',
+                                            ),
                                         },
-                                        { value: 'sports', label: 'খেলাধুলা' },
+                                        {
+                                            value: 'sports',
+                                            label: t(
+                                                'common.message_ee0ef31015',
+                                            ),
+                                        },
                                     ]}
                                 />
                                 <TextareaField
                                     id="kit-summary"
                                     name="summary"
-                                    label="সারসংক্ষেপ"
+                                    label={t('common.message_2948f29945')}
                                     rows={3}
                                     className="md:col-span-2"
                                 />
                                 <MultiSelectField
                                     id="kit-tags"
                                     name="tags"
-                                    label="ট্যাগ"
+                                    label={t('common.message_67d5b186ec')}
                                     options={[
-                                        { value: 'politics', label: 'রাজনীতি' },
-                                        { value: 'economy', label: 'অর্থনীতি' },
-                                        { value: 'sports', label: 'খেলাধুলা' },
+                                        {
+                                            value: 'politics',
+                                            label: t(
+                                                'common.message_c31db7a1a1',
+                                            ),
+                                        },
+                                        {
+                                            value: 'economy',
+                                            label: t(
+                                                'common.message_34c90e82a0',
+                                            ),
+                                        },
+                                        {
+                                            value: 'sports',
+                                            label: t(
+                                                'common.message_ee0ef31015',
+                                            ),
+                                        },
                                     ]}
                                     defaultValue={['politics']}
                                 />
                                 <SwitchField
                                     id="kit-featured"
                                     name="featured"
-                                    label="প্রচ্ছদে দেখান"
+                                    label={t('common.message_bc806ffb0e')}
                                     defaultChecked
                                 />
                                 <DateTimeField
                                     id="kit-published-at"
                                     name="published_at"
-                                    label="প্রকাশের সময়"
+                                    label={t('common.message_c6d5dc354e')}
                                     defaultValue="2026-12-10T08:30:00.000Z"
                                 />
                                 <FormField
                                     id="kit-extra"
                                     name="extra"
-                                    label="কাস্টম কন্ট্রোল"
-                                    hint="FormField wrapper-এ যেকোনো কন্ট্রোল বসানো যায়।"
+                                    label={t('common.message_33e40196e6')}
+                                    hint={t('common.message_2ada6dbe4f')}
                                 >
                                     <input
                                         id="kit-extra"
@@ -255,7 +304,9 @@ export default function AdminKitDemo({
                 <section className="grid gap-6 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>অবস্থা ও অনুমতি</CardTitle>
+                            <CardTitle>
+                                {t('common.message_d8c60b44d4')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="flex flex-wrap gap-2">
@@ -273,32 +324,38 @@ export default function AdminKitDemo({
                                 perm="articles.publish"
                                 fallback={
                                     <p className="text-sm text-muted-foreground">
-                                        articles.publish অনুমতি নেই।
+                                        {t('common.message_1695292663')}
                                     </p>
                                 }
                             >
-                                <Button>প্রকাশ করুন</Button>
+                                <Button>
+                                    {t('common.message_a0829014d6')}
+                                </Button>
                             </PermissionGate>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>নিশ্চিতকরণ ডায়ালগ</CardTitle>
+                            <CardTitle>
+                                {t('common.message_a1989ad70a')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <ConfirmDialog
                                 trigger={
                                     <Button type="button" variant="destructive">
                                         <Trash2 />
-                                        ডেমো মুছুন
+                                        {t('common.message_1520324bee')}
                                     </Button>
                                 }
-                                title="ডেমো আইটেম মুছবেন?"
-                                description="এই ডেমো ক্রিয়াটি শুধু একটি নিশ্চিতকরণ বার্তা দেখায়।"
-                                confirmLabel="হ্যাঁ, মুছুন"
+                                title={t('common.message_6189183889')}
+                                description={t('common.message_898568b7ce')}
+                                confirmLabel={t('common.message_4d2127a650')}
                                 onConfirm={() =>
-                                    toast.success('ডেমো নিশ্চিতকরণ সম্পন্ন')
+                                    toast.success(
+                                        t('common.message_6acc92c4cd'),
+                                    )
                                 }
                             />
                         </CardContent>
@@ -308,7 +365,9 @@ export default function AdminKitDemo({
                 <section className="grid gap-6 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>ড্র্যাগ করে সাজান</CardTitle>
+                            <CardTitle>
+                                {t('common.message_ed0142ce4a')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <SortableList
@@ -325,21 +384,25 @@ export default function AdminKitDemo({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>খালি অবস্থা</CardTitle>
+                            <CardTitle>
+                                {t('common.message_a80b8ee7ee')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <EmptyState
                                 icon={FileText}
-                                title="কোনো প্রতিবেদন নেই"
-                                description="নতুন প্রতিবেদন তৈরি করলে তা এখানে দেখা যাবে।"
+                                title={t('common.message_fd31943285')}
+                                description={t('common.message_e1e2dccc1d')}
                                 action={
                                     <Button
                                         variant="outline"
                                         onClick={() =>
-                                            toast.info('খালি অবস্থার ডেমো')
+                                            toast.info(
+                                                t('common.message_56a3acbb53'),
+                                            )
                                         }
                                     >
-                                        নতুন প্রতিবেদন
+                                        {t('common.message_0740cf23cf')}
                                     </Button>
                                 }
                             />

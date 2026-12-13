@@ -11,11 +11,6 @@ enum AdType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::ImageBanner => 'ছবির ব্যানার',
-            self::HtmlCode => 'HTML কোড',
-            self::NetworkUnit => 'নেটওয়ার্ক ইউনিট',
-            self::Video => 'ভিডিও',
-        };
+        return __("admin.enums.ad_type.{$this->value}");
     }
 }

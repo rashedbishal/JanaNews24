@@ -9,9 +9,6 @@ enum CategoryKind: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Editorial => 'সম্পাদকীয় বিভাগ',
-            self::SystemView => 'সিস্টেম ভিউ',
-        };
+        return __("admin.enums.category_kind.{$this->value}");
     }
 }

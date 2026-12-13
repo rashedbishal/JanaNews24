@@ -6,6 +6,7 @@ import {
 import { PageHeader } from '@/components/admin/page-header';
 import { index } from '@/routes/admin/articles/revisions';
 import { index as articlesIndex } from '@/routes/admin/articles';
+import { useT } from '@/i18n';
 
 type Props = {
     article: { id: number; title: string };
@@ -41,17 +42,23 @@ type Props = {
 };
 
 export default function RevisionSnapshot({ article, revision }: Props) {
+    const { t } = useT();
     return (
         <>
             <Head title={`v${revision.version_number} · ${article.title}`} />
             <div className="mx-auto max-w-5xl space-y-6">
                 <PageHeader
-                    title={`সংস্করণ v${revision.version_number}`}
+                    title={t('articles.message_ee344c40bc', {
+                        p0: revision.version_number,
+                    })}
                     breadcrumbs={[
-                        { title: 'সংবাদ', href: articlesIndex().url },
+                        {
+                            title: t('articles.message_37452fe790'),
+                            href: articlesIndex().url,
+                        },
                         { title: article.title },
                         {
-                            title: 'সংস্করণ ইতিহাস',
+                            title: t('articles.message_2eb342579e'),
                             href: index({ article: article.id }).url,
                         },
                         { title: `v${revision.version_number}` },
@@ -65,7 +72,8 @@ export default function RevisionSnapshot({ article, revision }: Props) {
                 <article className="space-y-6 rounded-lg border p-6">
                     <header className="space-y-2 border-b pb-5">
                         <p className="text-sm text-muted-foreground">
-                            সম্পাদক: {revision.edited_by ?? '—'}
+                            {t('articles.message_53d2dbd732')}
+                            {revision.edited_by ?? '—'}
                         </p>
                         <h1 className="text-3xl font-bold">{revision.title}</h1>
                         {revision.subtitle && (
@@ -79,19 +87,25 @@ export default function RevisionSnapshot({ article, revision }: Props) {
                     </header>
                     <ArticleBody content={revision.body} />
                     <section className="border-t pt-4">
-                        <h2 className="font-semibold">বিভাগ</h2>
+                        <h2 className="font-semibold">
+                            {t('articles.message_bd5f1e7928')}
+                        </h2>
                         <p>
                             {revision.categories_snapshot
                                 .map((item) => item.name)
                                 .join(' · ') || '—'}
                         </p>
-                        <h2 className="mt-3 font-semibold">ট্যাগ</h2>
+                        <h2 className="mt-3 font-semibold">
+                            {t('articles.message_ec68846ba3')}
+                        </h2>
                         <p>
                             {revision.tags_snapshot
                                 .map((item) => item.name)
                                 .join(' · ') || '—'}
                         </p>
-                        <h2 className="mt-3 font-semibold">বাইলাইন</h2>
+                        <h2 className="mt-3 font-semibold">
+                            {t('articles.message_b854d1f8f4')}
+                        </h2>
                         <p>
                             {revision.authors_snapshot
                                 .map((item) => item.name)
@@ -100,14 +114,15 @@ export default function RevisionSnapshot({ article, revision }: Props) {
                     </section>
                     {revision.classification_remarks && (
                         <p className="rounded-md bg-muted p-3">
-                            সম্পাদনার কারণ: {revision.classification_remarks}
+                            {t('articles.message_80ca61a120')}
+                            {revision.classification_remarks}
                         </p>
                     )}
                     <Link
                         className="text-primary underline"
                         href={index({ article: article.id }).url}
                     >
-                        সংস্করণ ইতিহাসে ফিরুন
+                        {t('articles.message_0b492bbaf1')}
                     </Link>
                 </article>
             </div>

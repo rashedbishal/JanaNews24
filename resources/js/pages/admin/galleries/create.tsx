@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index, store } from '@/routes/admin/galleries';
+import { useT } from '@/i18n';
 
 type GalleryForm = {
     title: string;
@@ -18,6 +19,7 @@ type GalleryForm = {
 };
 
 export default function GalleryCreate() {
+    const { t } = useT();
     const form = useForm<GalleryForm>({
         title: '',
         slug: '',
@@ -41,18 +43,23 @@ export default function GalleryCreate() {
 
     return (
         <>
-            <Head title="নতুন গ্যালারি" />
+            <Head title={t('galleries.message_bc08bab33c')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="নতুন গ্যালারি"
+                    title={t('galleries.message_bc08bab33c')}
                     breadcrumbs={[
-                        { title: 'গ্যালারি', href: index().url },
-                        { title: 'নতুন গ্যালারি' },
+                        {
+                            title: t('galleries.message_3ac23aff2d'),
+                            href: index().url,
+                        },
+                        { title: t('galleries.message_bc08bab33c') },
                     ]}
                 />
                 <form onSubmit={submit} className="max-w-3xl space-y-5">
                     <div className="grid gap-2">
-                        <label htmlFor="gallery-title">শিরোনাম</label>
+                        <label htmlFor="gallery-title">
+                            {t('galleries.message_3d26e770ac')}
+                        </label>
                         <Input
                             id="gallery-title"
                             value={form.data.title}
@@ -68,7 +75,9 @@ export default function GalleryCreate() {
                         )}
                     </div>
                     <div className="grid gap-2">
-                        <label htmlFor="gallery-slug">স্লাগ</label>
+                        <label htmlFor="gallery-slug">
+                            {t('galleries.message_fe4e2063bd')}
+                        </label>
                         <Input
                             id="gallery-slug"
                             value={form.data.slug}
@@ -87,7 +96,7 @@ export default function GalleryCreate() {
                         <TextareaField
                             id="gallery-description"
                             name="description"
-                            label="বিবরণ"
+                            label={t('galleries.message_e9a22eb8ea')}
                             value={form.data.description}
                             onChange={(event) =>
                                 form.setData(
@@ -98,14 +107,18 @@ export default function GalleryCreate() {
                         />
                     </div>
                     <div className="space-y-2">
-                        <p className="text-sm font-medium">কভার ছবি</p>
+                        <p className="text-sm font-medium">
+                            {t('galleries.message_8c23c773ef')}
+                        </p>
                         {form.data.cover_media_id ? (
                             <p className="text-sm text-muted-foreground">
-                                মিডিয়া #{form.data.cover_media_id} নির্বাচিত
+                                {t('galleries.message_3bf20b4343')}
+                                {form.data.cover_media_id}{' '}
+                                {t('galleries.message_a573bd311e')}
                             </p>
                         ) : (
                             <p className="text-sm text-muted-foreground">
-                                কোনো কভার ছবি নির্বাচিত হয়নি।
+                                {t('galleries.message_6d3b8a13de')}
                             </p>
                         )}
                         <Button
@@ -113,15 +126,17 @@ export default function GalleryCreate() {
                             variant="outline"
                             onClick={() => setPickerOpen(true)}
                         >
-                            কভার ছবি নির্বাচন
+                            {t('galleries.message_e9d7616d4f')}
                         </Button>
                     </div>
                     <div className="flex gap-3">
                         <Button type="submit" disabled={form.processing}>
-                            গ্যালারি তৈরি
+                            {t('galleries.message_b5be2198bb')}
                         </Button>
                         <Button asChild type="button" variant="outline">
-                            <Link href={index()}>বাতিল</Link>
+                            <Link href={index()}>
+                                {t('galleries.message_101aa1c20d')}
+                            </Link>
                         </Button>
                     </div>
                 </form>

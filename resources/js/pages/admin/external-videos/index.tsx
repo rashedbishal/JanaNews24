@@ -17,6 +17,7 @@ import {
     update,
 } from '@/routes/admin/external-videos';
 import type { Paginated } from '@/types';
+import { useT } from '@/i18n';
 
 type Video = {
     id: number;
@@ -34,6 +35,7 @@ type Video = {
 };
 
 function ExternalVideoEditor({ video }: { video: Video }) {
+    const { t } = useT();
     const form = useForm<{
         title: string;
         description: string;
@@ -82,8 +84,8 @@ function ExternalVideoEditor({ video }: { video: Video }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <p className="text-sm text-muted-foreground">
-                        {video.provider_label} · {video.articles_count}টি সংবাদের
-                        সঙ্গে যুক্ত
+                        {video.provider_label} · {video.articles_count}
+                        {t('media.message_ce158dce20')}
                     </p>
                     <a
                         href={video.original_url}
@@ -91,18 +93,18 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         rel="noopener noreferrer"
                         className="text-xs text-primary hover:underline"
                     >
-                        মূল ভিডিও দেখুন
+                        {t('media.message_067111f523')}
                     </a>
                 </div>
                 <ConfirmDialog
                     trigger={
                         <Button type="button" variant="destructive" size="sm">
-                            সরান
+                            {t('media.message_8fe6f2ab05')}
                         </Button>
                     }
-                    title="ভিডিও রেকর্ডটি সরাবেন?"
-                    description="এই এমবেড সরানো হবে। এটি যুক্ত করা সংবাদে আর ভিডিওটি দেখানো হবে না।"
-                    confirmLabel="ভিডিও সরান"
+                    title={t('media.message_e6602b7a36')}
+                    description={t('media.message_dd56c42f03')}
+                    confirmLabel={t('media.message_3b9ded0d60')}
                     onConfirm={() =>
                         router.delete(
                             deleteVideo.url({ externalVideo: video.id }),
@@ -113,7 +115,9 @@ function ExternalVideoEditor({ video }: { video: Video }) {
             </div>
             <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
                 <div className="grid gap-2">
-                    <label htmlFor={`video-title-${video.id}`}>শিরোনাম</label>
+                    <label htmlFor={`video-title-${video.id}`}>
+                        {t('media.message_7b78b0f03c')}
+                    </label>
                     <Input
                         id={`video-title-${video.id}`}
                         value={form.data.title}
@@ -129,7 +133,9 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                     )}
                 </div>
                 <div className="grid gap-2">
-                    <label htmlFor={`video-credit-${video.id}`}>ক্রেডিট</label>
+                    <label htmlFor={`video-credit-${video.id}`}>
+                        {t('media.message_aa6bb378c9')}
+                    </label>
                     <Input
                         id={`video-credit-${video.id}`}
                         value={form.data.credit}
@@ -142,7 +148,7 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                     <TextareaField
                         id={`video-caption-${video.id}`}
                         name={`caption-${video.id}`}
-                        label="ক্যাপশন"
+                        label={t('media.message_4ec8ac8437')}
                         value={form.data.caption}
                         onChange={(event) =>
                             form.setData('caption', event.currentTarget.value)
@@ -153,7 +159,7 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                     <TextareaField
                         id={`video-description-${video.id}`}
                         name={`description-${video.id}`}
-                        label="বিবরণ"
+                        label={t('media.message_7a8a660435')}
                         value={form.data.description}
                         onChange={(event) =>
                             form.setData(
@@ -173,7 +179,7 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                     )}
                     <ThumbnailPicker onSelect={chooseThumbnail} />
                     <Button type="submit" disabled={form.processing}>
-                        পরিবর্তন সংরক্ষণ
+                        {t('media.message_2753e9d591')}
                     </Button>
                 </div>
             </form>
@@ -186,6 +192,7 @@ function ThumbnailPicker({
 }: {
     onSelect: (selection: MediaPickerItem | MediaPickerItem[]) => void;
 }) {
+    const { t } = useT();
     const [open, setOpen] = useState(false);
 
     return (
@@ -195,7 +202,7 @@ function ThumbnailPicker({
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                থাম্বনেইল নির্বাচন
+                {t('media.message_cde51fbabe')}
             </Button>
             <MediaPicker
                 open={open}
@@ -215,6 +222,7 @@ type Props = {
 };
 
 export default function ExternalVideosIndex({ videos }: Props) {
+    const { t } = useT();
     const addForm = useForm<{ url: string }>({ url: '' });
 
     function addVideo(event: FormEvent<HTMLFormElement>) {
@@ -227,14 +235,14 @@ export default function ExternalVideosIndex({ videos }: Props) {
 
     return (
         <>
-            <Head title="বহিঃস্থ ভিডিও" />
+            <Head title={t('media.message_8bf51bdd28')} />
             <div className="space-y-6">
                 <PageHeader
-                    title="বহিঃস্থ ভিডিও"
-                    description="সংবাদে যুক্ত অনুমোদিত YouTube ও Facebook ভিডিও পরিচালনা করুন।"
+                    title={t('media.message_8bf51bdd28')}
+                    description={t('media.message_bb448deb01')}
                     breadcrumbs={[
-                        { title: 'মিডিয়া' },
-                        { title: 'বহিঃস্থ ভিডিও' },
+                        { title: t('media.message_48ef08231d') },
+                        { title: t('media.message_8bf51bdd28') },
                     ]}
                 />
                 <form
@@ -243,7 +251,7 @@ export default function ExternalVideosIndex({ videos }: Props) {
                 >
                     <div className="grid min-w-64 flex-1 gap-2">
                         <label htmlFor="external-video-url">
-                            YouTube বা Facebook ভিডিও লিংক
+                            {t('media.message_756d2798e6')}
                         </label>
                         <Input
                             id="external-video-url"
@@ -265,13 +273,13 @@ export default function ExternalVideosIndex({ videos }: Props) {
                         )}
                     </div>
                     <Button type="submit" disabled={addForm.processing}>
-                        ভিডিও যোগ করুন
+                        {t('media.message_f55792f477')}
                     </Button>
                 </form>
                 {videos.data.length === 0 ? (
                     <EmptyState
-                        title="কোনো ভিডিও রেকর্ড নেই"
-                        description="YouTube বা Facebook লিংক যোগ করলে ভিডিও এখানে দেখা যাবে।"
+                        title={t('media.message_258497fd3f')}
+                        description={t('media.message_e084b310ef')}
                     />
                 ) : (
                     <div className="space-y-4">

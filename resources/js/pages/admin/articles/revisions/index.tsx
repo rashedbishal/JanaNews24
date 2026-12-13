@@ -5,6 +5,7 @@ import { SelectField } from '@/components/admin/form-field';
 import { Button } from '@/components/ui/button';
 import { index as articlesIndex } from '@/routes/admin/articles';
 import { compare, show } from '@/routes/admin/articles/revisions';
+import { useT } from '@/i18n';
 
 type Revision = {
     id: number;
@@ -42,28 +43,36 @@ export default function ArticleRevisions({
     revisionOptions,
     workflows,
 }: Props) {
+    const { t } = useT();
     const [from, setFrom] = useState('');
     const [to, setTo] = useState('');
 
     return (
         <>
-            <Head title={`সংস্করণ ইতিহাস · ${article.title}`} />
+            <Head
+                title={t('articles.message_2d4c41e39b', { p0: article.title })}
+            />
             <div className="mx-auto max-w-6xl space-y-6">
                 <PageHeader
-                    title="সংস্করণ ইতিহাস"
+                    title={t('articles.message_2eb342579e')}
                     breadcrumbs={[
-                        { title: 'সংবাদ', href: articlesIndex().url },
+                        {
+                            title: t('articles.message_37452fe790'),
+                            href: articlesIndex().url,
+                        },
                         { title: article.title },
-                        { title: 'সংস্করণ ইতিহাস' },
+                        { title: t('articles.message_2eb342579e') },
                     ]}
                 />
                 <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="font-semibold">সংস্করণ তুলনা</h2>
+                    <h2 className="font-semibold">
+                        {t('articles.message_917b4b2f97')}
+                    </h2>
                     <div className="grid gap-4 sm:grid-cols-3">
                         <SelectField
                             id="revision-from"
                             name="from"
-                            label="আগের সংস্করণ"
+                            label={t('articles.message_dd67dd6780')}
                             value={from}
                             onChange={(event) =>
                                 setFrom(event.currentTarget.value)
@@ -76,7 +85,7 @@ export default function ArticleRevisions({
                         <SelectField
                             id="revision-to"
                             name="to"
-                            label="পরের সংস্করণ"
+                            label={t('articles.message_b5e0fc471b')}
                             value={to}
                             onChange={(event) =>
                                 setTo(event.currentTarget.value)
@@ -96,13 +105,15 @@ export default function ArticleRevisions({
                                     )
                                 }
                             >
-                                তুলনা দেখুন
+                                {t('articles.message_e8d98e8ccc')}
                             </Button>
                         </div>
                     </div>
                 </section>
                 <section className="overflow-hidden rounded-lg border">
-                    <h2 className="border-b p-4 font-semibold">সংস্করণসমূহ</h2>
+                    <h2 className="border-b p-4 font-semibold">
+                        {t('articles.message_441bc5028d')}
+                    </h2>
                     <div className="divide-y">
                         {revisions.data.map((revision) => (
                             <Link
@@ -124,7 +135,8 @@ export default function ArticleRevisions({
                                     </span>
                                     <span className="text-sm text-muted-foreground">
                                         {revision.change_type} ·{' '}
-                                        {revision.editor_name ?? 'অজানা সম্পাদক'}
+                                        {revision.editor_name ??
+                                            t('articles.message_4be8fdc1c9')}
                                     </span>
                                 </span>
                                 <span className="text-sm text-muted-foreground">
@@ -135,7 +147,9 @@ export default function ArticleRevisions({
                     </div>
                 </section>
                 <section className="space-y-3 rounded-lg border p-5">
-                    <h2 className="font-semibold">সম্পাদনা ও পর্যালোচনা টাইমলাইন</h2>
+                    <h2 className="font-semibold">
+                        {t('articles.message_bd05cf7af9')}
+                    </h2>
                     {workflows.map((workflow, index) => (
                         <article
                             key={`${workflow.action}-${index}`}
@@ -143,7 +157,8 @@ export default function ArticleRevisions({
                         >
                             <p className="font-medium">
                                 {workflow.action} ·{' '}
-                                {workflow.actor_name ?? 'সিস্টেম'}
+                                {workflow.actor_name ??
+                                    t('articles.message_859c1b5087')}
                             </p>
                             <p className="text-sm text-muted-foreground">
                                 {workflow.from_status} → {workflow.to_status}

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useT } from '@/i18n';
 
 export type PageBreadcrumb = {
     title: string;
@@ -20,10 +21,12 @@ export function PageHeader({
     breadcrumbs,
     actions,
 }: Props) {
+    const { t } = useT();
+
     return (
         <header className="space-y-3">
             {breadcrumbs && breadcrumbs.length > 0 && (
-                <nav aria-label="অবস্থান">
+                <nav aria-label={t('common.location')}>
                     <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
                         {breadcrumbs.map((breadcrumb, index) => (
                             <li

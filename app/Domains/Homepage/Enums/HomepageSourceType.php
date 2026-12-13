@@ -10,10 +10,6 @@ enum HomepageSourceType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Manual => 'সম্পাদকের নির্বাচন',
-            self::Latest => 'সর্বশেষ',
-            self::Category => 'বিভাগ',
-        };
+        return __("admin.enums.homepage_source_type.{$this->value}");
     }
 }

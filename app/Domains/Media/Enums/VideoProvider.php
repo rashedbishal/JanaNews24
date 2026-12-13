@@ -9,9 +9,6 @@ enum VideoProvider: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::YouTube => 'ইউটিউব',
-            self::Facebook => 'ফেসবুক',
-        };
+        return __("admin.enums.video_provider.{$this->value}");
     }
 }

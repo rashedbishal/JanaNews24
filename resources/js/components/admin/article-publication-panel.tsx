@@ -5,6 +5,7 @@ import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ArticleStatus } from '@/types';
+import { useT } from '@/i18n';
 
 type Props = {
     articleId: number;
@@ -47,6 +48,7 @@ export function ArticlePublicationPanel({
     scheduledAt,
     can,
 }: Props) {
+    const { t, formatDateTime } = useT();
     const [scheduleAt, setScheduleAt] = useState(
         dhakaDateTimeLocal(scheduledAt),
     );
@@ -63,7 +65,7 @@ export function ArticlePublicationPanel({
                     Object.values(errors).find(
                         (message): message is string =>
                             typeof message === 'string',
-                    ) ?? 'অনুরোধটি সম্পন্ন করা যায়নি।',
+                    ) ?? t('articles.message_fb80ead388'),
                 ),
             onFinish: () => setProcessing(false),
         });
@@ -73,19 +75,18 @@ export function ArticlePublicationPanel({
 
     return (
         <section className="space-y-4 rounded-lg border p-5">
-            <h2 className="font-semibold">প্রকাশনা ব্যবস্থাপনা</h2>
+            <h2 className="font-semibold">
+                {t('articles.message_6bae5131a4')}
+            </h2>
             {scheduledAt && (
                 <p className="text-sm text-muted-foreground">
-                    নির্ধারিত প্রকাশ:{' '}
-                    {new Date(scheduledAt).toLocaleString('bn-BD', {
-                        timeZone: 'Asia/Dhaka',
-                    })}
+                    {t('articles.message_2f54e58e68')}{' '}
+                    {formatDateTime(scheduledAt)}
                 </p>
             )}
             {status === 'approved' && can.invalidateApproval && (
                 <p className="text-sm text-amber-700">
-                    এই অনুমোদিত সংস্করণে সম্পাদনা শুরু করলে অনুমোদন বাতিল করে নতুন খসড়া
-                    তৈরি হবে।
+                    {t('articles.message_e955a2eb4b')}
                 </p>
             )}
 
@@ -100,7 +101,7 @@ export function ArticlePublicationPanel({
                     }}
                 >
                     <label className="grid gap-1 text-sm">
-                        প্রকাশের সময় (ঢাকা)
+                        {t('articles.message_4cc6f74398')}
                         <Input
                             type="datetime-local"
                             value={scheduleAt}
@@ -111,7 +112,7 @@ export function ArticlePublicationPanel({
                         />
                     </label>
                     <Button disabled={processing || scheduleAt === ''}>
-                        সময় নির্ধারণ
+                        {t('articles.message_a429a26c51')}
                     </Button>
                 </form>
             )}
@@ -126,11 +127,13 @@ export function ArticlePublicationPanel({
                 {can.publish && (
                     <ConfirmDialog
                         trigger={
-                            <Button disabled={processing}>এখনই প্রকাশ</Button>
+                            <Button disabled={processing}>
+                                {t('articles.message_cb950083b6')}
+                            </Button>
                         }
-                        title="সংবাদ প্রকাশ করবেন?"
-                        description="অনুমোদিত সংস্করণটি জনসাধারণের জন্য প্রকাশিত হবে।"
-                        confirmLabel="প্রকাশ করুন"
+                        title={t('articles.message_4c0803ba7d')}
+                        description={t('articles.message_5afad7b9ae')}
+                        confirmLabel={t('articles.message_b651c6ad7e')}
                         onConfirm={() =>
                             post(ArticlePublishController.publish.url(article))
                         }
@@ -148,19 +151,19 @@ export function ArticlePublicationPanel({
                             )
                         }
                     >
-                        সময়সূচি বাতিল
+                        {t('articles.message_bbe8c7814b')}
                     </Button>
                 )}
                 {can.archive && (
                     <ConfirmDialog
                         trigger={
                             <Button variant="destructive" disabled={processing}>
-                                আর্কাইভ
+                                {t('articles.message_c16bbe33bd')}
                             </Button>
                         }
-                        title="সংবাদটি আর্কাইভ করবেন?"
-                        description="সংবাদটি প্রকাশ্য তালিকা ও ব্রেকিং নিউজ থেকে সরানো হবে।"
-                        confirmLabel="আর্কাইভ করুন"
+                        title={t('articles.message_d425d83876')}
+                        description={t('articles.message_c7e8446f9b')}
+                        confirmLabel={t('articles.message_31a680c0cd')}
                         onConfirm={() =>
                             post(ArticlePublishController.archive.url(article))
                         }
@@ -173,19 +176,19 @@ export function ArticlePublicationPanel({
                             post(ArticlePublishController.restore.url(article))
                         }
                     >
-                        প্রকাশিত সংস্করণ পুনরুদ্ধার
+                        {t('articles.message_619c2b0d6f')}
                     </Button>
                 )}
                 {can.invalidateApproval && (
                     <ConfirmDialog
                         trigger={
                             <Button variant="outline" disabled={processing}>
-                                অনুমোদন বাতিল করে সম্পাদনা
+                                {t('articles.message_31051377a8')}
                             </Button>
                         }
-                        title="অনুমোদন বাতিল করবেন?"
-                        description="অনুমোদিত সংস্করণটি প্রতিস্থাপিত হবে এবং সম্পাদনার জন্য নতুন খসড়া তৈরি হবে।"
-                        confirmLabel="খসড়া তৈরি করুন"
+                        title={t('articles.message_35d49cb0c8')}
+                        description={t('articles.message_f86e6b59bc')}
+                        confirmLabel={t('articles.message_7a072a1142')}
                         onConfirm={() =>
                             post(
                                 ArticlePublishController.invalidateApproval.url(
