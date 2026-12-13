@@ -60,7 +60,7 @@ class SearchController
             'সংবাদ অনুসন্ধান',
             'শিরোনাম ও সংবাদবিবরণে প্রকাশিত খবর খুঁজুন।',
             route('public.search'),
-            $results,
+            $results->toArray(),
             [
                 'query' => $query,
                 'filters' => [

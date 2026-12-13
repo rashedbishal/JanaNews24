@@ -16,26 +16,43 @@ class PublicArticleListings
 
     /**
      * @param  Closure(Builder<Article>): void  $constraints
-     * @return LengthAwarePaginator<int, Article>
+     * @return array<string, mixed>
      */
-    public function paginate(string $scope, int $page, Closure $constraints): LengthAwarePaginator
+    public function paginate(string $scope, int $page, Closure $constraints): array
     {
         $page = max(1, $page);
 
-        /** @var LengthAwarePaginator<int, Article> $articles */
-        $articles = $this->cache->rememberList($scope, $page, function () use ($constraints, $page): LengthAwarePaginator {
+        /** @var array{data: list<array<string, mixed>>, total: int} $listing */
+        $listing = $this->cache->rememberList($scope, $page, function () use ($constraints, $page): array {
             $query = Article::query()->publicVisible();
             $this->selectCardFields($query);
 
             $constraints($query);
 
-            return $query
+            $articles = $query
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
                 ->paginate(self::PER_PAGE, ['*'], 'page', $page);
+
+            return [
+                'data' => $this->toCards($articles->getCollection()),
+                'total' => $articles->total(),
+            ];
         });
 
-        return $articles;
+        $paginator = new LengthAwarePaginator(
+            $listing['data'],
+            $listing['total'],
+            self::PER_PAGE,
+            $page,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => request()->query(),
+                'pageName' => 'page',
+            ],
+        );
+
+        return $this->toPayload($paginator);
     }
 
     /**
@@ -64,14 +81,14 @@ class PublicArticleListings
     }
 
     /**
-     * @param  LengthAwarePaginator<int, Article>  $articles
+     * @param  LengthAwarePaginator<int, array<string, mixed>>  $articles
      * @return array<string, mixed>
      */
-    public function toPayload(LengthAwarePaginator $articles): array
+    private function toPayload(LengthAwarePaginator $articles): array
     {
         return [
             'current_page' => $articles->currentPage(),
-            'data' => $this->toCards($articles->getCollection()),
+            'data' => $articles->getCollection()->all(),
             'first_page_url' => $articles->url(1),
             'from' => $articles->firstItem(),
             'last_page' => $articles->lastPage(),

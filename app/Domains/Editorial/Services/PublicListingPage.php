@@ -2,19 +2,14 @@
 
 namespace App\Domains\Editorial\Services;
 
-use App\Domains\Editorial\Models\Article;
 use App\Domains\Settings\Services\PublicSiteSettings;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class PublicListingPage
 {
-    public function __construct(
-        private readonly PublicSiteSettings $siteSettings,
-        private readonly PublicArticleListings $articleListings,
-    ) {}
+    public function __construct(private readonly PublicSiteSettings $siteSettings) {}
 
     /**
-     * @param  LengthAwarePaginator<int, Article>  $articles
+     * @param  array<string, mixed>  $articles
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
      */
@@ -22,7 +17,7 @@ class PublicListingPage
         string $title,
         string $description,
         string $canonical,
-        LengthAwarePaginator $articles,
+        array $articles,
         array $extra = [],
     ): array {
         $site = $this->siteSettings->get();
@@ -46,7 +41,7 @@ class PublicListingPage
                     'inLanguage' => 'bn-BD',
                 ],
             ],
-            'articles' => $this->articleListings->toPayload($articles),
+            'articles' => $articles,
             ...$extra,
         ];
     }

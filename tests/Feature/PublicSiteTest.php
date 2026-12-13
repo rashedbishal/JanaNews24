@@ -227,6 +227,37 @@ it('serves latest, tag, location, and contributor article listings', function ()
     }
 });
 
+it('serves cached public listings when cached objects are not allowed to unserialize', function (): void {
+    $this->app['cache']->setDefaultDriver('database');
+    $this->app['cache']->forgetDriver('database');
+    config(['cache.serializable_classes' => false]);
+    Cache::flush();
+
+    $category = Category::factory()->create(['slug' => 'cached-category']);
+    $article = Article::factory()->create([
+        'category_id' => $category->getKey(),
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+    ]);
+
+    $assertListing = function (string $url) use ($article): void {
+        $this->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('public/listing')
+                ->where('articles.data.0.id', $article->getKey())
+                ->where('articles.current_page', 1));
+    };
+
+    foreach ([
+        route('public.latest'),
+        route('public.categories.show', ['slug' => $category->slug]),
+    ] as $url) {
+        $assertListing($url);
+        $assertListing($url);
+    }
+});
+
 it('renders configured static pages and a Bangla Inertia not-found page', function (): void {
     $this->get('/pages/about')
         ->assertOk()
