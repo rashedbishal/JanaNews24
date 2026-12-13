@@ -22,7 +22,7 @@ export function ArticleBookmarkButton({
         return (
             <Link
                 href={login()}
-                className="inline-flex rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 বুকমার্ক করতে লগইন করুন
             </Link>
@@ -33,7 +33,7 @@ export function ArticleBookmarkButton({
         return (
             <Link
                 href={verificationNotice()}
-                className="inline-flex rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 বুকমার্ক করতে ইমেইল যাচাই করুন
             </Link>
@@ -60,7 +60,7 @@ export function ArticleBookmarkButton({
             onClick={toggleBookmark}
             disabled={processing}
             aria-pressed={isBookmarked}
-            className="rounded border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50"
+            className="min-h-11 rounded-lg border bg-card px-3 text-sm hover:bg-muted disabled:opacity-50"
         >
             {processing
                 ? 'অপেক্ষা করুন…'

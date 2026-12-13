@@ -51,10 +51,7 @@ export function ArticleList({ articles }: Props) {
         <div className="space-y-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {articles.data.map((article) => (
-                    <article
-                        key={article.id}
-                        className="overflow-hidden rounded-lg border bg-card"
-                    >
+                    <article key={article.id} className="border-b pb-4">
                         {article.featured_image?.url && (
                             <Link
                                 href={articleRoute({
@@ -65,24 +62,24 @@ export function ArticleList({ articles }: Props) {
                                 <img
                                     src={article.featured_image.url}
                                     alt={article.featured_image.alt ?? ''}
-                                    className="aspect-video w-full object-cover"
+                                    className="aspect-3/2 w-full rounded-md object-cover"
                                     loading="lazy"
                                 />
                             </Link>
                         )}
-                        <div className="space-y-3 p-4">
+                        <div className="space-y-2 pt-3">
                             {article.category &&
                                 (article.category.slug ? (
                                     <Link
                                         href={categoryRoute({
                                             slug: article.category.slug,
                                         })}
-                                        className="text-sm font-semibold text-primary hover:underline"
+                                        className="text-sm font-bold text-kicker hover:underline"
                                     >
                                         {article.category.name}
                                     </Link>
                                 ) : (
-                                    <span className="text-sm font-semibold text-primary">
+                                    <span className="text-sm font-bold text-kicker">
                                         {article.category.name}
                                     </span>
                                 ))}

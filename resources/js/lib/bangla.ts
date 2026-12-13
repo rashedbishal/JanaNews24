@@ -168,35 +168,51 @@ function clockMinutes(value: string): number {
     return Number(match[1]) * 60 + Number(match[2]);
 }
 
-export function formatTime(
-    value: Date | string,
-    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
-): string {
-    const parts = getDateParts(value);
-    const localMinutes = parts.hour * 60 + parts.minute;
-
-    for (const period of dayPeriods) {
+function periodAt(
+    localMinutes: number,
+    dayPeriods: readonly DayPeriod[],
+): DayPeriod | undefined {
+    return dayPeriods.find((period) => {
         if (period.label.trim() === '') {
             throw new RangeError('Day-period labels must not be empty.');
         }
 
         const start = clockMinutes(period.start);
         const end = clockMinutes(period.end);
-        const matches =
-            start <= end
-                ? localMinutes >= start && localMinutes <= end
-                : localMinutes >= start || localMinutes <= end;
 
-        if (matches) {
-            const hour = parts.hour % 12 || 12;
+        return start <= end
+            ? localMinutes >= start && localMinutes <= end
+            : localMinutes >= start || localMinutes <= end;
+    });
+}
 
-            return `${period.label} ${toBanglaDigits(`${hour}:${pad(parts.minute)}`)} মিনিট`;
-        }
+/** The day period (in Dhaka time) and the 12-hour clock of a timestamp. */
+export function toDayPeriodTime(
+    value: Date | string,
+    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+): { period: string; clock: string } {
+    const parts = getDateParts(value);
+    const period = periodAt(parts.hour * 60 + parts.minute, dayPeriods);
+
+    if (!period) {
+        throw new RangeError(
+            `No day-period setting covers local time ${pad(parts.hour)}:${pad(parts.minute)}.`,
+        );
     }
 
-    throw new RangeError(
-        `No day-period setting covers local time ${pad(parts.hour)}:${pad(parts.minute)}.`,
-    );
+    return {
+        period: period.label,
+        clock: toBanglaDigits(`${parts.hour % 12 || 12}:${pad(parts.minute)}`),
+    };
+}
+
+export function formatTime(
+    value: Date | string,
+    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+): string {
+    const { period, clock } = toDayPeriodTime(value, dayPeriods);
+
+    return `${period} ${clock} মিনিট`;
 }
 
 export function formatRelative(value: Date | string): string {

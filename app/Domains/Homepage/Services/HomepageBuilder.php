@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 
 class HomepageBuilder
 {
-    private const CACHE_KEY = 'home:v1';
+    private const CACHE_KEY = 'home:v2';
 
     public function __construct(private readonly PublicArticleListings $articleListings) {}
 
@@ -66,6 +66,7 @@ class HomepageBuilder
                 'name' => $section->name,
                 'slug' => $section->slug,
                 'layout_type' => $section->layout_type,
+                'source_type' => $section->source_type->value,
                 'source_category' => $section->sourceCategory === null
                     ? null
                     : [

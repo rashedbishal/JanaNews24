@@ -46,6 +46,7 @@ export type HomepageSection = {
     name: string;
     slug: string;
     layout_type: string;
+    source_type: 'manual' | 'latest' | 'category';
     featured_article_id: number | null;
     source_category: { name: string; slug: string | null } | null;
     items: PublicArticleCard[];

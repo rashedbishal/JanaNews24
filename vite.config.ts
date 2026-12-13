@@ -17,6 +17,11 @@ export default defineConfig({
                     subsets: ['bengali', 'latin'],
                     preload: [{ weight: 400 }, { weight: 700 }],
                 }),
+                bunny('Noto Serif Bengali', {
+                    weights: [600, 700, 800],
+                    subsets: ['bengali', 'latin'],
+                    preload: [{ weight: 700 }],
+                }),
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),

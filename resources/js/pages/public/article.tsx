@@ -137,13 +137,13 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
     return (
         <nav
             aria-label="সংবাদ শেয়ার করুন"
-            className="flex flex-wrap items-center gap-3"
+            className="flex flex-wrap items-center gap-2"
         >
             <a
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 Facebook
             </a>
@@ -151,7 +151,7 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
                 href={`https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 WhatsApp
             </a>
@@ -159,14 +159,14 @@ function ShareLinks({ title, url }: { title: string; url: string }) {
                 href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 X
             </a>
             <button
                 type="button"
                 onClick={copyLink}
-                className="rounded border px-3 py-2 text-sm hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm hover:bg-muted"
             >
                 লিংক কপি
             </button>
@@ -188,6 +188,7 @@ export default function PublicArticle({
     comments,
     comments_enabled,
 }: Props) {
+    const [textSize, setTextSize] = useState(18);
     const publishedDate = formatDhakaDate(article.published_at);
     const updatedDate = formatDhakaDate(article.content_updated_at);
     const { reader } = usePage<PageProps & { reader: ReaderSummary | null }>()
@@ -207,207 +208,279 @@ export default function PublicArticle({
     return (
         <>
             <SeoHead seo={seo} />
-            <main className="mx-auto max-w-4xl space-y-8 px-5 py-10">
-                <nav aria-label="ব্রেডক্রাম্ব">
-                    <ol className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-                        {article.breadcrumbs.map((breadcrumb, index) => (
-                            <li key={`${breadcrumb.label}-${index}`}>
-                                {index > 0 && <span className="mr-2">/</span>}
-                                {breadcrumb.href ? (
-                                    <Link
-                                        href={breadcrumb.href}
-                                        className="hover:text-foreground hover:underline"
-                                    >
-                                        {breadcrumb.label}
-                                    </Link>
-                                ) : (
-                                    <span aria-current="page">
-                                        {breadcrumb.label}
-                                    </span>
+            <main className="mx-auto max-w-6xl px-4 py-8">
+                <div
+                    className={
+                        related_articles.length > 0
+                            ? 'grid items-start gap-12 lg:grid-cols-[minmax(0,45rem)_minmax(0,1fr)]'
+                            : 'mx-auto max-w-180'
+                    }
+                >
+                    <div className="min-w-0 space-y-8">
+                        <nav aria-label="ব্রেডক্রাম্ব">
+                            <ol className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+                                {article.breadcrumbs.map(
+                                    (breadcrumb, index) => (
+                                        <li
+                                            key={`${breadcrumb.label}-${index}`}
+                                        >
+                                            {index > 0 && (
+                                                <span className="mr-2">/</span>
+                                            )}
+                                            {breadcrumb.href ? (
+                                                <Link
+                                                    href={breadcrumb.href}
+                                                    className="hover:text-foreground hover:underline"
+                                                >
+                                                    {breadcrumb.label}
+                                                </Link>
+                                            ) : (
+                                                <span aria-current="page">
+                                                    {breadcrumb.label}
+                                                </span>
+                                            )}
+                                        </li>
+                                    ),
                                 )}
-                            </li>
-                        ))}
-                    </ol>
-                </nav>
-                <AdSlot placementKey="article_top" />
-                <article className="space-y-6">
-                    <header className="space-y-4">
-                        {article.category &&
-                            (article.category.slug ? (
-                                <Link
-                                    href={categoryRoute({
-                                        slug: article.category.slug,
-                                    })}
-                                    className="text-sm font-semibold text-primary hover:underline"
-                                >
-                                    {article.category.name}
-                                </Link>
-                            ) : (
-                                <span className="text-sm font-semibold text-primary">
-                                    {article.category.name}
-                                </span>
-                            ))}
-                        <h1 className="text-3xl leading-tight font-bold md:text-5xl">
-                            {article.title}
-                        </h1>
-                        {article.subtitle && (
-                            <p className="text-xl text-muted-foreground">
-                                {article.subtitle}
-                            </p>
-                        )}
-                        {article.summary && (
-                            <p className="text-lg leading-relaxed">
-                                {article.summary}
-                            </p>
-                        )}
-                        <div className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                            {article.authors.map((author, index) =>
-                                author.slug ? (
-                                    <Link
-                                        key={`${author.slug}-${index}`}
-                                        href={contributorRoute({
-                                            slug: author.slug,
-                                        })}
-                                        className="font-medium hover:underline"
-                                    >
-                                        {author.name}
-                                    </Link>
-                                ) : (
-                                    <span key={`author-${index}`}>
-                                        {author.name}
-                                    </span>
-                                ),
-                            )}
-                            {!article.authors.length &&
-                                article.reporter_name && (
-                                    <span>{article.reporter_name}</span>
+                            </ol>
+                        </nav>
+                        <AdSlot placementKey="article_top" />
+                        <article className="space-y-5">
+                            <header className="space-y-3">
+                                {article.category &&
+                                    (article.category.slug ? (
+                                        <Link
+                                            href={categoryRoute({
+                                                slug: article.category.slug,
+                                            })}
+                                            className="font-bold text-kicker hover:underline"
+                                        >
+                                            {article.category.name}
+                                        </Link>
+                                    ) : (
+                                        <span className="font-bold text-kicker">
+                                            {article.category.name}
+                                        </span>
+                                    ))}
+                                <h1 className="text-3xl leading-snug font-extrabold md:text-[2.5rem] md:leading-[1.35]">
+                                    {article.title}
+                                </h1>
+                                {article.subtitle && (
+                                    <p className="text-xl text-muted-foreground">
+                                        {article.subtitle}
+                                    </p>
                                 )}
-                            {publishedDate && (
-                                <time
-                                    dateTime={article.published_at ?? undefined}
-                                >
-                                    {publishedDate}
-                                </time>
-                            )}
-                            {updatedDate && <span>হালনাগাদ: {updatedDate}</span>}
-                        </div>
-                        {article.is_sponsored && (
-                            <p className="rounded bg-muted px-3 py-2 text-sm">
-                                স্পনসরকৃত সংবাদ
-                                {article.sponsor_name
-                                    ? ` · ${article.sponsor_name}`
-                                    : ''}
-                            </p>
-                        )}
-                    </header>
-                    <ShareLinks title={article.title} url={seo.canonical} />
-                    <ArticleBookmarkButton
-                        articleId={article.id}
-                        isBookmarked={article.is_bookmarked}
-                        reader={reader ?? null}
-                    />
-                    {article.featured_image && (
-                        <figure>
-                            <img
-                                src={article.featured_image.url}
-                                alt={article.featured_image.alt ?? ''}
-                                className="h-auto w-full rounded-lg"
-                                loading="eager"
-                            />
-                            {(article.featured_image.caption ||
-                                article.featured_image.credit) && (
-                                <figcaption className="mt-2 text-center text-sm text-muted-foreground">
-                                    {article.featured_image.caption}
-                                    {article.featured_image.caption &&
-                                    article.featured_image.credit
-                                        ? ' · '
+                            </header>
+                            <div className="space-y-3 border-y py-3">
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                                    {article.authors.map((author, index) =>
+                                        author.slug ? (
+                                            <Link
+                                                key={`${author.slug}-${index}`}
+                                                href={contributorRoute({
+                                                    slug: author.slug,
+                                                })}
+                                                className="text-base font-bold text-foreground hover:underline"
+                                            >
+                                                {author.name}
+                                            </Link>
+                                        ) : (
+                                            <span
+                                                key={`author-${index}`}
+                                                className="text-base font-bold text-foreground"
+                                            >
+                                                {author.name}
+                                            </span>
+                                        ),
+                                    )}
+                                    {!article.authors.length &&
+                                        article.reporter_name && (
+                                            <span className="text-base font-bold text-foreground">
+                                                {article.reporter_name}
+                                            </span>
+                                        )}
+                                    {publishedDate && (
+                                        <time
+                                            dateTime={
+                                                article.published_at ??
+                                                undefined
+                                            }
+                                        >
+                                            {publishedDate}
+                                        </time>
+                                    )}
+                                    {updatedDate && (
+                                        <span>হালনাগাদ: {updatedDate}</span>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        aria-label="লেখা ছোট করুন"
+                                        disabled={textSize <= 16}
+                                        onClick={() =>
+                                            setTextSize(textSize - 2)
+                                        }
+                                        className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
+                                    >
+                                        অ−
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="লেখা বড় করুন"
+                                        disabled={textSize >= 26}
+                                        onClick={() =>
+                                            setTextSize(textSize + 2)
+                                        }
+                                        className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
+                                    >
+                                        অ+
+                                    </button>
+                                    <ArticleBookmarkButton
+                                        articleId={article.id}
+                                        isBookmarked={article.is_bookmarked}
+                                        reader={reader ?? null}
+                                    />
+                                    <ShareLinks
+                                        title={article.title}
+                                        url={seo.canonical}
+                                    />
+                                </div>
+                            </div>
+                            {article.is_sponsored && (
+                                <p className="rounded-lg bg-muted px-4 py-2 text-sm">
+                                    স্পনসরকৃত সংবাদ
+                                    {article.sponsor_name
+                                        ? ` · ${article.sponsor_name}`
                                         : ''}
-                                    {article.featured_image.credit}
-                                </figcaption>
+                                </p>
                             )}
-                        </figure>
-                    )}
-                    <ArticleBody
-                        content={article.body}
-                        videoEmbeds={video_embeds}
-                        getArticleHref={(id) =>
-                            articleRoute.url({ id, slug: '' })
-                        }
-                    />
-                    {video_files.map((video) => (
-                        <SelfHostedVideo
-                            key={video.id}
-                            src={video.url}
-                            mimeType={video.mime_type}
-                            title={video.title}
-                            caption={video.caption}
-                            credit={video.credit}
-                            posterUrl={video.poster_url}
-                        />
-                    ))}
-                </article>
-                <AdSlot placementKey="article_inline_1" />
-                {article.tags.length > 0 && (
-                    <nav
-                        aria-label="সংবাদের ট্যাগ"
-                        className="flex flex-wrap gap-2"
-                    >
-                        {article.tags.map((tag) => (
-                            <Link
-                                key={tag.slug}
-                                href={tagRoute({ slug: tag.slug })}
-                                className="rounded-full bg-muted px-3 py-1 text-sm hover:bg-muted/70"
+                            {article.summary && (
+                                <section
+                                    aria-labelledby="summary-heading"
+                                    className="rounded-xl bg-muted px-5 py-4"
+                                >
+                                    <h2
+                                        id="summary-heading"
+                                        className="mb-1 text-lg font-bold"
+                                    >
+                                        এক নজরে
+                                    </h2>
+                                    <p className="text-lg leading-relaxed">
+                                        {article.summary}
+                                    </p>
+                                </section>
+                            )}
+                            {article.featured_image && (
+                                <figure>
+                                    <img
+                                        src={article.featured_image.url}
+                                        alt={article.featured_image.alt ?? ''}
+                                        className="h-auto w-full rounded-md"
+                                        loading="eager"
+                                    />
+                                    {(article.featured_image.caption ||
+                                        article.featured_image.credit) && (
+                                        <figcaption className="mt-2 text-sm text-muted-foreground">
+                                            {article.featured_image.caption}
+                                            {article.featured_image.caption &&
+                                            article.featured_image.credit
+                                                ? ' · '
+                                                : ''}
+                                            {article.featured_image.credit}
+                                        </figcaption>
+                                    )}
+                                </figure>
+                            )}
+                            <div
+                                className="space-y-5"
+                                style={{ fontSize: textSize }}
                             >
-                                #{tag.name}
-                            </Link>
-                        ))}
-                    </nav>
-                )}
-                {article.locations.length > 0 && (
-                    <nav
-                        aria-label="সংবাদের স্থান"
-                        className="flex flex-wrap gap-3 text-sm"
-                    >
-                        {article.locations.map((location, index) => (
-                            <span
-                                key={`${location.division.slug}-${location.district?.slug ?? index}`}
+                                <ArticleBody
+                                    content={article.body}
+                                    videoEmbeds={video_embeds}
+                                    getArticleHref={(id) =>
+                                        articleRoute.url({ id, slug: '' })
+                                    }
+                                />
+                            </div>
+                            {video_files.map((video) => (
+                                <SelfHostedVideo
+                                    key={video.id}
+                                    src={video.url}
+                                    mimeType={video.mime_type}
+                                    title={video.title}
+                                    caption={video.caption}
+                                    credit={video.credit}
+                                    posterUrl={video.poster_url}
+                                />
+                            ))}
+                        </article>
+                        <ArticleCorrections corrections={article.corrections} />
+                        <AdSlot placementKey="article_inline_1" />
+                        {article.tags.length > 0 && (
+                            <nav
+                                aria-label="সংবাদের ট্যাগ"
                                 className="flex flex-wrap gap-2"
                             >
-                                <Link
-                                    href={divisionRoute({
-                                        slug: location.division.slug,
-                                    })}
-                                    className="hover:underline"
-                                >
-                                    {location.division.name}
-                                </Link>
-                                {location.district && (
+                                {article.tags.map((tag) => (
                                     <Link
-                                        href={districtRoute({
-                                            slug: location.district.slug,
-                                        })}
-                                        className="hover:underline"
+                                        key={tag.slug}
+                                        href={tagRoute({ slug: tag.slug })}
+                                        className="rounded-full bg-muted px-3.5 py-1 text-sm hover:text-primary"
                                     >
-                                        {location.district.name}
+                                        #{tag.name}
                                     </Link>
-                                )}
-                                {location.upazila && (
-                                    <span>{location.upazila.name}</span>
-                                )}
-                            </span>
-                        ))}
-                    </nav>
-                )}
-                <ArticleCorrections corrections={article.corrections} />
-                <RelatedArticles articles={related_articles} />
-                <ArticleComments
-                    articleId={article.id}
-                    comments={comments}
-                    enabled={comments_enabled}
-                    reader={reader ?? null}
-                />
-                <AdSlot placementKey="article_inline_2" />
-                <AdSlot placementKey="article_bottom" />
+                                ))}
+                            </nav>
+                        )}
+                        {article.locations.length > 0 && (
+                            <nav
+                                aria-label="সংবাদের স্থান"
+                                className="flex flex-wrap gap-3 text-sm"
+                            >
+                                {article.locations.map((location, index) => (
+                                    <span
+                                        key={`${location.division.slug}-${location.district?.slug ?? index}`}
+                                        className="flex flex-wrap gap-2"
+                                    >
+                                        <Link
+                                            href={divisionRoute({
+                                                slug: location.division.slug,
+                                            })}
+                                            className="hover:underline"
+                                        >
+                                            {location.division.name}
+                                        </Link>
+                                        {location.district && (
+                                            <Link
+                                                href={districtRoute({
+                                                    slug: location.district
+                                                        .slug,
+                                                })}
+                                                className="hover:underline"
+                                            >
+                                                {location.district.name}
+                                            </Link>
+                                        )}
+                                        {location.upazila && (
+                                            <span>{location.upazila.name}</span>
+                                        )}
+                                    </span>
+                                ))}
+                            </nav>
+                        )}
+                        <ArticleComments
+                            articleId={article.id}
+                            comments={comments}
+                            enabled={comments_enabled}
+                            reader={reader ?? null}
+                        />
+                        <AdSlot placementKey="article_inline_2" />
+                        <AdSlot placementKey="article_bottom" />
+                    </div>
+                    <RelatedArticles articles={related_articles} />
+                </div>
             </main>
         </>
     );

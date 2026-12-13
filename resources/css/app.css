@@ -12,6 +12,14 @@
         'Hind Siliguri', 'Instrument Sans', ui-sans-serif, system-ui,
         sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-serif: 'Noto Serif Bengali', ui-serif, Georgia, serif;
+
+    --color-kicker: var(--kicker);
+    --color-flag: var(--flag);
+    --color-notice: var(--notice);
+    --color-notice-foreground: var(--notice-foreground);
+    --color-band: var(--band);
+    --color-band-foreground: var(--band-foreground);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -94,6 +102,12 @@ html[lang='en'] {
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
+    --kicker: #c4141f;
+    --flag: #c4141f;
+    --notice: #fff4d6;
+    --notice-foreground: #5a3b00;
+    --band: #0e1a16;
+    --band-foreground: #eef3f0;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -139,12 +153,111 @@ html[lang='en'] {
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Public and reader pages only (class set in app.blade.php). */
+.public-site {
+    --background: #fbfcfb;
+    --foreground: #0e1a16;
+    --card: #ffffff;
+    --card-foreground: #0e1a16;
+    --popover: #ffffff;
+    --popover-foreground: #0e1a16;
+    --primary: #00604a;
+    --primary-foreground: #ffffff;
+    --secondary: #e9f1ed;
+    --secondary-foreground: #0e1a16;
+    --muted: #e9f1ed;
+    --muted-foreground: #4f5e58;
+    --accent: #e9f1ed;
+    --accent-foreground: #0e1a16;
+    --destructive: #c4141f;
+    --destructive-foreground: #ffffff;
+    --border: #d9e0dc;
+    --input: #d9e0dc;
+    --ring: #00604a;
+}
+
+.public-site.dark {
+    --background: #0d1311;
+    --foreground: #eef3f0;
+    --card: #141c19;
+    --card-foreground: #eef3f0;
+    --popover: #141c19;
+    --popover-foreground: #eef3f0;
+    --primary: #5fd0ac;
+    --primary-foreground: #06140f;
+    --secondary: #17261f;
+    --secondary-foreground: #eef3f0;
+    --muted: #17261f;
+    --muted-foreground: #a3b3ac;
+    --accent: #17261f;
+    --accent-foreground: #eef3f0;
+    --border: #29352f;
+    --input: #29352f;
+    --ring: #5fd0ac;
+    --kicker: #ff6b72;
+    --notice: #2e2410;
+    --notice-foreground: #ffd98a;
+    --band: #060a09;
+}
+
 @layer base {
+    .public-site :is(h1, h2, h3) {
+        @apply font-serif text-balance;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    .article-body {
+        line-height: 1.85;
+    }
+
+    .article-body > div {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1em;
+    }
+
+    .article-body h2 {
+        font-size: 1.45em;
+        line-height: 1.4;
+        font-weight: 700;
+    }
+
+    .article-body :is(h3, h4) {
+        font-size: 1.2em;
+        line-height: 1.45;
+        font-weight: 700;
+    }
+
+    .article-body ul {
+        list-style: disc;
+        padding-left: 1.4em;
+    }
+
+    .article-body ol {
+        list-style: decimal;
+        padding-left: 1.4em;
+    }
+
+    .article-body a {
+        color: var(--primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .article-body blockquote {
+        border-block: 2px solid var(--primary);
+        padding-block: 0.8em;
+        font-family: var(--font-serif);
+        font-size: 1.2em;
+        font-weight: 600;
     }
 }

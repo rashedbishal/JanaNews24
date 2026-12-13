@@ -12,16 +12,16 @@ export function RelatedArticles({
     }
 
     return (
-        <section
-            aria-labelledby="related-articles-heading"
-            className="space-y-4"
-        >
-            <h2 id="related-articles-heading" className="text-xl font-bold">
-                আরও পড়ুন
+        <aside aria-labelledby="related-articles-heading">
+            <h2
+                id="related-articles-heading"
+                className="border-b-2 border-foreground pb-1.5 text-xl font-bold"
+            >
+                আরও পড়ুন
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="divide-y">
                 {articles.map((article) => (
-                    <li key={article.id} className="rounded-lg border p-4">
+                    <li key={article.id} className="py-3">
                         <Link
                             href={articleRoute({
                                 id: article.id,
@@ -32,13 +32,13 @@ export function RelatedArticles({
                             {article.title}
                         </Link>
                         {article.summary && (
-                            <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                                 {article.summary}
                             </p>
                         )}
                     </li>
                 ))}
             </ul>
-        </section>
+        </aside>
     );
 }

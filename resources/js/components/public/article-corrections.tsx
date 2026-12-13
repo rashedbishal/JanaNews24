@@ -18,7 +18,7 @@ export function ArticleCorrections({ corrections }: Props) {
     return (
         <section
             aria-labelledby="article-corrections-heading"
-            className="space-y-4 border-t pt-6"
+            className="space-y-3"
         >
             <h2 id="article-corrections-heading" className="text-xl font-bold">
                 সংশোধনী
@@ -26,19 +26,23 @@ export function ArticleCorrections({ corrections }: Props) {
             {corrections.map((correction) => (
                 <article
                     key={correction.id}
-                    className="space-y-2 rounded-md bg-muted p-4"
+                    className="space-y-2 rounded-xl border bg-card px-5 py-4"
                 >
                     <p>{correction.correction_note}</p>
                     {correction.previous_text && (
                         <p>
                             <span className="font-semibold">আগের তথ্য: </span>
-                            {correction.previous_text}
+                            <del className="text-muted-foreground">
+                                {correction.previous_text}
+                            </del>
                         </p>
                     )}
                     {correction.corrected_text && (
                         <p>
                             <span className="font-semibold">সংশোধিত তথ্য: </span>
-                            {correction.corrected_text}
+                            <ins className="font-semibold no-underline">
+                                {correction.corrected_text}
+                            </ins>
                         </p>
                     )}
                     <time

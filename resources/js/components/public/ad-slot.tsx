@@ -157,7 +157,7 @@ export function AdSlot({ placementKey }: { placementKey: string }) {
             aria-label="বিজ্ঞাপন"
             className={
                 placementKey === 'mobile_sticky_bottom'
-                    ? 'fixed inset-x-0 bottom-0 z-40 w-full space-y-1 overflow-hidden border-t bg-background/95 p-2 text-center shadow-lg md:hidden'
+                    ? 'fixed inset-x-0 bottom-14 z-40 w-full space-y-1 overflow-hidden border-t bg-background/95 p-2 text-center shadow-lg md:hidden'
                     : 'my-5 w-full space-y-3 overflow-hidden text-center'
             }
         >

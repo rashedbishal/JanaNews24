@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="bn" @class(['public-site', 'dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,11 +22,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #fbfcfb;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #0d1311;
             }
         </style>
 

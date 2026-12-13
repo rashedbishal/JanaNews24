@@ -128,7 +128,7 @@ export function NoticeStrip({ items }: { items: NoticeStripItem[] }) {
             onKeyDown={marquee.onKeyDown}
             onFocusCapture={marquee.onFocusCapture}
             onBlurCapture={marquee.onBlurCapture}
-            className={`relative border-y bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 ${
+            className={`relative border-b bg-notice text-notice-foreground ${
                 marquee.dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
             } ${marquee.reducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}`}
             style={{ touchAction: 'pan-y' }}
@@ -159,7 +159,7 @@ export function NoticeStrip({ items }: { items: NoticeStripItem[] }) {
                 }
                 aria-pressed={marquee.userPaused}
                 onClick={() => marquee.setUserPaused(!marquee.userPaused)}
-                className="absolute top-0 right-0 bottom-0 z-10 inline-flex w-12 items-center justify-center border-l bg-amber-100/95 dark:bg-amber-900/95"
+                className="absolute top-0 right-0 bottom-0 z-10 inline-flex w-12 items-center justify-center border-l bg-notice"
             >
                 {marquee.userPaused ? (
                     <Play aria-hidden="true" className="size-4" />
