@@ -14,7 +14,7 @@ class NoticeStripLiveList
      */
     public function forPublic(): array
     {
-        return Cache::store('redis')->remember(self::CACHE_KEY, 30, static function (): array {
+        return Cache::remember(self::CACHE_KEY, 30, static function (): array {
             return array_values(NoticeStrip::query()
                 ->live()
                 ->get()
@@ -31,6 +31,6 @@ class NoticeStripLiveList
 
     public function invalidate(): void
     {
-        Cache::store('redis')->forget(self::CACHE_KEY);
+        Cache::forget(self::CACHE_KEY);
     }
 }

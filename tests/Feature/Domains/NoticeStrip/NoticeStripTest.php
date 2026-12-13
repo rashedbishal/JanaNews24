@@ -118,7 +118,7 @@ it('creates, updates, toggles, reorders and deletes notices transactionally with
     $user = noticeManager();
     $this->actingAs($user);
 
-    Cache::store('redis')->put('notice-strips:live:v1', ['stale'], 30);
+    Cache::put('notice-strips:live:v1', ['stale'], 30);
     $this->post(route('admin.notice-strips.store'), [
         'message_json' => noticeDocument('প্রথম নোটিশ'),
         'speed' => 'slow',
@@ -130,7 +130,7 @@ it('creates, updates, toggles, reorders and deletes notices transactionally with
     $first = NoticeStrip::query()->where('plain_text', 'প্রথম নোটিশ')->firstOrFail();
     expect($first->created_by)->toBe($user->getKey())
         ->and($first->updated_by)->toBe($user->getKey())
-        ->and(Cache::store('redis')->has('notice-strips:live:v1'))->toBeFalse()
+        ->and(Cache::has('notice-strips:live:v1'))->toBeFalse()
         ->and(app(NoticeStripLiveList::class)->forPublic()[0]['text'])->toBe('প্রথম নোটিশ')
         ->and(AuditLog::query()->where('action', 'notice_strip.created')->count())->toBe(1);
 
@@ -203,7 +203,7 @@ it('rejects invalid time windows while allowing past end times as expired notice
 it('only exposes live notices in display order and caches them briefly', function (): void {
     $now = CarbonImmutable::parse('2026-12-12 12:00:00', 'UTC');
     CarbonImmutable::setTestNow($now);
-    Cache::store('redis')->forget('notice-strips:live:v1');
+    Cache::forget('notice-strips:live:v1');
 
     $visible = NoticeStrip::query()->create([
         'message_json' => noticeDocument('দেখানো হবে'),

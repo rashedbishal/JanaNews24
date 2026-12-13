@@ -18,7 +18,7 @@ class PermissionResolver
             return [];
         }
 
-        return Cache::store('redis')->rememberForever($this->userCacheKey((int) $user->getKey()), function () use ($user): array {
+        return Cache::rememberForever($this->userCacheKey((int) $user->getKey()), function () use ($user): array {
             $permissions = $user->roles()
                 ->with('permissions')
                 ->get()
@@ -38,7 +38,7 @@ class PermissionResolver
         $userId = $user instanceof User ? $user->getKey() : $user;
 
         if ($userId !== null) {
-            Cache::store('redis')->forget($this->userCacheKey((int) $userId));
+            Cache::forget($this->userCacheKey((int) $userId));
         }
     }
 

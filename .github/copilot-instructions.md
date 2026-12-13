@@ -13,7 +13,7 @@ The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLA
 ## Stack (fixed — these exact installed versions)
 Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff auth, 2FA) ·
 Laravel Wayfinder (typed routes for TypeScript) · Eloquent · Form Requests · Policies & Gates ·
-Redis queue + cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
+MySQL-backed sessions, queue and cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
 Frontend: React 19 · TypeScript · @inertiajs/react v3 · Tailwind CSS v4 · shadcn-style components on Radix UI
 (resources/js/components/ui) · lucide-react · sonner (toasts) · TipTap (editor) · Inertia SSR for public pages.
 Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `npm run check` (lint + format),

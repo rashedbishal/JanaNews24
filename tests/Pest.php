@@ -18,10 +18,6 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
-beforeEach(function (): void {
-    config(['cache.stores.redis.driver' => 'array']);
-})->in('Feature');
-
 /*
 |--------------------------------------------------------------------------
 | Expectations

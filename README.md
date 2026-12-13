@@ -4,16 +4,15 @@ Bangla news portal and editorial CMS built as a Laravel modular monolith.
 
 ## Requirements
 
-- PHP 8.3 or later with `pdo_mysql` and `redis` extensions
+- PHP 8.3 or later with the `pdo_mysql` extension
 - MySQL 8.0 or later
-- Redis
 - Node.js 20 or later
 - Composer and npm
 
 ## Setup
 
 Create MySQL databases named `jananews` and `jananews_test`, configure the
-connection credentials in `.env`, and ensure Redis is running. Then run:
+connection credentials in `.env`, and run:
 
 ```sh
 composer setup
@@ -23,8 +22,8 @@ composer setup
 the application key, runs migrations and builds frontend assets. It does not
 change package versions.
 
-For local development without Redis, set `SESSION_DRIVER=database`,
-`QUEUE_CONNECTION=database`, and `CACHE_STORE=database` in `.env`.
+Sessions, queues, and cache use the MySQL-backed `sessions`, `jobs`, and `cache`
+tables by default. No Redis server or PHP Redis extension is required.
 
 Article-view tracking queues privacy-safe view records and requires the
 application queue worker and Laravel scheduler to be running. Raw view records
