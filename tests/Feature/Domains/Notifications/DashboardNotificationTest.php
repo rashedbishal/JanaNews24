@@ -206,8 +206,9 @@ test('database notifications are translated using each staff member locale', fun
         'article_id' => 12,
         'article_title' => 'Test headline',
     ]));
+    $notification = $user->notifications()->firstOrFail();
 
-    $storedData = $user->notifications()->firstOrFail()->data;
+    $storedData = $notification->data;
 
     expect($storedData['translations']['title'])
         ->toBe('admin.notifications.article_submitted.title')
@@ -217,6 +218,8 @@ test('database notifications are translated using each staff member locale', fun
         ->get(route('admin.notifications.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
+            ->where('notificationFeed.unread_count', 1)
+            ->where('notificationFeed.latest.0.id', (string) $notification->getKey())
             ->where('notifications.data.0.title', 'A new article was submitted for review')
             ->where('notifications.data.0.message', '“Test headline” is awaiting review.'));
 });

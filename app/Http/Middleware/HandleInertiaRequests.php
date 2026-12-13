@@ -83,7 +83,7 @@ class HandleInertiaRequests extends Middleware
                     ? app(PermissionResolver::class)->permissionsFor($user)
                     : [],
             ],
-            'notifications' => fn (): ?array => $user instanceof User
+            'notificationFeed' => fn (): ?array => $user instanceof User
                 ? app(NotificationBellSummary::class)->forUser($user)
                 : null,
             'flash' => [

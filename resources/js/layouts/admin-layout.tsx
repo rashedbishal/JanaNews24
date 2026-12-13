@@ -91,7 +91,7 @@ type SharedProps = {
     auth: Auth;
     flash: Flash;
     sidebarOpen: boolean;
-    notifications: NotificationSummary | null;
+    notificationFeed: NotificationSummary | null;
 };
 
 type ModuleItem = {
@@ -267,15 +267,22 @@ function UserMenu({ user }: { user: User }) {
 }
 
 export default function AdminLayout({ children }: Props) {
-    const { app, auth, flash, notifications } = usePage<SharedProps>().props;
-    const [notificationFeed, setNotificationFeed] = useState(notifications);
+    const {
+        app,
+        auth,
+        flash,
+        notificationFeed: initialNotificationFeed,
+    } = usePage<SharedProps>().props;
+    const [notificationFeed, setNotificationFeed] = useState(
+        initialNotificationFeed,
+    );
     const { isCurrentUrl } = useCurrentUrl();
     const can = useCan();
     const { t } = useT();
 
     useEffect(() => {
-        setNotificationFeed(notifications);
-    }, [notifications]);
+        setNotificationFeed(initialNotificationFeed);
+    }, [initialNotificationFeed]);
 
     useEffect(() => {
         const controller = new AbortController();
