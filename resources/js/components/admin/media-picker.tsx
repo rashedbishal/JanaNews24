@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { router } from '@inertiajs/react';
 import { Check, FileText, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -128,6 +127,47 @@ function parseItem(
         media_type: value.media_type,
         original_name: value.original_name,
     };
+}
+
+function csrfToken(): string | undefined {
+    const cookie = document.cookie
+        .split('; ')
+        .find((entry) => entry.startsWith('XSRF-TOKEN='));
+
+    return cookie
+        ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
+        : undefined;
+}
+
+function responseError(value: unknown): string | null {
+    if (typeof value !== 'object' || value === null) {
+        return null;
+    }
+
+    if (
+        'errors' in value &&
+        typeof value.errors === 'object' &&
+        value.errors !== null
+    ) {
+        const messages = Object.values(value.errors).flatMap((entry) =>
+            typeof entry === 'string'
+                ? [entry]
+                : Array.isArray(entry)
+                  ? entry.filter(
+                        (message): message is string =>
+                            typeof message === 'string',
+                    )
+                  : [],
+        );
+
+        if (messages.length > 0) {
+            return messages.join(' ');
+        }
+    }
+
+    return 'message' in value && typeof value.message === 'string'
+        ? value.message
+        : null;
 }
 
 function TypeIcon({ type }: { type: MediaPickerItem['media_type'] }) {
@@ -259,32 +299,57 @@ export function MediaPicker({
         setSelected([]);
     }
 
-    function uploadFiles(files: FileList | null): void {
+    async function uploadFiles(files: FileList | null): Promise<void> {
         if (!files || files.length === 0) {
             return;
         }
 
         setUploading(true);
-        router.post(
-            store.url(),
-            { files: Array.from(files) },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onSuccess: () => {
-                    setError(null);
-                    setTab('library');
-                    setPage(1);
-                    setSearch('');
+        const formData = new FormData();
+        Array.from(files).forEach((file, index) => {
+            formData.append(`files[${index}]`, file);
+        });
+
+        try {
+            const token = csrfToken();
+            const response = await fetch(store.url(), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    ...(token ? { 'X-XSRF-TOKEN': token } : {}),
                 },
-                onError: (errors) => {
-                    const message = Object.values(errors).join(' ');
-                    setError(message || t('media.message_cb95e21af7'));
-                    toast.error(message || t('media.message_cb95e21af7'));
-                },
-                onFinish: () => setUploading(false),
-            },
-        );
+                body: formData,
+            });
+            let result: unknown;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error(t('media.message_cb95e21af7'));
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    responseError(result) ?? t('media.message_cb95e21af7'),
+                );
+            }
+
+            setError(null);
+            setTab('library');
+            setPage(1);
+            setSearch('');
+        } catch (cause) {
+            const message =
+                cause instanceof Error
+                    ? cause.message
+                    : t('media.message_cb95e21af7');
+
+            setError(message);
+            toast.error(message);
+        } finally {
+            setUploading(false);
+        }
     }
 
     return (

@@ -736,7 +736,7 @@ test('public article page redirects stale slugs and displays public corrections 
             ->has('article.corrections', 1));
 });
 
-test('public article and listing caches refresh after publish and archive', function (): void {
+test('public article details avoid model caching and listings refresh after publish and archive', function (): void {
     cache()->flush();
     $this->get(route('public.latest'))
         ->assertOk()
@@ -751,10 +751,15 @@ test('public article and listing caches refresh after publish and archive', func
         $publisher,
     );
 
-    $this->get(route('public.articles.show', [
+    $articleUrl = route('public.articles.show', [
         'id' => $article->getKey(),
         'slug' => $article->slug,
-    ]))->assertOk();
+    ]);
+
+    $this->get($articleUrl)->assertOk();
+    $this->get($articleUrl)->assertOk();
+    expect(cache()->has("article:{$article->getKey()}"))->toBeFalse()
+        ->and(cache()->has("article:related:v1:{$article->getKey()}"))->toBeFalse();
     $this->get(route('public.latest'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page

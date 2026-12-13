@@ -5,7 +5,6 @@ namespace App\Domains\Editorial\Services;
 use App\Domains\Editorial\Models\Article;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Cache;
 
 class RelatedArticles
 {
@@ -18,11 +17,7 @@ class RelatedArticles
      */
     public function for(Article $article): Collection
     {
-        return Cache::remember(
-            "article:related:v1:{$article->getKey()}",
-            now()->addMinutes(10),
-            fn (): Collection => $this->build($article),
-        );
+        return $this->build($article);
     }
 
     /**

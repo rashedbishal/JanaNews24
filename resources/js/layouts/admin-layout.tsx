@@ -22,7 +22,7 @@ import {
     Video,
     type LucideIcon,
 } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
@@ -75,6 +75,7 @@ import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
 import {
     index as notificationsIndex,
     read as readNotification,
+    summary as notificationsSummaryRoute,
 } from '@/routes/admin/notifications';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { index as siteSettingsIndex } from '@/routes/admin/settings';
@@ -99,6 +100,33 @@ type ModuleItem = {
     permissions: string[];
     href?: string;
 };
+
+function isNotificationSummary(value: unknown): value is NotificationSummary {
+    if (
+        typeof value !== 'object' ||
+        value === null ||
+        !('unread_count' in value) ||
+        typeof value.unread_count !== 'number' ||
+        !('latest' in value) ||
+        !Array.isArray(value.latest)
+    ) {
+        return false;
+    }
+
+    return value.latest.every(
+        (notification) =>
+            typeof notification === 'object' &&
+            notification !== null &&
+            'id' in notification &&
+            typeof notification.id === 'string' &&
+            'title' in notification &&
+            typeof notification.title === 'string' &&
+            'message' in notification &&
+            typeof notification.message === 'string' &&
+            'url' in notification &&
+            (notification.url === null || typeof notification.url === 'string'),
+    );
+}
 
 const moduleItems: ModuleItem[] = [
     {
@@ -240,18 +268,61 @@ function UserMenu({ user }: { user: User }) {
 
 export default function AdminLayout({ children }: Props) {
     const { app, auth, flash, notifications } = usePage<SharedProps>().props;
+    const [notificationFeed, setNotificationFeed] = useState(notifications);
     const { isCurrentUrl } = useCurrentUrl();
     const can = useCan();
     const { t } = useT();
 
     useEffect(() => {
+        setNotificationFeed(notifications);
+    }, [notifications]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function refreshNotifications(): Promise<void> {
+            try {
+                const response = await fetch(notificationsSummaryRoute().url, {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Notification refresh failed with status ${response.status}.`,
+                    );
+                }
+
+                const result: unknown = await response.json();
+
+                if (!isNotificationSummary(result)) {
+                    throw new Error(
+                        'Notification refresh returned an invalid response.',
+                    );
+                }
+
+                setNotificationFeed(result);
+            } catch (cause) {
+                if (
+                    cause instanceof DOMException &&
+                    cause.name === 'AbortError'
+                ) {
+                    return;
+                }
+
+                console.error('Unable to refresh admin notifications.', cause);
+            }
+        }
+
         const interval = window.setInterval(() => {
-            router.reload({
-                only: ['notifications'],
-            });
+            void refreshNotifications();
         }, 60_000);
 
-        return () => window.clearInterval(interval);
+        return () => {
+            window.clearInterval(interval);
+            controller.abort();
+        };
     }, []);
 
     function openNotification(
@@ -465,16 +536,17 @@ export default function AdminLayout({ children }: Props) {
                                         'common.unreadNotifications',
                                         {
                                             count:
-                                                notifications?.unread_count ??
+                                                notificationFeed?.unread_count ??
                                                 0,
                                         },
                                     )}
                                     className="relative"
                                 >
                                     <Bell />
-                                    {(notifications?.unread_count ?? 0) > 0 && (
+                                    {(notificationFeed?.unread_count ?? 0) >
+                                        0 && (
                                         <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-[10px] leading-5 text-destructive-foreground">
-                                            {notifications?.unread_count}
+                                            {notificationFeed?.unread_count}
                                         </span>
                                     )}
                                 </Button>
@@ -490,29 +562,31 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                {notifications?.latest.length ? (
-                                    notifications.latest.map((notification) => (
-                                        <DropdownMenuItem
-                                            key={notification.id}
-                                            className="cursor-pointer items-start whitespace-normal"
-                                            onSelect={(event) => {
-                                                event.preventDefault();
-                                                openNotification(
-                                                    notification.id,
-                                                    notification.url,
-                                                );
-                                            }}
-                                        >
-                                            <span className="space-y-1">
-                                                <span className="block font-medium">
-                                                    {notification.title}
+                                {notificationFeed?.latest.length ? (
+                                    notificationFeed.latest.map(
+                                        (notification) => (
+                                            <DropdownMenuItem
+                                                key={notification.id}
+                                                className="cursor-pointer items-start whitespace-normal"
+                                                onSelect={(event) => {
+                                                    event.preventDefault();
+                                                    openNotification(
+                                                        notification.id,
+                                                        notification.url,
+                                                    );
+                                                }}
+                                            >
+                                                <span className="space-y-1">
+                                                    <span className="block font-medium">
+                                                        {notification.title}
+                                                    </span>
+                                                    <span className="block text-xs text-muted-foreground">
+                                                        {notification.message}
+                                                    </span>
                                                 </span>
-                                                <span className="block text-xs text-muted-foreground">
-                                                    {notification.message}
-                                                </span>
-                                            </span>
-                                        </DropdownMenuItem>
-                                    ))
+                                            </DropdownMenuItem>
+                                        ),
+                                    )
                                 ) : (
                                     <p className="px-2 py-4 text-center text-sm text-muted-foreground">
                                         {t('common.noNotifications')}

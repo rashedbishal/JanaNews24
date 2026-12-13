@@ -12,6 +12,7 @@ use App\Domains\Media\Http\Requests\Admin\MediaUpdateRequest;
 use App\Domains\Media\Http\Requests\Admin\MediaUploadRequest;
 use App\Domains\Media\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -60,8 +61,10 @@ class MediaController
         ]);
     }
 
-    public function store(MediaUploadRequest $request, StoreUploadedMedia $storeUploadedMedia): RedirectResponse
-    {
+    public function store(
+        MediaUploadRequest $request,
+        StoreUploadedMedia $storeUploadedMedia,
+    ): JsonResponse|RedirectResponse {
         $files = $request->validated('files');
 
         if (! is_array($files)) {
@@ -94,6 +97,14 @@ class MediaController
         $message = $duplicates === 0
             ? "{$uploaded}টি মিডিয়া আপলোড হয়েছে।"
             : "{$uploaded}টি ফাইল প্রক্রিয়া হয়েছে; {$duplicates}টি আগে থেকেই ছিল।";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'uploaded' => $uploaded,
+                'duplicates' => $duplicates,
+            ]);
+        }
 
         return back()->with('success', $message);
     }

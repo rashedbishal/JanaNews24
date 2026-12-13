@@ -60,6 +60,17 @@ it('deduplicates uploads by sanitized file checksum', function (): void {
     expect(AuditLog::query()->where('action', 'media.uploaded')->count())->toBe(1);
 });
 
+it('returns JSON for media picker uploads that request JSON', function (): void {
+    $this->postJson(route('admin.media.store'), [
+        'files' => [
+            UploadedFile::fake()->createWithContent('picker-upload.jpg', jpegBytesForMediaTest()),
+        ],
+    ])
+        ->assertOk()
+        ->assertJsonPath('uploaded', 1)
+        ->assertJsonPath('duplicates', 0);
+});
+
 it('refuses deletion when a revision media snapshot references the file', function (): void {
     $user = User::query()->firstOrFail();
     $media = Media::factory()->create();

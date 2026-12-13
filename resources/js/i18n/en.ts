@@ -288,6 +288,7 @@ export const en = {
     'articles.message_441bc5028d': 'versions',
     'articles.message_44ae637515':
         'Leaving this page may lose the latest changes.',
+    'articles.leaveWithoutSaving': 'Leave without saving',
     'articles.message_4898619b5b': 'The change hierarchy has been accumulated.',
     'articles.message_4b1f51bc1f': 'Photo credit',
     'articles.message_4bc4ac7796': 'Claim Deadline',
@@ -347,6 +348,7 @@ export const en = {
     'articles.message_859c1b5087': 'system',
     'articles.message_873eeaa8b7': 'rejection',
     'articles.message_87d2a2b690': 'There are unsaved changes',
+    'articles.stayOnPage': 'Stay on page',
     'articles.message_89d284e641': 'Continue editing',
     'articles.message_89f51623e7': 'News-slug',
     'articles.message_8bb8e658ce': 'Category not specified',

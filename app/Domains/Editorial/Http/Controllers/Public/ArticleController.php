@@ -7,7 +7,6 @@ use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleLocation;
 use App\Domains\Editorial\Models\Correction;
-use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Editorial\Services\PublicArticleListings;
 use App\Domains\Editorial\Services\RelatedArticles;
 use App\Domains\Engagement\Enums\CommentStatus;
@@ -24,14 +23,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ArticleController
 {
     public function __construct(
-        private readonly PublicArticleCache $publicArticleCache,
         private readonly PublicSiteSettings $siteSettings,
         private readonly RelatedArticles $relatedArticles,
         private readonly PublicArticleListings $articleListings,
@@ -41,39 +38,35 @@ class ArticleController
     public function show(Request $request, int $id, ?string $slug = null): Response|RedirectResponse
     {
         /** @var Article $article */
-        $article = Cache::remember(
-            $this->publicArticleCache->articleKey($id),
-            now()->addMinutes(5),
-            static fn (): Article => Article::query()
-                ->publicVisible()
-                ->with([
-                    'category:id,name,slug,parent_id,is_active',
-                    'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
-                    'externalVideos.thumbnail:id,storage_path,disk,variants,alt_text',
-                    'media' => static fn (BelongsToMany $media) => $media
-                        ->select([
-                            'media.id',
-                            'original_name',
-                            'storage_path',
-                            'disk',
-                            'variants',
-                            'alt_text',
-                            'media_type',
-                            'mime_type',
-                            'caption',
-                            'credit',
-                        ])
-                        ->where('media_type', MediaType::Video->value),
-                    'author:id,name',
-                    'authors:id,name,slug,is_active,contributor_type',
-                    'tags:id,name,slug',
-                    'locations.division:id,name,slug',
-                    'locations.district:id,name,slug',
-                    'locations.upazila:id,name,slug',
-                    'publicCorrections',
-                ])
-                ->findOrFail($id),
-        );
+        $article = Article::query()
+            ->publicVisible()
+            ->with([
+                'category:id,name,slug,parent_id,is_active',
+                'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
+                'externalVideos.thumbnail:id,storage_path,disk,variants,alt_text',
+                'media' => static fn (BelongsToMany $media) => $media
+                    ->select([
+                        'media.id',
+                        'original_name',
+                        'storage_path',
+                        'disk',
+                        'variants',
+                        'alt_text',
+                        'media_type',
+                        'mime_type',
+                        'caption',
+                        'credit',
+                    ])
+                    ->where('media_type', MediaType::Video->value),
+                'author:id,name',
+                'authors:id,name,slug,is_active,contributor_type',
+                'tags:id,name,slug',
+                'locations.division:id,name,slug',
+                'locations.district:id,name,slug',
+                'locations.upazila:id,name,slug',
+                'publicCorrections',
+            ])
+            ->findOrFail($id);
 
         if ($slug !== $article->slug) {
             return redirect()->route('public.articles.show', [

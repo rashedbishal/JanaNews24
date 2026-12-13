@@ -60,6 +60,7 @@ type ResolvedVideo = {
 type Props = {
     value: JSONContent;
     onChange: (content: JSONContent) => void;
+    onInitialContent?: (content: JSONContent) => void;
     placeholder?: string;
     error?: string;
     className?: string;
@@ -342,6 +343,7 @@ function stripPastedStyles(html: string): string {
 export function ArticleEditor({
     value,
     onChange,
+    onInitialContent,
     placeholder = 'এখানে সংবাদ লিখুন…',
     error,
     className,
@@ -359,6 +361,10 @@ export function ArticleEditor({
 
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
+    const onInitialContentRef = useRef(onInitialContent);
+    onInitialContentRef.current = onInitialContent;
+    const editorCreated = useRef(false);
+    const initialDocument = useRef<string | null>(null);
     const extensions = useMemo(
         () => [
             ...editorExtensions.filter(
@@ -382,16 +388,34 @@ export function ArticleEditor({
                 transformPastedHTML: stripPastedStyles,
             },
             onCreate: ({ editor: currentEditor }) => {
+                editorCreated.current = true;
+                const content = currentEditor.getJSON();
+                initialDocument.current = JSON.stringify(content);
+                onInitialContentRef.current?.(content);
                 setWordCount(
                     currentEditor.getText().trim().split(/\s+/).filter(Boolean)
                         .length,
                 );
             },
             onUpdate: ({ editor: currentEditor }) => {
+                if (!editorCreated.current) {
+                    return;
+                }
+
+                const content = currentEditor.getJSON();
+                const snapshot = JSON.stringify(content);
+
+                if (initialDocument.current === snapshot) {
+                    initialDocument.current = null;
+
+                    return;
+                }
+
+                initialDocument.current = null;
                 const text = currentEditor.getText().trim();
 
                 setWordCount(text === '' ? 0 : text.split(/\s+/).length);
-                onChangeRef.current(currentEditor.getJSON());
+                onChangeRef.current(content);
             },
         },
         [extensions],

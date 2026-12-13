@@ -13,6 +13,7 @@ import {
 } from '@/components/admin/media-picker';
 import { PageHeader } from '@/components/admin/page-header';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import {
     MultiSelectField,
     SelectField,
@@ -33,6 +34,11 @@ import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
+import {
+    serializeSnapshot,
+    snapshotsDiffer,
+    useUnsavedChangesGuard,
+} from '@/hooks/use-unsaved-changes-guard';
 
 type AuthorDraft = {
     contributor_id: number;
@@ -220,72 +226,103 @@ export function ArticleDraftForm({
     }));
     const draftRef = useRef(draft);
     draftRef.current = draft;
+    const savedPayload = useRef(payloadFor(draft));
+    const savedSnapshot = useRef(serializeSnapshot(savedPayload.current));
+    const initialBodyNormalized = useRef(false);
     const [errors, setErrors] = useState<ErrorMap>({});
     const [processing, setProcessing] = useState(false);
-    const dirtyRef = useRef(false);
+    const [isDirty, setIsDirty] = useState(false);
+    const isDirtyRef = useRef(false);
     const [saveState, setSaveState] = useState<
         'saved' | 'saving' | 'unsaved' | 'error'
     >('saved');
     const [savedAt, setSavedAt] = useState<string | null>(null);
+    const [autosaving, setAutosaving] = useState(false);
     const [featuredImage, setFeaturedImage] = useState<MediaPickerItem | null>(
         featuredMedia,
     );
     const [featuredPickerOpen, setFeaturedPickerOpen] = useState(false);
     const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
-    const [navigationWarningOpen, setNavigationWarningOpen] = useState(false);
     const [classificationOpen, setClassificationOpen] = useState(false);
     const [classificationLoading, setClassificationLoading] = useState(false);
     const [classificationPreview, setClassificationPreview] =
         useState<ClassificationPreview | null>(null);
     const [changeType, setChangeType] = useState<ChangeType>('minor');
     const [classificationRemarks, setClassificationRemarks] = useState('');
-    const pendingNavigation = useRef<(() => void) | null>(null);
-    const allowNavigation = useRef(false);
     const autosaveInFlight = useRef(false);
     const manuallyEditedSlug = useRef(false);
     const previousTitle = useRef(defaults.title);
     const slugRequest = useRef<AbortController | null>(null);
+    const { isDialogOpen, handleOpenChange, leaveWithoutSaving } =
+        useUnsavedChangesGuard(isDirty, !processing && !autosaving);
 
     function update<K extends keyof DraftData>(
         key: K,
         value: DraftData[K],
     ): void {
-        setDraft((current) => {
-            const next = { ...current, [key]: value };
-            draftRef.current = next;
+        const next = { ...draftRef.current, [key]: value };
+        draftRef.current = next;
+        setDraft(next);
 
-            return next;
-        });
-        dirtyRef.current = true;
-        setSaveState('unsaved');
+        const isNextDirty = snapshotsDiffer(
+            serializeSnapshot(payloadFor(next)),
+            savedSnapshot.current,
+        );
+        isDirtyRef.current = isNextDirty;
+        setIsDirty(isNextDirty);
+        setSaveState(isNextDirty ? 'unsaved' : 'saved');
     }
 
-    function markSaved(snapshot: string, timestamp: string): void {
-        if (JSON.stringify(draftRef.current) === snapshot) {
-            dirtyRef.current = false;
-            setSaveState('saved');
-            setSavedAt(timestamp);
-        } else {
-            setSaveState('unsaved');
+    function normalizeInitialBody(body: JSONContent): void {
+        if (initialBodyNormalized.current) {
+            return;
         }
+
+        initialBodyNormalized.current = true;
+        const next = { ...draftRef.current, body };
+        draftRef.current = next;
+        setDraft(next);
+
+        savedPayload.current = { ...savedPayload.current, body };
+        savedSnapshot.current = serializeSnapshot(savedPayload.current);
+
+        const isCurrentDraftDirty = snapshotsDiffer(
+            serializeSnapshot(payloadFor(next)),
+            savedSnapshot.current,
+        );
+        isDirtyRef.current = isCurrentDraftDirty;
+        setIsDirty(isCurrentDraftDirty);
+        setSaveState(isCurrentDraftDirty ? 'unsaved' : 'saved');
+    }
+
+    function markSaved(snapshot: DraftPayload, timestamp: string): void {
+        savedPayload.current = snapshot;
+        savedSnapshot.current = serializeSnapshot(snapshot);
+        const isCurrentDraftDirty = snapshotsDiffer(
+            serializeSnapshot(payloadFor(draftRef.current)),
+            savedSnapshot.current,
+        );
+        isDirtyRef.current = isCurrentDraftDirty;
+        setIsDirty(isCurrentDraftDirty);
+        setSaveState(isCurrentDraftDirty ? 'unsaved' : 'saved');
+        setSavedAt(timestamp);
     }
 
     async function autosave(): Promise<void> {
         if (
             !isEditing ||
             !autosaveUrl ||
-            !dirtyRef.current ||
+            !isDirtyRef.current ||
             autosaveInFlight.current
         ) {
             return;
         }
 
         autosaveInFlight.current = true;
+        setAutosaving(true);
         setSaveState('saving');
         setErrors({});
-        const snapshot = JSON.stringify(draftRef.current);
         const requestData = payloadFor(draftRef.current);
-
         try {
             const token = csrfToken();
             const response = await fetch(autosaveUrl, {
@@ -327,7 +364,7 @@ export function ArticleDraftForm({
                 throw new Error(t('articles.message_038506c9e7'));
             }
 
-            markSaved(snapshot, result.saved_at);
+            markSaved(requestData, result.saved_at);
         } catch (cause) {
             const message =
                 cause instanceof Error
@@ -338,6 +375,7 @@ export function ArticleDraftForm({
             toast.error(message);
         } finally {
             autosaveInFlight.current = false;
+            setAutosaving(false);
         }
     }
 
@@ -352,43 +390,6 @@ export function ArticleDraftForm({
 
         return () => window.clearInterval(interval);
     }, [isEditing, autosaveUrl]);
-
-    useEffect(() => {
-        function warnBeforeUnload(event: BeforeUnloadEvent): void {
-            if (!dirtyRef.current) {
-                return;
-            }
-
-            event.preventDefault();
-            event.returnValue = '';
-        }
-
-        const removeBefore = router.on('before', (event) => {
-            if (!dirtyRef.current || allowNavigation.current) {
-                return;
-            }
-
-            event.preventDefault();
-            const visit = event.detail.visit;
-            pendingNavigation.current = () => {
-                allowNavigation.current = true;
-                router.visit(visit.url, visit);
-            };
-            setNavigationWarningOpen(true);
-        });
-        const removeFinish = router.on('finish', () => {
-            allowNavigation.current = false;
-        });
-
-        window.addEventListener('beforeunload', warnBeforeUnload);
-
-        return () => {
-            removeBefore();
-            removeFinish();
-            window.removeEventListener('beforeunload', warnBeforeUnload);
-            slugRequest.current?.abort();
-        };
-    }, []);
 
     useEffect(() => {
         if (draft.title === previousTitle.current) {
@@ -473,8 +474,6 @@ export function ArticleDraftForm({
         event.preventDefault();
         setProcessing(true);
         setErrors({});
-        allowNavigation.current = true;
-        const snapshot = JSON.stringify(draftRef.current);
         const data = payloadFor(draftRef.current);
         const options = {
             preserveScroll: true,
@@ -482,12 +481,11 @@ export function ArticleDraftForm({
                 setErrors(nextErrors);
             },
             onSuccess: () => {
-                markSaved(snapshot, new Date().toISOString());
+                markSaved(data, new Date().toISOString());
                 toast.success(t('articles.message_66cbbfe6d8'));
             },
             onFinish: () => {
                 setProcessing(false);
-                allowNavigation.current = false;
             },
         };
 
@@ -570,7 +568,7 @@ export function ArticleDraftForm({
             return;
         }
 
-        if (!dirtyRef.current) {
+        if (!isDirtyRef.current) {
             void loadClassificationPreview();
 
             return;
@@ -578,15 +576,15 @@ export function ArticleDraftForm({
 
         setProcessing(true);
         setErrors({});
-        const snapshot = JSON.stringify(draftRef.current);
+        const requestData = payloadFor(draftRef.current);
         router.put(
             ArticleController.update.url({ article: articleId }),
-            payloadFor(draftRef.current),
+            requestData,
             {
                 preserveScroll: true,
                 onError: setErrors,
                 onSuccess: () => {
-                    markSaved(snapshot, new Date().toISOString());
+                    markSaved(requestData, new Date().toISOString());
                     void loadClassificationPreview();
                 },
                 onFinish: () => setProcessing(false),
@@ -804,6 +802,7 @@ export function ArticleDraftForm({
                         <ArticleEditor
                             value={draft.body}
                             onChange={(body) => update('body', body)}
+                            onInitialContent={normalizeInitialBody}
                             error={errorFor('body')}
                         />
                     </section>
@@ -1421,46 +1420,15 @@ export function ArticleDraftForm({
                 onSelect={selectAttachments}
             />
 
-            <Dialog
-                open={navigationWarningOpen}
-                onOpenChange={setNavigationWarningOpen}
-            >
-                <DialogContent role="alertdialog">
-                    <DialogHeader>
-                        <DialogTitle>
-                            {t('articles.message_87d2a2b690')}
-                        </DialogTitle>
-                        <DialogDescription>
-                            {t('articles.message_44ae637515')}
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                                pendingNavigation.current = null;
-                                setNavigationWarningOpen(false);
-                            }}
-                        >
-                            {t('articles.message_c8ed031cf9')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            onClick={() => {
-                                const continueNavigation =
-                                    pendingNavigation.current;
-                                pendingNavigation.current = null;
-                                setNavigationWarningOpen(false);
-                                continueNavigation?.();
-                            }}
-                        >
-                            {t('articles.message_eb50ce57b4')}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <ConfirmDialog
+                open={isDialogOpen}
+                onOpenChange={handleOpenChange}
+                title={t('articles.message_87d2a2b690')}
+                description={t('articles.message_44ae637515')}
+                cancelLabel={t('articles.stayOnPage')}
+                confirmLabel={t('articles.leaveWithoutSaving')}
+                onConfirm={leaveWithoutSaving}
+            />
             <Dialog
                 open={classificationOpen}
                 onOpenChange={setClassificationOpen}

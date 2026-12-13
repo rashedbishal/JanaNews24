@@ -221,6 +221,21 @@ test('database notifications are translated using each staff member locale', fun
             ->where('notifications.data.0.message', '“Test headline” is awaiting review.'));
 });
 
+test('notification summary endpoint returns the current bell data as JSON', function (): void {
+    $user = User::factory()->create();
+    $user->notify(new ArticleSubmitted([
+        'article_id' => 12,
+        'article_title' => 'Test headline',
+    ]));
+    $notification = $user->unreadNotifications()->firstOrFail();
+
+    $this->actingAs($user)
+        ->getJson(route('admin.notifications.summary'))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 1)
+        ->assertJsonPath('latest.0.id', (string) $notification->getKey());
+});
+
 test('hourly overdue review notices go only to users with reassignment permission', function (): void {
     $author = notificationDashboardUser(['articles.submit', 'articles.edit_own']);
     $editor = notificationDashboardUser(['articles.claim']);

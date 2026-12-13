@@ -11,8 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { useT } from '@/i18n';
 
-type Props = {
-    trigger: ReactElement;
+type CommonProps = {
     title: string;
     description: string;
     confirmLabel?: string;
@@ -20,44 +19,68 @@ type Props = {
     onConfirm: () => void;
 };
 
-export function ConfirmDialog({
-    trigger,
-    title,
-    description,
-    confirmLabel,
-    cancelLabel,
-    onConfirm,
-}: Props) {
+type TriggeredProps = CommonProps & {
+    trigger: ReactElement;
+    open?: never;
+    onOpenChange?: never;
+};
+
+type ControlledProps = CommonProps & {
+    trigger?: never;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+type Props = TriggeredProps | ControlledProps;
+
+function isControlledProps(props: Props): props is ControlledProps {
+    return props.open !== undefined && typeof props.onOpenChange === 'function';
+}
+
+export function ConfirmDialog(props: Props) {
     const [open, setOpen] = useState(false);
     const { t } = useT();
 
+    function setDialogOpen(nextOpen: boolean): void {
+        if (isControlledProps(props)) {
+            props.onOpenChange(nextOpen);
+        } else {
+            setOpen(nextOpen);
+        }
+    }
+
     function confirm(): void {
-        setOpen(false);
-        onConfirm();
+        props.onConfirm();
+        setDialogOpen(false);
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <Dialog
+            open={isControlledProps(props) ? props.open : open}
+            onOpenChange={setDialogOpen}
+        >
+            {'trigger' in props && props.trigger && (
+                <DialogTrigger asChild>{props.trigger}</DialogTrigger>
+            )}
             <DialogContent role="alertdialog">
                 <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
+                    <DialogTitle>{props.title}</DialogTitle>
+                    <DialogDescription>{props.description}</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setOpen(false)}
+                        onClick={() => setDialogOpen(false)}
                     >
-                        {cancelLabel ?? t('form.cancel')}
+                        {props.cancelLabel ?? t('form.cancel')}
                     </Button>
                     <Button
                         type="button"
                         variant="destructive"
                         onClick={confirm}
                     >
-                        {confirmLabel ?? t('form.confirm')}
+                        {props.confirmLabel ?? t('form.confirm')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

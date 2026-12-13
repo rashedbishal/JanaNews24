@@ -3,6 +3,8 @@
 namespace App\Domains\Notifications\Http\Controllers\Admin;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Notifications\Services\NotificationBellSummary;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -11,6 +13,13 @@ use Inertia\Response;
 
 class NotificationController
 {
+    public function summary(
+        Request $request,
+        NotificationBellSummary $summary,
+    ): JsonResponse {
+        return response()->json($summary->forUser($this->staffUser($request)));
+    }
+
     public function index(Request $request): Response
     {
         $user = $this->staffUser($request);
