@@ -6,7 +6,7 @@ A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel applicati
    contributor profiles, photo galleries, video news, reader accounts, bookmarks, moderated comments, ads.
 2. Admin & editorial CMS under /admin (staff): articles, editorial review, approval, publishing, categories,
    tags, contributors, media, homepage curation, breaking news, ads, comment moderation, analytics, users,
-   roles/permissions, notifications, audit logs, site settings.
+   roles/permissions, notifications, audit logs, site settings, scheduled public notice strips.
 Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
 The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
 
@@ -18,13 +18,13 @@ Frontend: React 19 · TypeScript · @inertiajs/react v3 · Tailwind CSS v4 · sh
 (resources/js/components/ui) · lucide-react · sonner (toasts) · TipTap (editor) · Inertia SSR for public pages.
 Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `npm run check` (lint + format),
 `npm run types:check` (tsc); PHP: `composer lint` (Pint), `composer types:check` (Larastan/PHPStan),
-`php artisan test` (Pest 4), `composer test` (all PHP checks); Laravel Boost MCP for version-specific docs.
+`php artisan test` (Pest 4), `composer test` (all PHP checks).
 
 ## Hard rules (never break)
 - Never upgrade, downgrade or swap installed packages. Never run `composer update` or `npm update` unless asked.
   Do not add ESLint, Prettier, a separate Vite, Ziggy or another build tool: Vite+ and Wayfinder are already in use.
-- For any Laravel 13, Inertia v3, Fortify, Wayfinder, Pest 4 or Vite+ API, check the Boost `search-docs` tool
-  first. Do not write Inertia v1/v2-era code from memory.
+- For any Laravel 13, Inertia v3, Fortify, Wayfinder, Pest 4 or Vite+ API, verify behavior against the installed
+  package types and current version-specific documentation. Do not write Inertia v1/v2-era code from memory.
 - No Blade pages (Blade only for the Inertia root templates, emails and XML feeds). No Next.js, no NestJS,
   no PostgreSQL, no microservices, no separate REST API for normal page interactions.
 - JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
@@ -37,13 +37,14 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
 - Staff (users table, guard "web", Fortify, routes under /admin) and readers (readers table, guard "reader",
   our own controllers, routes under /account) are separate. Fortify is used for staff only.
-- Public reads come ONLY from articles with status = published and their live pivot tables.
+- Public article reads come ONLY from articles with status = published and their live pivot tables. The public
+  notice strip is a separate scheduled content feature and is exposed only through its live-list service.
 
 ## Backend structure
 app/Domains/{Module}/ with sub-folders: Models, Enums, Actions, Policies, Http/Controllers/Admin,
 Http/Controllers/Public, Http/Requests, Events, Listeners, Jobs, Services, Support (only those needed).
 Modules: Identity, Readers, Contributors, Editorial, Taxonomy, Geography, Media, Homepage, BreakingNews,
-Engagement, Advertising, Notifications, Audit, Settings, Analytics.
+NoticeStrip, Engagement, Advertising, Notifications, Audit, Settings, Analytics.
 Shared helpers: app/Support (Bangla formatting, transliteration, TipTap utilities).
 Fortify customisation stays in app/Actions/Fortify and app/Providers/FortifyServiceProvider (starter kit layout).
 Routes: routes/admin.php (prefix /admin, name "admin."), routes/public.php (name "public."),

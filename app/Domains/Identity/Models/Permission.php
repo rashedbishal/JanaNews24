@@ -42,6 +42,7 @@ class Permission extends Model
         'roles.manage',
         'audit_logs.view',
         'settings.manage',
+        'notice_strips.manage',
     ];
 
     /**

@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
     BarChart3,
+    BellRing,
     ChevronDown,
     ClipboardCheck,
     ClipboardList,
@@ -67,6 +68,7 @@ import { index as externalVideosIndex } from '@/routes/admin/external-videos';
 import { index as reviewIndex } from '@/routes/admin/review';
 import { index as homepageIndex } from '@/routes/admin/homepage';
 import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
+import { index as noticeStripsIndex } from '@/routes/admin/notice-strips';
 import { index as advertisingIndex } from '@/routes/admin/advertising';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as newsletterIndex } from '@/routes/admin/newsletter';
@@ -186,6 +188,12 @@ const moduleItems: ModuleItem[] = [
         icon: Radio,
         permissions: ['breaking_news.manage'],
         href: breakingNewsIndex().url,
+    },
+    {
+        title: 'nav.noticeStrips',
+        icon: BellRing,
+        permissions: ['notice_strips.manage'],
+        href: noticeStripsIndex().url,
     },
     {
         title: 'nav.comments',

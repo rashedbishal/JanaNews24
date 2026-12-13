@@ -124,7 +124,7 @@ it('seeds the exact permissions and permission matrix for each system role', fun
         ],
     ];
 
-    expect(Permission::query()->count())->toBe(30);
+    expect(Permission::query()->count())->toBe(31);
     expect(Role::query()->count())->toBe(10);
 
     foreach ($expectedPermissions as $roleName => $permissionNames) {
@@ -142,7 +142,9 @@ it('seeds the exact permissions and permission matrix for each system role', fun
     }
 
     $this->seed(RolePermissionSeeder::class);
-    expect(Role::query()->where('name', 'editor_in_chief')->firstOrFail()->permissions()->count())->toBe(23);
+    expect(Role::query()->where('name', 'editor_in_chief')->firstOrFail()->permissions()->count())->toBe(23)
+        ->and(Role::query()->where('name', 'super_admin')->firstOrFail()->permissions()->where('name', 'notice_strips.manage')->exists())->toBeTrue()
+        ->and(Role::query()->where('name', 'editor_in_chief')->firstOrFail()->permissions()->where('name', 'notice_strips.manage')->exists())->toBeFalse();
 });
 
 it('refreshes cached super admin permissions when seeding grants all permissions', function (): void {

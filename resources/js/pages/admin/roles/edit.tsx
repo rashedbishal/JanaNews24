@@ -41,6 +41,7 @@ export default function EditRole({
         contributors: t('nav.contributors'),
         homepage: t('nav.homepage'),
         breaking_news: t('nav.breakingNews'),
+        notice_strips: t('nav.noticeStrips'),
         comments: t('nav.comments'),
         advertisements: t('nav.advertising'),
         analytics: t('nav.analytics'),

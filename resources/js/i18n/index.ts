@@ -57,6 +57,7 @@ const permissionTranslationKeys = {
     'galleries.manage': 'permissions.galleries_manage',
     'videos.manage': 'permissions.videos_manage',
     'advertisements.manage': 'permissions.advertisements_manage',
+    'notice_strips.manage': 'permissions.notice_strips_manage',
 } as const satisfies Record<string, TranslationKey>;
 
 function mappedTranslationKey(

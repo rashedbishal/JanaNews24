@@ -57,6 +57,32 @@ export type BreakingTickerItem = {
     href: string;
 };
 
+export type NoticeStripMark = {
+    type: 'bold' | 'italic' | 'underline' | 'link';
+    attrs?: { href: string };
+};
+
+export type NoticeSpeedValue = 'slow' | 'normal' | 'fast';
+
+export type NoticeStripTextNode = {
+    type: 'text';
+    text: string;
+    marks?: NoticeStripMark[];
+};
+
+export type NoticeStripDocument = {
+    type: 'doc';
+    content: [{ type: 'paragraph'; content: NoticeStripTextNode[] }];
+};
+
+export type NoticeStripItem = {
+    id: number;
+    content: NoticeStripDocument;
+    text: string;
+    speed: NoticeSpeedValue;
+    pixels_per_second: number;
+};
+
 export type BreakingPageItem = BreakingTickerItem & {
     article: PublicArticleCard;
 };

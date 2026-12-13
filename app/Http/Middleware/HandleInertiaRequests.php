@@ -6,6 +6,7 @@ use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Models\User;
 use App\Domains\Identity\Services\PermissionResolver;
+use App\Domains\NoticeStrip\Services\NoticeStripLiveList;
 use App\Domains\Notifications\Services\NotificationBellSummary;
 use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Services\PublicSiteSettings;
@@ -111,6 +112,10 @@ class HandleInertiaRequests extends Middleware
                     ? 'home'
                     : ($request->routeIs('public.articles.show') ? 'article' : 'listing'),
             );
+        }
+
+        if ($request->routeIs('public.*')) {
+            $shared['noticeStrips'] = fn (): array => app(NoticeStripLiveList::class)->forPublic();
         }
 
         return $shared;

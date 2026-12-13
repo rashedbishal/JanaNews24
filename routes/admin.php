@@ -33,6 +33,7 @@ use App\Domains\Media\Http\Controllers\Admin\GalleryItemsController;
 use App\Domains\Media\Http\Controllers\Admin\GalleryStatusController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
+use App\Domains\NoticeStrip\Http\Controllers\Admin\NoticeStripController;
 use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
 use App\Domains\Settings\Http\Controllers\Admin\SiteSettingController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
@@ -201,10 +202,25 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         ->name('breaking-news.')
         ->group(function (): void {
             Route::get('/', [AdminBreakingNewsController::class, 'index'])->name('index');
-            Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])->name('reorder');
             Route::post('/', [AdminBreakingNewsController::class, 'store'])->name('store');
             Route::put('/{breakingNews}', [AdminBreakingNewsController::class, 'update'])->name('update');
             Route::delete('/{breakingNews}', [AdminBreakingNewsController::class, 'destroy'])->name('destroy');
+            Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])->name('reorder');
+        });
+
+    Route::middleware('can:notice_strips.manage')
+        ->prefix('notice-strips')
+        ->name('notice-strips.')
+        ->controller(NoticeStripController::class)
+        ->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{noticeStrip}/edit', 'edit')->name('edit');
+            Route::put('/{noticeStrip}', 'update')->name('update');
+            Route::patch('/{noticeStrip}/toggle', 'toggle')->name('toggle');
+            Route::delete('/{noticeStrip}', 'destroy')->name('destroy');
+            Route::post('/reorder', 'reorder')->name('reorder');
         });
 
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');

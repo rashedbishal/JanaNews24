@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
+import { NoticeStrip } from '@/components/public/notice-strip';
 import { AdSlot } from '@/components/public/ad-slot';
 import { NewsletterSignup } from '@/components/public/newsletter-signup';
 import {
@@ -15,6 +16,7 @@ import {
 import type {
     BreakingTickerItem,
     NavigationItem,
+    NoticeStripItem,
     PublicSite,
 } from '@/types/public';
 import type { PageProps } from '@/types/ui';
@@ -92,6 +94,7 @@ export default function PublicLayout({ children }: Props) {
         navigation,
         publicSite,
         breakingNews = [],
+        noticeStrips = [],
         reader,
         adPlacements,
     } = usePage<
@@ -99,6 +102,7 @@ export default function PublicLayout({ children }: Props) {
             navigation?: NavigationItem[];
             publicSite?: PublicSite;
             breakingNews?: BreakingTickerItem[];
+            noticeStrips?: NoticeStripItem[];
             adPlacements?: PageProps['adPlacements'];
         }>
     >().props;
@@ -274,6 +278,7 @@ export default function PublicLayout({ children }: Props) {
                         </SheetContent>
                     </Sheet>
                 </div>
+                <NoticeStrip items={noticeStrips} />
                 <BreakingTicker items={breakingNews} />
             </header>
             {children}

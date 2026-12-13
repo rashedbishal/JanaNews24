@@ -5,6 +5,7 @@ import type { DayPeriod } from '@/types/bangla';
 import type {
     AdPlacements,
     NavigationItem,
+    NoticeStripItem,
     PublicSite,
     ReaderSummary,
 } from '@/types/public';
@@ -34,6 +35,7 @@ export type PageProps<
     site: { settings: { display: { day_periods: DayPeriod[] } } };
     navigation?: NavigationItem[];
     publicSite?: PublicSite;
+    noticeStrips?: NoticeStripItem[];
     adPlacements?: AdPlacements;
     reader?: ReaderSummary | null;
     auth: Auth;

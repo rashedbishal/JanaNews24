@@ -8,6 +8,8 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Policies\ArticlePolicy;
 use App\Domains\Identity\Models\Permission;
 use App\Domains\Identity\Models\User;
+use App\Domains\NoticeStrip\Models\NoticeStrip;
+use App\Domains\NoticeStrip\Policies\NoticeStripPolicy;
 use App\Listeners\UpdateLastLoginAt;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
+        Gate::policy(NoticeStrip::class, NoticeStripPolicy::class);
         RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(5)
             ->by($request->ip() ?? 'unknown'));
         RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(60)
