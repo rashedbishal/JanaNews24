@@ -34,9 +34,6 @@ class UpdateUserRequest extends FormRequest
             'designation' => ['nullable', 'string', 'max:150'],
             'bio' => ['nullable', 'string'],
             'password' => ['nullable', Password::defaults(), 'confirmed'],
-            'roles_submitted' => ['required', 'accepted'],
-            'roles' => ['sometimes', 'array'],
-            'roles.*' => ['integer', 'distinct', 'exists:roles,id'],
         ];
     }
 

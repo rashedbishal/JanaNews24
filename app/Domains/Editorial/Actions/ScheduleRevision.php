@@ -12,7 +12,6 @@ use App\Domains\Identity\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class ScheduleRevision
@@ -21,8 +20,6 @@ class ScheduleRevision
     {
         return DB::transaction(function () use ($article, $actor, $scheduledAtDhaka): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
-            Gate::forUser($actor)->authorize('articles.publish');
-
             try {
                 $scheduledAt = CarbonImmutable::createFromFormat(
                     '!Y-m-d\TH:i',

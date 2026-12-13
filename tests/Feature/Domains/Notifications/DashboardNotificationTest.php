@@ -10,42 +10,20 @@ use App\Domains\Editorial\Actions\RequestRevision;
 use App\Domains\Editorial\Actions\SubmitRevision;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Models\Comment;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use App\Domains\Notifications\Actions\NotifyOverdueReviews;
 use App\Domains\Notifications\ArticleSubmitted;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        SiteSettingSeeder::class,
-    ]);
+    $this->seed(SiteSettingSeeder::class);
 });
 
-/**
- * @param  list<string>  $permissions
- */
-function notificationDashboardUser(array $permissions): User
+function notificationDashboardUser(): User
 {
-    $role = Role::query()->create([
-        'name' => 'notification-'.Str::lower(Str::random(12)),
-        'display_name' => 'Notification test role',
-        'is_system' => false,
-    ]);
-    $role->permissions()->sync(
-        Permission::query()->whereIn('name', $permissions)->pluck('id')->all(),
-    );
-
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-
-    return $user;
+    return User::factory()->create();
 }
 
 function notificationWorkflowArticle(User $author): Article
@@ -75,10 +53,10 @@ function notificationWorkflowArticle(User $author): Article
 }
 
 test('workflow notifications go to the relevant reporters, editors, and publishers', function (): void {
-    $author = notificationDashboardUser(['articles.submit', 'articles.edit_own']);
-    $firstEditor = notificationDashboardUser(['articles.claim']);
-    $reviewer = notificationDashboardUser(['articles.claim', 'articles.review', 'articles.approve']);
-    $publisher = notificationDashboardUser(['articles.publish']);
+    $author = notificationDashboardUser();
+    $firstEditor = notificationDashboardUser();
+    $reviewer = notificationDashboardUser();
+    $publisher = notificationDashboardUser();
     $article = notificationWorkflowArticle($author);
 
     $submitted = app(SubmitRevision::class)->handle($article, $author);
@@ -129,8 +107,8 @@ test('workflow notifications go to the relevant reporters, editors, and publishe
 });
 
 test('rejections notify the author but not the rejecting editor', function (): void {
-    $author = notificationDashboardUser(['articles.submit', 'articles.edit_own']);
-    $reviewer = notificationDashboardUser(['articles.claim', 'articles.approve']);
+    $author = notificationDashboardUser();
+    $reviewer = notificationDashboardUser();
     $article = notificationWorkflowArticle($author);
     $submitted = app(SubmitRevision::class)->handle($article, $author);
     $claimed = app(ClaimArticle::class)->handle($submitted, $reviewer);
@@ -147,8 +125,8 @@ test('rejections notify the author but not the rejecting editor', function (): v
             ->exists())->toBeFalse();
 });
 
-test('dashboard includes only widgets permitted to the current staff user', function (): void {
-    $reporter = notificationDashboardUser(['articles.create', 'articles.edit_own']);
+test('dashboard includes the shared staff widgets for every active staff user', function (): void {
+    $reporter = notificationDashboardUser();
     Article::factory()->create(['author_id' => $reporter->getKey()]);
 
     $this->actingAs($reporter)
@@ -156,11 +134,13 @@ test('dashboard includes only widgets permitted to the current staff user', func
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('admin/dashboard')
-            ->where('widgets', [
-                'my_articles' => ['drafts' => 1, 'returned' => 0],
-            ]));
+            ->where('widgets.my_articles.drafts', 1)
+            ->where('widgets.my_articles.returned', 0)
+            ->has('widgets.review')
+            ->has('widgets.publishing')
+            ->has('widgets.top_articles'));
 
-    $analyst = notificationDashboardUser(['analytics.view']);
+    $analyst = notificationDashboardUser();
     $article = Article::factory()->create([
         'author_id' => $analyst->getKey(),
         'title' => 'সংবাদে পাঠকসংখ্যা',
@@ -239,10 +219,10 @@ test('notification summary endpoint returns the current bell data as JSON', func
         ->assertJsonPath('latest.0.id', (string) $notification->getKey());
 });
 
-test('hourly overdue review notices go only to users with reassignment permission', function (): void {
-    $author = notificationDashboardUser(['articles.submit', 'articles.edit_own']);
-    $editor = notificationDashboardUser(['articles.claim']);
-    $seniorEditor = notificationDashboardUser(['articles.reassign']);
+test('hourly overdue review notices go to all active staff', function (): void {
+    $author = notificationDashboardUser();
+    $editor = notificationDashboardUser();
+    $seniorEditor = notificationDashboardUser();
     $article = notificationWorkflowArticle($author);
     $submitted = app(SubmitRevision::class)->handle($article, $author);
     $claimed = app(ClaimArticle::class)->handle($submitted, $editor);
@@ -256,13 +236,17 @@ test('hourly overdue review notices go only to users with reassignment permissio
         ->and(DB::table('notifications')
             ->where('notifiable_id', $editor->getKey())
             ->where('data->action', 'review_overdue')
-            ->exists())->toBeFalse()
+            ->exists())->toBeTrue()
+        ->and(DB::table('notifications')
+            ->where('notifiable_id', $author->getKey())
+            ->where('data->action', 'review_overdue')
+            ->exists())->toBeTrue()
         ->and($claimed->refresh()->assigned_editor_id)->toBe($editor->getKey());
 });
 
 test('comment moderation notices batch new pending comments to moderators', function (): void {
-    $moderator = notificationDashboardUser(['comments.moderate']);
-    $otherStaff = notificationDashboardUser(['articles.create']);
+    $moderator = notificationDashboardUser();
+    $otherStaff = notificationDashboardUser();
     Comment::factory()->count(2)->create();
 
     expect(app(NotifyCommentModerators::class)->handle())->toBe(2)
@@ -273,5 +257,5 @@ test('comment moderation notices batch new pending comments to moderators', func
         ->and(DB::table('notifications')
             ->where('notifiable_id', $otherStaff->getKey())
             ->where('data->action', 'comments_awaiting_moderation')
-            ->exists())->toBeFalse();
+            ->exists())->toBeTrue();
 });

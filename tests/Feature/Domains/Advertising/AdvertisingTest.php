@@ -6,29 +6,22 @@ use App\Domains\Advertising\Models\AdPlacement;
 use App\Domains\Advertising\Models\Advertisement;
 use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\Audit\Models\AuditLog;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
-use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->seed(PermissionSeeder::class);
     app(AdResolver::class)->clearCache();
 });
 
-it('restricts advertising management routes to staff with advertisements.manage', function (): void {
+it('allows every active staff member to manage advertising', function (): void {
     $unauthorized = User::factory()->create();
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
 
     $this->actingAs($unauthorized)
         ->get(route('admin.advertising.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     $this->actingAs($unauthorized)
         ->post(route('admin.advertisements.store'), [
@@ -37,7 +30,7 @@ it('restricts advertising management routes to staff with advertisements.manage'
             'html_code' => '<strong>Ad</strong>',
             'status' => 'active',
         ])
-        ->assertForbidden();
+        ->assertRedirect();
 });
 
 it('resolves only active ads and placements within their placement and campaign windows', function (): void {
@@ -178,17 +171,5 @@ it('requires valid creative data and rejects non-HTTPS banner links', function (
 
 function advertisingTestManager(): User
 {
-    $role = Role::query()->create([
-        'name' => 'ad-manager-'.Str::lower(Str::random(10)),
-        'display_name' => 'Ad manager',
-        'is_system' => false,
-    ]);
-    $role->permissions()->attach(
-        Permission::query()->where('name', 'advertisements.manage')->firstOrFail(),
-    );
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($user);
-
-    return $user;
+    return User::factory()->create();
 }

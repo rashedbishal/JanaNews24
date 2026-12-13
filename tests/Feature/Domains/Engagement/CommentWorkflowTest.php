@@ -5,21 +5,16 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Enums\CommentStatus;
 use App\Domains\Engagement\Models\Comment;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Models\SiteSetting;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, SiteSettingSeeder::class]);
+    $this->seed(SiteSettingSeeder::class);
 });
 
 it('shows only approved comments and one approved reply level on public articles', function (): void {
@@ -223,18 +218,16 @@ it('allows replies only to approved top-level comments from the same article', f
     ])->assertSessionHasErrors('parent_id');
 });
 
-it('moderates comments only for authorized staff and audits single and bulk updates', function (): void {
+it('allows every active staff member to moderate comments and audits updates', function (): void {
     $moderator = commentTestModerator();
     $article = Article::factory()->create();
     $comment = Comment::factory()->create(['article_id' => $article->getKey()]);
     $bulkComments = Comment::factory()->count(2)->create(['article_id' => $article->getKey()]);
 
     $unauthorized = User::factory()->create();
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
-    expect($unauthorized->hasPermission('comments.moderate'))->toBeFalse();
     $this->actingAs($unauthorized)
         ->get(route('admin.comments.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     $this->actingAs($moderator)
         ->get(route('admin.comments.index'))
@@ -267,8 +260,6 @@ it('moderates comments only for authorized staff and audits single and bulk upda
         ->and(AuditLog::query()->where('action', 'comment.moderated')->firstOrFail()->user_id)
         ->toBe($moderator->getKey());
 
-    app(PermissionResolver::class)->forgetForUser($moderator);
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
 });
 
 it('batches notifications to staff with comment moderation permission', function (): void {
@@ -287,16 +278,5 @@ it('batches notifications to staff with comment moderation permission', function
 
 function commentTestModerator(): User
 {
-    $role = Role::query()->create([
-        'name' => 'comment-moderator-'.Str::lower(Str::random(10)),
-        'display_name' => 'Comment moderator',
-        'is_system' => false,
-    ]);
-    $permission = Permission::query()->where('name', 'comments.moderate')->firstOrFail();
-    $role->permissions()->attach($permission);
-    $moderator = User::factory()->create();
-    $moderator->roles()->attach($role, ['assigned_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($moderator);
-
-    return $moderator;
+    return User::factory()->create();
 }

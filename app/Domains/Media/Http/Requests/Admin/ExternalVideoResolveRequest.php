@@ -8,8 +8,7 @@ class ExternalVideoResolveRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) ($this->user()?->can('articles.create'))
-            || (bool) ($this->user()?->can('videos.manage'));
+        return true;
     }
 
     /**

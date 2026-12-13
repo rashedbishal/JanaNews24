@@ -2,10 +2,8 @@
 
 namespace App\Domains\Editorial\Http\Requests\Admin;
 
-use App\Domains\Editorial\Models\Article;
 use App\Domains\Geography\Models\District;
 use App\Domains\Geography\Models\Upazila;
-use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
 use App\Support\TipTap\TipTapReferences;
@@ -40,16 +38,7 @@ class SaveArticleDraftRequest extends FormRequest
 
     public function authorize(): bool
     {
-        $user = $this->user();
-        $article = $this->route('article');
-
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        return $article instanceof Article
-            ? $user->can('update', $article)
-            : $user->can('create', Article::class);
+        return true;
     }
 
     /**

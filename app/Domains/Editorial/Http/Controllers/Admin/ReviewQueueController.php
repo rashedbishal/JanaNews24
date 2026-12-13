@@ -15,25 +15,12 @@ class ReviewQueueController
     public function index(Request $request): Response
     {
         $user = $request->user();
-        abort_unless(
-            $user instanceof User && $user->hasAnyPermission(['articles.claim', 'articles.reassign']),
-            403,
-        );
+        abort_unless($user instanceof User, 403);
 
-        $defaultTab = $user->hasPermission('articles.claim') ? 'waiting' : 'all';
         $filters = $request->validate([
             'tab' => ['nullable', Rule::in(['waiting', 'mine', 'all', 'overdue'])],
         ]);
-        $tab = $filters['tab'] ?? $defaultTab;
-
-        abort_if(
-            in_array($tab, ['waiting', 'mine'], true) && ! $user->hasPermission('articles.claim'),
-            403,
-        );
-        abort_if(
-            in_array($tab, ['all', 'overdue'], true) && ! $user->hasPermission('articles.reassign'),
-            403,
-        );
+        $tab = $filters['tab'] ?? 'waiting';
 
         $query = Article::query()
             ->with([
@@ -75,23 +62,15 @@ class ReviewQueueController
         $tabs = [
             ['value' => 'waiting', 'label' => 'অপেক্ষমাণ'],
             ['value' => 'mine', 'label' => 'আমার দাবি'],
+            ['value' => 'all', 'label' => 'সব দাবি'],
+            ['value' => 'overdue', 'label' => 'মেয়াদোত্তীর্ণ'],
         ];
-
-        if ($user->hasPermission('articles.reassign')) {
-            $tabs[] = ['value' => 'all', 'label' => 'সব দাবি'];
-            $tabs[] = ['value' => 'overdue', 'label' => 'মেয়াদোত্তীর্ণ'];
-        }
 
         return Inertia::render('admin/review/index', [
             'articles' => $articles,
             'tab' => $tab,
-            'tabs' => array_values(array_filter(
-                $tabs,
-                fn (array $candidate): bool => in_array($candidate['value'], ['all', 'overdue'], true)
-                    ? $user->hasPermission('articles.reassign')
-                    : $user->hasPermission('articles.claim'),
-            )),
-            'canReassign' => $user->hasPermission('articles.reassign'),
+            'tabs' => $tabs,
+            'canReassign' => true,
         ]);
     }
 }

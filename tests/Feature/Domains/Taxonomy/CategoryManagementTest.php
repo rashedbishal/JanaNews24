@@ -2,30 +2,16 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-    ]);
-
     $user = User::factory()->create();
-    $user->roles()->attach(
-        Role::query()->where('name', 'editor_in_chief')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
     $this->actingAs($user);
 });
 

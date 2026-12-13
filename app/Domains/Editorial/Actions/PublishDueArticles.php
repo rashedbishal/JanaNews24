@@ -55,7 +55,7 @@ class PublishDueArticles
                             ->latest('created_at')
                             ->value('actor_id');
                         $userIds = [
-                            ...$this->recipients->withAnyPermission(['articles.publish'])->modelKeys(),
+                            ...$this->recipients->activeStaff()->modelKeys(),
                             ...($schedulerId !== null
                                 ? [(int) $schedulerId]
                                 : ($revision?->editor instanceof User && $revision->editor->is_active

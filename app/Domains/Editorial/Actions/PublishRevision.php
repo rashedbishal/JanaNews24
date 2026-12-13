@@ -19,7 +19,6 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class PublishRevision
@@ -47,10 +46,6 @@ class PublishRevision
                 ], true)
             ) {
                 throw ArticleWorkflowException::invalidRevision('প্রকাশের জন্য অনুমোদিত অপেক্ষমাণ সংস্করণটি পাওয়া যায়নি।');
-            }
-
-            if ($actor !== null) {
-                Gate::forUser($actor)->authorize('articles.publish');
             }
 
             return $this->publishLocked($lockedArticle, $revision, $actor, 'publish');
@@ -81,8 +76,6 @@ class PublishRevision
                 throw ArticleWorkflowException::invalidRevision('তাৎক্ষণিক প্রকাশের জন্য সামান্য পরিবর্তনের অনুমোদিত সংস্করণটি পাওয়া যায়নি।');
             }
 
-            Gate::forUser($actor)->authorize('articles.edit_published');
-
             return $this->publishLocked($lockedArticle, $revision, $actor, 'minor_edit_published', $remarks);
         });
     }
@@ -91,9 +84,6 @@ class PublishRevision
     {
         return DB::transaction(function () use ($article, $actor): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
-            Gate::forUser($actor)->authorize('articles.archive');
-            Gate::forUser($actor)->authorize('articles.publish');
-
             if ($lockedArticle->status !== ArticleStatus::Archived || $lockedArticle->published_version_id === null) {
                 throw ArticleWorkflowException::invalidTransition('restore', $lockedArticle->status->value);
             }

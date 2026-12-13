@@ -8,16 +8,14 @@ import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/users';
 import { useT } from '@/i18n';
 
-type RoleOption = { id: number; name: string; display_name: string };
 type ContributorType = { value: string; label: string };
 
 type Props = {
-    roles: RoleOption[];
     contributorTypes: ContributorType[];
 };
 
-export default function CreateUser({ roles, contributorTypes }: Props) {
-    const { t, roleLabel } = useT();
+export default function CreateUser({ contributorTypes }: Props) {
+    const { t } = useT();
     return (
         <>
             <Head title={t('users.message_84780dffbc')} />
@@ -40,11 +38,6 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                 >
                     {({ processing, errors }) => (
                         <>
-                            <input
-                                type="hidden"
-                                name="roles_submitted"
-                                value="1"
-                            />
                             <div className="grid gap-2">
                                 <Label htmlFor="name">
                                     {t('users.message_794a7cf08b')}
@@ -134,30 +127,6 @@ export default function CreateUser({ roles, contributorTypes }: Props) {
                                     />
                                 </div>
                             </div>
-
-                            <fieldset className="space-y-3">
-                                <legend className="font-medium">
-                                    {t('users.message_a321bda849')}
-                                </legend>
-                                <div className="grid gap-3 sm:grid-cols-2">
-                                    {roles.map((role) => (
-                                        <Label
-                                            key={role.id}
-                                            className="flex items-center gap-2 font-normal"
-                                        >
-                                            <Checkbox
-                                                name="roles[]"
-                                                value={String(role.id)}
-                                            />
-                                            {roleLabel(
-                                                role.name,
-                                                role.display_name,
-                                            )}
-                                        </Label>
-                                    ))}
-                                </div>
-                                <InputError message={errors.roles} />
-                            </fieldset>
 
                             <fieldset className="space-y-3 border-t pt-5">
                                 <legend className="font-medium">

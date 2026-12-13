@@ -25,38 +25,21 @@ use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Editorial\Services\ArticleRevisionComparator;
 use App\Domains\Editorial\Services\DetectMaterialChange;
 use App\Domains\Homepage\Services\HomepageBuilder;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
 use Carbon\CarbonImmutable;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, SiteSettingSeeder::class]);
+    $this->seed(SiteSettingSeeder::class);
 });
 
-/**
- * @param  list<string>  $permissions
- */
-function publishingActor(array $permissions): User
+function publishingActor(): User
 {
-    $role = Role::query()->create([
-        'name' => 'publishing-'.Str::lower(Str::random(12)),
-        'display_name' => 'Publishing role',
-        'is_system' => false,
-    ]);
-    $role->permissions()->sync(Permission::query()->whereIn('name', $permissions)->pluck('id')->all());
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-
-    return $user;
+    return User::factory()->create();
 }
 
 /**
@@ -64,14 +47,8 @@ function publishingActor(array $permissions): User
  */
 function approvedPublishingArticle(?Closure $configureRevision = null): array
 {
-    $author = publishingActor(['articles.submit', 'articles.edit_own']);
-    $reviewer = publishingActor([
-        'articles.claim',
-        'articles.approve',
-        'articles.publish',
-        'articles.archive',
-        'articles.edit_any',
-    ]);
+    $author = publishingActor();
+    $reviewer = publishingActor();
     $article = Article::factory()->create(['author_id' => $author->getKey()]);
     $contributor = Contributor::factory()->create();
     $category = $article->category;
@@ -355,6 +332,7 @@ test('scheduled approved revisions publish when due and can be unscheduled first
 
 test('a failed scheduled publish leaves the revision scheduled and notifies the scheduler and publishers', function (): void {
     [$article, $author, $publisher] = approvedPublishingArticle();
+    $observer = User::factory()->create();
     $revision = $article->pendingRevision;
     $article->category()->update(['is_active' => false]);
     $this->actingAs($publisher);
@@ -375,7 +353,11 @@ test('a failed scheduled publish leaves the revision scheduled and notifies the 
         ->and(DB::table('notifications')
             ->where('notifiable_id', $author->getKey())
             ->where('data->action', 'scheduled_publish_failed')
-            ->exists())->toBeFalse();
+            ->exists())->toBeTrue()
+        ->and(DB::table('notifications')
+            ->where('notifiable_id', $observer->getKey())
+            ->where('data->action', 'scheduled_publish_failed')
+            ->exists())->toBeTrue();
 });
 
 test('archive removes homepage placement and deactivates breaking news, then restores published content', function (): void {
@@ -457,7 +439,7 @@ test('starting a published edit clones only the latest published revision as a w
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
     $publishedRevisionId = (int) $article->published_version_id;
-    $editor = publishingActor(['articles.edit_any', 'articles.edit_published']);
+    $editor = publishingActor();
 
     $draft = app(StartPublishedEdit::class)->handle($article, $editor);
     $reusedDraft = app(StartPublishedEdit::class)->handle($article, $editor);
@@ -485,7 +467,7 @@ test('an unflagged minor edit by a published editor publishes immediately', func
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
     $oldPublishedRevisionId = (int) $article->published_version_id;
-    $editor = publishingActor(['articles.edit_any', 'articles.edit_published']);
+    $editor = publishingActor();
     $draft = app(StartPublishedEdit::class)->handle($article, $editor);
     $draft->summary = 'Revised short summary';
     $draft->save();
@@ -509,7 +491,7 @@ test('an unflagged minor edit by a published editor publishes immediately', func
     assertArticleInvariants($updated);
 });
 
-test('a minor edit without immediate-publish permission stays pending and preserves public content', function (): void {
+test('an unflagged minor edit publishes immediately for any active staff member', function (): void {
     [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
         $revision->fill([
             'title' => 'Stable published headline',
@@ -519,7 +501,7 @@ test('a minor edit without immediate-publish permission stays pending and preser
     });
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
-    $editor = publishingActor(['articles.edit_any']);
+    $editor = publishingActor();
     $draft = app(StartPublishedEdit::class)->handle($article, $editor);
     $draft->summary = 'New working summary';
     $draft->save();
@@ -532,16 +514,13 @@ test('a minor edit without immediate-publish permission stays pending and preser
     );
 
     expect($classified->status)->toBe(ArticleStatus::Published)
-        ->and($classified->summary)->toBe('Live summary')
-        ->and($classified->pendingRevision->status)->toBe(RevisionStatus::PendingReview)
-        ->and($classified->pendingRevision->summary)->toBe('New working summary')
-        ->and($classified->workflows()->where('action', 'classify_change')->count())->toBe(1);
-
-    expect(fn () => app(StartPublishedEdit::class)->handle($classified, $editor))
-        ->toThrow(ValidationException::class);
+        ->and($classified->summary)->toBe('New working summary')
+        ->and($classified->pending_revision_id)->toBeNull()
+        ->and($classified->publishedVersion->status)->toBe(RevisionStatus::Published)
+        ->and($classified->workflows()->where('action', 'minor_edit_published')->count())->toBe(1);
 });
 
-test('a flagged edit cannot be downgraded to minor without classify override permission', function (): void {
+test('a flagged edit classified as minor still goes through review for any staff member', function (): void {
     [$article, , $publisher] = approvedPublishingArticle(function (ArticleRevision $revision): void {
         $revision->fill([
             'title' => 'Stable published headline',
@@ -550,20 +529,23 @@ test('a flagged edit cannot be downgraded to minor without classify override per
     });
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
-    $editor = publishingActor(['articles.edit_any']);
+    $editor = publishingActor();
     $draft = app(StartPublishedEdit::class)->handle($article, $editor);
     $draft->title = 'Entirely unrelated headline';
     $draft->save();
 
-    expect(fn () => app(ClassifyChange::class)->handle(
+    $classified = app(ClassifyChange::class)->handle(
         $article->fresh(),
         $editor,
         ChangeType::Minor,
-        'ভুল শ্রেণিবিন্যাস',
-    ))->toThrow(ValidationException::class);
+        'পর্যালোচনার জন্য পাঠানো',
+    );
 
-    expect($article->fresh()->pending_revision_id)->toBeNull()
-        ->and($draft->fresh()->status)->toBe(RevisionStatus::Draft);
+    expect($classified->status)->toBe(ArticleStatus::Published)
+        ->and($classified->pending_revision_id)->toBe($draft->getKey())
+        ->and($classified->pendingRevision->status)->toBe(RevisionStatus::PendingReview)
+        ->and($classified->pendingRevision->auto_flagged_material)->toBeTrue()
+        ->and($classified->pendingRevision->change_type)->toBe(ChangeType::Minor);
 });
 
 test('revision comparison identifies field and word-level body changes', function (): void {
@@ -600,7 +582,7 @@ test('revision comparison endpoint returns the selected changes', function (): v
         'title' => 'Revised title',
         'body_plain_text' => 'revised word',
     ])->save();
-    $editor = publishingActor(['articles.edit_any']);
+    $editor = publishingActor();
 
     $this->actingAs($editor)
         ->get(route('admin.articles.revisions.compare', [
@@ -657,7 +639,7 @@ test('rejecting a pending published revision keeps the prior live article publis
     });
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
-    $editor = publishingActor(['articles.edit_any']);
+    $editor = publishingActor();
     $draft = app(StartPublishedEdit::class)->handle($article, $editor);
     $draft->summary = 'Unapproved summary';
     $draft->save();
@@ -667,7 +649,7 @@ test('rejecting a pending published revision keeps the prior live article publis
         ChangeType::Material,
         'পর্যালোচনার জন্য পাঠানো',
     );
-    $reviewer = publishingActor(['articles.claim', 'articles.approve']);
+    $reviewer = publishingActor();
     app(ClaimArticle::class)->handle($article, $reviewer);
 
     $rejected = app(RejectRevision::class)->handle($article->fresh(), $reviewer, 'পরিবর্তনটি গ্রহণযোগ্য নয়');
@@ -682,7 +664,7 @@ test('corrections are append-only and public correction queries exclude internal
     [$article, , $publisher] = approvedPublishingArticle();
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
-    $editor = publishingActor(['articles.correct']);
+    $editor = publishingActor();
 
     $public = app(CreateCorrection::class)->handle($article, $editor, [
         'correction_note' => 'প্রকাশিত সংশোধনী',
@@ -709,7 +691,7 @@ test('public article page redirects stale slugs and displays public corrections 
     });
     $this->actingAs($publisher);
     $article = app(PublishRevision::class)->handle($article, (int) $article->pending_revision_id, $publisher);
-    $correctionEditor = publishingActor(['articles.correct']);
+    $correctionEditor = publishingActor();
     app(CreateCorrection::class)->handle($article, $correctionEditor, [
         'correction_note' => 'সর্বসাধারণের সংশোধনী',
         'is_public' => true,

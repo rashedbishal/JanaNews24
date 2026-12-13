@@ -6,6 +6,7 @@ use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ChangeUserStatus
 {
@@ -16,6 +17,20 @@ class ChangeUserStatus
         }
 
         DB::transaction(function () use ($user, $isActive): void {
+            if (! $isActive) {
+                $activeStaffIds = User::query()
+                    ->where('is_active', true)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->pluck('id');
+
+                if ($activeStaffIds->count() <= 1 && $activeStaffIds->contains($user->getKey())) {
+                    throw ValidationException::withMessages([
+                        'user' => 'শেষ সক্রিয় কর্মীকে নিষ্ক্রিয় করা যাবে না।',
+                    ]);
+                }
+            }
+
             $user = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
 
             if ($user->is_active !== $isActive) {

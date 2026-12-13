@@ -6,23 +6,14 @@ use App\Domains\Analytics\Jobs\RecordArticleView;
 use App\Domains\Analytics\Models\ArticleView;
 use App\Domains\Analytics\Models\ArticleViewDaily;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Http\Middleware\StartSessionForPublicRequests;
 use Carbon\CarbonImmutable;
-use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
-
-beforeEach(function (): void {
-    $this->seed(PermissionSeeder::class);
-});
 
 it('queues privacy-safe article views and deduplicates repeat beacons', function (): void {
     Queue::fake();
@@ -141,7 +132,7 @@ it('aggregates unique visitors idempotently and prunes expired raw views', funct
         ->and($daily->fresh()->views)->toBe(3);
 });
 
-it('shows analytics reports only to permitted staff', function (): void {
+it('shows analytics reports to every active staff member', function (): void {
     $staff = analyticsTestUser();
     $article = Article::factory()->create([
         'author_id' => $staff->getKey(),
@@ -156,10 +147,9 @@ it('shows analytics reports only to permitted staff', function (): void {
     ]);
 
     $unauthorized = User::factory()->create();
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
     $this->actingAs($unauthorized)
         ->get(route('admin.analytics.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     $this->actingAs($staff)
         ->get(route('admin.analytics.index'))
@@ -174,20 +164,9 @@ it('shows analytics reports only to permitted staff', function (): void {
             ->where('by_author.0.name', $staff->name)
             ->has('views_by_day', 30));
 
-    app(PermissionResolver::class)->forgetForUser($staff);
 });
 
 function analyticsTestUser(): User
 {
-    $role = Role::query()->create([
-        'name' => 'analytics-manager-'.Str::lower(Str::random(8)),
-        'display_name' => 'Analytics manager',
-        'is_system' => false,
-    ]);
-    $role->permissions()->attach(Permission::query()->where('name', 'analytics.view')->firstOrFail());
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($user);
-
-    return $user;
+    return User::factory()->create();
 }

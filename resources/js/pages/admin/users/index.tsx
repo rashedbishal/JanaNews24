@@ -15,10 +15,7 @@ type UserRow = {
     designation: string | null;
     is_active: boolean;
     is_self: boolean;
-    roles: string[];
 };
-
-type RoleOption = { id: number; name: string; display_name: string };
 
 type Props = {
     users: {
@@ -28,12 +25,11 @@ type Props = {
         to: number | null;
         total: number;
     };
-    roles: RoleOption[];
-    filters: { search: string; role: number | string; status: string };
+    filters: { search: string; status: string };
 };
 
-export default function UsersIndex({ users, roles, filters }: Props) {
-    const { t, roleLabel } = useT();
+export default function UsersIndex({ users, filters }: Props) {
+    const { t } = useT();
     return (
         <>
             <Head title={t('users.message_a6266b7daf')} />
@@ -57,7 +53,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                 <Form
                     {...usersIndex.form()}
                     options={{ preserveState: true, replace: true }}
-                    className="grid gap-4 rounded-lg border p-4 md:grid-cols-[2fr_1fr_1fr_auto]"
+                    className="grid gap-4 rounded-lg border p-4 md:grid-cols-[2fr_1fr_auto]"
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="search">
@@ -69,26 +65,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                             defaultValue={filters.search}
                             placeholder={t('users.message_506c8c9a0f')}
                         />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="role">
-                            {t('users.message_a321bda849')}
-                        </Label>
-                        <select
-                            id="role"
-                            name="role"
-                            defaultValue={String(filters.role)}
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                        >
-                            <option value="">
-                                {t('users.message_2c41e95279')}
-                            </option>
-                            {roles.map((role) => (
-                                <option key={role.id} value={role.id}>
-                                    {roleLabel(role.name, role.display_name)}
-                                </option>
-                            ))}
-                        </select>
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="status">
@@ -119,7 +95,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                 </Form>
 
                 <div className="overflow-x-auto rounded-lg border">
-                    <table className="w-full min-w-[720px] text-left text-sm">
+                    <table className="w-full min-w-[640px] text-left text-sm">
                         <thead className="bg-muted/50 text-muted-foreground">
                             <tr>
                                 <th className="px-4 py-3 font-medium">
@@ -127,9 +103,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                 </th>
                                 <th className="px-4 py-3 font-medium">
                                     {t('users.message_e986eda493')}
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    {t('users.message_a321bda849')}
                                 </th>
                                 <th className="px-4 py-3 font-medium">
                                     {t('users.message_ee78303f2b')}
@@ -157,15 +130,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                         <div className="text-muted-foreground">
                                             {user.phone ?? '—'}
                                         </div>
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        {user.roles.length > 0
-                                            ? user.roles
-                                                  .map((name) =>
-                                                      roleLabel(name),
-                                                  )
-                                                  .join(', ')
-                                            : t('users.message_24cda6ea73')}
                                     </td>
                                     <td className="px-4 py-3">
                                         {user.is_active
@@ -233,7 +197,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                             {users.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={4}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         {t('users.message_924cd5842f')}

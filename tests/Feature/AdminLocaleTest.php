@@ -16,17 +16,20 @@ it('persists an authenticated staff locale and returns a localized flash message
     expect($user->fresh()->ui_locale)->toBe('en');
 });
 
-it('sets the locale cookie for a guest without creating an account preference', function (): void {
+it('requires staff authentication to update the locale preference', function (): void {
     $this->from(route('login'))
         ->patch(route('admin.locale.update'), ['locale' => 'en'])
         ->assertRedirect(route('login'))
-        ->assertCookie('admin_locale', 'en');
+        ->assertCookieMissing('admin_locale');
 });
 
 it('rejects locale values other than Bangla and English', function (): void {
-    $this->from(route('login'))
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('admin.dashboard'))
         ->patch(route('admin.locale.update'), ['locale' => 'fr'])
-        ->assertRedirect(route('login'))
+        ->assertRedirect(route('admin.dashboard'))
         ->assertSessionHasErrors('locale')
         ->assertCookieMissing('admin_locale');
 });

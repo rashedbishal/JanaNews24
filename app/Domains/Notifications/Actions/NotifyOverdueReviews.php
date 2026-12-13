@@ -15,7 +15,7 @@ class NotifyOverdueReviews
 
     public function handle(): int
     {
-        $recipients = $this->recipients->withAnyPermission(['articles.reassign']);
+        $recipients = $this->recipients->activeStaff();
         if ($recipients->isEmpty()) {
             return 0;
         }

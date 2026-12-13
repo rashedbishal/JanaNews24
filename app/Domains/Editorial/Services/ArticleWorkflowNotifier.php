@@ -2,7 +2,6 @@
 
 namespace App\Domains\Editorial\Services;
 
-use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Notifications\ArticleWorkflowNotification;
 use App\Domains\Identity\Models\User;
@@ -48,13 +47,11 @@ class ArticleWorkflowNotifier
             }
 
             $userIds = match ($action) {
-                'submit' => $this->recipients->withAnyPermission(['articles.claim'])->modelKeys(),
+                'submit' => $this->recipients->activeStaff()->modelKeys(),
                 'claim', 'request_revision', 'reject' => [(int) $article->author_id],
                 'approve' => [
                     (int) $article->author_id,
-                    ...($article->status !== ArticleStatus::Published
-                        ? $this->recipients->withAnyPermission(['articles.publish'])->modelKeys()
-                        : []),
+                    ...$this->recipients->activeStaff()->modelKeys(),
                 ],
                 default => [],
             };

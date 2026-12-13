@@ -33,11 +33,7 @@ class ArticleController
     public function index(Request $request): Response
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->hasAnyPermission([
-            'articles.create',
-            'articles.edit_own',
-            'articles.edit_any',
-        ]), 403);
+        abort_unless($user instanceof User, 403);
 
         $filters = $request->validate([
             'scope' => ['nullable', Rule::in(['mine_drafts', 'mine', 'all'])],
@@ -49,12 +45,12 @@ class ArticleController
             'search' => ['nullable', 'string', 'max:500'],
         ]);
         $scope = $filters['scope'] ?? 'mine_drafts';
-        $canSeeAll = $user->hasPermission('articles.edit_any') && $scope === 'all';
+        $mineOnly = in_array($scope, ['mine', 'mine_drafts'], true);
         $query = Article::query()
             ->with(['author:id,name', 'category:id,name', 'currentVersion:id,article_id,version_number'])
-            ->when(! $canSeeAll, fn (Builder $builder): Builder => $builder->where('author_id', $user->getKey()))
+            ->when($mineOnly, fn (Builder $builder): Builder => $builder->where('author_id', $user->getKey()))
             ->when(
-                ! $canSeeAll && $scope === 'mine_drafts',
+                $scope === 'mine_drafts',
                 fn (Builder $builder): Builder => $builder->where('status', ArticleStatus::Draft->value),
             )
             ->when(isset($filters['status']), fn (Builder $builder): Builder => $builder->where('status', $filters['status']))
@@ -90,7 +86,7 @@ class ArticleController
                 'date_to' => $filters['date_to'] ?? '',
                 'search' => $filters['search'] ?? '',
             ],
-            'canSeeAll' => $user->hasPermission('articles.edit_any'),
+            'canSeeAll' => true,
             'statusOptions' => array_map(
                 static fn (ArticleStatus $status): array => [
                     'value' => $status->value,
@@ -274,14 +270,14 @@ class ArticleController
                     'created_at' => $correction->created_at?->toIso8601String(),
                 ]),
             'workflow' => $this->workflowData($article, $user),
-            'publication' => $this->publicationData($article, $user),
+            'publication' => $this->publicationData($article),
         ]);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function publicationData(Article $article, User $user): array
+    private function publicationData(Article $article): array
     {
         $pendingRevision = $article->pendingRevision;
         $pendingIsApproved = $pendingRevision instanceof ArticleRevision
@@ -295,30 +291,24 @@ class ArticleController
                         ArticleStatus::Approved,
                         ArticleStatus::Scheduled,
                         ArticleStatus::Published,
-                    ], true)
-                    && $user->hasPermission('articles.publish'),
+                    ], true),
                 'schedule' => $pendingIsApproved
                     && in_array($article->status, [
                         ArticleStatus::Approved,
                         ArticleStatus::Scheduled,
                         ArticleStatus::Published,
-                    ], true)
-                    && $user->hasPermission('articles.publish'),
+                    ], true),
                 'unschedule' => $article->scheduled_at !== null
-                    && in_array($article->status, [ArticleStatus::Scheduled, ArticleStatus::Published], true)
-                    && $user->hasPermission('articles.publish'),
+                    && in_array($article->status, [ArticleStatus::Scheduled, ArticleStatus::Published], true),
                 'archive' => in_array($article->status, [
                     ArticleStatus::Published,
                     ArticleStatus::Draft,
                     ArticleStatus::Rejected,
-                ], true) && $user->hasPermission('articles.archive'),
+                ], true),
                 'restore' => $article->status === ArticleStatus::Archived
-                    && $article->published_version_id !== null
-                    && $user->hasPermission('articles.archive')
-                    && $user->hasPermission('articles.publish'),
+                    && $article->published_version_id !== null,
                 'invalidateApproval' => $article->published_version_id === null
-                    && in_array($article->status, [ArticleStatus::Approved, ArticleStatus::Scheduled], true)
-                    && $user->hasPermission('articles.edit_any'),
+                    && in_array($article->status, [ArticleStatus::Approved, ArticleStatus::Scheduled], true),
             ],
         ];
     }
@@ -351,21 +341,15 @@ class ArticleController
                 $can[$key] = Gate::forUser($user)->allows($ability, $article);
             }
 
-            if ($user->hasPermission('articles.reassign')) {
-                $editors = User::query()
-                    ->where('is_active', true)
-                    ->whereHas(
-                        'roles.permissions',
-                        static fn (Builder $builder): Builder => $builder->where('permissions.name', 'articles.claim'),
-                    )
-                    ->orderBy('name')
-                    ->get(['id', 'name'])
-                    ->map(static fn (User $editor): array => [
-                        'id' => (int) $editor->getKey(),
-                        'name' => $editor->name,
-                    ])
-                    ->all();
-            }
+            $editors = User::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(static fn (User $editor): array => [
+                    'id' => (int) $editor->getKey(),
+                    'name' => $editor->name,
+                ])
+                ->all();
         }
 
         return [

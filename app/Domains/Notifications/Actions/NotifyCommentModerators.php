@@ -24,7 +24,7 @@ class NotifyCommentModerators
             return 0;
         }
 
-        $recipients = $this->recipients->withAnyPermission(['comments.moderate']);
+        $recipients = $this->recipients->activeStaff();
         if ($recipients->isEmpty()) {
             return 0;
         }

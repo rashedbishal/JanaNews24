@@ -11,7 +11,6 @@ use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Editorial\Services\ArticleDraftDataBuilder;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class CreateArticle
 {
@@ -26,7 +25,6 @@ class CreateArticle
     public function handle(User $actor, array $data): Article
     {
         return DB::transaction(function () use ($actor, $data): Article {
-            Gate::forUser($actor)->authorize('create', Article::class);
             $draftData = $this->draftDataBuilder->build($data);
             $article = Article::query()->create([
                 ...$this->articleContent($draftData),

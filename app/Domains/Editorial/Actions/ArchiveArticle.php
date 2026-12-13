@@ -13,7 +13,6 @@ use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Identity\Models\User;
 use App\Domains\Settings\Services\PublicSeoCache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class ArchiveArticle
 {
@@ -29,8 +28,6 @@ class ArchiveArticle
     {
         $archived = DB::transaction(function () use ($article, $actor): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
-            Gate::forUser($actor)->authorize('articles.archive');
-
             if (! in_array($lockedArticle->status, [
                 ArticleStatus::Published,
                 ArticleStatus::Draft,

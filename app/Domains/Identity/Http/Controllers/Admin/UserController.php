@@ -5,11 +5,9 @@ namespace App\Domains\Identity\Http\Controllers\Admin;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Contributors\Enums\ContributorType;
 use App\Domains\Contributors\Models\Contributor;
-use App\Domains\Identity\Actions\AssignRoles;
 use App\Domains\Identity\Http\Requests\Admin\StoreUserRequest;
 use App\Domains\Identity\Http\Requests\Admin\UpdateUserRequest;
 use App\Domains\Identity\Http\Requests\Admin\UserIndexRequest;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +22,7 @@ class UserController
     public function index(UserIndexRequest $request): Response
     {
         $filters = $request->validated();
-        $usersQuery = User::query()->with('roles:id,name,display_name');
+        $usersQuery = User::query();
 
         if (filled($filters['search'] ?? null)) {
             $search = (string) $filters['search'];
@@ -33,13 +31,6 @@ class UserController
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
             });
-        }
-
-        if (filled($filters['role'] ?? null)) {
-            $usersQuery->whereHas(
-                'roles',
-                static fn (Builder $query) => $query->whereKey((int) $filters['role']),
-            );
         }
 
         if (filled($filters['status'] ?? null)) {
@@ -58,15 +49,12 @@ class UserController
                 'designation' => $user->designation,
                 'is_active' => $user->is_active,
                 'is_self' => $request->user()?->is($user) ?? false,
-                'roles' => $user->roles->pluck('name')->all(),
             ]);
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
-            'roles' => Role::query()->orderBy('display_name')->get(['id', 'name', 'display_name']),
             'filters' => [
                 'search' => $filters['search'] ?? '',
-                'role' => $filters['role'] ?? '',
                 'status' => $filters['status'] ?? '',
             ],
         ]);
@@ -75,19 +63,16 @@ class UserController
     public function create(): Response
     {
         return Inertia::render('admin/users/create', [
-            'roles' => $this->roleOptions(),
             'contributorTypes' => $this->contributorTypes(),
         ]);
     }
 
-    public function store(StoreUserRequest $request, AssignRoles $assignRoles): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $actor = $request->user();
         $createContributor = $request->boolean('create_contributor');
-        abort_unless($actor instanceof User, 403);
 
-        $user = DB::transaction(function () use ($validated, $actor, $assignRoles, $createContributor): User {
+        $user = DB::transaction(function () use ($validated, $createContributor): User {
             $user = User::query()->create([
                 ...Arr::only($validated, [
                     'name',
@@ -99,8 +84,6 @@ class UserController
                 ]),
                 'is_active' => true,
             ]);
-
-            $assignRoles->handle($actor, $user, array_values($validated['roles'] ?? []));
 
             if ($createContributor) {
                 $slug = Str::slug($user->name) ?: 'staff';
@@ -138,8 +121,6 @@ class UserController
 
     public function edit(User $user): Response
     {
-        $user->load('roles:id,name,display_name');
-
         return Inertia::render('admin/users/edit', [
             'user' => [
                 'id' => $user->getKey(),
@@ -149,22 +130,17 @@ class UserController
                 'designation' => $user->designation,
                 'bio' => $user->bio,
                 'is_active' => $user->is_active,
-                'role_ids' => $user->roles->modelKeys(),
             ],
-            'roles' => $this->roleOptions(),
         ]);
     }
 
     public function update(
         UpdateUserRequest $request,
         User $user,
-        AssignRoles $assignRoles,
     ): RedirectResponse {
         $validated = $request->validated();
-        $actor = $request->user();
-        abort_unless($actor instanceof User, 403);
 
-        DB::transaction(function () use ($validated, $user, $actor, $assignRoles): void {
+        DB::transaction(function () use ($validated, $user): void {
             $user = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             $attributes = Arr::only($validated, [
                 'name',
@@ -201,27 +177,10 @@ class UserController
                 );
             }
 
-            $assignRoles->handle($actor, $user, array_values($validated['roles'] ?? []));
         });
 
         return to_route('admin.users.edit', $user)
             ->with('success', 'কর্মী অ্যাকাউন্ট হালনাগাদ হয়েছে।');
-    }
-
-    /**
-     * @return list<array{id: int, name: string, display_name: string}>
-     */
-    private function roleOptions(): array
-    {
-        return array_values(Role::query()
-            ->orderBy('display_name')
-            ->get(['id', 'name', 'display_name'])
-            ->map(static fn (Role $role): array => [
-                'id' => (int) $role->getKey(),
-                'name' => $role->name,
-                'display_name' => $role->display_name,
-            ])
-            ->all());
     }
 
     /**

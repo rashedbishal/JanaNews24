@@ -1,20 +1,13 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\NoticeStrip\Enums\NoticeStripStatus;
 use App\Domains\NoticeStrip\Models\NoticeStrip;
 use App\Domains\NoticeStrip\Services\NoticeStripLiveList;
 use App\Domains\NoticeStrip\Support\NoticeStripSchema;
 use Carbon\CarbonImmutable;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 function noticeDocument(string $text = 'সতর্কবার্তা'): array
 {
@@ -31,26 +24,13 @@ function noticeDocument(string $text = 'সতর্কবার্তা'): arr
 
 function noticeManager(): User
 {
-    $user = User::factory()->create();
-    $role = Role::query()->where('name', 'super_admin')->firstOrFail();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($user);
-
-    return $user;
+    return User::factory()->create();
 }
 
-beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-    ]);
-});
-
-it('restricts notice strip routes to users with the manage permission', function (): void {
+it('allows every active staff member to manage notice strips', function (): void {
     $this->actingAs(User::factory()->create())
         ->get(route('admin.notice-strips.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     $this->actingAs(noticeManager())
         ->get(route('admin.notice-strips.index'))
@@ -254,24 +234,4 @@ it('only exposes live notices in display order and caches them briefly', functio
         ->and($items[0]['pixels_per_second'])->toBe(24);
 
     CarbonImmutable::setTestNow();
-});
-
-it('adds its permission idempotently and grants it to the super admin default role', function (): void {
-    $migration = require database_path('migrations/2026_12_12_000006_add_notice_strips_manage_permission.php');
-    $migration->up();
-    $migration->up();
-
-    expect(Permission::query()->where('name', 'notice_strips.manage')->count())->toBe(1);
-
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-    ]);
-    expect(Role::query()->where('name', 'super_admin')->firstOrFail()->permissions()
-        ->where('name', 'notice_strips.manage')->exists())->toBeTrue()
-        ->and(DB::table('role_permissions')->whereIn(
-            'permission_id',
-            Permission::query()->where('name', 'notice_strips.manage')->select('id'),
-        )->count())->toBe(1);
 });

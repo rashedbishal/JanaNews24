@@ -61,10 +61,6 @@ class StoreUploadedMedia
 
         $mediaType = MediaType::from($definition['media_type']);
 
-        if ($mediaType === MediaType::Video && ! $uploader->hasPermission('videos.manage')) {
-            abort(403, 'ভিডিও আপলোড করতে videos.manage অনুমতি প্রয়োজন।');
-        }
-
         $fileSize = $file->getSize();
 
         if (! is_int($fileSize) || $fileSize <= 0) {

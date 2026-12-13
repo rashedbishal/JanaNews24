@@ -16,41 +16,20 @@ use App\Domains\Editorial\Enums\ChangeType;
 use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
     $this->seed([
-        PermissionSeeder::class,
         SiteSettingSeeder::class,
     ]);
 });
 
-/**
- * @param  list<string>  $permissions
- */
-function workflowActor(array $permissions): User
+function workflowActor(): User
 {
-    $role = Role::query()->create([
-        'name' => 'workflow-'.Str::lower(Str::random(12)),
-        'display_name' => 'Workflow role',
-        'is_system' => false,
-    ]);
-    $role->permissions()->sync(
-        Permission::query()->whereIn('name', $permissions)->pluck('id')->all(),
-    );
-
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-
-    return $user;
+    return User::factory()->create();
 }
 
 function workflowArticle(User $author, ?User $bylineUser = null): Article
@@ -88,7 +67,7 @@ function submitWorkflowArticle(Article $article, User $author): Article
 }
 
 test('submission freezes the draft and records one workflow row', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
+    $author = workflowActor();
     $this->actingAs($author);
     $article = workflowArticle($author);
 
@@ -111,8 +90,8 @@ test('submission freezes the draft and records one workflow row', function (): v
 });
 
 test('an unclaimed submission can be withdrawn by its submitter but not after claim', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $editor = workflowActor(['articles.claim']);
+    $author = workflowActor();
+    $editor = workflowActor();
     $this->actingAs($author);
     $withdrawn = submitWorkflowArticle(workflowArticle($author), $author);
 
@@ -133,9 +112,9 @@ test('an unclaimed submission can be withdrawn by its submitter but not after cl
 });
 
 test('competing claims leave exactly one editor assigned', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $firstEditor = workflowActor(['articles.claim']);
-    $secondEditor = workflowActor(['articles.claim']);
+    $author = workflowActor();
+    $firstEditor = workflowActor();
+    $secondEditor = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
 
@@ -154,19 +133,16 @@ test('competing claims leave exactly one editor assigned', function (): void {
         ->and($article->workflows()->count())->toBe(2);
 });
 
-test('claimant can release and a reassign editor can transfer the claim', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $claimant = workflowActor(['articles.claim']);
-    $reassigner = workflowActor(['articles.reassign']);
-    $newEditor = workflowActor(['articles.claim']);
+test('active staff can release and transfer a claim', function (): void {
+    $author = workflowActor();
+    $claimant = workflowActor();
+    $reassigner = workflowActor();
+    $newEditor = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $claimed = app(ClaimArticle::class)->handle($article, $claimant);
 
-    expect(fn () => app(ReleaseClaim::class)->handle($claimed, $newEditor))
-        ->toThrow(AuthorizationException::class);
-
-    $released = app(ReleaseClaim::class)->handle($claimed, $claimant, 'পর্যালোচনা পরে হবে');
+    $released = app(ReleaseClaim::class)->handle($claimed, $newEditor, 'পর্যালোচনা পরে হবে');
 
     expect($released->status)->toBe(ArticleStatus::PendingReview)
         ->and($released->assigned_editor_id)->toBeNull()
@@ -190,8 +166,8 @@ test('claimant can release and a reassign editor can transfer the claim', functi
 });
 
 test('requesting revision rejects the submitted version and clones its content for the author', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $reviewer = workflowActor(['articles.claim', 'articles.review']);
+    $author = workflowActor();
+    $reviewer = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $submittedRevisionId = (int) $article->pending_revision_id;
@@ -220,45 +196,46 @@ test('requesting revision rejects the submitted version and clones its content f
         ->and($resubmitted->workflows()->count())->toBe(4);
 });
 
-test('approval requires an eligible claimant and rejects authors and linked byline users', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $authorReviewer = workflowActor([
-        'articles.submit',
-        'articles.edit_own',
-        'articles.claim',
-        'articles.approve',
-    ]);
-    $this->actingAs($author);
+test('author and linked byline users can approve when the article is in review', function (): void {
+    $authorReviewer = workflowActor();
+    $this->actingAs($authorReviewer);
     $article = submitWorkflowArticle(workflowArticle($authorReviewer), $authorReviewer);
     $claimedByAuthor = app(ClaimArticle::class)->handle($article, $authorReviewer);
 
-    expect(fn () => app(ApproveRevision::class)->handle($claimedByAuthor, $authorReviewer))
-        ->toThrow(AuthorizationException::class);
-    expect($article->workflows()->where('action', 'approve')->count())->toBe(0);
+    $approvedByAuthor = app(ApproveRevision::class)->handle($claimedByAuthor, $authorReviewer);
 
-    $bylineReviewer = workflowActor(['articles.claim', 'articles.approve']);
+    expect($approvedByAuthor->status)->toBe(ArticleStatus::Approved)
+        ->and($approvedByAuthor->approved_by)->toBe($authorReviewer->getKey());
+
+    $author = workflowActor();
+    $bylineReviewer = workflowActor();
     $bylinedArticle = submitWorkflowArticle(
         workflowArticle($author, $bylineReviewer),
         $author,
     );
     $claimedByByline = app(ClaimArticle::class)->handle($bylinedArticle, $bylineReviewer);
 
-    expect(fn () => app(ApproveRevision::class)->handle($claimedByByline, $bylineReviewer))
-        ->toThrow(AuthorizationException::class);
-    expect($bylinedArticle->workflows()->where('action', 'approve')->count())->toBe(0);
+    $approvedByByline = app(ApproveRevision::class)->handle($claimedByByline, $bylineReviewer);
+
+    expect($approvedByByline->status)->toBe(ArticleStatus::Approved)
+        ->and($approvedByByline->approved_by)->toBe($bylineReviewer->getKey());
 });
 
-test('sub-editors can claim and request revisions but cannot approve', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $subEditor = workflowActor(['articles.claim', 'articles.review']);
+test('active staff can approve or request revisions without permissions', function (): void {
+    $author = workflowActor();
+    $subEditor = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $claimed = app(ClaimArticle::class)->handle($article, $subEditor);
 
-    expect(fn () => app(ApproveRevision::class)->handle($claimed, $subEditor))
-        ->toThrow(AuthorizationException::class);
+    $approved = app(ApproveRevision::class)->handle($claimed, $subEditor);
 
-    $returned = app(RequestRevision::class)->handle($claimed, $subEditor, 'সংশোধন করুন।');
+    expect($approved->status)->toBe(ArticleStatus::Approved)
+        ->and($approved->approved_by)->toBe($subEditor->getKey());
+
+    $secondArticle = submitWorkflowArticle(workflowArticle($author), $author);
+    $secondClaim = app(ClaimArticle::class)->handle($secondArticle, $subEditor);
+    $returned = app(RequestRevision::class)->handle($secondClaim, $subEditor, 'সংশোধন করুন।');
 
     expect($returned->status)->toBe(ArticleStatus::RevisionRequested)
         ->and($returned->workflows()->count())->toBe(3)
@@ -266,8 +243,8 @@ test('sub-editors can claim and request revisions but cannot approve', function 
 });
 
 test('an eligible claimant can approve and the approval is audited once', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $editor = workflowActor(['articles.claim', 'articles.approve']);
+    $author = workflowActor();
+    $editor = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $claimed = app(ClaimArticle::class)->handle($article, $editor);
@@ -287,8 +264,8 @@ test('an eligible claimant can approve and the approval is audited once', functi
 });
 
 test('rejection requires remarks and clears the pending revision', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $editor = workflowActor(['articles.claim', 'articles.approve']);
+    $author = workflowActor();
+    $editor = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $claimed = app(ClaimArticle::class)->handle($article, $editor);
@@ -309,17 +286,14 @@ test('rejection requires remarks and clears the pending revision', function (): 
     expect(DB::table('audit_logs')->where('action', 'article.reject')->count())->toBe(1);
 });
 
-test('edit-any can reopen a rejected article as a cloned working draft', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $editor = workflowActor(['articles.claim', 'articles.approve']);
-    $reopener = workflowActor(['articles.edit_any']);
+test('any active staff can reopen a rejected article as a cloned working draft', function (): void {
+    $author = workflowActor();
+    $editor = workflowActor();
+    $reopener = workflowActor();
     $this->actingAs($author);
     $article = submitWorkflowArticle(workflowArticle($author), $author);
     $claimed = app(ClaimArticle::class)->handle($article, $editor);
     $rejected = app(RejectRevision::class)->handle($claimed, $editor, 'প্রত্যাখ্যানের কারণ');
-
-    expect(fn () => app(ReopenArticle::class)->handle($rejected, $author))
-        ->toThrow(AuthorizationException::class);
 
     $reopened = app(ReopenArticle::class)->handle($rejected, $reopener);
 
@@ -332,8 +306,8 @@ test('edit-any can reopen a rejected article as a cloned working draft', functio
 });
 
 test('published article review keeps its public status through request revision and approval', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $editor = workflowActor(['articles.claim', 'articles.approve', 'articles.review']);
+    $author = workflowActor();
+    $editor = workflowActor();
     $this->actingAs($author);
     $article = workflowArticle($author);
     $publishedRevision = $article->currentVersion;
@@ -368,8 +342,8 @@ test('published article review keeps its public status through request revision 
 });
 
 test('workflow endpoints enforce requests and the review queue is permission filtered', function (): void {
-    $author = workflowActor(['articles.submit', 'articles.edit_own']);
-    $reviewer = workflowActor(['articles.claim', 'articles.review']);
+    $author = workflowActor();
+    $reviewer = workflowActor();
     $this->actingAs($author);
     $article = workflowArticle($author);
 

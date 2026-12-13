@@ -25,8 +25,6 @@ class MediaController
     public function index(MediaIndexRequest $request): Response
     {
         $filters = $request->validated();
-        $authenticatedUser = $request->user();
-        $user = $authenticatedUser instanceof User ? $authenticatedUser : null;
         $media = Media::query()
             ->with('uploader:id,name')
             ->when(
@@ -47,7 +45,7 @@ class MediaController
             ->latest('id')
             ->paginate(24)
             ->withQueryString()
-            ->through(fn (Media $item): array => $this->serializeMedia($item, $user));
+            ->through(fn (Media $item): array => $this->serializeMedia($item));
 
         return Inertia::render('admin/media/index', [
             'media' => $media,
@@ -56,8 +54,8 @@ class MediaController
                 'search' => $filters['search'] ?? '',
             ],
             'mediaTypes' => $this->mediaTypes(),
-            'canUpload' => $user?->hasPermission('media.upload') ?? false,
-            'canDelete' => $user?->hasPermission('media.delete') ?? false,
+            'canUpload' => true,
+            'canDelete' => true,
         ]);
     }
 
@@ -120,13 +118,6 @@ class MediaController
             abort(401);
         }
 
-        if (
-            (int) $media->uploaded_by !== (int) $user->getKey()
-            || ! $user->hasPermission('media.manage_own')
-        ) {
-            abort(403);
-        }
-
         $values = $request->validated();
         $oldValues = [
             'alt_text' => $media->alt_text,
@@ -162,7 +153,7 @@ class MediaController
     /**
      * @return array<string, mixed>
      */
-    private function serializeMedia(Media $media, ?User $user): array
+    private function serializeMedia(Media $media): array
     {
         $variants = [];
 
@@ -188,9 +179,7 @@ class MediaController
             'caption' => $media->caption,
             'credit' => $media->credit,
             'uploader_name' => $media->uploader?->name,
-            'can_edit' => $user instanceof User
-                && (int) $media->uploaded_by === (int) $user->getKey()
-                && $user->hasPermission('media.manage_own'),
+            'can_edit' => true,
             'created_at' => $media->created_at?->toIso8601String(),
         ];
     }

@@ -4,11 +4,6 @@ namespace App\Domains\Editorial\Http\Requests\Admin;
 
 class RejectRevisionRequest extends ArticleWorkflowRequest
 {
-    protected function ability(): string
-    {
-        return 'reject';
-    }
-
     /**
      * @return array<string, list<string>>
      */

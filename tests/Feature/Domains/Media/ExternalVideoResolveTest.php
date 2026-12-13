@@ -1,27 +1,11 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Media\Models\ExternalVideo;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 
 beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-    ]);
-
     $user = User::factory()->create();
-    $user->roles()->attach(
-        Role::query()->where('name', 'reporter')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($user);
     $this->actingAs($user);
 });
 
@@ -58,13 +42,8 @@ it('resolves Facebook videos and rejects unsupported or deceptive hosts', functi
         ->assertJsonValidationErrors('url');
 });
 
-it('allows video managers to resolve approved provider videos', function (): void {
+it('allows every active staff member to resolve approved provider videos', function (): void {
     $user = User::factory()->create();
-    $user->roles()->attach(
-        Role::query()->where('name', 'video_editor')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($user);
 
     $this->actingAs($user)
         ->postJson(route('admin.external-videos.resolve'), [
@@ -74,35 +53,24 @@ it('allows video managers to resolve approved provider videos', function (): voi
         ->assertJsonPath('provider', 'youtube');
 });
 
-it('denies resolving videos to staff without either permission', function (): void {
+it('allows staff without a video-specific permission to resolve videos', function (): void {
     $user = User::factory()->create();
-    app(PermissionResolver::class)->forgetForUser($user);
 
     $this->actingAs($user)
         ->postJson(route('admin.external-videos.resolve'), [
             'url' => 'https://youtu.be/abc_123',
         ])
-        ->assertForbidden();
+        ->assertCreated();
 });
 
-it('restricts video management and audits metadata updates', function (): void {
+it('allows all active staff to manage videos and audits metadata updates', function (): void {
     $reporter = User::factory()->create();
-    $reporter->roles()->attach(
-        Role::query()->where('name', 'reporter')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($reporter);
 
     $this->actingAs($reporter)
         ->get(route('admin.external-videos.index'))
-        ->assertForbidden();
+        ->assertOk();
 
     $videoEditor = User::factory()->create();
-    $videoEditor->roles()->attach(
-        Role::query()->where('name', 'video_editor')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($videoEditor);
     $video = ExternalVideo::query()->create([
         'provider' => 'youtube',
         'provider_video_id' => 'edit_123',

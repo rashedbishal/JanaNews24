@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\NoticeStrip\Services\NoticeStripLiveList;
 use App\Domains\Notifications\Services\NotificationBellSummary;
 use App\Domains\Readers\Models\Reader;
@@ -80,9 +79,6 @@ class HandleInertiaRequests extends Middleware
                     'designation' => $user->designation,
                     'email' => $user->email,
                 ] : null,
-                'permissions' => $user instanceof User
-                    ? app(PermissionResolver::class)->permissionsFor($user)
-                    : [],
             ],
             'notificationFeed' => fn (): ?array => $user instanceof User
                 ? app(NotificationBellSummary::class)->forUser($user)

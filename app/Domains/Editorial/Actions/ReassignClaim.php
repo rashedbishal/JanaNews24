@@ -23,9 +23,9 @@ class ReassignClaim extends ArticleWorkflowAction
             function (Article $lockedArticle) use ($assignee, $remarks): int {
                 $revision = $this->pendingRevision($lockedArticle);
 
-                if (! $assignee->is_active || ! $assignee->hasPermission('articles.claim')) {
+                if (! $assignee->is_active || $assignee->trashed()) {
                     throw ValidationException::withMessages([
-                        'assigned_editor_id' => 'নির্বাচিত কর্মীর সংবাদ দাবি করার অনুমতি নেই।',
+                        'assigned_editor_id' => 'নির্বাচিত কর্মী সক্রিয় নেই।',
                     ]);
                 }
 

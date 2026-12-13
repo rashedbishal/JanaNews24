@@ -4,26 +4,12 @@ use App\Domains\Contributors\Enums\ContributorType;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 
 beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-    ]);
-
     $user = User::factory()->create();
-    $user->roles()->attach(
-        Role::query()->where('name', 'editor_in_chief')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
     $this->actingAs($user);
 });
 
@@ -115,10 +101,6 @@ it('refuses to delete a contributor on published articles and soft-deletes other
 
 it('puts the active staff member’s own contributor profile first in byline search', function (): void {
     $staff = User::factory()->create();
-    $staff->roles()->attach(
-        Role::query()->where('name', 'editor_in_chief')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
     Contributor::factory()->create([
         'name' => 'অন্য অবদানকারী',
         'slug' => 'another-contributor',

@@ -1,52 +1,26 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Settings\Models\SiteSetting;
 use App\Mail\ContactMessage;
-use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
-beforeEach(function (): void {
-    $this->seed(PermissionSeeder::class);
-});
-
-function grantStaffPermissions(User $user, string ...$names): void
-{
-    $role = Role::query()->create([
-        'name' => 'test_role_'.$user->getKey(),
-        'display_name' => 'Test role',
-    ]);
-    $role->permissions()->attach(
-        Permission::query()->whereIn('name', $names)->pluck('id')->all(),
-    );
-    $user->roles()->attach($role, [
-        'assigned_by' => null,
-        'assigned_at' => now(),
-    ]);
-    app(PermissionResolver::class)->forgetForUser($user);
-}
-
-it('gates audit and site settings and writes audited updates that invalidate public caches', function (): void {
+it('allows active staff to view audit and site settings and writes audited updates', function (): void {
     SiteSetting::query()->create([
         'setting_key' => 'site.name',
         'setting_value' => 'JanaNews24',
     ]);
     $user = User::factory()->create(['email_verified_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($user);
 
     $this->actingAs($user)
         ->get(route('admin.settings.index'))
-        ->assertForbidden();
+        ->assertOk();
     $this->get(route('admin.audit-logs.index'))
-        ->assertForbidden();
+        ->assertOk();
 
-    grantStaffPermissions($user, 'settings.manage', 'audit_logs.view');
     $oldCacheVersion = (int) Cache::get('public:seo-cache-version', 0);
 
     $this->put(route('admin.settings.update'), [
@@ -79,7 +53,6 @@ it('gates audit and site settings and writes audited updates that invalidate pub
 
 it('shows filtered append-only audit entries and their old and new values', function (): void {
     $user = User::factory()->create(['email_verified_at' => now()]);
-    grantStaffPermissions($user, 'audit_logs.view');
     $this->actingAs($user);
 
     $log = AuditLog::query()->create([

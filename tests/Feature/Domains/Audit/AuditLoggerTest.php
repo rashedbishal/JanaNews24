@@ -1,6 +1,5 @@
 <?php
 
-use App\Domains\Audit\Concerns\Auditable;
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
@@ -8,10 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-class AuditableTestTag extends Model
+class AuditLoggerTestTag extends Model
 {
-    use Auditable;
-
     protected $fillable = ['name', 'slug'];
 
     protected $hidden = ['slug'];
@@ -21,7 +18,7 @@ class AuditableTestTag extends Model
 
 it('records the current staff user and request details for model and string entities', function (): void {
     $user = User::factory()->create();
-    $tag = new AuditableTestTag(['name' => 'Audit', 'slug' => 'audit']);
+    $tag = new AuditLoggerTestTag(['name' => 'Audit', 'slug' => 'audit']);
     $tag->saveQuietly();
 
     Route::middleware('web')->get('/_test/audit', function (AuditLogger $logger) use ($tag) {
@@ -56,30 +53,6 @@ it('records the current staff user and request details for model and string enti
 
     expect($log->entity_type)->toBe('system')
         ->and($log->entity_id)->toBeNull();
-});
-
-it('automatically audits opted-in models and excludes hidden values', function (): void {
-    $user = User::factory()->create();
-    $this->actingAs($user);
-
-    $tag = AuditableTestTag::query()->create([
-        'name' => 'First',
-        'slug' => 'first',
-    ]);
-    $tag->update(['name' => 'Second']);
-    $tag->delete();
-
-    $logs = AuditLog::query()
-        ->where('entity_type', $tag->getMorphClass())
-        ->orderBy('id')
-        ->get();
-
-    expect($logs->pluck('action')->all())->toBe(['created', 'updated', 'deleted'])
-        ->and($logs[0]->new_values['name'])->toBe('First')
-        ->and($logs[0]->new_values)->not->toHaveKey('slug')
-        ->and($logs[1]->old_values['name'])->toBe('First')
-        ->and($logs[1]->new_values['name'])->toBe('Second')
-        ->and($logs[2]->old_values['name'])->toBe('Second');
 });
 
 it('writes audit records in the caller transaction', function (): void {

@@ -2,13 +2,9 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Jobs\GenerateImageVariants;
 use App\Domains\Media\Models\Media;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -16,18 +12,9 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
-    $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
-        SiteSettingSeeder::class,
-    ]);
+    $this->seed(SiteSettingSeeder::class);
 
     $user = User::factory()->create();
-    $user->roles()->attach(
-        Role::query()->where('name', 'editor_in_chief')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
     $this->actingAs($user);
     Storage::fake('media');
 });
@@ -142,12 +129,8 @@ it('stores WebP sizes and the 1024 pixel JPEG fallback when processing an image'
     }
 });
 
-it('allows owners with media.manage_own to update metadata and audits the change', function (): void {
+it('allows active staff to update media metadata and audits the change', function (): void {
     $reporter = User::factory()->create();
-    $reporter->roles()->attach(
-        Role::query()->where('name', 'reporter')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
     $media = Media::factory()->create(['uploaded_by' => $reporter->getKey()]);
 
     $this->actingAs($reporter)

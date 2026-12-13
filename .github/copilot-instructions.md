@@ -6,7 +6,7 @@ A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel applicati
    contributor profiles, photo galleries, video news, reader accounts, bookmarks, moderated comments, ads.
 2. Admin & editorial CMS under /admin (staff): articles, editorial review, approval, publishing, categories,
    tags, contributors, media, homepage curation, breaking news, ads, comment moderation, analytics, users,
-   roles/permissions, notifications, audit logs, site settings, scheduled public notice strips.
+   notifications, audit logs, site settings, scheduled public notice strips.
 Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
 The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
 
@@ -28,10 +28,9 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - No Blade pages (Blade only for the Inertia root templates, emails and XML feeds). No Next.js, no NestJS,
   no PostgreSQL, no microservices, no separate REST API for normal page interactions.
 - JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
-- Do NOT install spatie/laravel-permission or any RBAC package. RBAC uses our own tables:
-  roles, permissions, user_roles, role_permissions.
-- Every authorization decision is enforced on the backend with Policies/Gates. Hiding buttons in React is
-  never enough.
+- This project has no RBAC, roles, permissions, or permission-gated access. Every active, verified staff
+  account has CMS access. Backend Policies still enforce article workflow state and transition constraints;
+  hiding buttons in React is never an authorization boundary.
 - Every editorial state change goes through an Action class inside DB::transaction().
 - Revisions, article_workflows, corrections, article_slug_history and audit_logs are append-only.
 - All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
@@ -60,7 +59,7 @@ resources/js/types. Component names are PascalCase; file names are kebab-case.
 Inertia page names are paths like `admin/articles/edit`.
 URLs in TSX come from Wayfinder-generated functions (resources/js/actions, resources/js/routes), never
 hard-coded strings.
-Shared Inertia props: auth.user, auth.permissions (string[]), flash, site settings subset.
+Shared Inertia props: auth.user, flash, site settings subset.
 
 ## Conventions
 - Migrations: BIGINT UNSIGNED ids, explicit foreign keys, snake_case, string-backed PHP enums stored in

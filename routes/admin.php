@@ -23,7 +23,6 @@ use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
 use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController;
 use App\Domains\Identity\Http\Controllers\Admin\LocaleController;
-use App\Domains\Identity\Http\Controllers\Admin\RoleController;
 use App\Domains\Identity\Http\Controllers\Admin\UserController;
 use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoController;
@@ -50,21 +49,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::patch('/locale', LocaleController::class)->name('locale.update');
-
 Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
+    Route::patch('/locale', LocaleController::class)->name('locale.update');
+
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    Route::middleware('can:audit_logs.view')
-        ->prefix('audit-logs')
+    Route::prefix('audit-logs')
         ->name('audit-logs.')
         ->group(function (): void {
             Route::get('/', [AuditLogController::class, 'index'])->name('index');
             Route::get('/{log}', [AuditLogController::class, 'show'])->name('show');
         });
 
-    Route::middleware('can:settings.manage')
-        ->prefix('settings')
+    Route::prefix('settings')
         ->name('settings.')
         ->group(function (): void {
             Route::get('/', [SiteSettingController::class, 'index'])->name('index');
@@ -79,8 +76,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])
         ->name('notifications.read-all');
 
-    Route::middleware('can:comments.moderate')
-        ->prefix('comments')
+    Route::prefix('comments')
         ->name('comments.')
         ->group(function (): void {
             Route::get('/', [CommentModerationController::class, 'index'])->name('index');
@@ -88,61 +84,55 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::post('/bulk', [CommentModerationController::class, 'bulk'])->name('bulk');
         });
 
-    Route::middleware('can:settings.manage')
-        ->prefix('newsletter')
+    Route::prefix('newsletter')
         ->name('newsletter.')
         ->group(function (): void {
             Route::get('/export', [NewsletterSubscriberController::class, 'download'])->name('export');
             Route::get('/', [NewsletterSubscriberController::class, 'index'])->name('index');
         });
 
-    Route::middleware('can:analytics.view')
-        ->get('/analytics', AnalyticsController::class)
+    Route::get('/analytics', AnalyticsController::class)
         ->name('analytics.index');
 
-    Route::middleware('can:advertisements.manage')
-        ->group(function (): void {
-            Route::get('/advertising', [AdvertisingController::class, 'index'])->name('advertising.index');
+    Route::group([], function (): void {
+        Route::get('/advertising', [AdvertisingController::class, 'index'])->name('advertising.index');
 
-            Route::prefix('ad-campaigns')->name('ad-campaigns.')->group(function (): void {
-                Route::post('/', [AdvertisingController::class, 'storeCampaign'])->name('store');
-                Route::put('/{campaign}', [AdvertisingController::class, 'updateCampaign'])->name('update');
-                Route::delete('/{campaign}', [AdvertisingController::class, 'destroyCampaign'])->name('destroy');
-            });
-
-            Route::prefix('ad-networks')->name('ad-networks.')->group(function (): void {
-                Route::post('/', [AdvertisingController::class, 'storeNetwork'])->name('store');
-                Route::put('/{network}', [AdvertisingController::class, 'updateNetwork'])->name('update');
-                Route::delete('/{network}', [AdvertisingController::class, 'destroyNetwork'])->name('destroy');
-            });
-
-            Route::prefix('advertisements')->name('advertisements.')->group(function (): void {
-                Route::post('/', [AdvertisingController::class, 'storeAdvertisement'])->name('store');
-                Route::put('/{advertisement}', [AdvertisingController::class, 'updateAdvertisement'])->name('update');
-                Route::delete('/{advertisement}', [AdvertisingController::class, 'destroyAdvertisement'])->name('destroy');
-            });
-
-            Route::prefix('ad-placements')->name('ad-placements.')->group(function (): void {
-                Route::post('/', [AdvertisingController::class, 'storePlacement'])->name('store');
-                Route::put('/{placement}', [AdvertisingController::class, 'updatePlacement'])->name('update');
-                Route::delete('/{placement}', [AdvertisingController::class, 'destroyPlacement'])->name('destroy');
-            });
+        Route::prefix('ad-campaigns')->name('ad-campaigns.')->group(function (): void {
+            Route::post('/', [AdvertisingController::class, 'storeCampaign'])->name('store');
+            Route::put('/{campaign}', [AdvertisingController::class, 'updateCampaign'])->name('update');
+            Route::delete('/{campaign}', [AdvertisingController::class, 'destroyCampaign'])->name('destroy');
         });
+
+        Route::prefix('ad-networks')->name('ad-networks.')->group(function (): void {
+            Route::post('/', [AdvertisingController::class, 'storeNetwork'])->name('store');
+            Route::put('/{network}', [AdvertisingController::class, 'updateNetwork'])->name('update');
+            Route::delete('/{network}', [AdvertisingController::class, 'destroyNetwork'])->name('destroy');
+        });
+
+        Route::prefix('advertisements')->name('advertisements.')->group(function (): void {
+            Route::post('/', [AdvertisingController::class, 'storeAdvertisement'])->name('store');
+            Route::put('/{advertisement}', [AdvertisingController::class, 'updateAdvertisement'])->name('update');
+            Route::delete('/{advertisement}', [AdvertisingController::class, 'destroyAdvertisement'])->name('destroy');
+        });
+
+        Route::prefix('ad-placements')->name('ad-placements.')->group(function (): void {
+            Route::post('/', [AdvertisingController::class, 'storePlacement'])->name('store');
+            Route::put('/{placement}', [AdvertisingController::class, 'updatePlacement'])->name('update');
+            Route::delete('/{placement}', [AdvertisingController::class, 'destroyPlacement'])->name('destroy');
+        });
+    });
 
     Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
     Route::get('/tags/search', TagSearchController::class)->name('tags.search');
     Route::get('/contributors/search', ContributorSearchController::class)
-        ->middleware('can:articles.create')
         ->name('contributors.search');
     Route::get('/media/picker', MediaPickerController::class)->name('media.picker');
-    Route::middleware('can:articles.create')
-        ->post('/slugs/transliterate', [SlugController::class, 'transliterate'])
+    Route::post('/slugs/transliterate', [SlugController::class, 'transliterate'])
         ->name('slugs.transliterate');
     Route::post('/external-videos/resolve', ExternalVideoResolveController::class)
         ->name('external-videos.resolve');
 
-    Route::middleware('can:galleries.manage')
-        ->prefix('galleries')
+    Route::prefix('galleries')
         ->name('galleries.')
         ->group(function (): void {
             Route::get('/', [GalleryController::class, 'index'])->name('index');
@@ -162,8 +152,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::post('/{gallery}/archive', [GalleryStatusController::class, 'archive'])->name('archive');
         });
 
-    Route::middleware('can:videos.manage')
-        ->prefix('external-videos')
+    Route::prefix('external-videos')
         ->name('external-videos.')
         ->group(function (): void {
             Route::get('/', [ExternalVideoController::class, 'index'])->name('index');
@@ -175,7 +164,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::get('/articles/search-published', PublishedArticleSearchController::class)
         ->name('articles.search-published');
 
-    Route::middleware('can:homepage.manage')->group(function (): void {
+    Route::group([], function (): void {
         Route::get('/homepage', [HomepageController::class, 'index'])->name('homepage.index');
 
         Route::post('/homepage-sections/reorder', [HomepageSectionController::class, 'reorder'])
@@ -197,8 +186,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             ->name('homepage-items.destroy');
     });
 
-    Route::middleware('can:breaking_news.manage')
-        ->prefix('breaking-news')
+    Route::prefix('breaking-news')
         ->name('breaking-news.')
         ->group(function (): void {
             Route::get('/', [AdminBreakingNewsController::class, 'index'])->name('index');
@@ -208,8 +196,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])->name('reorder');
         });
 
-    Route::middleware('can:notice_strips.manage')
-        ->prefix('notice-strips')
+    Route::prefix('notice-strips')
         ->name('notice-strips.')
         ->controller(NoticeStripController::class)
         ->group(function (): void {
@@ -224,52 +211,38 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         });
 
     Route::get('/media', [MediaController::class, 'index'])->name('media.index');
-    Route::middleware('can:media.upload')
-        ->post('/media', [MediaController::class, 'store'])
+    Route::post('/media', [MediaController::class, 'store'])
         ->name('media.store');
     Route::put('/media/{media}', [MediaController::class, 'update'])->name('media.update');
-    Route::middleware('can:media.delete')
-        ->delete('/media/{media}', [MediaController::class, 'destroy'])
+    Route::delete('/media/{media}', [MediaController::class, 'destroy'])
         ->name('media.destroy');
 
     Route::prefix('articles')->name('articles.')->group(function (): void {
         Route::get('/', [ArticleController::class, 'index'])->name('index');
-        Route::middleware('can:articles.create')
-            ->get('/create', [ArticleController::class, 'create'])
+        Route::get('/create', [ArticleController::class, 'create'])
             ->name('create');
         Route::post('/', [ArticleController::class, 'store'])->name('store');
         Route::get('/{article}/edit', [ArticleController::class, 'edit'])
-            ->middleware('can:update,article')
             ->name('edit');
         Route::put('/{article}', [ArticleController::class, 'update'])
-            ->middleware('can:update,article')
             ->name('update');
         Route::post('/{article}/autosave', ArticleAutosaveController::class)
-            ->middleware('can:update,article')
             ->name('autosave');
         Route::post('/{article}/start-edit', [PublishedEditController::class, 'start'])
-            ->middleware('can:startPublishedEdit,article')
             ->name('start-edit');
         Route::get('/{article}/classification-preview', [PublishedEditController::class, 'preview'])
-            ->middleware('can:classifyPublishedEdit,article')
             ->name('classification-preview');
         Route::post('/{article}/classify', [PublishedEditController::class, 'classify'])
-            ->middleware('can:classifyPublishedEdit,article')
             ->name('classify');
         Route::get('/{article}/revisions', [ArticleRevisionController::class, 'index'])
-            ->middleware('can:view,article')
             ->name('revisions.index');
         Route::get('/{article}/revisions/compare', [ArticleRevisionController::class, 'compare'])
-            ->middleware('can:view,article')
             ->name('revisions.compare');
         Route::get('/{article}/revisions/{revision}', [ArticleRevisionController::class, 'show'])
-            ->middleware('can:view,article')
             ->name('revisions.show');
         Route::post('/{article}/corrections', [CorrectionController::class, 'store'])
-            ->middleware('can:correct,article')
             ->name('corrections.store');
         Route::get('/{article}', [ArticleController::class, 'show'])
-            ->middleware('can:view,article')
             ->name('show');
         Route::post('/{article}/submit', [ArticleWorkflowController::class, 'submit'])->name('submit');
         Route::post('/{article}/withdraw', [ArticleWorkflowController::class, 'withdraw'])->name('withdraw');
@@ -290,8 +263,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             ->name('invalidate-approval');
     });
 
-    Route::middleware('can:contributors.manage')
-        ->prefix('contributors')
+    Route::prefix('contributors')
         ->name('contributors.')
         ->group(function (): void {
             Route::get('/', [ContributorController::class, 'index'])->name('index');
@@ -302,7 +274,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::delete('/{contributor}', [ContributorController::class, 'destroy'])->name('destroy');
         });
 
-    Route::middleware('can:categories.manage')->prefix('categories')->name('categories.')->group(function (): void {
+    Route::prefix('categories')->name('categories.')->group(function (): void {
         Route::get('/', [CategoryController::class, 'index'])->name('index');
         Route::get('/create', [CategoryController::class, 'create'])->name('create');
         Route::post('/', [CategoryController::class, 'store'])->name('store');
@@ -312,7 +284,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
     });
 
-    Route::middleware('can:tags.manage')->prefix('tags')->name('tags.')->group(function (): void {
+    Route::prefix('tags')->name('tags.')->group(function (): void {
         Route::get('/', [TagController::class, 'index'])->name('index');
         Route::post('/', [TagController::class, 'store'])->name('store');
         Route::put('/{tag}', [TagController::class, 'update'])->name('update');
@@ -332,7 +304,7 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
     Route::inertia('/settings/appearance', 'admin/settings/appearance')
         ->name('settings.appearance.edit');
 
-    Route::middleware('can:users.manage')->prefix('users')->name('users.')->group(function (): void {
+    Route::prefix('users')->name('users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->name('index');
         Route::get('/create', [UserController::class, 'create'])->name('create');
         Route::post('/', [UserController::class, 'store'])->name('store');
@@ -340,12 +312,6 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         Route::put('/{user}', [UserController::class, 'update'])->name('update');
         Route::patch('/{user}/activate', [UserStatusController::class, 'activate'])->name('activate');
         Route::patch('/{user}/deactivate', [UserStatusController::class, 'deactivate'])->name('deactivate');
-    });
-
-    Route::middleware('can:roles.manage')->prefix('roles')->name('roles.')->group(function (): void {
-        Route::get('/', [RoleController::class, 'index'])->name('index');
-        Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
-        Route::put('/{role}', [RoleController::class, 'update'])->name('update');
     });
 
     Route::get('/_kit', static function (Request $request) {

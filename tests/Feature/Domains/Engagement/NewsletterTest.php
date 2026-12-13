@@ -2,18 +2,10 @@
 
 use App\Domains\Engagement\Models\NewsletterSubscriber;
 use App\Domains\Engagement\Notifications\NewsletterConfirmation;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
-use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
-
-beforeEach(function (): void {
-    $this->seed(PermissionSeeder::class);
-});
 
 it('requires consent and sends double-opt-in confirmation without duplicate subscriber records', function (): void {
     Notification::fake();
@@ -97,7 +89,7 @@ it('confirms subscribers and supports one-click unsubscribe and a fresh resubscr
         ->assertNotFound();
 });
 
-it('requires the settings permission to view and export subscriber data', function (): void {
+it('allows every active staff member to view and export subscriber data', function (): void {
     $subscriber = NewsletterSubscriber::query()->create([
         'email' => 'active@example.test',
         'name' => 'Active reader',
@@ -122,22 +114,13 @@ it('requires the settings permission to view and export subscriber data', functi
     ]);
 
     $unauthorized = User::factory()->create();
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
     $this->actingAs($unauthorized)
         ->get(route('admin.newsletter.index'))
-        ->assertForbidden();
+        ->assertOk();
     $this->get(route('admin.newsletter.export'))
-        ->assertForbidden();
+        ->assertOk();
 
-    $role = Role::query()->create([
-        'name' => 'newsletter-manager-'.Str::lower(Str::random(8)),
-        'display_name' => 'Newsletter manager',
-        'is_system' => false,
-    ]);
-    $role->permissions()->attach(Permission::query()->where('name', 'settings.manage')->firstOrFail());
     $manager = User::factory()->create();
-    $manager->roles()->attach($role, ['assigned_at' => now()]);
-    app(PermissionResolver::class)->forgetForUser($manager);
 
     $this->actingAs($manager)
         ->get(route('admin.newsletter.index', ['status' => 'active']))
@@ -157,6 +140,4 @@ it('requires the settings permission to view and export subscriber data', functi
         ->toContain("'=HYPERLINK")
         ->not->toContain('pending@example.test');
 
-    app(PermissionResolver::class)->forgetForUser($unauthorized);
-    app(PermissionResolver::class)->forgetForUser($manager);
 });

@@ -4,11 +4,6 @@ namespace App\Domains\Editorial\Http\Requests\Admin;
 
 class ApproveRevisionRequest extends ArticleWorkflowRequest
 {
-    protected function ability(): string
-    {
-        return 'approve';
-    }
-
     /**
      * @return array<string, list<string>>
      */

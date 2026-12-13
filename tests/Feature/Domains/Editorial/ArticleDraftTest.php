@@ -10,32 +10,12 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Geography\Models\District;
 use App\Domains\Geography\Models\Division;
-use App\Domains\Identity\Models\Permission;
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
 use App\Domains\Taxonomy\Models\Category;
-use Database\Seeders\PermissionSeeder;
-use Illuminate\Support\Str;
 
-beforeEach(function (): void {
-    $this->seed(PermissionSeeder::class);
-});
-
-function articleDraftUser(array $permissions): User
+function articleDraftUser(): User
 {
-    $role = Role::query()->create([
-        'name' => 'draft-'.Str::lower(Str::random(12)),
-        'display_name' => 'Draft editor',
-        'is_system' => false,
-    ]);
-    $role->permissions()->sync(
-        Permission::query()->whereIn('name', $permissions)->pluck('id')->all(),
-    );
-
-    $user = User::factory()->create();
-    $user->roles()->attach($role, ['assigned_at' => now()]);
-
-    return $user;
+    return User::factory()->create();
 }
 
 /**
@@ -68,7 +48,7 @@ function validArticleDraft(Category $category, Contributor $contributor): array
 }
 
 test('creating a draft creates its first revision and points the article to it', function (): void {
-    $user = articleDraftUser(['articles.create']);
+    $user = articleDraftUser();
     $this->actingAs($user);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -92,23 +72,23 @@ test('creating a draft creates its first revision and points the article to it',
         ->and($revision->authors_snapshot[0]['contributor_id'])->toBe((int) $contributor->getKey());
 });
 
-test('article list access requires an article authoring permission', function (): void {
-    $reporter = articleDraftUser(['articles.create']);
+test('every active staff member can view the article list', function (): void {
+    $reporter = articleDraftUser();
 
     $this->actingAs($reporter)
         ->get(route('admin.articles.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('admin/articles/index'));
 
-    $staffWithoutArticleAccess = articleDraftUser(['media.upload']);
+    $staffWithoutArticleAccess = articleDraftUser();
 
     $this->actingAs($staffWithoutArticleAccess)
         ->get(route('admin.articles.index'))
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('saving a working draft updates the existing revision and mirrors unpublished content', function (): void {
-    $user = articleDraftUser(['articles.create', 'articles.edit_own']);
+    $user = articleDraftUser();
     $this->actingAs($user);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -132,7 +112,7 @@ test('saving a working draft updates the existing revision and mirrors unpublish
 });
 
 test('saving a working draft does not overwrite published article content', function (): void {
-    $user = articleDraftUser(['articles.create', 'articles.edit_own']);
+    $user = articleDraftUser();
     $this->actingAs($user);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -164,9 +144,7 @@ test('saving a working draft does not overwrite published article content', func
 
     expect($article->refresh()->status)->toBe(ArticleStatus::Published)
         ->and($article->published_version_id)->not->toBeNull()
-        ->and($article->currentVersion->status)->toBe(RevisionStatus::Draft)
-        ->and($user->can('articles.edit_own'))->toBeTrue()
-        ->and($user->can('update', $article))->toBeTrue();
+        ->and($article->currentVersion->status)->toBe(RevisionStatus::Draft);
 
     app(SaveWorkingDraft::class)->handle($article->refresh(), $user, $data);
 
@@ -175,18 +153,23 @@ test('saving a working draft does not overwrite published article content', func
         ->and($article->revisions()->count())->toBe(2);
 });
 
-test('reporters cannot edit another reporter working draft', function (): void {
+test('active staff can edit another staff member working draft', function (): void {
     $author = User::factory()->create();
-    $article = Article::factory()->create(['author_id' => $author->getKey()]);
-    $reporter = articleDraftUser(['articles.edit_own']);
+    $category = Category::factory()->create();
+    $article = Article::factory()->create([
+        'author_id' => $author->getKey(),
+        'category_id' => $category->getKey(),
+    ]);
+    $reporter = articleDraftUser();
+    $contributor = Contributor::factory()->create();
 
     $this->actingAs($reporter)
-        ->put(route('admin.articles.update', $article), [])
-        ->assertForbidden();
+        ->put(route('admin.articles.update', $article), validArticleDraft($category, $contributor))
+        ->assertRedirect(route('admin.articles.edit', $article));
 });
 
 test('draft requests reject districts that do not belong to the selected division', function (): void {
-    $user = articleDraftUser(['articles.create']);
+    $user = articleDraftUser();
     $this->actingAs($user);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();

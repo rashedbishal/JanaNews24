@@ -6,18 +6,12 @@ use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\Category;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
         SiteSettingSeeder::class,
     ]);
 });

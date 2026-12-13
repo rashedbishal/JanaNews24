@@ -1,48 +1,30 @@
 <?php
 
-use App\Domains\Identity\Models\Role;
 use App\Domains\Identity\Models\User;
-use App\Domains\Identity\Services\PermissionResolver;
 use App\Domains\Media\Enums\GalleryStatus;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Gallery;
 use App\Domains\Media\Models\GalleryItem;
 use App\Domains\Media\Models\Media;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->seed([
-        PermissionSeeder::class,
-        RoleSeeder::class,
-        RolePermissionSeeder::class,
         SiteSettingSeeder::class,
     ]);
 });
 
-it('restricts gallery management to staff with galleries.manage', function (): void {
+it('allows every active staff member to manage galleries', function (): void {
     $reporter = User::factory()->create();
-    $reporter->roles()->attach(
-        Role::query()->where('name', 'reporter')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($reporter);
 
     $this->actingAs($reporter)
         ->get(route('admin.galleries.index'))
-        ->assertForbidden();
+        ->assertOk();
 });
 
 it('publishes a gallery with usable photos and keeps it publicly visible only after publish', function (): void {
     $photographer = User::factory()->create();
-    $photographer->roles()->attach(
-        Role::query()->where('name', 'photographer')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($photographer);
     $gallery = Gallery::query()->create([
         'title' => 'বন্যার ছবি',
         'slug' => 'flood-photos',
@@ -94,11 +76,6 @@ it('publishes a gallery with usable photos and keeps it publicly visible only af
 
 it('persists gallery photo reordering and rejects non-image media', function (): void {
     $photographer = User::factory()->create();
-    $photographer->roles()->attach(
-        Role::query()->where('name', 'photographer')->firstOrFail(),
-        ['assigned_at' => now()],
-    );
-    app(PermissionResolver::class)->forgetForUser($photographer);
     $gallery = Gallery::query()->create([
         'title' => 'গ্যালারি',
         'slug' => 'gallery',

@@ -10,7 +10,6 @@ use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Editorial\Models\ArticleWorkflow;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class UnscheduleRevision
 {
@@ -18,8 +17,6 @@ class UnscheduleRevision
     {
         return DB::transaction(function () use ($article, $actor): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
-            Gate::forUser($actor)->authorize('articles.publish');
-
             $revision = ArticleRevision::query()
                 ->whereKey($lockedArticle->pending_revision_id)
                 ->where('article_id', $lockedArticle->getKey())

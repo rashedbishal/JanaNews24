@@ -14,7 +14,6 @@ class UserIndexRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:191'],
-            'role' => ['nullable', 'integer', 'exists:roles,id'],
             'status' => ['nullable', 'in:active,inactive'],
         ];
     }

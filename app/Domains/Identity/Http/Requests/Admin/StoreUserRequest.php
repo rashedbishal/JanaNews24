@@ -30,9 +30,6 @@ class StoreUserRequest extends FormRequest
             'designation' => ['nullable', 'string', 'max:150'],
             'bio' => ['nullable', 'string'],
             'password' => ['required', Password::defaults(), 'confirmed'],
-            'roles_submitted' => ['required', 'accepted'],
-            'roles' => ['sometimes', 'array'],
-            'roles.*' => ['integer', 'distinct', 'exists:roles,id'],
             'create_contributor' => ['sometimes', 'boolean'],
             'contributor_type' => [
                 Rule::requiredIf($this->boolean('create_contributor')),

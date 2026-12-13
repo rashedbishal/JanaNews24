@@ -10,7 +10,6 @@ use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Editorial\Models\ArticleWorkflow;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class InvalidateApproval
 {
@@ -20,8 +19,6 @@ class InvalidateApproval
     {
         return DB::transaction(function () use ($article, $actor): Article {
             $lockedArticle = Article::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
-            Gate::forUser($actor)->authorize('articles.edit_any');
-
             if (
                 $lockedArticle->published_version_id !== null
                 || ! in_array($lockedArticle->status, [ArticleStatus::Approved, ArticleStatus::Scheduled], true)

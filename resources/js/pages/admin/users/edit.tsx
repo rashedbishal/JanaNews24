@@ -2,13 +2,10 @@ import { Form, Head, Link } from '@inertiajs/react';
 import UserController from '@/actions/App/Domains/Identity/Http/Controllers/Admin/UserController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/users';
 import { useT } from '@/i18n';
-
-type RoleOption = { id: number; name: string; display_name: string };
 
 type ManagedUser = {
     id: number;
@@ -18,13 +15,12 @@ type ManagedUser = {
     designation: string | null;
     bio: string | null;
     is_active: boolean;
-    role_ids: number[];
 };
 
-type Props = { user: ManagedUser; roles: RoleOption[] };
+type Props = { user: ManagedUser };
 
-export default function EditUser({ user, roles }: Props) {
-    const { t, roleLabel } = useT();
+export default function EditUser({ user }: Props) {
+    const { t } = useT();
     return (
         <>
             <Head title={t('users.message_32cb2d37bf', { p0: user.name })} />
@@ -53,11 +49,6 @@ export default function EditUser({ user, roles }: Props) {
                 >
                     {({ processing, errors }) => (
                         <>
-                            <input
-                                type="hidden"
-                                name="roles_submitted"
-                                value="1"
-                            />
                             <div className="grid gap-2">
                                 <Label htmlFor="name">
                                     {t('users.message_794a7cf08b')}
@@ -148,33 +139,6 @@ export default function EditUser({ user, roles }: Props) {
                                     autoComplete="new-password"
                                 />
                             </div>
-
-                            <fieldset className="space-y-3">
-                                <legend className="font-medium">
-                                    {t('users.message_a321bda849')}
-                                </legend>
-                                <div className="grid gap-3 sm:grid-cols-2">
-                                    {roles.map((role) => (
-                                        <Label
-                                            key={role.id}
-                                            className="flex items-center gap-2 font-normal"
-                                        >
-                                            <Checkbox
-                                                name="roles[]"
-                                                value={String(role.id)}
-                                                defaultChecked={user.role_ids.includes(
-                                                    role.id,
-                                                )}
-                                            />
-                                            {roleLabel(
-                                                role.name,
-                                                role.display_name,
-                                            )}
-                                        </Label>
-                                    ))}
-                                </div>
-                                <InputError message={errors.roles} />
-                            </fieldset>
 
                             <Button disabled={processing}>
                                 {processing

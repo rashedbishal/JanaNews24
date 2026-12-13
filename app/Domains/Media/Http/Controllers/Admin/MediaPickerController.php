@@ -2,7 +2,6 @@
 
 namespace App\Domains\Media\Http\Controllers\Admin;
 
-use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Http\Requests\Admin\MediaPickerRequest;
 use App\Domains\Media\Models\Media;
@@ -56,11 +55,9 @@ class MediaPickerController
                 ];
             });
 
-        $user = $request->user();
-
         return response()->json([
             ...$items->toArray(),
-            'can_upload' => $user instanceof User && $user->hasPermission('media.upload'),
+            'can_upload' => true,
         ]);
     }
 }

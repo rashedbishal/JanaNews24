@@ -16,7 +16,6 @@ import {
     Home,
     Radio,
     Settings,
-    ShieldCheck,
     Tags,
     Users,
     UserCog,
@@ -54,10 +53,8 @@ import {
 import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useT, type TranslationKey } from '@/i18n';
-import { useCan } from '@/lib/can';
 import { dashboard } from '@/routes/admin';
 import { index as articlesIndex } from '@/routes/admin/articles';
-import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
@@ -99,8 +96,7 @@ type SharedProps = {
 type ModuleItem = {
     title: TranslationKey;
     icon: LucideIcon;
-    permissions: string[];
-    href?: string;
+    href: string;
 };
 
 function isNotificationSummary(value: unknown): value is NotificationSummary {
@@ -134,89 +130,71 @@ const moduleItems: ModuleItem[] = [
     {
         title: 'nav.articles',
         icon: FileText,
-        permissions: [
-            'articles.create',
-            'articles.edit_own',
-            'articles.edit_any',
-        ],
         href: articlesIndex().url,
     },
     {
         title: 'nav.categories',
         icon: FolderTree,
-        permissions: ['categories.manage'],
         href: categoriesIndex().url,
     },
     {
         title: 'nav.tags',
         icon: Tags,
-        permissions: ['tags.manage'],
         href: tagsIndex().url,
     },
     {
         title: 'nav.media',
         icon: Image,
-        permissions: ['media.upload', 'media.delete'],
         href: mediaIndex().url,
     },
     {
         title: 'nav.galleries',
         icon: Image,
-        permissions: ['galleries.manage'],
         href: galleriesIndex().url,
     },
     {
         title: 'nav.videos',
         icon: Video,
-        permissions: ['videos.manage'],
         href: externalVideosIndex().url,
     },
     {
         title: 'nav.contributors',
         icon: Users,
-        permissions: ['contributors.manage'],
         href: contributorsIndex().url,
     },
     {
         title: 'nav.homepage',
         icon: Home,
-        permissions: ['homepage.manage'],
         href: homepageIndex().url,
     },
     {
         title: 'nav.breakingNews',
         icon: Radio,
-        permissions: ['breaking_news.manage'],
         href: breakingNewsIndex().url,
     },
     {
         title: 'nav.noticeStrips',
         icon: BellRing,
-        permissions: ['notice_strips.manage'],
         href: noticeStripsIndex().url,
     },
     {
         title: 'nav.comments',
         icon: MessageSquare,
-        permissions: ['comments.moderate'],
         href: commentsIndex().url,
     },
     {
         title: 'nav.newsletter',
         icon: Mail,
-        permissions: ['settings.manage'],
         href: newsletterIndex().url,
     },
     {
         title: 'nav.analytics',
         icon: BarChart3,
-        permissions: ['analytics.view'],
         href: analyticsIndex().url,
     },
     {
         title: 'nav.advertising',
         icon: Megaphone,
-        permissions: ['advertisements.manage'],
         href: advertisingIndex().url,
     },
 ];
@@ -285,7 +263,6 @@ export default function AdminLayout({ children }: Props) {
         initialNotificationFeed,
     );
     const { isCurrentUrl } = useCurrentUrl();
-    const can = useCan();
     const { t } = useT();
 
     useEffect(() => {
@@ -392,52 +369,34 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                            {moduleItems
-                                .filter(({ permissions }) =>
-                                    permissions.some((permission) =>
-                                        can(permission),
-                                    ),
-                                )
-                                .map(({ title, icon: Icon, href }) => (
-                                    <SidebarMenuItem key={title}>
-                                        {href ? (
-                                            <SidebarMenuButton
-                                                asChild
-                                                isActive={isCurrentUrl(href)}
-                                                tooltip={t(title)}
-                                            >
-                                                <Link href={href} prefetch>
-                                                    <Icon />
-                                                    <span className="min-w-0 truncate">
-                                                        {t(title)}
-                                                    </span>
-                                                </Link>
-                                            </SidebarMenuButton>
-                                        ) : (
-                                            <SidebarMenuButton disabled>
-                                                <Icon />
-                                                <span className="min-w-0 truncate">
-                                                    {t(title)}
-                                                </span>
-                                            </SidebarMenuButton>
-                                        )}
-                                    </SidebarMenuItem>
-                                ))}
-                            {(can('articles.claim') ||
-                                can('articles.reassign')) && (
-                                <SidebarMenuItem>
+                            {moduleItems.map(({ title, icon: Icon, href }) => (
+                                <SidebarMenuItem key={title}>
                                     <SidebarMenuButton
                                         asChild
-                                        isActive={isCurrentUrl(reviewIndex())}
-                                        tooltip={t('nav.review')}
+                                        isActive={isCurrentUrl(href)}
+                                        tooltip={t(title)}
                                     >
-                                        <Link href={reviewIndex()} prefetch>
-                                            <ClipboardCheck />
-                                            <span>{t('nav.review')}</span>
+                                        <Link href={href} prefetch>
+                                            <Icon />
+                                            <span className="min-w-0 truncate">
+                                                {t(title)}
+                                            </span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                            )}
+                            ))}
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(reviewIndex())}
+                                    tooltip={t('nav.review')}
+                                >
+                                    <Link href={reviewIndex()} prefetch>
+                                        <ClipboardCheck />
+                                        <span>{t('nav.review')}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                         </SidebarMenu>
                     </SidebarGroup>
                     <SidebarGroup>
@@ -455,69 +414,42 @@ export default function AdminLayout({ children }: Props) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                            {can('settings.manage') && (
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(
-                                            siteSettingsIndex(),
-                                        )}
-                                        tooltip={t('nav.siteSettings')}
-                                    >
-                                        <Link
-                                            href={siteSettingsIndex()}
-                                            prefetch
-                                        >
-                                            <Settings />
-                                            <span>{t('nav.siteSettings')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
-                            {can('audit_logs.view') && (
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(
-                                            auditLogsIndex(),
-                                        )}
-                                        tooltip={t('nav.auditLogs')}
-                                    >
-                                        <Link href={auditLogsIndex()} prefetch>
-                                            <ClipboardList />
-                                            <span>{t('nav.auditLogs')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
-                            {can('users.manage') && (
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(usersIndex())}
-                                        tooltip={t('nav.users')}
-                                    >
-                                        <Link href={usersIndex()} prefetch>
-                                            <UserCog />
-                                            <span>{t('nav.users')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
-                            {can('roles.manage') && (
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(rolesIndex())}
-                                        tooltip={t('nav.roles')}
-                                    >
-                                        <Link href={rolesIndex()} prefetch>
-                                            <ShieldCheck />
-                                            <span>{t('nav.roles')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(siteSettingsIndex())}
+                                    tooltip={t('nav.siteSettings')}
+                                >
+                                    <Link href={siteSettingsIndex()} prefetch>
+                                        <Settings />
+                                        <span>{t('nav.siteSettings')}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(auditLogsIndex())}
+                                    tooltip={t('nav.auditLogs')}
+                                >
+                                    <Link href={auditLogsIndex()} prefetch>
+                                        <ClipboardList />
+                                        <span>{t('nav.auditLogs')}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(usersIndex())}
+                                    tooltip={t('nav.users')}
+                                >
+                                    <Link href={usersIndex()} prefetch>
+                                        <UserCog />
+                                        <span>{t('nav.users')}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                         </SidebarMenu>
                     </SidebarGroup>
                 </SidebarContent>

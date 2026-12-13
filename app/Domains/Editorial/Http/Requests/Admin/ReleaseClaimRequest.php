@@ -4,11 +4,6 @@ namespace App\Domains\Editorial\Http\Requests\Admin;
 
 class ReleaseClaimRequest extends ArticleWorkflowRequest
 {
-    protected function ability(): string
-    {
-        return 'release';
-    }
-
     /**
      * @return array<string, list<string>>
      */

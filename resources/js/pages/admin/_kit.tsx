@@ -16,7 +16,6 @@ import {
 } from '@/components/admin/form-field';
 import { PageHeader } from '@/components/admin/page-header';
 import { Pagination } from '@/components/admin/pagination';
-import { PermissionGate } from '@/components/admin/permission-gate';
 import { SortableList } from '@/components/admin/sortable-list';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
@@ -320,18 +319,7 @@ export default function AdminKitDemo({
                                 />
                                 <StatusBadge kind="comment" status="spam" />
                             </div>
-                            <PermissionGate
-                                perm="articles.publish"
-                                fallback={
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('common.message_1695292663')}
-                                    </p>
-                                }
-                            >
-                                <Button>
-                                    {t('common.message_a0829014d6')}
-                                </Button>
-                            </PermissionGate>
+                            <Button>{t('common.message_a0829014d6')}</Button>
                         </CardContent>
                     </Card>
 

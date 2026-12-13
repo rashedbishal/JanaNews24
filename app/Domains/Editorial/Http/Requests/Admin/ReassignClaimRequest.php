@@ -8,11 +8,6 @@ use Illuminate\Validation\Validator;
 
 class ReassignClaimRequest extends ArticleWorkflowRequest
 {
-    protected function ability(): string
-    {
-        return 'reassign';
-    }
-
     /**
      * @return array<string, list<mixed>>
      */
@@ -37,10 +32,10 @@ class ReassignClaimRequest extends ArticleWorkflowRequest
 
             $assignee = User::query()->find($this->integer('assigned_editor_id'));
 
-            if ($assignee === null || ! $assignee->hasPermission('articles.claim')) {
+            if ($assignee === null || ! $assignee->is_active) {
                 $validator->errors()->add(
                     'assigned_editor_id',
-                    'নির্বাচিত কর্মীর সংবাদ দাবি করার অনুমতি নেই।',
+                    'নির্বাচিত কর্মী সক্রিয় নেই।',
                 );
             }
         });

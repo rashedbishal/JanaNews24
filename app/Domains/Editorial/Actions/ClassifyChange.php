@@ -14,8 +14,6 @@ use App\Domains\Editorial\Services\ArticleWorkflowNotifier;
 use App\Domains\Editorial\Services\DetectMaterialChange;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 class ClassifyChange
 {
@@ -37,8 +35,6 @@ class ClassifyChange
                 ->whereKey($article->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
-
-            Gate::forUser($actor)->authorize('classifyPublishedEdit', $lockedArticle);
 
             if (
                 $lockedArticle->status !== ArticleStatus::Published
@@ -71,16 +67,6 @@ class ClassifyChange
             $detection = $this->detectMaterialChange->handle($draft, $published);
             $flaggedMaterial = in_array(true, $detection['flags'], true);
 
-            if (
-                $changeType === ChangeType::Minor
-                && $flaggedMaterial
-                && ! $actor->hasPermission('articles.classify_override')
-            ) {
-                throw ValidationException::withMessages([
-                    'change_type' => 'গুরুত্বপূর্ণ পরিবর্তনকে সামান্য হিসেবে শ্রেণিবদ্ধ করার অনুমতি নেই।',
-                ]);
-            }
-
             $now = now();
             $draft->fill([
                 'change_type' => $changeType,
@@ -91,7 +77,7 @@ class ClassifyChange
                 'classification_remarks' => $remarks,
             ]);
 
-            if ($changeType === ChangeType::Minor && $actor->hasPermission('articles.edit_published')) {
+            if ($changeType === ChangeType::Minor && ! $flaggedMaterial) {
                 $draft->fill([
                     'status' => RevisionStatus::Approved,
                     'approved_by' => $actor->getKey(),

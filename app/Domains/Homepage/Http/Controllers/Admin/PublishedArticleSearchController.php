@@ -13,10 +13,7 @@ class PublishedArticleSearchController
     public function __invoke(Request $request): JsonResponse
     {
         $user = $request->user();
-        abort_unless(
-            $user instanceof User && $user->hasAnyPermission(['homepage.manage', 'breaking_news.manage']),
-            403,
-        );
+        abort_unless($user instanceof User, 403);
 
         $validated = $request->validate([
             'q' => ['required', 'string', 'min:1', 'max:100'],
