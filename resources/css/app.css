@@ -16,8 +16,6 @@
 
     --color-kicker: var(--kicker);
     --color-flag: var(--flag);
-    --color-notice: var(--notice);
-    --color-notice-foreground: var(--notice-foreground);
     --color-band: var(--band);
     --color-band-foreground: var(--band-foreground);
 
@@ -104,8 +102,6 @@ html[lang='en'] {
     --radius: 0.625rem;
     --kicker: #c4141f;
     --flag: #c4141f;
-    --notice: #fff4d6;
-    --notice-foreground: #5a3b00;
     --band: #0e1a16;
     --band-foreground: #eef3f0;
     --sidebar: oklch(0.985 0 0);
@@ -195,8 +191,6 @@ html[lang='en'] {
     --input: #29352f;
     --ring: #5fd0ac;
     --kicker: #ff6b72;
-    --notice: #2e2410;
-    --notice-foreground: #ffd98a;
     --band: #060a09;
 }
 

@@ -35,7 +35,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
     const [hovered, setHovered] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [focused, setFocused] = useState(false);
-    const [userPaused, setUserPaused] = useState(false);
     const [pageVisible, setPageVisible] = useState(true);
     const [inViewport, setInViewport] = useState(true);
     const [reducedMotion, setReducedMotion] = useState(false);
@@ -45,7 +44,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         hovered,
         dragging,
         focused,
-        userPaused,
         pageVisible,
         inViewport,
         reducedMotion,
@@ -59,14 +57,15 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
             return;
         }
 
-        const { containerWidth, contentWidth } = metrics.current;
-        const position = reducedMotion
-            ? -normalizeNoticeOffset(offset.current, contentWidth)
-            : containerWidth -
-              normalizeNoticeOffset(offset.current, contentWidth);
+        // The copies fill the strip, so shifting by less than one copy loops
+        // without ever showing a gap.
+        const position = -normalizeNoticeOffset(
+            offset.current,
+            metrics.current.contentWidth,
+        );
 
         track.style.transform = `translate3d(${position}px, 0, 0)`;
-    }, [reducedMotion]);
+    }, []);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -204,7 +203,7 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         if (
             event.button !== 0 ||
             (event.target instanceof Element &&
-                event.target.closest('a, button') !== null)
+                event.target.closest('a') !== null)
         ) {
             return;
         }
@@ -300,8 +299,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         paused,
         dragging,
         reducedMotion,
-        userPaused,
-        setUserPaused,
         onPointerEnter,
         onPointerLeave,
         onPointerDown,
@@ -310,19 +307,8 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         onPointerCancel: finishPointer,
         onClickCapture,
         onKeyDown,
-        onFocusCapture: (event: FocusEvent<HTMLDivElement>) => {
-            const target = event.target;
-            setFocused(
-                !(target instanceof Element && target.closest('button')),
-            );
-        },
-        onBlurCapture: (event: FocusEvent<HTMLDivElement>) => {
-            const target = event.relatedTarget;
-            setFocused(
-                target instanceof Element &&
-                    event.currentTarget.contains(target) &&
-                    !target.closest('button'),
-            );
-        },
+        onFocusCapture: () => setFocused(true),
+        onBlurCapture: (event: FocusEvent<HTMLDivElement>) =>
+            setFocused(event.currentTarget.contains(event.relatedTarget)),
     };
 }

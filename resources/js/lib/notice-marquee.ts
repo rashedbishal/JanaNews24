@@ -2,7 +2,6 @@ export type NoticeMarqueePauseState = {
     hovered: boolean;
     dragging: boolean;
     focused: boolean;
-    userPaused: boolean;
     pageVisible: boolean;
     inViewport: boolean;
     reducedMotion: boolean;
@@ -39,7 +38,6 @@ export function shouldPauseNoticeMarquee(
         state.hovered ||
         state.dragging ||
         state.focused ||
-        state.userPaused ||
         !state.pageVisible ||
         !state.inViewport ||
         state.reducedMotion ||

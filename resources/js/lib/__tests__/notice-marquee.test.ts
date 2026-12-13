@@ -10,7 +10,6 @@ const activeState: NoticeMarqueePauseState = {
     hovered: false,
     dragging: false,
     focused: false,
-    userPaused: false,
     pageVisible: true,
     inViewport: true,
     reducedMotion: false,
@@ -40,7 +39,6 @@ describe('notice strip marquee helpers', () => {
             'hovered',
             'dragging',
             'focused',
-            'userPaused',
             'reducedMotion',
             'touchReleasePaused',
         ] as const) {

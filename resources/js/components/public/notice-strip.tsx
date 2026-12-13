@@ -1,5 +1,4 @@
 import { Fragment, type ReactNode, type Ref } from 'react';
-import { Pause, Play } from 'lucide-react';
 import { useNoticeMarquee } from '@/hooks/use-notice-marquee';
 import type {
     NoticeStripDocument,
@@ -102,10 +101,10 @@ function NoticeCopy({
 }
 
 export function NoticeStrip({ items }: { items: NoticeStripItem[] }) {
-    if (items.length === 0) {
-        return null;
-    }
+    return items.length === 0 ? null : <NoticeMarquee items={items} />;
+}
 
+function NoticeMarquee({ items }: { items: NoticeStripItem[] }) {
     const marquee = useNoticeMarquee(
         Math.max(...items.map((item) => item.pixels_per_second)),
     );
@@ -128,7 +127,7 @@ export function NoticeStrip({ items }: { items: NoticeStripItem[] }) {
             onKeyDown={marquee.onKeyDown}
             onFocusCapture={marquee.onFocusCapture}
             onBlurCapture={marquee.onBlurCapture}
-            className={`relative border-b bg-notice text-notice-foreground ${
+            className={`relative bg-flag text-white ${
                 marquee.dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
             } ${marquee.reducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}`}
             style={{ touchAction: 'pan-y' }}
@@ -150,23 +149,6 @@ export function NoticeStrip({ items }: { items: NoticeStripItem[] }) {
                     />
                 ))}
             </div>
-            <button
-                type="button"
-                aria-label={
-                    marquee.userPaused
-                        ? 'বিজ্ঞপ্তির চলাচল চালু করুন'
-                        : 'বিজ্ঞপ্তির চলাচল থামান'
-                }
-                aria-pressed={marquee.userPaused}
-                onClick={() => marquee.setUserPaused(!marquee.userPaused)}
-                className="absolute top-0 right-0 bottom-0 z-10 inline-flex w-12 items-center justify-center border-l bg-notice"
-            >
-                {marquee.userPaused ? (
-                    <Play aria-hidden="true" className="size-4" />
-                ) : (
-                    <Pause aria-hidden="true" className="size-4" />
-                )}
-            </button>
         </div>
     );
 }
