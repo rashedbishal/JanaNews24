@@ -2,11 +2,11 @@
 
 The central reference for frontend work on this project. Read it before changing any UI, then re-check the code it cites: an audit goes stale.
 
-> **Not tracked by Git:** `.gitignore` line 47 ignores `/docs`, so this file exists only on this machine until that rule is changed or the file is force-added.
+> **Git:** `.gitignore` line 47 ignores `/docs`; this file was force-added and is tracked. Other new files under `/docs` are still ignored.
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1, 2, 2b, 2c and 3 and the sticky-ad close button are done (uncommitted). Nothing else is approved. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation:** Batches 1 to 4 (including 2b and 2c) and the sticky-ad close button are done (committed on `main`). Nothing else is approved. See the [approval ledger](#13-decisions-and-approval-ledger).
 
 ## Session start checklist
 
@@ -146,6 +146,8 @@ Target WCAG 2.2 AA.
 - Moving content has a pause control and respects `prefers-reduced-motion`.
 - Destructive actions use `ConfirmDialog`; long forms use `useUnsavedChangesGuard`.
 - CMS strings go through `useT()`, including `components/editor`.
+- Put `InputError` directly after its control (or the control's wrapper); it wires up `aria-describedby` and `aria-invalid` itself.
+- Public and reader confirmations: flash `success` or `error` from the controller; `usePublicFlash` shows it. Do not print `flash` in a component.
 - Text contrast 4.5:1 (3:1 large), checked in light and dark.
 
 ## 8. Performance and code quality standards
@@ -155,15 +157,15 @@ Target WCAG 2.2 AA.
 - Load heavy CMS modules (TipTap, dnd-kit) only on pages that use them (already true for TipTap).
 - Before finishing: `npm run check`, `npm run types:check`, `npm run test`, `npm run i18n:check`.
 
-### Baseline measured 2026-12-14 (after batch 3)
+### Baseline measured 2026-12-14 (after merging `main` at `fcaa919` and batch 4)
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (178 formatted, 168 linted) |
-| `vp test` | 9 files, 23 tests pass |
+| `vp check` | pass (184 formatted, 174 linted) |
+| `vp test` | 11 files, 30 tests pass |
 | `i18n:check` | pass (scope excludes `components/editor`, see I18N-01) |
-| PHP tests | not run (frontend changes only) |
+| PHP tests | 189 pass (after the merge) |
 
 | JavaScript loaded by page (build) | Raw | Gzip |
 |---|---|---|
@@ -184,14 +186,9 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| F-04 | High | Feedback | Comment and bookmark confirmations appear only in the footer newsletter box | Code |
 | PERF-01 | High | Bundle | Public pages ship CMS layouts and CMS translations | Build |
-| A11Y-10 | Medium | Advertising, gallery | Duplicate IDs and unlabelled fields | Browser |
 | I18N-03 | Medium | CMS English | Wrong or broken English wording | Browser |
-| F-06 | Medium | Search | One search adds two history entries | Browser |
-| I18N-01 | Medium | Editor | Editor is hard-coded Bangla in English CMS | Browser |
 | A11Y-04 | Medium | CMS | Focus ring contrast about 1.5:1 | Browser |
-| A11Y-05 | Medium | Forms | Errors not linked or announced | Browser |
 | UX-01 | Medium | CMS forms | Unsaved-change warning on only two forms | Code |
 | UX-02 | Medium | CMS nav | Sidebar highlight lost on sub-pages | Browser |
 | UX-03 | Medium | Article form | Duplicate status block; Save buried mid-sidebar | Browser |
@@ -225,17 +222,14 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 | A11Y-02 | Fixed 2026-12-14 | `gallery.tsx` uses the Radix dialog primitives | Browser: focus, trap, return, arrows, Escape, backdrop, scroll lock, emulated swipe |
 | A11Y-06 | Fixed 2026-12-14 | `components/skip-link.tsx` in the public and CMS layouts | Browser: keyboard |
 | A11Y-07 | Fixed 2026-12-14 | `SidebarInset` and the article form column are `div`s; the CMS `<main>` excludes the header | Browser: one `<main>` |
+| F-04 | Fixed 2026-12-14 | `hooks/use-public-flash.ts` shows a top toast; the newsletter and contact forms no longer print their own copy; the comment box clears after sending | Production build: bookmark add and remove, comment, full page load |
+| A11Y-05 | Fixed 2026-12-14 | `InputError` announces itself and links to the control before it; `useFocusFirstError` focuses the first invalid field | Production build: reader login, register, CMS login, campaign form |
+| A11Y-10 | Fixed 2026-12-14 | Advertising fields use `useId` and show errors inline (`useFormContext`); gallery captions labelled | Browser: no duplicate IDs or unlabelled fields |
+| F-06 | Fixed 2026-12-14 | Results-page search submits through Inertia | Production build: one entry, Back and Forward. A shared link with unsorted parameters was not re-tested |
+| I18N-01 | Fixed upstream (`fcaa919`) | The colleague's editor rewrite moved editor strings into `i18n` | Code; not checked in a browser |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
-
-#### F-04 Action confirmations in the wrong place (High)
-- **Where:** `components/public/newsletter-signup.tsx` renders the shared `flash.success`; `CommentController`, `BookmarkController`, reader logout and newsletter confirm set it.
-- **Root cause:** the footer newsletter form is the only public consumer of `flash`.
-- **Impact:** after posting a comment or saving a bookmark the reader sees nothing nearby and may resubmit.
-- **Fix:** one public announcement area (the global toaster, or an inline banner) and remove flash from the newsletter box.
-- **Accept:** each action shows one message near the action or in a toast, announced to screen readers.
-- **Risk:** medium (newsletter and contact success states depend on it). Reproduce in browser before fixing.
 
 #### PERF-01 CMS code in public bundle (High)
 - **Where:** `app.tsx` statically imports `AdminLayout`, `AuthLayout`, `AppLayout`; `AdminLayout` pulls `i18n/en.ts` and `bn.ts` (118 KB chunk).
@@ -244,32 +238,13 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 - **Accept:** public pages load no i18n or CMS layout chunk; size recorded before and after.
 - **Risk:** medium (layout persistence, SSR hydration).
 
-#### A11Y-10 Duplicate IDs and missing labels (Medium)
-- `pages/admin/advertising/index.tsx` builds IDs from field name plus value (`name-new`, `status-active`), so records collide and a label focuses another record's field. Bangla values become dashes. Use the record ID.
-- Field errors there appear only as a toast (`<InputError />` gets no message).
-- Gallery image caption inputs in `galleries/edit.tsx` have only a placeholder.
-
 #### I18N-03 English CMS wording (Medium)
 `i18n/en.ts` reads like machine translation: "the news", "new news", "condition" (status), "department" (category), "the slug", "up to date" (the update button), "editing" (edit), and "last name" labelling the contributor **designation** field. The last one is actively misleading. Needs an editorial pass; check `bn.ts` too.
-
-#### F-06 Two history entries per search (Medium)
-Submitting the results-page form adds `?q=...&category=&from=&to=` and then the same URL with sorted parameters, so Back must be pressed twice. **Likely cause, not verified:** Inertia's page URL has reordered query parameters. Predates batch 1.
-
-#### I18N-01 Editor ignores CMS locale (Medium)
-- **Where:** `components/editor/article-editor.tsx` (toolbar, dialogs, errors, word count). `scripts/i18n-check.mjs` does not scan `components/editor`.
-- **Related:** `password-input.tsx` has English-only `aria-label`; link entry uses `window.prompt`.
-- **Fix:** move strings to `i18n`, add the folder to the check. The editor is also used in site settings. **Risk:** low.
 
 #### A11Y-04 Weak focus ring in CMS (Medium)
 - **Where:** `--ring: oklch(0.87 0 0)` in `:root`, often drawn at 50% (`ring-ring/50`). Confirmed in browser on the sidebar.
 - **Root cause:** token is about 1.48:1 on white before opacity. Dark mode `0.439` is also weak.
 - **Fix:** darker ring token. **Visual change across the CMS; needs approval.**
-
-#### A11Y-05 Form errors not associated (Medium)
-- **Where:** `components/input-error.tsx` and its callers, `form-field.tsx`.
-- **Evidence:** failed reader login: error has no `role`, the input has no `aria-invalid` or `aria-describedby`.
-- **Fix:** give `InputError` an id and `role="alert"`; wire it in `FormField` once, then update direct callers; focus the first invalid field.
-- **Risk:** low to medium (many callers).
 
 #### UX-01 Unsaved changes (Medium)
 `useUnsavedChangesGuard` is used only by `article-form.tsx` and `notice-strip-form.tsx`. Category, contributor, gallery, settings (including static page bodies), homepage and advertising forms can lose input on navigation.
@@ -305,7 +280,7 @@ The "Archived" badge is 4.35:1; `/admin/settings/profile` has no `h1`.
 | ID | Risk | Evidence so far |
 |---|---|---|
 | RK-01 | Hydration mismatch on `/account/login` | React warning in dev console; cause not found |
-| RK-02 | `createRoot()` called twice on every public page | Dev console; `app.tsx` loaded twice (second with `?t=`), likely HMR only. Re-test on a production build |
+| RK-02 | Closed: the double `createRoot()` is a dev-server effect only (see the note under change history) | Production build showed no warning |
 | RK-03 | Layout shift from images without `width`/`height` | 18 of 22 on `/latest`; most have aspect-ratio classes; CLS not measured. Article lead image has neither |
 | RK-04 | Heavy images on small screens | Single URL per image, no `srcset`, although variants are generated; lead image has no `fetchpriority` |
 | RK-05 | Repeated identical CMS flash shows no toast | `FlashToaster` effect depends only on the message strings |
@@ -333,7 +308,7 @@ Each batch is small and separately approvable.
 | 2b | CMS-05, CMS-06, F-07 | **Done** | — |
 | 2c | CMS-07, CMS-08 | **Done** | — |
 | 3 | F-02, F-03, A11Y-02, A11Y-06, A11Y-07 | **Done** | — |
-| 4 | F-04, A11Y-05, A11Y-10, F-06 | Essential feedback and forms | Medium |
+| 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | Essential performance | Medium |
 | 6 | A11Y-04, UX-05 | Needs design approval or files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | CMS usability | Medium |
@@ -381,7 +356,9 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 | 2026-12-14 | Batch 2b (CMS-05, CMS-06, F-07) | **Approved**, done | Owner |
 | 2026-12-14 | Batch 2c (CMS-07, CMS-08) | **Approved**, done | Owner |
 | 2026-12-14 | Batch 3 (F-02, F-03, A11Y-02, A11Y-06, A11Y-07) | **Approved**, done | Owner |
-| — | Batches 4-8 | Not approved | — |
+| 2026-12-14 | Commit batches 1-3 with this document; pull and check for conflicts | **Approved**, done | Owner |
+| 2026-12-14 | Batch 4 (F-04, A11Y-05, A11Y-10, F-06) | **Approved**, done | Owner |
+| — | Batches 5-8 | Not approved | — |
 
 ### Open questions
 
@@ -399,3 +376,9 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 | 2026-12-14 | Batch 2b implemented. Full phone-width sweep added CMS-07 and CMS-08. |
 | 2026-12-14 | Batch 2c implemented. Phone-width sweep is clean. |
 | 2026-12-14 | Batch 3 implemented. |
+| 2026-12-14 | Merged `main` (WebP media conversion, editor toolbar rewrite). One conflict in `article-editor.tsx`, resolved. |
+| 2026-12-14 | Batch 4 implemented. |
+
+### Dev server note
+
+After `app.tsx` is edited, the running Vite dev server can load it twice (`app.tsx` and `app.tsx?t=...`), which starts two copies of the app: duplicate toasts and stuck navigation. Restart `composer dev` before judging behaviour; a production build does not do this (this explains RK-02).

@@ -36,6 +36,7 @@ function CommentForm({
         <Form
             {...CommentController.store.form({ id: articleId })}
             options={{ preserveScroll: true }}
+            resetOnSuccess
             className="space-y-3 rounded-md border p-4"
         >
             {({ processing, errors }) => (

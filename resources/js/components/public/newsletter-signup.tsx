@@ -1,14 +1,12 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import InputError from '@/components/input-error';
 import { subscribe } from '@/routes/public/newsletter';
-import type { PageProps } from '@/types/ui';
 
 export function NewsletterSignup() {
     const form = useForm({ email: '', name: '', consent: false });
-    const { flash } = usePage<PageProps>().props;
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -70,11 +68,6 @@ export function NewsletterSignup() {
                     <span>আমি ইমেইলে নিউজলেটার পেতে সম্মতি দিচ্ছি।</span>
                 </label>
                 <InputError message={form.errors.consent} />
-                {flash.success && (
-                    <p role="status" className="text-sm text-primary">
-                        {flash.success}
-                    </p>
-                )}
                 <Button type="submit" disabled={form.processing}>
                     {form.processing ? 'পাঠানো হচ্ছে…' : 'সাবস্ক্রাইব'}
                 </Button>

@@ -144,14 +144,6 @@ export default function PublicStaticPage({ page, contact, seo }: Props) {
                                         }
                                     />
                                 </div>
-                                {form.wasSuccessful && (
-                                    <p
-                                        role="status"
-                                        className="text-sm text-primary"
-                                    >
-                                        আপনার বার্তাটি পাঠানো হয়েছে। ধন্যবাদ।
-                                    </p>
-                                )}
                                 <Button disabled={form.processing}>
                                     {form.processing ? 'পাঠানো হচ্ছে…' : 'বার্তা পাঠান'}
                                 </Button>

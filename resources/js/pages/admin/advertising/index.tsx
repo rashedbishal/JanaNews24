@@ -1,4 +1,5 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, router, useFormContext } from '@inertiajs/react';
+import { useId } from 'react';
 import { PageHeader } from '@/components/admin/page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
@@ -101,7 +102,7 @@ function Field({
     min?: string | number;
     step?: string | number;
 }) {
-    const id = `${name}-${value === undefined ? 'new' : String(value).replaceAll(/[^a-zA-Z0-9]/g, '-')}`;
+    const id = useId();
 
     return (
         <div className="grid min-w-0 gap-1.5">
@@ -116,7 +117,7 @@ function Field({
                 min={min}
                 step={step}
             />
-            <InputError />
+            <FieldError name={name} />
         </div>
     );
 }
@@ -135,7 +136,7 @@ function SelectField({
     required?: boolean;
 }) {
     const { t } = useT();
-    const id = `${name}-${value === undefined ? 'new' : value}`;
+    const id = useId();
 
     return (
         <div className="grid min-w-0 gap-1.5">
@@ -158,9 +159,14 @@ function SelectField({
                     </option>
                 ))}
             </select>
-            <InputError />
+            <FieldError name={name} />
         </div>
     );
+}
+
+/** The enclosing <Form>'s error for one field. */
+function FieldError({ name }: { name: string }) {
+    return <InputError message={useFormContext()?.errors[name]} />;
 }
 
 function DeleteAction({
@@ -584,7 +590,7 @@ export default function AdvertisingIndex({
                                 maxLength={50000}
                                 className="rounded-md border bg-background p-3 font-mono text-xs"
                             />
-                            <InputError />
+                            <FieldError name="html_code" />
                         </div>
                         <div className="md:col-span-3">
                             <Button type="submit">
@@ -671,7 +677,7 @@ export default function AdvertisingIndex({
                                         maxLength={50000}
                                         className="rounded-md border bg-background p-3 font-mono text-xs"
                                     />
-                                    <InputError />
+                                    <FieldError name="html_code" />
                                 </div>
                                 <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">

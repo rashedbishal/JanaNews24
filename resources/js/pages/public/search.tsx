@@ -1,5 +1,6 @@
 import { SeoHead } from '@/components/public/seo-head';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import type { FormEvent } from 'react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { search as searchRoute } from '@/routes/public';
 import type { PublicArticleCard, SeoMetadata } from '@/types/public';
@@ -86,6 +87,19 @@ export default function SearchPage({
     highlight_terms,
     articles,
 }: Props) {
+    // An Inertia visit adds one history entry; the native submit added two.
+    // The action and method remain for readers without JavaScript.
+    function submit(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        const values = Object.fromEntries(
+            [...new FormData(event.currentTarget)].filter(
+                ([, value]) => value !== '',
+            ),
+        ) as Record<string, string>;
+
+        router.get(searchRoute.url(), values);
+    }
+
     return (
         <>
             <SeoHead seo={seo} />
@@ -98,6 +112,9 @@ export default function SearchPage({
                 </header>
 
                 <form
+                    // Remounts so the fields follow the URL on back and forward.
+                    key={JSON.stringify([query, filters])}
+                    onSubmit={submit}
                     action={searchRoute().url}
                     method="get"
                     className="grid gap-4 rounded-lg border bg-card p-5 md:grid-cols-2 lg:grid-cols-4"
@@ -105,7 +122,6 @@ export default function SearchPage({
                     <label className="grid gap-2 lg:col-span-2">
                         <span className="text-sm font-medium">খোঁজার শব্দ</span>
                         <input
-                            key={query}
                             name="q"
                             defaultValue={query}
                             maxLength={100}

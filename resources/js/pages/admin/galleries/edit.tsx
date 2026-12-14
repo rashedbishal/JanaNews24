@@ -101,6 +101,7 @@ function GalleryItemEditor({
                         onChange={(event) =>
                             form.setData('caption', event.currentTarget.value)
                         }
+                        aria-label={t('galleries.message_2a2b9d5613')}
                         placeholder={t('galleries.message_2a2b9d5613')}
                     />
                     <Button type="submit" size="sm" disabled={form.processing}>

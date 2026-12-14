@@ -13,6 +13,7 @@ import { AdSlot } from '@/components/public/ad-slot';
 import { NewsletterSignup } from '@/components/public/newsletter-signup';
 import { ThemeToggle } from '@/components/public/theme-toggle';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
+import { usePublicFlash } from '@/hooks/use-public-flash';
 import {
     Sheet,
     SheetContent,
@@ -256,6 +257,7 @@ export default function PublicLayout({ children }: Props) {
     // The layout persists across visits, so a closed ad stays closed until reload.
     const [stickyAdClosed, setStickyAdClosed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    usePublicFlash();
     // Covers the drawer's search form and the browser's back button.
     useEffect(() => router.on('navigate', () => setMenuOpen(false)), []);
     const showStickyAd =
