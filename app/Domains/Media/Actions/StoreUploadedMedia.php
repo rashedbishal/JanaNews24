@@ -5,6 +5,8 @@ namespace App\Domains\Media\Actions;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Exceptions\ImageDimensionsExceeded;
+use App\Domains\Media\Exceptions\InvalidImageContent;
 use App\Domains\Media\Jobs\GenerateImageVariants;
 use App\Domains\Media\Models\Media;
 use App\Domains\Media\Services\ImageSanitizer;
@@ -22,25 +24,36 @@ use Throwable;
 class StoreUploadedMedia
 {
     /**
-     * @var array<string, array{extensions: list<string>, media_type: string, extension: string}>
+     * @var array<string, array{extensions: list<string>, media_type: string}>
      */
     private const MIME_TYPES = [
-        'image/jpeg' => ['extensions' => ['jpg', 'jpeg'], 'media_type' => 'image', 'extension' => 'jpg'],
-        'image/png' => ['extensions' => ['png'], 'media_type' => 'image', 'extension' => 'png'],
-        'image/webp' => ['extensions' => ['webp'], 'media_type' => 'image', 'extension' => 'webp'],
-        'image/gif' => ['extensions' => ['gif'], 'media_type' => 'image', 'extension' => 'gif'],
-        'video/mp4' => ['extensions' => ['mp4'], 'media_type' => 'video', 'extension' => 'mp4'],
-        'video/webm' => ['extensions' => ['webm'], 'media_type' => 'video', 'extension' => 'webm'],
-        'application/pdf' => ['extensions' => ['pdf'], 'media_type' => 'document', 'extension' => 'pdf'],
+        'image/jpeg' => ['extensions' => ['jpg', 'jpeg'], 'media_type' => 'image'],
+        'image/png' => ['extensions' => ['png'], 'media_type' => 'image'],
+        'image/webp' => ['extensions' => ['webp'], 'media_type' => 'image'],
+        'image/gif' => ['extensions' => ['gif'], 'media_type' => 'image'],
+        'video/mp4' => ['extensions' => ['mp4'], 'media_type' => 'video'],
+        'video/webm' => ['extensions' => ['webm'], 'media_type' => 'video'],
     ];
 
     public function __construct(private readonly ImageSanitizer $imageSanitizer) {}
 
-    public function handle(UploadedFile $file, User $uploader, string $errorKey = 'file'): Media
-    {
+    public function handle(
+        UploadedFile $file,
+        User $uploader,
+        MediaType $expectedType,
+        string $errorKey = 'file',
+    ): Media {
         if (! $file->isValid()) {
             throw ValidationException::withMessages([
-                $errorKey => 'ফাইলটি সঠিকভাবে আপলোড হয়নি।',
+                $errorKey => 'ফাইলটি আপলোড করা যায়নি। ফাইলটি খালি অথবা সার্ভারের সর্বোচ্চ আপলোড সীমার চেয়ে বড় হতে পারে।',
+            ]);
+        }
+
+        $fileSize = $file->getSize();
+
+        if (! is_int($fileSize) || $fileSize <= 0) {
+            throw ValidationException::withMessages([
+                $errorKey => 'খালি ফাইল আপলোড করা যাবে না।',
             ]);
         }
 
@@ -61,11 +74,9 @@ class StoreUploadedMedia
 
         $mediaType = MediaType::from($definition['media_type']);
 
-        $fileSize = $file->getSize();
-
-        if (! is_int($fileSize) || $fileSize <= 0) {
+        if ($mediaType !== $expectedType) {
             throw ValidationException::withMessages([
-                $errorKey => 'ফাইলের আকার নির্ধারণ করা যায়নি।',
+                $errorKey => 'নির্বাচিত আপলোডের ধরন ও ফাইলের প্রকৃত ধরন মিলছে না।',
             ]);
         }
 
@@ -77,20 +88,44 @@ class StoreUploadedMedia
 
         $sourcePath = $file->getPathname();
         $processedPath = $sourcePath;
+        $storedExtension = $mediaType === MediaType::Image ? 'webp' : $clientExtension;
+        $storedMimeType = $mediaType === MediaType::Image ? 'image/webp' : $detectedMimeType;
+        $checksum = hash_file('sha256', $sourcePath);
+
+        if (! is_string($checksum)) {
+            throw new RuntimeException('Could not calculate the uploaded file checksum.');
+        }
 
         try {
             if ($mediaType === MediaType::Image) {
-                $processedPath = $this->imageSanitizer->stripMetadata(
-                    $sourcePath,
-                    $definition['extension'],
-                );
+                try {
+                    $this->imageSanitizer->imageDimensions($sourcePath, $detectedMimeType);
+                } catch (ImageDimensionsExceeded $exception) {
+                    throw ValidationException::withMessages([
+                        $errorKey => 'ছবিটির রেজোলিউশন নির্ধারিত সীমার চেয়ে বড়।',
+                    ]);
+                } catch (InvalidImageContent $exception) {
+                    throw ValidationException::withMessages([
+                        $errorKey => 'ছবির ফাইলটি বৈধ নয় বা পড়া যাচ্ছে না।',
+                    ]);
+                }
+
+                try {
+                    $processedPath = $this->imageSanitizer->convertToWebp(
+                        $sourcePath,
+                        $clientExtension,
+                    );
+                } catch (InvalidImageContent $exception) {
+                    throw ValidationException::withMessages([
+                        $errorKey => 'ছবির ফাইলটি বৈধ নয় বা পড়া যাচ্ছে না।',
+                    ]);
+                }
             }
 
-            $checksum = hash_file('sha256', $processedPath);
             $storedSize = filesize($processedPath);
 
-            if (! is_string($checksum) || ! is_int($storedSize) || $storedSize <= 0) {
-                throw new RuntimeException('Could not calculate the stored file checksum or size.');
+            if (! is_int($storedSize) || $storedSize <= 0) {
+                throw new RuntimeException('Could not calculate the stored file size.');
             }
 
             $dimensions = null;
@@ -98,8 +133,8 @@ class StoreUploadedMedia
             if ($mediaType === MediaType::Image) {
                 $imageSize = getimagesize($processedPath);
 
-                if ($imageSize === false) {
-                    throw new RuntimeException('The sanitized image dimensions could not be read.');
+                if ($imageSize === false || $imageSize['mime'] !== 'image/webp') {
+                    throw new RuntimeException('The converted WebP image could not be read.');
                 }
 
                 $dimensions = [
@@ -110,9 +145,9 @@ class StoreUploadedMedia
 
             $originalName = $this->safeOriginalName(
                 $file->getClientOriginalName(),
-                $definition['extension'],
+                $clientExtension,
             );
-            $fileName = Str::uuid().'.'.$definition['extension'];
+            $fileName = Str::uuid().'.'.$storedExtension;
             $storagePath = now('UTC')->format('Y/m').'/'.$fileName;
             $storedPath = null;
 
@@ -120,11 +155,11 @@ class StoreUploadedMedia
                 $media = DB::transaction(function () use (
                     $checksum,
                     $dimensions,
-                    $detectedMimeType,
                     $fileName,
                     $mediaType,
                     $originalName,
                     $storagePath,
+                    $storedMimeType,
                     $storedSize,
                     $processedPath,
                     $uploader,
@@ -149,7 +184,7 @@ class StoreUploadedMedia
                         'file_name' => $fileName,
                         'disk' => 'media',
                         'storage_path' => $storagePath,
-                        'mime_type' => $detectedMimeType,
+                        'mime_type' => $storedMimeType,
                         'file_extension' => pathinfo($fileName, PATHINFO_EXTENSION),
                         'file_size' => $storedSize,
                         'width' => $dimensions['width'] ?? null,
@@ -204,10 +239,13 @@ class StoreUploadedMedia
 
     private function maximumBytes(MediaType $type): int
     {
+        if ($type === MediaType::Document) {
+            throw new LogicException('Documents are not accepted by the media upload endpoint.');
+        }
+
         $settingKey = match ($type) {
             MediaType::Image => 'uploads.max_image_mb',
             MediaType::Video => 'uploads.max_video_mb',
-            MediaType::Document => 'uploads.max_document_mb',
         };
         $setting = SiteSetting::query()->where('setting_key', $settingKey)->first();
 

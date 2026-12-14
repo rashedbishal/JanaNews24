@@ -3,6 +3,7 @@
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
@@ -40,6 +41,19 @@ it('rejects assigning a descendant as a category parent', function (): void {
         route('admin.categories.update', $parent),
         categoryPayload(['parent_id' => $child->id, 'slug' => 'updated-parent']),
     )->assertSessionHasErrors('parent_id');
+});
+
+it('rejects soft-deleted category images', function (): void {
+    $image = Media::factory()->create();
+    $image->delete();
+
+    $this->post(
+        route('admin.categories.store'),
+        categoryPayload([
+            'slug' => 'deleted-category-image',
+            'image_media_id' => $image->getKey(),
+        ]),
+    )->assertSessionHasErrors('image_media_id');
 });
 
 it('rejects system-view categories as parents and article categories', function (): void {

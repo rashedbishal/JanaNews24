@@ -54,7 +54,9 @@ class CategorySaveRequest extends FormRequest
             'image_media_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('media', 'id')->where('media_type', MediaType::Image->value),
+                Rule::exists('media', 'id')
+                    ->where('media_type', MediaType::Image->value)
+                    ->whereNull('deleted_at'),
             ],
             'kind' => ['required', Rule::enum(CategoryKind::class)],
             'route_key' => [

@@ -76,7 +76,6 @@ class UpdateSiteSettings
             'uploads' => [
                 'uploads.max_image_mb' => (int) $settings['uploads']['max_image_mb'],
                 'uploads.max_video_mb' => (int) $settings['uploads']['max_video_mb'],
-                'uploads.max_document_mb' => (int) $settings['uploads']['max_document_mb'],
             ],
             'comments' => ['comments.enabled' => (bool) $settings['comments']['enabled']],
             'display' => [

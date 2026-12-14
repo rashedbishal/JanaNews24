@@ -8,6 +8,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { isValidMediaId } from '@/lib/media-validation';
 import { update as updateSettings } from '@/routes/admin/settings';
 import { useT } from '@/i18n';
 
@@ -30,7 +31,6 @@ type SettingsData = {
     uploads: {
         max_image_mb: number | string;
         max_video_mb: number | string;
-        max_document_mb: number | string;
     };
     comments: { enabled: boolean };
     display: { numerals: 'bn' | 'en'; secondary_calendar: boolean };
@@ -217,19 +217,20 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     id="site-logo"
                                     type="number"
                                     min={1}
+                                    step={1}
                                     value={
                                         activeSettings.site.logo_media_id ?? ''
                                     }
-                                    onChange={(event) =>
+                                    onChange={(event) => {
+                                        const value = event.target.value
+                                            ? Number(event.target.value)
+                                            : null;
                                         updateSite({
-                                            logo_media_id:
-                                                event.target.value === ''
-                                                    ? null
-                                                    : Number(
-                                                          event.target.value,
-                                                      ),
-                                        })
-                                    }
+                                            logo_media_id: isValidMediaId(value)
+                                                ? value
+                                                : null,
+                                        });
+                                    }}
                                 />
                                 <InputError
                                     message={error(
@@ -392,10 +393,6 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     [
                                         'max_video_mb',
                                         t('settings.message_c8a0c858d4'),
-                                    ],
-                                    [
-                                        'max_document_mb',
-                                        t('settings.message_d7dc5ceb97'),
                                     ],
                                 ] as const
                             ).map(([key, label]) => (

@@ -9,6 +9,8 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\Category;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -107,6 +109,34 @@ it('accepts an empty byline on validated direct posts', function (): void {
         ->toBe(0)
         ->and(Article::query()->where('slug', 'article-without-authors')->sole()->authors()->count())
         ->toBe(0);
+});
+
+it('accepts image and video attachments but rejects document attachments', function (): void {
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $video = Media::factory()->create(['media_type' => MediaType::Video]);
+    $data = directArticleData($category, $contributor);
+    $data['attached_media'] = [[
+        'media_id' => $video->getKey(),
+        'external_video_id' => null,
+        'order' => 0,
+        'caption_override' => null,
+    ]];
+
+    $this->actingAs($actor)
+        ->post(route('admin.articles.direct.store'), $data)
+        ->assertRedirect(route('admin.articles.index'));
+
+    expect(Article::query()->firstOrFail()->media()->whereKey($video->getKey())->exists())
+        ->toBeTrue();
+
+    $document = Media::factory()->create(['media_type' => MediaType::Document]);
+    $data['slug'] = 'document-attachment-is-rejected';
+    $data['attached_media'][0]['media_id'] = $document->getKey();
+
+    $this->post(route('admin.articles.direct.store'), $data)
+        ->assertSessionHasErrors('attached_media.0.media_id');
 });
 
 it('clears existing byline pivots when an article is updated without authors', function (): void {

@@ -77,6 +77,7 @@ class MediaController
             abort(401);
         }
 
+        $type = MediaType::from($request->validated('type'));
         $uploaded = 0;
         $duplicates = 0;
 
@@ -87,7 +88,12 @@ class MediaController
                 ]);
             }
 
-            $media = $storeUploadedMedia->handle($file, $authenticatedUser, "files.{$index}");
+            $media = $storeUploadedMedia->handle(
+                $file,
+                $authenticatedUser,
+                $type,
+                "files.{$index}",
+            );
             $uploaded++;
             $duplicates += $media->wasRecentlyCreated ? 0 : 1;
         }

@@ -2,8 +2,10 @@
 
 namespace App\Domains\Settings\Http\Requests\Admin;
 
+use App\Domains\Media\Enums\MediaType;
 use App\Support\TipTap\TipTapSchema;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
 class UpdateSiteSettingsRequest extends FormRequest
@@ -19,7 +21,14 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.site' => ['required', 'array'],
                 'settings.site.name' => ['required', 'string', 'max:150'],
                 'settings.site.tagline' => ['present', 'nullable', 'string', 'max:255'],
-                'settings.site.logo_media_id' => ['present', 'nullable', 'integer', 'exists:media,id'],
+                'settings.site.logo_media_id' => [
+                    'present',
+                    'nullable',
+                    'integer',
+                    Rule::exists('media', 'id')
+                        ->where('media_type', MediaType::Image->value)
+                        ->whereNull('deleted_at'),
+                ],
             ],
             'contact' => [
                 'settings.contact' => ['required', 'array'],
@@ -42,7 +51,6 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.uploads' => ['required', 'array'],
                 'settings.uploads.max_image_mb' => ['required', 'integer', 'between:1,1024'],
                 'settings.uploads.max_video_mb' => ['required', 'integer', 'between:1,4096'],
-                'settings.uploads.max_document_mb' => ['required', 'integer', 'between:1,1024'],
             ],
             'comments' => [
                 'settings.comments' => ['required', 'array'],

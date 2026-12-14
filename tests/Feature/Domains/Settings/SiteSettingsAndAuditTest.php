@@ -2,6 +2,8 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Models\SiteSetting;
 use App\Mail\ContactMessage;
 use Illuminate\Support\Facades\Cache;
@@ -49,6 +51,28 @@ it('allows active staff to view audit and site settings and writes audited updat
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/settings/index')
             ->where('settings.site.name', 'জানা নিউজ ২৪'));
+});
+
+it('rejects a non-image or deleted media ID as the site logo', function (): void {
+    $user = User::factory()->create();
+    $video = Media::factory()->create(['media_type' => MediaType::Video]);
+    $image = Media::factory()->create();
+    $image->delete();
+
+    foreach ([$video, $image] as $media) {
+        $this->actingAs($user)
+            ->put(route('admin.settings.update'), [
+                'group' => 'site',
+                'settings' => [
+                    'site' => [
+                        'name' => 'JanaNews24',
+                        'tagline' => '',
+                        'logo_media_id' => $media->getKey(),
+                    ],
+                ],
+            ])
+            ->assertSessionHasErrors('settings.site.logo_media_id');
+    }
 });
 
 it('shows filtered append-only audit entries and their old and new values', function (): void {

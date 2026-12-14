@@ -169,6 +169,21 @@ it('requires valid creative data and rejects non-HTTPS banner links', function (
     ])->assertSessionHasErrors('html_code');
 });
 
+it('rejects non-image media IDs for image banner creatives', function (): void {
+    $manager = advertisingTestManager();
+    $video = Media::factory()->create(['media_type' => MediaType::Video]);
+
+    $this->actingAs($manager)
+        ->post(route('admin.advertisements.store'), [
+            'title' => 'Video banner',
+            'ad_type' => AdType::ImageBanner->value,
+            'media_id' => $video->getKey(),
+            'target_url' => 'https://brand.example',
+            'status' => 'active',
+        ])
+        ->assertSessionHasErrors('media_id');
+});
+
 function advertisingTestManager(): User
 {
     return User::factory()->create();
