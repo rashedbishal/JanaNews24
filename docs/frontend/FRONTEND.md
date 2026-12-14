@@ -6,7 +6,7 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 4 (including 2b and 2c) and the sticky-ad close button are done (committed on `main`). Nothing else is approved. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation:** Batches 1 to 5 (including 2b and 2c) and the sticky-ad close button are done (committed on `main` and pushed to `origin`). Nothing else is approved. See the [approval ledger](#13-decisions-and-approval-ledger).
 
 ## Session start checklist
 
@@ -38,7 +38,7 @@ That file refers to `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md` as autho
 
 ## 2. Route and page inventory
 
-`resources/js/app.tsx` picks the layout from the page name.
+`lib/layout-area.ts` maps the page name to a layout for both entries. `app.tsx` bundles only `PublicLayout` and fetches the auth, CMS and default layouts from `resolve`; `ssr.tsx` imports all of them.
 
 ### Public (`PublicLayout`, `routes/public.php`)
 
@@ -152,27 +152,31 @@ Target WCAG 2.2 AA.
 
 ## 8. Performance and code quality standards
 
-- Public visitors should not download CMS code.
+- Public visitors must not download CMS code: never statically import a staff layout, `i18n` or `components/admin` from `app.tsx` or public and reader code.
 - Images: `width`/`height` or an aspect-ratio box; lazy below the fold; eager and high priority for the lead image.
 - Load heavy CMS modules (TipTap, dnd-kit) only on pages that use them (already true for TipTap).
 - Before finishing: `npm run check`, `npm run types:check`, `npm run test`, `npm run i18n:check`.
 
-### Baseline measured 2026-12-14 (after merging `main` at `fcaa919` and batch 4)
+### Baseline measured 2026-12-14 (after batch 5)
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (184 formatted, 174 linted) |
-| `vp test` | 11 files, 30 tests pass |
+| `vp check` | pass (186 formatted, 176 linted) |
+| `vp test` | 12 files, 36 tests pass |
 | `i18n:check` | pass (scope excludes `components/editor`, see I18N-01) |
 | PHP tests | 189 pass (after the merge) |
 
-| JavaScript loaded by page (build) | Raw | Gzip |
+| JavaScript loaded by page (build) | Before batch 5 (raw / gzip) | After (raw / gzip) |
 |---|---|---|
-| `public/home` | 851 KB | 246 KB |
-| `public/article` | 864 KB | 252 KB |
-| `admin/dashboard` | 845 KB | 245 KB |
-| `admin/articles/create` | 1297 KB | 391 KB |
+| `public/home` | 862 / 249 KB | 596 / 185 KB |
+| `public/article` | 875 / 255 KB | 609 / 191 KB |
+| `reader/login` | 855 / 248 KB | 589 / 184 KB |
+| `admin/dashboard` | 856 / 248 KB | 850 / 255 KB |
+| `admin/articles/create` | 1317 / 396 KB | 1311 / 403 KB |
+| `admin/auth/login` | 860 / 251 KB | 741 / 228 KB |
+
+CMS pages now load more, smaller files (dashboard 26 to 49), and the CMS layout is not preloaded by the Blade template, so the first CMS load makes one later request.
 
 Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
@@ -186,7 +190,6 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| PERF-01 | High | Bundle | Public pages ship CMS layouts and CMS translations | Build |
 | I18N-03 | Medium | CMS English | Wrong or broken English wording | Browser |
 | A11Y-04 | Medium | CMS | Focus ring contrast about 1.5:1 | Browser |
 | UX-01 | Medium | CMS forms | Unsaved-change warning on only two forms | Code |
@@ -227,16 +230,10 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 | A11Y-10 | Fixed 2026-12-14 | Advertising fields use `useId` and show errors inline (`useFormContext`); gallery captions labelled | Browser: no duplicate IDs or unlabelled fields |
 | F-06 | Fixed 2026-12-14 | Results-page search submits through Inertia | Production build: one entry, Back and Forward. A shared link with unsorted parameters was not re-tested |
 | I18N-01 | Fixed upstream (`fcaa919`) | The colleague's editor rewrite moved editor strings into `i18n` | Code; not checked in a browser |
+| PERF-01 | Fixed 2026-12-14 | Staff layouts and CMS translations load on demand | Production build with SSR: public pages load neither; layouts, persistence, login and logout work; no console errors |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
-
-#### PERF-01 CMS code in public bundle (High)
-- **Where:** `app.tsx` statically imports `AdminLayout`, `AuthLayout`, `AppLayout`; `AdminLayout` pulls `i18n/en.ts` and `bn.ts` (118 KB chunk).
-- **Evidence:** `public/home` loads the `i18n` chunk; total 246 KB gzip.
-- **Fix:** split entries, or load CMS layouts lazily per page. Keep `ssr.tsx` in step.
-- **Accept:** public pages load no i18n or CMS layout chunk; size recorded before and after.
-- **Risk:** medium (layout persistence, SSR hydration).
 
 #### I18N-03 English CMS wording (Medium)
 `i18n/en.ts` reads like machine translation: "the news", "new news", "condition" (status), "department" (category), "the slug", "up to date" (the update button), "editing" (edit), and "last name" labelling the contributor **designation** field. The last one is actively misleading. Needs an editorial pass; check `bn.ts` too.
@@ -279,7 +276,7 @@ The "Archived" badge is 4.35:1; `/admin/settings/profile` has no `h1`.
 
 | ID | Risk | Evidence so far |
 |---|---|---|
-| RK-01 | Hydration mismatch on `/account/login` | React warning in dev console; cause not found |
+| RK-01 | Hydration warning on `/account/login`, seen in the dev server only | A production build with SSR showed no warning |
 | RK-02 | Closed: the double `createRoot()` is a dev-server effect only (see the note under change history) | Production build showed no warning |
 | RK-03 | Layout shift from images without `width`/`height` | 18 of 22 on `/latest`; most have aspect-ratio classes; CLS not measured. Article lead image has neither |
 | RK-04 | Heavy images on small screens | Single URL per image, no `srcset`, although variants are generated; lead image has no `fetchpriority` |
@@ -309,7 +306,7 @@ Each batch is small and separately approvable.
 | 2c | CMS-07, CMS-08 | **Done** | — |
 | 3 | F-02, F-03, A11Y-02, A11Y-06, A11Y-07 | **Done** | — |
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
-| 5 | PERF-01 | Essential performance | Medium |
+| 5 | PERF-01 | **Done** | — |
 | 6 | A11Y-04, UX-05 | Needs design approval or files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | CMS usability | Medium |
 | 8 | UX-04, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | Optional | Varies |
@@ -358,7 +355,9 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 | 2026-12-14 | Batch 3 (F-02, F-03, A11Y-02, A11Y-06, A11Y-07) | **Approved**, done | Owner |
 | 2026-12-14 | Commit batches 1-3 with this document; pull and check for conflicts | **Approved**, done | Owner |
 | 2026-12-14 | Batch 4 (F-04, A11Y-05, A11Y-10, F-06) | **Approved**, done | Owner |
-| — | Batches 5-8 | Not approved | — |
+| 2026-12-14 | Commit batch 4; keep all work on `main` | **Approved**, done | Owner |
+| 2026-12-14 | Batch 5 (PERF-01) | **Approved**, done | Owner |
+| — | Batches 6-8 | Not approved | — |
 
 ### Open questions
 
@@ -382,3 +381,5 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 ### Dev server note
 
 After `app.tsx` is edited, the running Vite dev server can load it twice (`app.tsx` and `app.tsx?t=...`), which starts two copies of the app: duplicate toasts and stuck navigation. Restart `composer dev` before judging behaviour; a production build does not do this (this explains RK-02).
+
+2026-12-14: batch 4 committed, work consolidated on `main`, batch 5 implemented.

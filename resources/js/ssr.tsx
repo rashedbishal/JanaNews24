@@ -6,8 +6,18 @@ import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import PublicLayout from '@/layouts/public-layout';
+import { layoutArea } from '@/lib/layout-area';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+// The server bundle is never downloaded, so it imports every layout directly.
+const layouts = {
+    none: null,
+    public: PublicLayout,
+    auth: AuthLayout,
+    admin: AdminLayout,
+    app: AppLayout,
+};
 
 createServer((page) =>
     createInertiaApp({
@@ -19,22 +29,7 @@ createServer((page) =>
                     : `${title} | ${appName}`
                 : appName,
         render: renderToString,
-        layout: (name) => {
-            switch (true) {
-                case name.startsWith('public/errors/'):
-                    return null;
-                case name.startsWith('public/'):
-                    return PublicLayout;
-                case name.startsWith('reader/'):
-                    return PublicLayout;
-                case name.startsWith('admin/auth/'):
-                    return AuthLayout;
-                case name.startsWith('admin/'):
-                    return AdminLayout;
-                default:
-                    return AppLayout;
-            }
-        },
+        layout: (name) => layouts[layoutArea(name)],
         resolve: (name) =>
             resolvePageComponent<ResolvedComponent>(
                 `./pages/${name}.tsx`,

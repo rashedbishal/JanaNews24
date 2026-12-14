@@ -1,15 +1,39 @@
 import { useEffect, useState } from 'react';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { useFocusFirstError } from '@/hooks/use-focus-first-error';
-import AdminLayout from '@/layouts/admin-layout';
-import AppLayout from '@/layouts/app-layout';
-import AuthLayout from '@/layouts/auth-layout';
 import PublicLayout from '@/layouts/public-layout';
+import { layoutArea, type LayoutArea } from '@/lib/layout-area';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+// Readers never need the staff layouts or the CMS translations they import, so
+// each one is fetched with the first page that uses it.
+const staffLayoutLoaders = {
+    auth: () => import('@/layouts/auth-layout'),
+    admin: () => import('@/layouts/admin-layout'),
+    app: () => import('@/layouts/app-layout'),
+};
+type StaffArea = keyof typeof staffLayoutLoaders;
+type StaffLayout = Awaited<
+    ReturnType<(typeof staffLayoutLoaders)[StaffArea]>
+>['default'];
+const staffLayouts: Partial<Record<StaffArea, StaffLayout>> = {};
+
+function isStaffArea(area: LayoutArea): area is StaffArea {
+    return area in staffLayoutLoaders;
+}
+
+async function loadStaffLayout(page: string): Promise<void> {
+    const area = layoutArea(page);
+
+    if (isStaffArea(area)) {
+        staffLayouts[area] = (await staffLayoutLoaders[area]()).default;
+    }
+}
 
 function ClientOnlyToaster() {
     const [mounted, setMounted] = useState(false);
@@ -29,21 +53,28 @@ void createInertiaApp({
                 ? title
                 : `${title} | ${appName}`
             : appName,
+    // Inertia waits for this before it asks `layout` for the page's layout.
+    resolve: async (name) => {
+        const [page] = await Promise.all([
+            resolvePageComponent<ResolvedComponent>(
+                `./pages/${name}.tsx`,
+                import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
+                    import: 'default',
+                }),
+            ),
+            loadStaffLayout(name),
+        ]);
+
+        return page;
+    },
     layout: (name) => {
-        switch (true) {
-            case name.startsWith('public/errors/'):
-                return null;
-            case name.startsWith('public/'):
-                return PublicLayout;
-            case name.startsWith('reader/'):
-                return PublicLayout;
-            case name.startsWith('admin/auth/'):
-                return AuthLayout;
-            case name.startsWith('admin/'):
-                return AdminLayout;
-            default:
-                return AppLayout;
+        const area = layoutArea(name);
+
+        if (area === 'none') {
+            return null;
         }
+
+        return isStaffArea(area) ? staffLayouts[area] : PublicLayout;
     },
     strictMode: true,
     withApp(app) {
