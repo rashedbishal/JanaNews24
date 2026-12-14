@@ -194,6 +194,17 @@ html[lang='en'] {
     --band: #060a09;
 }
 
+/* Unlayered so it beats the half-opacity ring utilities: the green is too faint at 50%. */
+.public-site :focus-visible {
+    --tw-ring-color: var(--ring);
+    outline-color: var(--ring);
+}
+
+/* Keeps anchored and focused content clear of the sticky header. */
+html.public-site {
+    scroll-padding-top: 4.5rem;
+}
+
 @layer base {
     .public-site :is(h1, h2, h3) {
         @apply font-serif text-balance;

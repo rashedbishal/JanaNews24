@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { useDismissibleDetails } from '@/hooks/use-dismissible-details';
+import { useHoverDetails } from '@/hooks/use-hover-details';
 import { visibleItemCount } from '@/lib/nav-overflow';
 import { cn } from '@/lib/utils';
 import type { NavigationItem } from '@/types/public';
@@ -12,10 +12,13 @@ function DesktopNavigationItem({
     item: NavigationItem;
     className?: string;
 }) {
-    const detailsRef = useDismissibleDetails();
+    const { ref: detailsRef, wrapperProps, onSummaryClick } = useHoverDetails();
 
     return (
-        <li className={cn('flex items-center', className)}>
+        <li
+            {...wrapperProps}
+            className={cn('relative flex items-center', className)}
+        >
             <Link
                 href={item.href}
                 className="py-2.5 font-semibold hover:text-primary"
@@ -23,8 +26,9 @@ function DesktopNavigationItem({
                 {item.name}
             </Link>
             {item.children.length > 0 && (
-                <details ref={detailsRef} className="group relative">
+                <details ref={detailsRef} className="group">
                     <summary
+                        onClick={onSummaryClick}
                         aria-label={`${item.name} উপবিভাগ`}
                         className="cursor-pointer list-none px-1.5 py-2.5 hover:text-primary"
                     >
@@ -49,11 +53,14 @@ function DesktopNavigationItem({
 }
 
 function MoreMenu({ items }: { items: NavigationItem[] }) {
-    const detailsRef = useDismissibleDetails();
+    const { ref: detailsRef, wrapperProps, onSummaryClick } = useHoverDetails();
 
     return (
-        <details ref={detailsRef} className="group relative">
-            <summary className="cursor-pointer list-none px-1.5 py-2.5 font-semibold whitespace-nowrap hover:text-primary">
+        <details ref={detailsRef} {...wrapperProps} className="group relative">
+            <summary
+                onClick={onSummaryClick}
+                className="cursor-pointer list-none px-1.5 py-2.5 font-semibold whitespace-nowrap hover:text-primary"
+            >
                 আরও <span aria-hidden="true">⌄</span>
             </summary>
             <ul className="absolute top-full right-0 z-20 max-h-[70vh] min-w-56 overflow-y-auto rounded-md border bg-popover p-2 shadow-lg">
@@ -138,7 +145,7 @@ export function DesktopNavigation({ items }: { items: NavigationItem[] }) {
         <ul
             ref={listRef}
             className={cn(
-                'relative mx-auto flex max-w-7xl items-center gap-x-3.5 px-4 whitespace-nowrap',
+                'relative flex min-w-0 flex-1 items-center gap-x-3.5 px-4 whitespace-nowrap',
                 count === null && 'overflow-hidden',
             )}
         >

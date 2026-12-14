@@ -12,7 +12,10 @@ export function RelatedArticles({
     }
 
     return (
-        <aside aria-labelledby="related-articles-heading">
+        <aside
+            aria-labelledby="related-articles-heading"
+            className="lg:sticky lg:top-16 lg:max-h-[calc(100svh-5rem)] lg:overflow-y-auto"
+        >
             <h2
                 id="related-articles-heading"
                 className="border-b-2 border-foreground pb-1.5 text-xl font-bold"

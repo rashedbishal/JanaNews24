@@ -1,6 +1,12 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { DesktopNavigation } from '@/components/public/desktop-navigation';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type FormEvent,
+    type ReactNode,
+} from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
 import { NoticeStrip } from '@/components/public/notice-strip';
@@ -111,6 +117,29 @@ function HeaderSearch() {
     );
 }
 
+/** Reports when the element has scrolled above the viewport. */
+function useStuck() {
+    const ref = useRef<HTMLDivElement>(null);
+    const [stuck, setStuck] = useState(false);
+
+    useEffect(() => {
+        const sentinel = ref.current;
+
+        if (!sentinel) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(([entry]) =>
+            setStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+        );
+        observer.observe(sentinel);
+
+        return () => observer.disconnect();
+    }, []);
+
+    return { ref, stuck };
+}
+
 function BottomNavigation({ homeUrl }: { homeUrl: string }) {
     const { url } = usePage();
     const path = url.split('?')[0];
@@ -161,6 +190,7 @@ export default function PublicLayout({ children }: Props) {
     // The layout persists across visits, so a closed ad stays closed until reload.
     const [stickyAdClosed, setStickyAdClosed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const { ref: navSentinelRef, stuck: navStuck } = useStuck();
     usePublicFlash();
     // Covers the drawer's search form and the browser's back button.
     useEffect(() => router.on('navigate', () => setMenuOpen(false)), []);
@@ -182,7 +212,8 @@ export default function PublicLayout({ children }: Props) {
             }`}
         >
             <SkipLink label="মূল অংশে যান" />
-            <header>
+            {/* No box of its own, so the sticky rows can stick to the page. */}
+            <header className="contents">
                 <div className="border-b">
                     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 text-sm text-muted-foreground">
                         <p>
@@ -235,123 +266,144 @@ export default function PublicLayout({ children }: Props) {
                         </div>
                     </div>
                 </div>
-                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 lg:py-5">
-                    <Link
-                        href={publicSite.home_url}
-                        className="flex min-w-0 flex-1 items-center gap-3"
-                    >
-                        <img
-                            src={publicSite.logo_url}
-                            alt=""
-                            className="size-10 shrink-0 rounded-lg object-contain sm:size-13"
-                        />
-                        <span className="min-w-0">
-                            <Wordmark name={publicSite.name} />
-                            {publicSite.tagline && (
-                                <span className="block truncate text-sm text-muted-foreground">
-                                    {publicSite.tagline}
-                                </span>
-                            )}
-                        </span>
-                    </Link>
-                    <div className="hidden items-center gap-2 lg:flex">
-                        <HeaderSearch />
+                <div className="sticky top-0 z-30 border-b bg-background lg:static lg:border-b-0">
+                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-2 lg:py-5">
                         <Link
-                            href={bookmarksRoute()}
-                            className="flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:text-primary"
+                            href={publicSite.home_url}
+                            className="flex min-w-0 flex-1 items-center gap-3"
                         >
-                            সংরক্ষিত খবর
-                        </Link>
-                    </div>
-                    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                        <SheetTrigger className="h-11 rounded-lg border px-4 font-medium lg:hidden">
-                            মেনু
-                        </SheetTrigger>
-                        <SheetContent
-                            closeLabel="বন্ধ করুন"
-                            side="right"
-                            className="overflow-y-auto p-0"
-                            onClick={(event) => {
-                                // Also closes for the current page's own link.
-                                if ((event.target as Element).closest('a')) {
-                                    setMenuOpen(false);
-                                }
-                            }}
-                        >
-                            <SheetHeader>
-                                <SheetTitle>{publicSite.name}</SheetTitle>
-                                <SheetDescription className="sr-only">
-                                    প্রধান সংবাদ বিভাগসমূহ
-                                </SheetDescription>
-                            </SheetHeader>
-                            <div className="px-4">
-                                <HeaderSearch />
-                            </div>
-                            <nav aria-label="মোবাইল নেভিগেশন">
-                                <ul>
-                                    {navigation.map((item) => (
-                                        <MobileNavigationItem
-                                            item={item}
-                                            key={item.id}
-                                        />
-                                    ))}
-                                </ul>
-                            </nav>
-                            <div className="grid gap-3 border-t p-4">
-                                {reader ? (
-                                    <>
-                                        <span className="font-medium">
-                                            {reader.name}
-                                        </span>
-                                        <Link
-                                            href={bookmarksRoute()}
-                                            className="text-sm hover:underline"
-                                        >
-                                            বুকমার্ক
-                                        </Link>
-                                        <Link
-                                            href={account()}
-                                            className="text-sm hover:underline"
-                                        >
-                                            অ্যাকাউন্ট
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                router.post(logout.url())
-                                            }
-                                            className="w-full rounded border px-3 py-2 text-left text-sm"
-                                        >
-                                            লগআউট
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Link
-                                            href={login()}
-                                            className="text-sm hover:underline"
-                                        >
-                                            লগইন
-                                        </Link>
-                                        <Link
-                                            href={register()}
-                                            className="text-sm hover:underline"
-                                        >
-                                            নিবন্ধন
-                                        </Link>
-                                    </>
+                            <img
+                                src={publicSite.logo_url}
+                                alt=""
+                                className="size-10 shrink-0 rounded-lg object-contain sm:size-13"
+                            />
+                            <span className="min-w-0">
+                                <Wordmark name={publicSite.name} />
+                                {publicSite.tagline && (
+                                    <span className="block truncate text-sm text-muted-foreground">
+                                        {publicSite.tagline}
+                                    </span>
                                 )}
-                            </div>
-                        </SheetContent>
-                    </Sheet>
+                            </span>
+                        </Link>
+                        <div className="hidden items-center gap-2 lg:flex">
+                            <HeaderSearch />
+                            <Link
+                                href={bookmarksRoute()}
+                                className="flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:text-primary"
+                            >
+                                সংরক্ষিত খবর
+                            </Link>
+                        </div>
+                        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                            <SheetTrigger className="h-11 rounded-lg border px-4 font-medium lg:hidden">
+                                মেনু
+                            </SheetTrigger>
+                            <SheetContent
+                                closeLabel="বন্ধ করুন"
+                                side="right"
+                                className="overflow-y-auto p-0"
+                                onClick={(event) => {
+                                    // Also closes for the current page's own link.
+                                    if (
+                                        (event.target as Element).closest('a')
+                                    ) {
+                                        setMenuOpen(false);
+                                    }
+                                }}
+                            >
+                                <SheetHeader>
+                                    <SheetTitle>{publicSite.name}</SheetTitle>
+                                    <SheetDescription className="sr-only">
+                                        প্রধান সংবাদ বিভাগসমূহ
+                                    </SheetDescription>
+                                </SheetHeader>
+                                <div className="px-4">
+                                    <HeaderSearch />
+                                </div>
+                                <nav aria-label="মোবাইল নেভিগেশন">
+                                    <ul>
+                                        {navigation.map((item) => (
+                                            <MobileNavigationItem
+                                                item={item}
+                                                key={item.id}
+                                            />
+                                        ))}
+                                    </ul>
+                                </nav>
+                                <div className="grid gap-3 border-t p-4">
+                                    {reader ? (
+                                        <>
+                                            <span className="font-medium">
+                                                {reader.name}
+                                            </span>
+                                            <Link
+                                                href={bookmarksRoute()}
+                                                className="text-sm hover:underline"
+                                            >
+                                                বুকমার্ক
+                                            </Link>
+                                            <Link
+                                                href={account()}
+                                                className="text-sm hover:underline"
+                                            >
+                                                অ্যাকাউন্ট
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.post(logout.url())
+                                                }
+                                                className="w-full rounded border px-3 py-2 text-left text-sm"
+                                            >
+                                                লগআউট
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Link
+                                                href={login()}
+                                                className="text-sm hover:underline"
+                                            >
+                                                লগইন
+                                            </Link>
+                                            <Link
+                                                href={register()}
+                                                className="text-sm hover:underline"
+                                            >
+                                                নিবন্ধন
+                                            </Link>
+                                        </>
+                                    )}
+                                </div>
+                            </SheetContent>
+                        </Sheet>
+                    </div>
                 </div>
+                <div ref={navSentinelRef} aria-hidden="true" />
                 <nav
                     aria-label="প্রধান নেভিগেশন"
-                    className="hidden border-t-2 border-b border-t-foreground bg-card lg:block"
+                    className={`sticky top-0 z-30 hidden border-t-2 border-b border-t-foreground bg-card lg:block ${
+                        navStuck ? 'shadow-md' : ''
+                    }`}
                 >
-                    <DesktopNavigation items={navigation} />
+                    <div className="mx-auto flex max-w-7xl items-center">
+                        {navStuck && (
+                            <Link
+                                href={publicSite.home_url}
+                                aria-label={publicSite.name}
+                                className="ml-4 shrink-0"
+                            >
+                                <img
+                                    src={publicSite.logo_url}
+                                    alt=""
+                                    className="size-8 rounded-md object-contain"
+                                />
+                            </Link>
+                        )}
+                        <DesktopNavigation items={navigation} />
+                    </div>
                 </nav>
-                <div className="border-t-2 border-foreground lg:hidden" />
                 <BreakingTicker items={breakingNews} />
                 <NoticeStrip items={noticeStrips} />
             </header>
