@@ -35,6 +35,7 @@ class FeedController
                 ->publicVisible()
                 ->with([
                     'featuredMedia:id,storage_path,disk,file_size,mime_type,variants',
+                    'authors:id,name',
                 ]);
 
             if ($category !== null) {
@@ -76,6 +77,11 @@ class FeedController
                     .'<guid isPermaLink="true">'.XmlResponse::escape($location).'</guid>'
                     .'<pubDate>'.XmlResponse::escape($article->published_at?->toRfc2822String() ?? '').'</pubDate>'
                     .'<description>'.XmlResponse::escape($article->summary ?? '').'</description>';
+
+                foreach ($article->authors as $author) {
+                    $item .= '<dc:creator>'.XmlResponse::escape($author->name).'</dc:creator>';
+                }
+
                 $media = $article->featuredMedia;
 
                 if ($media !== null) {
@@ -87,7 +93,7 @@ class FeedController
                 $items[] = $item.'</item>';
             }
 
-            return '<rss version="2.0"><channel>'
+            return '<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>'
                 .'<title>'.XmlResponse::escape($channelTitle).'</title>'
                 .'<link>'.XmlResponse::escape(route('public.home')).'</link>'
                 .'<description>'.XmlResponse::escape($channelDescription).'</description>'

@@ -12,7 +12,6 @@ use App\Domains\Editorial\Services\RelatedArticles;
 use App\Domains\Engagement\Enums\CommentStatus;
 use App\Domains\Engagement\Models\Comment;
 use App\Domains\Engagement\Services\CommentsEnabled;
-use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
@@ -58,7 +57,6 @@ class ArticleController
                         'credit',
                     ])
                     ->where('media_type', MediaType::Video->value),
-                'author:id,name',
                 'authors:id,name,slug,is_active,contributor_type',
                 'tags:id,name,slug',
                 'locations.division:id,name,slug',
@@ -76,7 +74,6 @@ class ArticleController
         }
 
         $relatedArticles = $this->relatedArticles->for($article);
-        $author = $article->author;
         $featuredMedia = $article->featuredMedia;
         $reader = $request->user('reader');
         $isBookmarked = $reader instanceof Reader
@@ -104,20 +101,19 @@ class ArticleController
             ])
             ->values()
             ->all();
+        $bylineAuthor = $article->authors->first();
 
-        if ($jsonLdAuthors === [] && $author instanceof User) {
-            $jsonLdAuthors[] = [
-                '@type' => 'Person',
-                'name' => $author->name,
-            ];
-        }
-        if ($jsonLdAuthors === []) {
-            $jsonLdAuthors[] = [
-                '@type' => 'Organization',
-                'name' => $site['name'],
-                'url' => route('public.home'),
-            ];
-        }
+        $publisher = [
+            '@type' => 'Organization',
+            '@id' => route('public.home').'#organization',
+            'name' => $site['name'],
+            'url' => route('public.home'),
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => $site['logo_url'],
+            ],
+        ];
+        $jsonLdAuthors = $jsonLdAuthors === [] ? [$publisher] : $jsonLdAuthors;
 
         $categoryPath = $this->categoryPath($article->category);
         $breadcrumbs = [['label' => 'প্রচ্ছদ', 'href' => route('public.home')]];
@@ -149,6 +145,11 @@ class ArticleController
                 'description' => $description,
                 'canonical' => $canonical,
                 'type' => 'article',
+                'author' => $bylineAuthor === null
+                    ? null
+                    : ($bylineAuthor->is_active
+                        ? route('public.contributors.show', ['slug' => $bylineAuthor->slug])
+                        : $bylineAuthor->name),
                 'image' => $imageUrl,
                 'json_ld' => [
                     '@context' => 'https://schema.org',
@@ -165,16 +166,7 @@ class ArticleController
                             ],
                             'image' => [$imageUrl],
                             'author' => $jsonLdAuthors,
-                            'publisher' => [
-                                '@type' => 'Organization',
-                                '@id' => route('public.home').'#organization',
-                                'name' => $site['name'],
-                                'url' => route('public.home'),
-                                'logo' => [
-                                    '@type' => 'ImageObject',
-                                    'url' => $site['logo_url'],
-                                ],
-                            ],
+                            'publisher' => $publisher,
                             'inLanguage' => 'bn-BD',
                         ],
                         [
@@ -202,7 +194,6 @@ class ArticleController
                     'slug' => $article->category->is_active ? $article->category->slug : null,
                 ],
                 'breadcrumbs' => $breadcrumbs,
-                'reporter_name' => $author instanceof User ? $author->name : null,
                 'authors' => $article->authors
                     ->map(static fn (Contributor $contributor): array => [
                         'name' => $contributor->name,

@@ -5,6 +5,7 @@ import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
+import { ArticleByline } from '@/components/public/article-byline';
 import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 
 const fixture = JSON.parse(
@@ -112,5 +113,26 @@ describe('ArticleBody', () => {
         expect(markup).toContain('poster="/media/poster.webp"');
         expect(markup).toContain('src="/media/report.mp4"');
         expect(markup).toContain('type="video/mp4"');
+    });
+});
+
+describe('ArticleByline', () => {
+    it('renders no markup when no contributors are selected', () => {
+        expect(renderToStaticMarkup(<ArticleByline authors={[]} />)).toBe('');
+    });
+
+    it('renders contributor names and profile links when present', () => {
+        const markup = renderToStaticMarkup(
+            <ArticleByline
+                authors={[
+                    { name: 'Reporter', slug: 'reporter' },
+                    { name: 'Agency', slug: null },
+                ]}
+            />,
+        );
+
+        expect(markup).toContain('Reporter');
+        expect(markup).toContain('Agency');
+        expect(markup).toContain('href="/contributor/reporter"');
     });
 });

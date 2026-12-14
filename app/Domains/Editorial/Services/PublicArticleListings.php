@@ -63,7 +63,6 @@ class PublicArticleListings
         $query
             ->select([
                 'id',
-                'author_id',
                 'category_id',
                 'title',
                 'slug',
@@ -76,7 +75,6 @@ class PublicArticleListings
                 'category:id,name,slug,is_active',
                 'featuredMedia:id,storage_path,disk,variants,alt_text',
                 'firstAuthor:id,name,slug,is_active',
-                'author:id,name',
             ]);
     }
 
@@ -140,15 +138,10 @@ class PublicArticleListings
                 'name' => $article->category->name,
                 'slug' => $article->category->is_active ? $article->category->slug : null,
             ],
-            'author' => $author === null
-                ? ($article->author === null ? null : [
-                    'name' => $article->author->name,
-                    'slug' => null,
-                ])
-                : [
-                    'name' => $author->name,
-                    'slug' => $author->is_active ? $author->slug : null,
-                ],
+            'author' => $author === null ? null : [
+                'name' => $author->name,
+                'slug' => $author->is_active ? $author->slug : null,
+            ],
             'featured_image' => $media === null ? null : [
                 'url' => $imageUrl,
                 'alt' => $media->alt_text,

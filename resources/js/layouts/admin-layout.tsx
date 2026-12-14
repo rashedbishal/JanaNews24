@@ -17,7 +17,6 @@ import {
     Settings,
     Tags,
     Users,
-    UserCog,
     Video,
     type LucideIcon,
 } from 'lucide-react';
@@ -54,7 +53,6 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useT, type TranslationKey } from '@/i18n';
 import { dashboard } from '@/routes/admin';
 import { index as articlesIndex } from '@/routes/admin/articles';
-import { index as usersIndex } from '@/routes/admin/users';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
@@ -421,18 +419,6 @@ export default function AdminLayout({ children }: Props) {
                                     <Link href={auditLogsIndex()} prefetch>
                                         <ClipboardList />
                                         <span>{t('nav.auditLogs')}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(usersIndex())}
-                                    tooltip={t('nav.users')}
-                                >
-                                    <Link href={usersIndex()} prefetch>
-                                        <UserCog />
-                                        <span>{t('nav.users')}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

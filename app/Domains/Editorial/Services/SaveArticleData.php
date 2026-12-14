@@ -140,15 +140,17 @@ class SaveArticleData
         }
 
         $authors = $prepared['authors_snapshot'];
-        DB::table('article_authors')->insert(array_map(
-            static fn (array $author): array => [
-                'article_id' => $articleId,
-                'contributor_id' => (int) $author['contributor_id'],
-                'author_order' => (int) $author['order'],
-                'contribution' => $author['contribution'],
-            ],
-            $authors,
-        ));
+        if ($authors !== []) {
+            DB::table('article_authors')->insert(array_map(
+                static fn (array $author): array => [
+                    'article_id' => $articleId,
+                    'contributor_id' => (int) $author['contributor_id'],
+                    'author_order' => (int) $author['order'],
+                    'contribution' => $author['contribution'],
+                ],
+                $authors,
+            ));
+        }
 
         $media = $prepared['media_snapshot'];
         if ($media !== []) {

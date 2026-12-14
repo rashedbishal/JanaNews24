@@ -99,11 +99,17 @@ it('provides article metadata and structured data from the published article', f
             ->where('seo.title', 'সংবাদের মেটা শিরোনাম')
             ->where('seo.description', 'সংবাদের মেটা বিবরণ')
             ->where('seo.type', 'article')
+            ->where('seo.author', null)
             ->where('seo.image', $featuredMedia->variantUrl(1200))
             ->where('seo.json_ld.@graph.0.headline', 'প্রকাশিত সংবাদ')
+            ->where('seo.json_ld.@graph.0.author.0.@type', 'Organization')
+            ->where('seo.json_ld.@graph.0.author.0.name', 'JanaNews24')
+            ->where('seo.json_ld.@graph.0.publisher.name', 'JanaNews24')
             ->where('seo.json_ld.@graph.1.@type', 'BreadcrumbList')
             ->where('seo.json_ld.@graph.1.itemListElement.0.@type', 'ListItem')
             ->has('seo.json_ld.@graph.1.itemListElement', 3)
+            ->has('article.authors', 0)
+            ->missing('article.reporter_name')
             ->where('article.canonical_url', route('public.articles.show', [
                 'id' => $article->getKey(),
                 'slug' => $article->slug,
@@ -205,12 +211,18 @@ it('serves latest, tag, location, and contributor article listings', function ()
         'published_at' => now()->subMinute(),
     ]);
     $secondArticle->authors()->attach($secondContributor->getKey(), ['author_order' => 1]);
+    $noBylineArticle = Article::factory()->create([
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinutes(2),
+    ]);
 
     $this->get(route('public.latest'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('articles.data.0.author.slug', $contributor->slug)
-            ->where('articles.data.1.author.slug', $secondContributor->slug));
+            ->where('articles.data.1.author.slug', $secondContributor->slug)
+            ->where('articles.data.2.id', $noBylineArticle->getKey())
+            ->where('articles.data.2.author', null));
 
     foreach ([
         route('public.latest'),

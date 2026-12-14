@@ -85,6 +85,46 @@ it('routes validated direct posts through the direct-posting action', function (
         ->and(Schema::hasTable('article_workflows'))->toBeFalse();
 });
 
+it('accepts an empty byline on validated direct posts', function (): void {
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $data = directArticleData($category, Contributor::factory()->create());
+    $data['authors'] = [];
+
+    $this->actingAs($actor)
+        ->post(route('admin.articles.direct.store'), $data)
+        ->assertRedirect(route('admin.articles.index'));
+
+    $withoutAuthors = directArticleData($category, Contributor::factory()->create());
+    unset($withoutAuthors['authors']);
+    $withoutAuthors['slug'] = 'article-without-authors';
+
+    $this->post(route('admin.articles.direct.store'), $withoutAuthors)
+        ->assertRedirect(route('admin.articles.index'));
+
+    expect(Article::query()->count())->toBe(2)
+        ->and(Article::query()->where('slug', 'protyokkho-prokash-songbad')->sole()->authors()->count())
+        ->toBe(0)
+        ->and(Article::query()->where('slug', 'article-without-authors')->sole()->authors()->count())
+        ->toBe(0);
+});
+
+it('clears existing byline pivots when an article is updated without authors', function (): void {
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $article = app(PostArticle::class)->handle(
+        $actor,
+        directArticleData($category, $contributor),
+    );
+    $data = directArticleData($category, $contributor);
+    $data['authors'] = [];
+
+    $updated = app(UpdateArticle::class)->handle($article, $actor, $data);
+
+    expect($updated->authors()->count())->toBe(0);
+});
+
 it('serves direct article edit and show pages from live content without revisions', function (): void {
     $actor = User::factory()->create();
     $this->actingAs($actor);

@@ -6,6 +6,7 @@ import {
 import { ArticleCorrections } from '@/components/public/article-corrections';
 import { ArticleComments } from '@/components/public/article-comments';
 import { AdSlot } from '@/components/public/ad-slot';
+import { ArticleByline } from '@/components/public/article-byline';
 import { ArticleBookmarkButton } from '@/components/public/article-bookmark-button';
 import { SelfHostedVideo } from '@/components/public/self-hosted-video';
 import { RelatedArticles } from '@/components/public/related-articles';
@@ -13,7 +14,6 @@ import { SeoHead } from '@/components/public/seo-head';
 import { Link } from '@inertiajs/react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
-import { show as contributorRoute } from '@/routes/public/contributors';
 import { show as districtRoute } from '@/routes/public/districts';
 import { show as divisionRoute } from '@/routes/public/divisions';
 import { show as tagRoute } from '@/routes/public/tags';
@@ -45,7 +45,6 @@ type Props = {
         content_updated_at: string | null;
         category: { name: string; slug: string | null } | null;
         breadcrumbs: Breadcrumb[];
-        reporter_name: string | null;
         authors: { name: string; slug: string | null }[];
         featured_image: {
             url: string;
@@ -273,32 +272,7 @@ export default function PublicArticle({
                             </header>
                             <div className="space-y-3 border-y py-3">
                                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                                    {article.authors.map((author, index) =>
-                                        author.slug ? (
-                                            <Link
-                                                key={`${author.slug}-${index}`}
-                                                href={contributorRoute({
-                                                    slug: author.slug,
-                                                })}
-                                                className="text-base font-bold text-foreground hover:underline"
-                                            >
-                                                {author.name}
-                                            </Link>
-                                        ) : (
-                                            <span
-                                                key={`author-${index}`}
-                                                className="text-base font-bold text-foreground"
-                                            >
-                                                {author.name}
-                                            </span>
-                                        ),
-                                    )}
-                                    {!article.authors.length &&
-                                        article.reporter_name && (
-                                            <span className="text-base font-bold text-foreground">
-                                                {article.reporter_name}
-                                            </span>
-                                        )}
+                                    <ArticleByline authors={article.authors} />
                                     {publishedDate && (
                                         <time
                                             dateTime={

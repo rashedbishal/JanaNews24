@@ -51,7 +51,7 @@ class ArticleController
                 ArticleStatus::Published->value,
                 ArticleStatus::Archived->value,
             ])
-            ->with(['author:id,name', 'category:id,name'])
+            ->with(['author:id,name', 'authors:id,name', 'category:id,name'])
             ->when($scope === 'mine', fn (Builder $builder): Builder => $builder->where('author_id', $user->getKey()))
             ->when(isset($filters['status']), fn (Builder $builder): Builder => $builder->where('status', $filters['status']))
             ->when(isset($filters['category_id']), fn (Builder $builder): Builder => $builder->where('category_id', $filters['category_id']))
@@ -69,6 +69,7 @@ class ArticleController
             'slug' => $article->slug,
             'status' => $article->status->value,
             'author_name' => $article->author?->name,
+            'byline' => $article->authors->pluck('name')->implode(' · '),
             'category_name' => $article->category?->name,
             'updated_at' => $article->updated_at?->toIso8601String(),
             'published_at' => $article->published_at?->toIso8601String(),

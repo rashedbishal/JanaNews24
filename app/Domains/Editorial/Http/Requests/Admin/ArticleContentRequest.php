@@ -64,7 +64,7 @@ class ArticleContentRequest extends FormRequest
             'secondary_category_ids.*' => ['required', 'integer', 'distinct', $activeEditorialCategory],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['required', 'integer', 'distinct', Rule::exists('tags', 'id')],
-            'authors' => ['required', 'array', 'min:1'],
+            'authors' => ['nullable', 'array'],
             'authors.*' => ['required', 'array:contributor_id,contribution'],
             'authors.*.contributor_id' => ['required', 'integer', 'distinct', $activeContributor],
             'authors.*.contribution' => ['nullable', 'string', 'max:100'],

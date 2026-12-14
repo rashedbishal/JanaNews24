@@ -34,6 +34,13 @@ export function SeoHead({ seo }: Props) {
             <meta head-key="og:image" property="og:image" content={seo.image} />
             <meta head-key="og:url" property="og:url" content={seo.canonical} />
             <meta head-key="og:locale" property="og:locale" content="bn_BD" />
+            {seo.author && (
+                <meta
+                    head-key="article:author"
+                    property="article:author"
+                    content={seo.author}
+                />
+            )}
             <meta
                 head-key="twitter:card"
                 name="twitter:card"

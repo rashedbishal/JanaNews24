@@ -187,8 +187,10 @@ it('serves RSS with the latest fifty items, full summaries and image enclosures'
         'mime_type' => 'image/jpeg',
     ]);
 
+    $contributor = Contributor::factory()->create(['name' => 'RSS Reporter']);
+
     foreach (range(1, 51) as $index) {
-        Article::factory()->create([
+        $article = Article::factory()->create([
             'title' => 'সংবাদ '.$index,
             'slug' => 'rss-story-'.$index,
             'summary' => $index === 50 ? 'সম্পূর্ণ বিবরণ & বিশেষ তথ্য' : 'সংক্ষিপ্ত বিবরণ '.$index,
@@ -196,15 +198,22 @@ it('serves RSS with the latest fifty items, full summaries and image enclosures'
             'status' => ArticleStatus::Published,
             'published_at' => now()->subMinutes($index),
         ]);
+
+        if ($index === 1) {
+            $article->authors()->attach($contributor->getKey(), ['author_order' => 1]);
+        }
     }
 
     $xml = parseSeoXml($this->get(route('public.rss'))->assertOk()
         ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
         ->getContent());
     $items = $xml->channel->item;
+    $creatorNamespace = 'http://purl.org/dc/elements/1.1/';
 
     expect(count($items))->toBe(50)
         ->and((string) $items[0]->title)->toBe('সংবাদ 1')
+        ->and((string) $items[0]->children($creatorNamespace)->creator)->toBe('RSS Reporter')
+        ->and((string) $items[1]->children($creatorNamespace)->creator)->toBe('')
         ->and((string) $items[49]->description)->toBe('সম্পূর্ণ বিবরণ & বিশেষ তথ্য')
         ->and((string) $items[49]->link)->toContain('rss-story-50')
         ->and((string) $items[49]->enclosure['length'])->toBe('4321')

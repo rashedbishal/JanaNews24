@@ -19,8 +19,6 @@ use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
 use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController;
 use App\Domains\Identity\Http\Controllers\Admin\LocaleController;
-use App\Domains\Identity\Http\Controllers\Admin\UserController;
-use App\Domains\Identity\Http\Controllers\Admin\UserStatusController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoResolveController;
 use App\Domains\Media\Http\Controllers\Admin\GalleryController;
@@ -270,16 +268,6 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
 
     Route::inertia('/settings/appearance', 'admin/settings/appearance')
         ->name('settings.appearance.edit');
-
-    Route::prefix('users')->name('users.')->group(function (): void {
-        Route::get('/', [UserController::class, 'index'])->name('index');
-        Route::get('/create', [UserController::class, 'create'])->name('create');
-        Route::post('/', [UserController::class, 'store'])->name('store');
-        Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
-        Route::put('/{user}', [UserController::class, 'update'])->name('update');
-        Route::patch('/{user}/activate', [UserStatusController::class, 'activate'])->name('activate');
-        Route::patch('/{user}/deactivate', [UserStatusController::class, 'deactivate'])->name('deactivate');
-    });
 
     Route::get('/_kit', static function (Request $request) {
         abort_unless(app()->isLocal(), 404);

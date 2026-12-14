@@ -19,6 +19,7 @@ type ArticleRow = {
     slug: string | null;
     status: ArticleStatus;
     author_name: string | null;
+    byline: string;
     category_name: string | null;
     published_at: string | null;
     go_live_at: string | null;
@@ -92,7 +93,7 @@ export default function ArticlesIndex({
         },
         {
             key: 'author_id',
-            label: t('articles.message_66400fd751'),
+            label: t('articles.creator'),
             type: 'select',
             options: authorOptions.map(({ id, name }) => ({
                 value: String(id),
@@ -157,7 +158,10 @@ export default function ArticlesIndex({
                                         {t('articles.message_bd5f1e7928')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_66400fd751')}
+                                        {t('articles.creator')}
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        {t('articles.byline')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
                                         {t('articles.message_e2669a159f')}
@@ -188,6 +192,15 @@ export default function ArticlesIndex({
                                         </td>
                                         <td className="px-4 py-3">
                                             {article.author_name ?? '—'}
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            {article.byline ? (
+                                                article.byline
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    {t('articles.noByline')}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3">
                                             <StatusBadge

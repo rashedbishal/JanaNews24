@@ -195,12 +195,12 @@ export default function ShowArticle({
                         </div>
                         <div>
                             <h2 className="font-semibold">
-                                {t('articles.message_b854d1f8f4')}
+                                {t('articles.byline')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
                                 {content.authors_snapshot
                                     .map((author) => author.name)
-                                    .join(' · ') || '—'}
+                                    .join(' · ') || t('articles.noByline')}
                             </p>
                         </div>
                         <div>

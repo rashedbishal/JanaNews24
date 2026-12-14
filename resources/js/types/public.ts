@@ -25,6 +25,7 @@ export type SeoMetadata = {
     description: string;
     canonical: string;
     type: 'website' | 'article';
+    author?: string | null;
     image: string;
     json_ld: Record<string, unknown>;
 };
