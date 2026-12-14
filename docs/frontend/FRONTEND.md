@@ -6,7 +6,7 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. Batch 6 is not approved, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger).
 
 ## Session start checklist
 
@@ -198,11 +198,11 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| A11Y-04 | Medium | CMS | Focus ring contrast about 1.5:1 | Browser |
+| A11Y-04 | Fixed 2026-12-14 | Darker CMS focus ring; notice and article editors now show focus; invalid fields and destructive buttons keep the standard ring | Browser (test copy) |
 | BE-01 | High | Backend: galleries | Creating a gallery always fails with a server error | Browser |
 | UX-04 | Low | Reader profile | Profile picture is chosen by typing a numeric media ID (CMS logo fixed) | Code |
 | BE-02 | High | Backend: staff auth | Password confirmation always returns a server error, blocking Security settings | Browser |
-| BE-03 | Medium | Backend: settings | Saving the Site tab with an empty slogan or no logo can return a server error | Browser |
+| BE-03 | Medium | Backend: settings | An empty slogan, logo or meta description cannot be saved (server error) | Browser and test database |
 | UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner) | Browser |
 
 ### Resolved or closed
@@ -212,7 +212,7 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 | F-01 | Fixed 2026-12-14 | `search.tsx`: query input is uncontrolled (`defaultValue` + `key`) | Browser: type and submit |
 | A11Y-01 | Fixed 2026-12-14 | Notification badge uses `text-white` | Computed colours; no unread notification existed to view |
 | F-05 | Fixed 2026-12-14 | `lib/password-rules.ts` writes Bangla help text; `passwordrules` attribute added | Browser and unit tests (production rules only in tests) |
-| A11Y-08 | Fixed 2026-12-14 | Password toggle is in the tab order with translated labels. Its focus ring still uses the weak token (A11Y-04) | Browser |
+| A11Y-08 | Fixed 2026-12-14 | Password toggle is in the tab order with translated labels. | Browser |
 | R-01 | Fixed 2026-12-14 | Close button on the mobile sticky ad, above the creative; stays closed until a full reload. The ad is still tall on landscape phones until closed | Browser and unit test |
 | CMS-01 | Fixed 2026-12-14 | `admin-layout.tsx`: header title shrinks, controls do not | Browser at 320-1440px |
 | CMS-02 | Fixed 2026-12-14 | `dashboard.tsx`: titles take their own line below `lg` | Browser |
@@ -249,10 +249,11 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
 ### Details
 
-#### A11Y-04 Weak focus ring in CMS (Medium)
-- **Where:** `--ring: oklch(0.87 0 0)` in `:root`, often drawn at 50% (`ring-ring/50`). Confirmed in browser on the sidebar.
-- **Root cause:** token is about 1.48:1 on white before opacity. Dark mode `0.439` is also weak.
-- **Fix:** darker ring token. **Visual change across the CMS; needs approval.**
+#### A11Y-04 Weak focus ring in CMS (Fixed 2026-12-14)
+- **Was:** `--ring` about 1.5:1 on white before the usual 50% opacity; dark mode also weak. The notice editor had no focus indicator, and `outline-none` on the article editor hid its outline.
+- **Now:** `--ring` is `oklch(0.205 0 0)` in light and `oklch(0.87 0 0)` in dark, so the 50% halo is above 3:1 (calculated: about 3.4:1 on white). `--sidebar-ring` is `0.556` and `0.708`. The public site sets its own `--ring` and keeps its green.
+- **Checked:** fields, buttons, sidebar, invalid field, both editors, one dark mode field. Destructive buttons, checkboxes, switches and dialog close buttons were not checked one by one.
+- **Also found:** the public green ring at 50% is about 2.5:1 (calculated, not changed). Menu items show focus only as a pale background (not changed).
 
 #### BE-01 Gallery creation fails (High, backend)
 `app/Domains/Media/Actions/SaveGallery.php` builds the audit snapshot from a new model whose `status` is still unset (the default comes from the database), so `$gallery->status->value` throws and the transaction rolls back. Reproduced on the test database; the code is unchanged by the frontend batches. **Not fixed: PHP, needs approval.** Setting the status when the model is created would fix it.
@@ -261,7 +262,7 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 Fortify's username field is `login`, which is not a column, so confirming a password runs `where login is null` and errors. Change password and two-step verification cannot be reached once confirmation is required. **Needs a backend fix.**
 
 #### BE-03 Empty site settings cannot be saved (Medium, backend)
-An empty slogan or logo reaches the database as `null`, and `site_settings.setting_value` does not allow it. The Remove logo button was left out for this reason.
+An empty slogan, logo or default meta description reaches the database as `null`, and `site_settings.setting_value` does not allow it, so the Site and SEO tabs can fail. Making the column nullable fixed both cases on the test database. The Remove logo button was left out for this reason.
 
 #### UX-04 Reader profile picture (Low)
 `reader/profile.tsx` asks readers for a media ID. Decide between an upload and removing the field (Q5); both need backend work.
@@ -301,7 +302,7 @@ Each batch is small and separately approvable.
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | **Done** | — |
 | — | BE-01, BE-02, BE-03 | Backend fixes | Small |
-| 6 | A11Y-04, UX-05 | Needs design approval or files | Small |
+| 6 | A11Y-04 (done), UX-05 | UX-05 needs files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
 | 8 | UX-04 (CMS), UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | **Done** | — |
 
@@ -360,7 +361,9 @@ Build a copy of the project outside the repository, point its `.env` at `jananew
 | 2026-12-14 | Gallery creation bug (BE-01) | To be passed to the colleague; no change made here | Owner |
 | 2026-12-14 | Batch 8 | **Approved**, done, committed and pushed | Owner |
 | 2026-12-14 | Byline fix (F-08) | **Approved**, done, committed and pushed | Owner |
-| — | Batch 6, BE-02, BE-03, Q5 | Not approved or undecided | — |
+| 2026-12-14 | BE-02 and BE-03 | To be passed to the colleague; no change made here | Owner |
+| 2026-12-14 | Batch 6, focus ring only (A11Y-04) | **Approved**, done, committed and pushed | Owner |
+| — | UX-05, Q5 | Not approved or undecided | — |
 
 ### Open questions
 
@@ -388,3 +391,4 @@ After `app.tsx` is edited, the running Vite dev server can load it twice (`app.t
 2026-12-14: batch 4 committed, work consolidated on `main`, batch 5 implemented.
 | 2026-12-14 | Batch 7 implemented. Browser Back protection fixed; BE-01 and UX-06 found. |
 | 2026-12-14 | Batch 8 implemented. Fixed a batch 7 wording slip (the article list's category column read "Division"). F-08, BE-02 and BE-03 found. |
+| 2026-12-14 | A11Y-04 fixed. Corrected the cover image button, which read "Election" in English, and a test file that failed the translation check. |

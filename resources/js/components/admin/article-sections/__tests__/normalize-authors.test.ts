@@ -6,11 +6,11 @@ describe('normalizeAuthors', () => {
         expect(
             normalizeAuthors([
                 { contributor_id: '3', contribution: '' },
-                { contributor_id: 4, contribution: 'ছবি' },
+                { contributor_id: 4, contribution: 'Photos' },
             ]),
         ).toEqual([
             { contributor_id: 3, contribution: null },
-            { contributor_id: 4, contribution: 'ছবি' },
+            { contributor_id: 4, contribution: 'Photos' },
         ]);
     });
 });

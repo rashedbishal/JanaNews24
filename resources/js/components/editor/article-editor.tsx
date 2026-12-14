@@ -467,7 +467,7 @@ export function ArticleEditor({
             immediatelyRender: false,
             editorProps: {
                 attributes: {
-                    class: 'article-editor-content min-h-80 px-4 py-3 break-words outline-none',
+                    class: 'article-editor-content min-h-80 px-4 py-3 break-words',
                     'aria-label': t('editor.content'),
                     spellcheck: 'true',
                 },

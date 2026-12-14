@@ -442,7 +442,7 @@ export const en = {
     'articles.message_c16bbe33bd': 'archive',
     'articles.message_c23ebed1c9': 'The next text',
     'articles.message_c3fe7a64ae': 'Editorial workflow',
-    'articles.message_c47ce7f3f4': 'Election',
+    'articles.message_c47ce7f3f4': 'Choose image',
     'articles.message_c7e8446f9b':
         'The news will be removed from the public list and breaking news.',
     'articles.message_c807d572f9': 'Sponsorship',

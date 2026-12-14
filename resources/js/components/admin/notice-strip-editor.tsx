@@ -366,7 +366,7 @@ export function NoticeStripEditor({ value, onChange, error }: Props) {
                 )}
             </div>
             <div
-                className={`rounded-b-md border ${error ? 'border-destructive' : ''}`}
+                className={`rounded-b-md border focus-within:ring-[3px] focus-within:ring-ring/50 ${error ? 'border-destructive' : 'focus-within:border-ring'}`}
                 aria-invalid={Boolean(error)}
             >
                 <EditorContent editor={editor} />
