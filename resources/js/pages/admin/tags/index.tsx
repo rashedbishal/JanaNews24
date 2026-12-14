@@ -182,7 +182,7 @@ export default function TagsIndex({ tags, filters }: Props) {
                     rowActions={(tag) => (
                         <ConfirmDialog
                             trigger={
-                                <Button variant="destructive" size="sm">
+                                <Button variant="destructive-outline" size="sm">
                                     {t('tags.message_3f3d80cbbe')}
                                 </Button>
                             }

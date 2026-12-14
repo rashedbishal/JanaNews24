@@ -94,7 +94,7 @@ function NoticeStripRow({ item }: { item: Item }) {
                             <Button
                                 type="button"
                                 size="sm"
-                                variant="destructive"
+                                variant="destructive-outline"
                             >
                                 {t('noticeStrips.delete')}
                             </Button>

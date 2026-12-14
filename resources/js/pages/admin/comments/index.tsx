@@ -1,3 +1,4 @@
+import { toBanglaDigits } from '@/lib/bangla';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { selectClass } from '@/lib/control-styles';
 import { useState, type FormEvent } from 'react';
@@ -123,7 +124,7 @@ export default function CommentsIndex({
     counts,
     statuses,
 }: Props) {
-    const { t, formatDateTime } = useT();
+    const { t, formatDateTime, locale } = useT();
     const commentStatusKeys: Record<CommentStatus, TranslationKey> = {
         pending: 'status.comment.pending',
         approved: 'status.comment.approved',
@@ -232,7 +233,7 @@ export default function CommentsIndex({
                                     : 'hover:bg-muted'
                             }`}
                         >
-                            {tab.label} ({tab.count})
+                            {`${tab.label} (${locale === 'bn' ? toBanglaDigits(tab.count) : tab.count})`}
                         </Link>
                     ))}
                 </nav>

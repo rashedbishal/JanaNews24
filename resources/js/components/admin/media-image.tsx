@@ -5,6 +5,11 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & {
     variants?: Record<string, string>;
 };
 
+/** A bare storage path would resolve against the current page and break. */
+function isUrl(value: string): boolean {
+    return /^(https?:\/\/|\/|data:|blob:)/.test(value);
+}
+
 export function MediaImage({
     src,
     variants = {},
@@ -13,12 +18,13 @@ export function MediaImage({
     ...props
 }: Props) {
     const sources = Object.entries(variants)
-        .filter(([width]) => /^\d+$/.test(width))
+        .filter(([width, url]) => /^\d+$/.test(width) && isUrl(url))
         .sort(([first], [second]) => Number(first) - Number(second));
     const webpSrcSet = sources
         .map(([width, url]) => `${url} ${width}w`)
         .join(', ');
-    const jpegFallback = variants['1024_jpeg'];
+    const jpeg = variants['1024_jpeg'];
+    const jpegFallback = jpeg && isUrl(jpeg) ? jpeg : undefined;
 
     return (
         <picture>

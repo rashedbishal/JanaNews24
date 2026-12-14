@@ -6,7 +6,7 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger). Batch 9 (reader experience, reported by the owner) is committed and pushed.
+- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger). Batch 9 (reader experience, reported by the owner) is committed and pushed. Batch 10 (visual audit of every page) is committed and pushed.
 
 ## Session start checklist
 
@@ -204,11 +204,26 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | RX-03 | Fixed, batch 9 | Related articles sidebar scrolled away. Now sticky from `lg` |
 | RX-04 | Fixed, batch 9 | Category submenus needed a click. Now open on mouse hover; touch and keyboard unchanged |
 | RX-05 | Fixed, batch 9 | Public focus ring about 2.5:1 at half opacity. Now solid |
-| RX-06 | Open | At 1440x900 no headline is visible on the first screen of the home page; on an article the top ad pushes the headline to the bottom |
-| RX-07 | Open | On phones the sticky header, sticky ad and bottom bar cover over a third of the screen |
-| RX-08 | Open | Video page cards are oversized, with the title above the image, unlike other listings |
-| RX-09 | Open | Two moving bars are stacked, and the solid red notice strip competes with the breaking bar |
-| RX-10 | Open | Submenu arrow is a text character with uneven spacing; gallery photo counts use English digits |
+| RX-06 | Fixed, batch 10 | No headline on the first screen. The home lead now sits image-beside-headline; the article top ad follows the byline; the listing top ad follows the first row |
+| RX-07 | Fixed, batch 10 | Phone screen crowding. Shorter masthead; the bottom bar steps aside while scrolling down and the sticky ad drops to the edge |
+| RX-08 | Fixed, batch 10 | Video cards: picture first, three across, with category and date |
+| RX-09 | Fixed, batch 10 | Notice strip uses the dark band colour, not breaking-news red |
+| RX-10 | Fixed, batch 10 | Icon arrows in the menu; Bangla digits in gallery and comment counts |
+| RX-11 | Fixed, batch 10 | Image ads reserved their desktop height on phones, leaving blank gaps |
+| RX-12 | Fixed, batch 10 | Sticky ad covered reader sign-in and account forms |
+| RX-13 | Fixed, batch 10 | Reader profile asked for a media ID. Field removed, stored value kept (upload still needs backend, Q5) |
+| RX-14 | Fixed, batch 10 | Article breadcrumb repeated the headline; the 404 page offered only the home page |
+| CX-01 | Fixed, batch 10 | Solid red delete button on every CMS row. Rows use an outline; the confirming button stays solid |
+| CX-02 | Fixed, batch 10 | CMS filters filled a phone screen. All but search fold behind a button below `md` |
+| CX-03 | Fixed, batch 10 | Bangla CMS messages showed English digits |
+| CX-04 | Fixed, batch 10 | Article editor cover image broke (frontend guard; cause is BE-04) |
+| CX-05 | Fixed, batch 10 | Truncated CMS title on phones; two `h1`s on the article view |
+| BE-04 | Open, backend | The admin article form receives image variants as storage paths, not URLs (`ArticleController`, `$media->variants`) |
+| BE-05 | Question, backend | The CMS offers Delete on the system categories (home, latest, breaking). Should that be allowed? Not tried |
+| RX-15 | Open | CMS article table still scrolls sideways on phones |
+| RX-16 | Open, content | Wide banner creatives are unreadable on phones; needs phone-sized ad images |
+
+**Testing note:** `jananews_test` is on a shared server and is reset by test runs. For browser checks, run a private `mysqld` in a temporary folder.
 
 ### Summary of open findings
 
@@ -380,6 +395,7 @@ Build a copy of the project outside the repository, point its `.env` at `jananew
 | 2026-12-14 | BE-02 and BE-03 | To be passed to the colleague; no change made here | Owner |
 | 2026-12-14 | Batch 6, focus ring only (A11Y-04) | **Approved**, done, committed and pushed | Owner |
 | 2026-12-14 | Batch 9: public focus ring, RX-01 to RX-04 | **Approved**, done, committed and pushed | Owner |
+| 2026-12-14 | Batch 10: headline, phone and video fixes, then a full visual audit with fixes | **Approved**, done, committed and pushed | Owner |
 | — | UX-05, Q5 | Not approved or undecided | — |
 
 ### Open questions
@@ -410,3 +426,4 @@ After `app.tsx` is edited, the running Vite dev server can load it twice (`app.t
 | 2026-12-14 | Batch 8 implemented. Fixed a batch 7 wording slip (the article list's category column read "Division"). F-08, BE-02 and BE-03 found. |
 | 2026-12-14 | A11Y-04 fixed. Corrected the cover image button, which read "Election" in English, and a test file that failed the translation check. |
 | 2026-12-14 | Batch 9 implemented. RX-06 to RX-10 recorded from a visual pass with sample content. |
+| 2026-12-14 | Batch 10 implemented after a sweep of public, reader and CMS pages at desktop and phone size, public pages also in dark mode. |

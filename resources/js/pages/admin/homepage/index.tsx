@@ -148,7 +148,11 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                 </div>
                 <ConfirmDialog
                     trigger={
-                        <Button type="button" variant="destructive" size="sm">
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                        >
                             {t('homepage.message_c29c7d58b7')}
                         </Button>
                     }
@@ -288,7 +292,11 @@ function SectionEditor({
                 </div>
                 <ConfirmDialog
                     trigger={
-                        <Button type="button" variant="destructive" size="sm">
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                        >
                             {t('homepage.message_f66dfbafc0')}
                         </Button>
                     }

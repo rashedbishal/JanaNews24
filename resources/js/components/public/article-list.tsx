@@ -1,6 +1,7 @@
 import { PublicPagination } from '@/components/public/pagination';
 import { useDateTime } from '@/hooks/use-date-time';
 import { Link } from '@inertiajs/react';
+import { Fragment, type ReactNode } from 'react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
 import { show as contributorRoute } from '@/routes/public/contributors';
@@ -16,9 +17,11 @@ export type PublicArticlePaginator = {
 
 type Props = {
     articles: PublicArticlePaginator;
+    /** Shown across the grid once the first row of stories has appeared. */
+    afterFirstRow?: ReactNode;
 };
 
-export function ArticleList({ articles }: Props) {
+export function ArticleList({ articles, afterFirstRow }: Props) {
     const formatDateTime = useDateTime();
     if (articles.data.length === 0) {
         return (
@@ -31,95 +34,104 @@ export function ArticleList({ articles }: Props) {
     return (
         <div className="space-y-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {articles.data.map((article) => (
-                    <article key={article.id} className="border-b pb-4">
-                        {article.featured_image?.url && (
-                            <Link
-                                href={articleRoute({
-                                    id: article.id,
-                                    slug: article.slug,
-                                })}
-                            >
-                                <img
-                                    src={article.featured_image.url}
-                                    alt={article.featured_image.alt ?? ''}
-                                    className="aspect-3/2 w-full rounded-md object-cover"
-                                    loading="lazy"
-                                />
-                            </Link>
+                {articles.data.map((article, index) => (
+                    <Fragment key={article.id}>
+                        {index === 3 && afterFirstRow && (
+                            <div className="col-span-full empty:hidden">
+                                {afterFirstRow}
+                            </div>
                         )}
-                        <div className="space-y-2 pt-3">
-                            {article.category &&
-                                (article.category.slug ? (
-                                    <Link
-                                        href={categoryRoute({
-                                            slug: article.category.slug,
-                                        })}
-                                        className="text-sm font-bold text-kicker hover:underline"
-                                    >
-                                        {article.category.name}
-                                    </Link>
-                                ) : (
-                                    <span className="text-sm font-bold text-kicker">
-                                        {article.category.name}
-                                    </span>
-                                ))}
-                            {article.is_sponsored && (
-                                <span className="ml-2 rounded bg-muted px-2 py-1 text-xs">
-                                    স্পনসরকৃত
-                                </span>
-                            )}
-                            <h2 className="text-xl leading-snug font-bold">
+                        <article className="border-b pb-4">
+                            {article.featured_image?.url && (
                                 <Link
                                     href={articleRoute({
                                         id: article.id,
                                         slug: article.slug,
                                     })}
-                                    className="hover:text-primary"
                                 >
-                                    {article.title}
+                                    <img
+                                        src={article.featured_image.url}
+                                        alt={article.featured_image.alt ?? ''}
+                                        className="aspect-3/2 w-full rounded-md object-cover"
+                                        loading="lazy"
+                                    />
                                 </Link>
-                            </h2>
-                            {article.summary && (
-                                <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                                    {article.summary}
-                                </p>
                             )}
-                            <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                                {article.author && (
-                                    <span>
-                                        {article.author.slug ? (
-                                            <Link
-                                                href={contributorRoute({
-                                                    slug: article.author.slug,
-                                                })}
-                                                className="hover:underline"
-                                            >
-                                                {article.author.name}
-                                            </Link>
-                                        ) : (
-                                            article.author.name
-                                        )}
+                            <div className="space-y-2 pt-3">
+                                {article.category &&
+                                    (article.category.slug ? (
+                                        <Link
+                                            href={categoryRoute({
+                                                slug: article.category.slug,
+                                            })}
+                                            className="text-sm font-bold text-kicker hover:underline"
+                                        >
+                                            {article.category.name}
+                                        </Link>
+                                    ) : (
+                                        <span className="text-sm font-bold text-kicker">
+                                            {article.category.name}
+                                        </span>
+                                    ))}
+                                {article.is_sponsored && (
+                                    <span className="ml-2 rounded bg-muted px-2 py-1 text-xs">
+                                        স্পনসরকৃত
                                     </span>
                                 )}
-                                {(article.published_at
-                                    ? formatDateTime(article.published_at)
-                                    : null) && (
-                                    <time
-                                        dateTime={
-                                            article.published_at ?? undefined
-                                        }
+                                <h2 className="text-xl leading-snug font-bold">
+                                    <Link
+                                        href={articleRoute({
+                                            id: article.id,
+                                            slug: article.slug,
+                                        })}
+                                        className="hover:text-primary"
                                     >
-                                        {article.published_at
-                                            ? formatDateTime(
-                                                  article.published_at,
-                                              )
-                                            : null}
-                                    </time>
+                                        {article.title}
+                                    </Link>
+                                </h2>
+                                {article.summary && (
+                                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                                        {article.summary}
+                                    </p>
                                 )}
+                                <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                                    {article.author && (
+                                        <span>
+                                            {article.author.slug ? (
+                                                <Link
+                                                    href={contributorRoute({
+                                                        slug: article.author
+                                                            .slug,
+                                                    })}
+                                                    className="hover:underline"
+                                                >
+                                                    {article.author.name}
+                                                </Link>
+                                            ) : (
+                                                article.author.name
+                                            )}
+                                        </span>
+                                    )}
+                                    {(article.published_at
+                                        ? formatDateTime(article.published_at)
+                                        : null) && (
+                                        <time
+                                            dateTime={
+                                                article.published_at ??
+                                                undefined
+                                            }
+                                        >
+                                            {article.published_at
+                                                ? formatDateTime(
+                                                      article.published_at,
+                                                  )
+                                                : null}
+                                        </time>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    </article>
+                        </article>
+                    </Fragment>
                 ))}
             </div>
             {articles.last_page > 1 && (

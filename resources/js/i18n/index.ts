@@ -14,13 +14,23 @@ export type TranslationParams = Record<string, string | number>;
 
 const translations: Record<Locale, Record<TranslationKey, string>> = { bn, en };
 
-function interpolate(message: string, params: TranslationParams = {}): string {
+function interpolate(
+    message: string,
+    params: TranslationParams,
+    locale: Locale,
+): string {
     return message.replace(
         /\{([a-zA-Z0-9_]+)\}/g,
         (placeholder, key: string) => {
             const value = params[key];
 
-            return value === undefined ? placeholder : String(value);
+            if (value === undefined) {
+                return placeholder;
+            }
+
+            return locale === 'bn' && typeof value === 'number'
+                ? toBanglaDigits(value)
+                : String(value);
         },
     );
 }
@@ -30,7 +40,7 @@ export function t(
     params: TranslationParams = {},
     locale: Locale = 'bn',
 ): string {
-    return interpolate(translations[locale][key], params);
+    return interpolate(translations[locale][key], params, locale);
 }
 
 function formatEnglishDate(value: Date | string): string {

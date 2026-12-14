@@ -127,7 +127,7 @@ function NoticeMarquee({ items }: { items: NoticeStripItem[] }) {
             onKeyDown={marquee.onKeyDown}
             onFocusCapture={marquee.onFocusCapture}
             onBlurCapture={marquee.onBlurCapture}
-            className={`relative bg-flag text-white ${
+            className={`relative bg-band text-band-foreground ${
                 marquee.dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
             } ${marquee.reducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}`}
             style={{ touchAction: 'pan-y' }}

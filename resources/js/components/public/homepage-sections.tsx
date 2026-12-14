@@ -88,27 +88,46 @@ function Labels({ article, isFeatured }: CardProps) {
 }
 
 function FeatureArticle({ article, isFeatured }: CardProps) {
+    const hasImage = Boolean(article.featured_image?.url);
+
     return (
-        <article className="space-y-3">
-            <ArticleImage
-                article={article}
-                className="aspect-video w-full rounded-md object-cover"
-            />
-            <Labels article={article} isFeatured={isFeatured} />
-            <h3 className="text-2xl leading-snug font-extrabold md:text-4xl md:leading-snug">
-                <ArticleTitle article={article} className="block" />
-            </h3>
-            {article.summary && (
-                <p className="line-clamp-3 text-lg leading-relaxed text-muted-foreground">
-                    {article.summary}
-                </p>
-            )}
-            {article.author && (
-                <p className="text-sm text-muted-foreground">
-                    {article.author.name}
-                </p>
-            )}
-        </article>
+        <div className="@container">
+            {/* Side by side in a wide column, so the headline is on screen. */}
+            <article
+                className={`grid gap-3 ${
+                    hasImage
+                        ? '@3xl:grid-cols-[3fr_2fr] @3xl:items-start @3xl:gap-6'
+                        : ''
+                }`}
+            >
+                {article.featured_image?.url && (
+                    <Link href={articleHref(article)} className="block">
+                        <img
+                            src={article.featured_image.url}
+                            alt={article.featured_image.alt ?? ''}
+                            className="aspect-video w-full rounded-md object-cover"
+                            fetchPriority="high"
+                        />
+                    </Link>
+                )}
+                <div className="space-y-3">
+                    <Labels article={article} isFeatured={isFeatured} />
+                    <h3 className="text-2xl leading-snug font-extrabold md:text-3xl md:leading-snug">
+                        <ArticleTitle article={article} className="block" />
+                    </h3>
+                    {article.summary && (
+                        <p className="line-clamp-4 text-lg leading-relaxed text-muted-foreground">
+                            {article.summary}
+                        </p>
+                    )}
+                    {article.author && (
+                        <p className="text-sm text-muted-foreground">
+                            {article.author.name}
+                        </p>
+                    )}
+                </div>
+            </article>
+        </div>
     );
 }
 

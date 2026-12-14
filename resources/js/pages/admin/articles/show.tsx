@@ -141,7 +141,7 @@ export default function ShowArticle({
                                     t('articles.message_8bb8e658ce')}
                             </span>
                         </div>
-                        <h1 className="text-3xl font-bold">{content.title}</h1>
+                        <h2 className="text-3xl font-bold">{content.title}</h2>
                         {article.published_at && (
                             <p className="text-sm text-muted-foreground">
                                 {t('articles.direct.publicDate')} ·{' '}

@@ -16,6 +16,7 @@ export const bn = {
     'common.previous': 'আগের',
     'common.next': 'পরের',
     'common.pagination': 'পৃষ্ঠা নির্বাচন',
+    'common.filters': 'ফিল্টার',
     'common.all': 'সব',
     'common.reorder': 'ক্রম পরিবর্তন করুন',
     'common.location': 'অবস্থান',

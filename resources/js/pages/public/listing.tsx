@@ -111,9 +111,11 @@ export default function PublicListing({
                         ))}
                     </nav>
                 )}
-                <AdSlot placementKey="category_top" />
                 <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
-                    <ArticleList articles={articles} />
+                    <ArticleList
+                        articles={articles}
+                        afterFirstRow={<AdSlot placementKey="category_top" />}
+                    />
                     <aside className="space-y-6">
                         <AdSlot placementKey="sidebar_1" />
                         <AdSlot placementKey="sidebar_2" />

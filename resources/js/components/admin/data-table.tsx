@@ -127,7 +127,7 @@ export function DataTable<Row>({
                                 {columns.map((column) => (
                                     <td
                                         key={column.id}
-                                        className="px-4 py-3 align-middle"
+                                        className="px-4 py-3 align-middle first:min-w-56"
                                     >
                                         {column.cell(row)}
                                     </td>

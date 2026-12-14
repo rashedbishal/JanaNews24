@@ -5,7 +5,6 @@ import { ReaderForm, ReaderPageShell } from '@/components/reader/page-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isValidMediaId } from '@/lib/media-validation';
 import { update as updateProfile } from '@/routes/reader/account';
 import { update as updatePassword } from '@/routes/reader/account/password';
 
@@ -111,30 +110,7 @@ export default function ReaderProfile({ reader, status }: Props) {
                             />
                             <InputError message={profile.errors.phone} />
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="avatar_media_id">
-                                প্রোফাইল ছবির মিডিয়া আইডি
-                            </Label>
-                            <Input
-                                id="avatar_media_id"
-                                type="number"
-                                min="1"
-                                step="1"
-                                value={profile.data.avatar_media_id ?? ''}
-                                onChange={(event) => {
-                                    const value = event.currentTarget.value
-                                        ? Number(event.currentTarget.value)
-                                        : null;
-                                    profile.setData(
-                                        'avatar_media_id',
-                                        isValidMediaId(value) ? value : null,
-                                    );
-                                }}
-                            />
-                            <InputError
-                                message={profile.errors.avatar_media_id}
-                            />
-                        </div>
+                        <InputError message={profile.errors.avatar_media_id} />
                         <Button type="submit" disabled={profile.processing}>
                             প্রোফাইল সংরক্ষণ
                         </Button>

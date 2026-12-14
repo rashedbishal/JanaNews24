@@ -14,6 +14,7 @@ export const en = {
     'common.previous': 'Previous',
     'common.next': 'Next',
     'common.pagination': 'Pagination',
+    'common.filters': 'Filters',
     'common.all': 'All',
     'common.reorder': 'Change order',
     'common.location': 'Breadcrumb',

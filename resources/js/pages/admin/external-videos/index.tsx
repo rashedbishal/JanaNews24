@@ -113,7 +113,11 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                 </div>
                 <ConfirmDialog
                     trigger={
-                        <Button type="button" variant="destructive" size="sm">
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                        >
                             {t('media.message_8fe6f2ab05')}
                         </Button>
                     }

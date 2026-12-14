@@ -1,3 +1,4 @@
+import { toBanglaDigits } from '@/lib/bangla';
 import { PublicPagination } from '@/components/public/pagination';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
@@ -76,7 +77,10 @@ export default function Galleries({ seo, galleries }: Props) {
                                             </p>
                                         )}
                                         <p className="text-sm text-muted-foreground">
-                                            {gallery.image_count}টি ছবি
+                                            {toBanglaDigits(
+                                                gallery.image_count,
+                                            )}
+                                            টি ছবি
                                         </p>
                                     </div>
                                 </Link>

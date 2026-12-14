@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useHoverDetails } from '@/hooks/use-hover-details';
 import { visibleItemCount } from '@/lib/nav-overflow';
@@ -30,9 +31,9 @@ function DesktopNavigationItem({
                     <summary
                         onClick={onSummaryClick}
                         aria-label={`${item.name} উপবিভাগ`}
-                        className="cursor-pointer list-none px-1.5 py-2.5 hover:text-primary"
+                        className="flex cursor-pointer list-none items-center py-3 pr-1 pl-0.5 hover:text-primary"
                     >
-                        <span aria-hidden="true">⌄</span>
+                        <ChevronDown aria-hidden="true" className="size-4" />
                     </summary>
                     <ul className="absolute top-full left-0 z-20 min-w-48 rounded-md border bg-popover p-2 shadow-lg">
                         {item.children.map((child) => (
@@ -59,9 +60,9 @@ function MoreMenu({ items }: { items: NavigationItem[] }) {
         <details ref={detailsRef} {...wrapperProps} className="group relative">
             <summary
                 onClick={onSummaryClick}
-                className="cursor-pointer list-none px-1.5 py-2.5 font-semibold whitespace-nowrap hover:text-primary"
+                className="flex cursor-pointer list-none items-center gap-0.5 px-1.5 py-2.5 font-semibold whitespace-nowrap hover:text-primary"
             >
-                আরও <span aria-hidden="true">⌄</span>
+                আরও <ChevronDown aria-hidden="true" className="size-4" />
             </summary>
             <ul className="absolute top-full right-0 z-20 max-h-[70vh] min-w-56 overflow-y-auto rounded-md border bg-popover p-2 shadow-lg">
                 {items.map((item) => (

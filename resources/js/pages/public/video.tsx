@@ -1,3 +1,4 @@
+import { useDateTime } from '@/hooks/use-date-time';
 import { PublicPagination } from '@/components/public/pagination';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
@@ -47,6 +48,8 @@ type Props = {
 };
 
 export default function PublicVideos({ seo, title, articles }: Props) {
+    const formatDateTime = useDateTime();
+
     return (
         <>
             <SeoHead seo={seo} />
@@ -62,28 +65,12 @@ export default function PublicVideos({ seo, title, articles }: Props) {
                         কোনো ভিডিও সংবাদ পাওয়া যায়নি।
                     </p>
                 ) : (
-                    <div className="grid gap-8 md:grid-cols-2">
+                    <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                         {articles.data.map((article) => (
                             <article
                                 key={article.id}
-                                className="space-y-4 rounded-lg border p-4"
+                                className="space-y-2 border-b pb-5 [&_figcaption]:text-left [&_figcaption]:text-xs [&_figure]:my-0"
                             >
-                                <h2 className="text-xl font-semibold">
-                                    <Link
-                                        href={articleRoute({
-                                            id: article.id,
-                                            slug: article.slug,
-                                        })}
-                                        className="hover:text-primary hover:underline"
-                                    >
-                                        {article.title}
-                                    </Link>
-                                </h2>
-                                {article.summary && (
-                                    <p className="text-sm text-muted-foreground">
-                                        {article.summary}
-                                    </p>
-                                )}
                                 {article.videos.length > 0 ? (
                                     article.videos.map((video) =>
                                         video.kind === 'external' ? (
@@ -115,6 +102,35 @@ export default function PublicVideos({ seo, title, articles }: Props) {
                                         এই ভিডিও-সম্পর্কিত সংবাদে এমবেড করা ভিডিও
                                         নেই।
                                     </p>
+                                )}
+                                {article.category && (
+                                    <p className="text-sm font-bold text-kicker">
+                                        {article.category.name}
+                                    </p>
+                                )}
+                                <h2 className="text-lg leading-snug font-bold">
+                                    <Link
+                                        href={articleRoute({
+                                            id: article.id,
+                                            slug: article.slug,
+                                        })}
+                                        className="hover:text-primary"
+                                    >
+                                        {article.title}
+                                    </Link>
+                                </h2>
+                                {article.summary && (
+                                    <p className="line-clamp-2 text-sm text-muted-foreground">
+                                        {article.summary}
+                                    </p>
+                                )}
+                                {article.published_at && (
+                                    <time
+                                        dateTime={article.published_at}
+                                        className="block text-xs text-muted-foreground"
+                                    >
+                                        {formatDateTime(article.published_at)}
+                                    </time>
                                 )}
                             </article>
                         ))}

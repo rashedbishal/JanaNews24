@@ -116,7 +116,11 @@ function GalleryItemEditor({
             </div>
             <ConfirmDialog
                 trigger={
-                    <Button type="button" variant="destructive" size="sm">
+                    <Button
+                        type="button"
+                        variant="destructive-outline"
+                        size="sm"
+                    >
                         {t('galleries.message_6829f55db4')}
                     </Button>
                 }

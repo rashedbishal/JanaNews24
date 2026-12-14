@@ -74,7 +74,7 @@ function Wordmark({ name }: { name: string }) {
     const match = /^(.*?)(24)$/.exec(name);
 
     return (
-        <span className="truncate font-serif text-2xl leading-tight font-extrabold sm:text-4xl">
+        <span className="truncate font-serif text-xl leading-tight font-extrabold sm:text-4xl">
             {match ? match[1] : name}
             {match && <span className="text-kicker">{match[2]}</span>}
         </span>
@@ -117,6 +117,31 @@ function HeaderSearch() {
     );
 }
 
+/** True while the reader is scrolling down the page, away from its top. */
+function useScrollingDown() {
+    const [down, setDown] = useState(false);
+
+    useEffect(() => {
+        let last = window.scrollY;
+
+        function onScroll(): void {
+            const y = window.scrollY;
+
+            // Ignore jitter, and keep the bar near the top of the page.
+            if (Math.abs(y - last) > 8) {
+                setDown(y > last && y > 120);
+                last = y;
+            }
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    return down;
+}
+
 /** Reports when the element has scrolled above the viewport. */
 function useStuck() {
     const ref = useRef<HTMLDivElement>(null);
@@ -140,7 +165,13 @@ function useStuck() {
     return { ref, stuck };
 }
 
-function BottomNavigation({ homeUrl }: { homeUrl: string }) {
+function BottomNavigation({
+    homeUrl,
+    hidden,
+}: {
+    homeUrl: string;
+    hidden: boolean;
+}) {
     const { url } = usePage();
     const path = url.split('?')[0];
     const items = [
@@ -154,7 +185,9 @@ function BottomNavigation({ homeUrl }: { homeUrl: string }) {
     return (
         <nav
             aria-label="দ্রুত নেভিগেশন"
-            className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-5 border-t bg-card text-center text-sm font-semibold lg:hidden"
+            className={`fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-5 border-t bg-card text-center text-sm font-semibold transition-transform focus-within:translate-y-0 motion-reduce:transition-none lg:hidden ${
+                hidden ? 'translate-y-full' : ''
+            }`}
         >
             {items.map((item) => (
                 <Link
@@ -192,10 +225,15 @@ export default function PublicLayout({ children }: Props) {
     const [menuOpen, setMenuOpen] = useState(false);
     const { ref: navSentinelRef, stuck: navStuck } = useStuck();
     usePublicFlash();
+    const scrollingDown = useScrollingDown();
     // Covers the drawer's search form and the browser's back button.
     useEffect(() => router.on('navigate', () => setMenuOpen(false)), []);
+    // Never over a sign-in or account form.
+    const onAccountPage = usePage().url.startsWith('/account');
     const showStickyAd =
-        !stickyAdClosed && Boolean(adPlacements?.mobile_sticky_bottom?.length);
+        !onAccountPage &&
+        !stickyAdClosed &&
+        Boolean(adPlacements?.mobile_sticky_bottom?.length);
 
     if (!navigation || !publicSite) {
         throw new Error(
@@ -267,7 +305,7 @@ export default function PublicLayout({ children }: Props) {
                     </div>
                 </div>
                 <div className="sticky top-0 z-30 border-b bg-background lg:static lg:border-b-0">
-                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-2 lg:py-5">
+                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-1.5 lg:py-3">
                         <Link
                             href={publicSite.home_url}
                             className="flex min-w-0 flex-1 items-center gap-3"
@@ -275,12 +313,12 @@ export default function PublicLayout({ children }: Props) {
                             <img
                                 src={publicSite.logo_url}
                                 alt=""
-                                className="size-10 shrink-0 rounded-lg object-contain sm:size-13"
+                                className="size-9 shrink-0 rounded-lg object-contain sm:size-13"
                             />
                             <span className="min-w-0">
                                 <Wordmark name={publicSite.name} />
                                 {publicSite.tagline && (
-                                    <span className="block truncate text-sm text-muted-foreground">
+                                    <span className="hidden truncate text-sm text-muted-foreground sm:block">
                                         {publicSite.tagline}
                                     </span>
                                 )}
@@ -413,10 +451,14 @@ export default function PublicLayout({ children }: Props) {
             {showStickyAd && (
                 <AdSlot
                     placementKey="mobile_sticky_bottom"
+                    lowered={scrollingDown}
                     onClose={() => setStickyAdClosed(true)}
                 />
             )}
-            <BottomNavigation homeUrl={publicSite.home_url} />
+            <BottomNavigation
+                homeUrl={publicSite.home_url}
+                hidden={scrollingDown}
+            />
             <footer className="mt-12 border-t-2 border-foreground bg-card">
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2">
                     <div className="space-y-4">

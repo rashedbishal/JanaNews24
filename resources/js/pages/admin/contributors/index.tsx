@@ -163,7 +163,10 @@ export default function ContributorsIndex({
                             {contributor.can_delete ? (
                                 <ConfirmDialog
                                     trigger={
-                                        <Button variant="destructive" size="sm">
+                                        <Button
+                                            variant="destructive-outline"
+                                            size="sm"
+                                        >
                                             {t(
                                                 'contributors.message_a75e6d2b44',
                                             )}

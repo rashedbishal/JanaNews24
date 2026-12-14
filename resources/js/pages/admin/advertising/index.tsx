@@ -184,7 +184,7 @@ function DeleteAction({
     return (
         <ConfirmDialog
             trigger={
-                <Button type="button" variant="destructive" size="sm">
+                <Button type="button" variant="destructive-outline" size="sm">
                     {t('advertising.message_3f9b7cf788')}
                 </Button>
             }

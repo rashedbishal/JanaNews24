@@ -375,7 +375,7 @@ export default function MediaIndex({
                                                     <ConfirmDialog
                                                         trigger={
                                                             <Button
-                                                                variant="destructive"
+                                                                variant="destructive-outline"
                                                                 size="sm"
                                                             >
                                                                 {t(

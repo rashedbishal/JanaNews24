@@ -149,9 +149,11 @@ type AdSlotProps = {
     placementKey: string;
     /** Shows a close button on the sticky slot when provided. */
     onClose?: () => void;
+    /** Moves the sticky slot to the screen edge while the bar below is hidden. */
+    lowered?: boolean;
 };
 
-export function AdSlot({ placementKey, onClose }: AdSlotProps) {
+export function AdSlot({ placementKey, onClose, lowered }: AdSlotProps) {
     const { adPlacements = {} } = usePage<PageProps>().props;
     const ads = adPlacements[placementKey];
 
@@ -165,7 +167,9 @@ export function AdSlot({ placementKey, onClose }: AdSlotProps) {
             className="mx-auto flex w-full flex-col items-center justify-start"
             style={{
                 maxWidth: ad.width,
-                minHeight: ad.height + 24,
+                // Image banners scale down and reserve their own height.
+                minHeight:
+                    ad.type === 'image_banner' ? undefined : ad.height + 24,
             }}
         >
             <span className="mb-1 text-xs text-muted-foreground">বিজ্ঞাপন</span>
@@ -187,7 +191,9 @@ export function AdSlot({ placementKey, onClose }: AdSlotProps) {
     return (
         <aside
             aria-label="বিজ্ঞাপন"
-            className="fixed inset-x-0 bottom-14 z-40 w-full border-t bg-background/95 text-center shadow-lg md:hidden"
+            className={`fixed inset-x-0 z-40 w-full border-t bg-background/95 text-center shadow-lg transition-[bottom] motion-reduce:transition-none md:hidden ${
+                lowered ? 'bottom-0' : 'bottom-14'
+            }`}
         >
             {onClose && (
                 // Sits above the ad, so it never covers the creative.

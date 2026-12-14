@@ -2,7 +2,9 @@ import { selectClass } from '@/lib/control-styles';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { router } from '@inertiajs/react';
 import { useT } from '@/i18n';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -51,6 +53,9 @@ export function FilterBar({
         ),
     );
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // Below `md` only the search field shows until the rest are asked for.
+    const [expanded, setExpanded] = useState(false);
+    const foldable = filters.filter((filter) => filter.type !== 'search');
 
     useEffect(() => {
         if (timer.current !== null) {
@@ -122,7 +127,15 @@ export function FilterBar({
             className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
         >
             {filters.map((filter) => (
-                <div key={filter.key} className="grid min-w-48 flex-1 gap-2">
+                <div
+                    key={filter.key}
+                    className={cn(
+                        'min-w-48 flex-1 gap-2',
+                        filter.type !== 'search' && !expanded
+                            ? 'hidden md:grid'
+                            : 'grid',
+                    )}
+                >
                     <Label htmlFor={`filter-${filter.key}`}>
                         {filter.label}
                     </Label>
@@ -183,6 +196,18 @@ export function FilterBar({
                     )}
                 </div>
             ))}
+            {foldable.length > 1 && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full md:hidden"
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    <SlidersHorizontal />
+                    {t('common.filters')}
+                </Button>
+            )}
         </form>
     );
 }

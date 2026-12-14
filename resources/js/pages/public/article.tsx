@@ -214,37 +214,37 @@ export default function PublicArticle({
                     <div className="min-w-0 space-y-8">
                         <nav aria-label="ব্রেডক্রাম্ব">
                             <ol className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-                                {article.breadcrumbs.map(
-                                    (breadcrumb, index) => (
-                                        <li
-                                            key={`${breadcrumb.label}-${index}`}
-                                        >
-                                            {index > 0 && (
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="mr-2"
-                                                >
-                                                    /
-                                                </span>
-                                            )}
-                                            {breadcrumb.href ? (
-                                                <Link
-                                                    href={breadcrumb.href}
-                                                    className="hover:text-foreground hover:underline"
-                                                >
-                                                    {breadcrumb.label}
-                                                </Link>
-                                            ) : (
-                                                <span aria-current="page">
-                                                    {breadcrumb.label}
-                                                </span>
-                                            )}
-                                        </li>
-                                    ),
-                                )}
+                                {(article.breadcrumbs.length > 1
+                                    ? article.breadcrumbs.filter(
+                                          (crumb) => crumb.href,
+                                      )
+                                    : article.breadcrumbs
+                                ).map((breadcrumb, index) => (
+                                    <li key={`${breadcrumb.label}-${index}`}>
+                                        {index > 0 && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="mr-2"
+                                            >
+                                                /
+                                            </span>
+                                        )}
+                                        {breadcrumb.href ? (
+                                            <Link
+                                                href={breadcrumb.href}
+                                                className="hover:text-foreground hover:underline"
+                                            >
+                                                {breadcrumb.label}
+                                            </Link>
+                                        ) : (
+                                            <span aria-current="page">
+                                                {breadcrumb.label}
+                                            </span>
+                                        )}
+                                    </li>
+                                ))}
                             </ol>
                         </nav>
-                        <AdSlot placementKey="article_top" />
                         <article className="space-y-5">
                             <header className="space-y-3">
                                 {article.category &&
@@ -322,6 +322,7 @@ export default function PublicArticle({
                                     />
                                 </div>
                             </div>
+                            <AdSlot placementKey="article_top" />
                             {article.is_sponsored && (
                                 <p className="rounded-lg bg-muted px-4 py-2 text-sm">
                                     স্পনসরকৃত সংবাদ

@@ -125,7 +125,11 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                 </div>
                 <ConfirmDialog
                     trigger={
-                        <Button type="button" variant="destructive" size="sm">
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                        >
                             {t('breakingNews.message_6c31f3d41d')}
                         </Button>
                     }

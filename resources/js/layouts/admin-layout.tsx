@@ -489,7 +489,11 @@ export default function AdminLayout({ children }: Props) {
                             aria-label={t('common.showHideSidebar')}
                         />
                         <span className="min-w-0 truncate font-semibold">
-                            {app.name} · {t('common.staff')}
+                            {app.name}
+                            <span className="hidden sm:inline">
+                                {' '}
+                                · {t('common.staff')}
+                            </span>
                         </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">

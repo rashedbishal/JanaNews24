@@ -77,7 +77,10 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                             {category.can_delete ? (
                                 <ConfirmDialog
                                     trigger={
-                                        <Button variant="destructive" size="sm">
+                                        <Button
+                                            variant="destructive-outline"
+                                            size="sm"
+                                        >
                                             {t('categories.message_97eba56279')}
                                         </Button>
                                     }

@@ -1,3 +1,4 @@
+import { toBanglaDigits } from '@/lib/bangla';
 import { PublicPagination } from '@/components/public/pagination';
 import { useDateTime } from '@/hooks/use-date-time';
 import { useState } from 'react';
@@ -135,7 +136,7 @@ export function ArticleComments({
             className="space-y-5 border-t pt-6"
         >
             <h2 id="article-comments-heading" className="text-xl font-bold">
-                পাঠকের মন্তব্য ({comments.total})
+                পাঠকের মন্তব্য ({toBanglaDigits(comments.total)})
             </h2>
             {enabled && reader && !reader.email_verified ? (
                 <p className="rounded-md bg-muted p-4 text-sm">
