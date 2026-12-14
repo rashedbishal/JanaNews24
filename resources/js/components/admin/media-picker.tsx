@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, FileText, Image, Upload, Video } from 'lucide-react';
+import { Check, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +11,12 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { MediaImage } from '@/components/admin/media-image';
+import {
+    areMediaUploadFilesValid,
+    isValidMediaId,
+    mediaUploadAccept,
+    type UploadableMediaType,
+} from '@/lib/media-validation';
 import { picker, store } from '@/routes/admin/media';
 import { useT } from '@/i18n';
 
@@ -23,7 +29,7 @@ export type MediaPickerItem = {
     credit: string | null;
     width: number | null;
     height: number | null;
-    media_type: 'image' | 'video' | 'document';
+    media_type: UploadableMediaType;
     original_name: string;
 };
 
@@ -32,7 +38,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     onSelect: (selection: MediaPickerItem | MediaPickerItem[]) => void;
     multiple?: boolean;
-    type?: MediaPickerItem['media_type'];
+    type: UploadableMediaType;
 };
 
 type PickerResponse = {
@@ -79,16 +85,14 @@ function parseItem(
         typeof value !== 'object' ||
         value === null ||
         !('id' in value) ||
-        typeof value.id !== 'number' ||
+        !isValidMediaId(value.id) ||
         !('url' in value) ||
         typeof value.url !== 'string' ||
         !('variants' in value) ||
         typeof value.variants !== 'object' ||
         value.variants === null ||
         !('media_type' in value) ||
-        (value.media_type !== 'image' &&
-            value.media_type !== 'video' &&
-            value.media_type !== 'document') ||
+        (value.media_type !== 'image' && value.media_type !== 'video') ||
         !('original_name' in value) ||
         typeof value.original_name !== 'string' ||
         !('width' in value) ||
@@ -174,15 +178,6 @@ function TypeIcon({ type }: { type: MediaPickerItem['media_type'] }) {
     if (type === 'video') {
         return (
             <Video
-                aria-hidden="true"
-                className="size-8 text-muted-foreground"
-            />
-        );
-    }
-
-    if (type === 'document') {
-        return (
-            <FileText
                 aria-hidden="true"
                 className="size-8 text-muted-foreground"
             />
@@ -301,12 +296,27 @@ export function MediaPicker({
 
     async function uploadFiles(files: FileList | null): Promise<void> {
         if (!files || files.length === 0) {
+            const message = t('media.error.chooseFile');
+            setError(message);
+            toast.error(message);
+
+            return;
+        }
+
+        const selectedFiles = Array.from(files);
+
+        if (!areMediaUploadFilesValid(selectedFiles, type)) {
+            const message = t('media.error.invalidFileType');
+            setError(message);
+            toast.error(message);
+
             return;
         }
 
         setUploading(true);
         const formData = new FormData();
-        Array.from(files).forEach((file, index) => {
+        formData.append('type', type);
+        selectedFiles.forEach((file, index) => {
             formData.append(`files[${index}]`, file);
         });
 
@@ -406,7 +416,7 @@ export function MediaPicker({
                                 type="file"
                                 multiple
                                 disabled={uploading}
-                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf"
+                                accept={mediaUploadAccept(type)}
                                 className="sr-only"
                                 onChange={(event) =>
                                     uploadFiles(event.currentTarget.files)

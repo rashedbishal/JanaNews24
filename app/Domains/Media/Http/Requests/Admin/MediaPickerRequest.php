@@ -19,7 +19,11 @@ class MediaPickerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['nullable', 'string', Rule::in(array_column(MediaType::cases(), 'value'))],
+            'type' => [
+                'required',
+                'string',
+                Rule::in([MediaType::Image->value, MediaType::Video->value]),
+            ],
             'q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];

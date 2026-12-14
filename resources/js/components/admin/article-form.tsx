@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, router } from '@inertiajs/react';
 import type { JSONContent } from '@tiptap/core';
-import { ExternalLink, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, ImagePlus, Plus, Trash2, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import DirectArticleController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/DirectArticleController';
 import SlugController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/SlugController';
@@ -216,6 +216,9 @@ export function ArticleForm({
     );
     const [featuredPickerOpen, setFeaturedPickerOpen] = useState(false);
     const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
+    const [attachmentPickerType, setAttachmentPickerType] = useState<
+        'image' | 'video'
+    >('image');
     const manuallyEditedSlug = useRef(false);
     const previousTitle = useRef(defaults.title);
     const slugRequest = useRef<AbortController | null>(null);
@@ -976,15 +979,32 @@ export function ArticleForm({
                             <h2 className="font-semibold">
                                 {t('articles.message_ea2c212603')}
                             </h2>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setAttachmentPickerOpen(true)}
-                            >
-                                <Plus className="mr-2 size-4" />
-                                {t('articles.message_f749a0177c')}
-                            </Button>
+                            <div className="flex gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                        setAttachmentPickerType('image');
+                                        setAttachmentPickerOpen(true);
+                                    }}
+                                >
+                                    <ImagePlus className="mr-2 size-4" />
+                                    {t('articles.attachImage')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                        setAttachmentPickerType('video');
+                                        setAttachmentPickerOpen(true);
+                                    }}
+                                >
+                                    <Video className="mr-2 size-4" />
+                                    {t('articles.attachVideo')}
+                                </Button>
+                            </div>
                         </div>
                         {draft.attached_media.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
@@ -1245,6 +1265,7 @@ export function ArticleForm({
                 open={attachmentPickerOpen}
                 onOpenChange={setAttachmentPickerOpen}
                 multiple
+                type={attachmentPickerType}
                 onSelect={selectAttachments}
             />
 

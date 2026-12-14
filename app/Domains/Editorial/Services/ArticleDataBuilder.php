@@ -220,6 +220,16 @@ class ArticleDataBuilder
             static fn (array $left, array $right): int => (int) ($left['order'] ?? 0)
                 <=> (int) ($right['order'] ?? 0),
         );
+        $attachedMediaIds = array_values(array_filter(array_map(
+            static fn (array $attachment): ?int => isset($attachment['media_id'])
+                ? (int) $attachment['media_id']
+                : null,
+            $attachedMedia,
+        )));
+        $attachedMediaRecords = Media::query()
+            ->whereIn('id', $attachedMediaIds)
+            ->get()
+            ->keyBy(fn (Media $media): int => (int) $media->getKey());
 
         foreach ($attachedMedia as $attachment) {
             $mediaId = isset($attachment['media_id']) ? (int) $attachment['media_id'] : null;
@@ -227,6 +237,20 @@ class ArticleDataBuilder
                 ? (int) $attachment['external_video_id']
                 : null;
             $captionOverride = $attachment['caption_override'] ?? null;
+
+            if ($mediaId !== null) {
+                $attachedMediaRecord = $attachedMediaRecords->get($mediaId);
+
+                if (
+                    ! $attachedMediaRecord instanceof Media
+                    || ! in_array($attachedMediaRecord->media_type, [MediaType::Image, MediaType::Video], true)
+                ) {
+                    throw ValidationException::withMessages([
+                        'attached_media' => 'সংযুক্ত ফাইল হিসেবে শুধু ছবি বা ভিডিও ব্যবহার করা যাবে।',
+                    ]);
+                }
+            }
+
             $appendMedia(
                 $mediaId,
                 $externalVideoId,

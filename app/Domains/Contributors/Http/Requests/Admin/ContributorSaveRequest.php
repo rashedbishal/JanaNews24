@@ -60,7 +60,9 @@ class ContributorSaveRequest extends FormRequest
             'profile_media_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('media', 'id')->where('media_type', MediaType::Image->value),
+                Rule::exists('media', 'id')
+                    ->where('media_type', MediaType::Image->value)
+                    ->whereNull('deleted_at'),
             ],
             'contributor_type' => ['required', Rule::enum(ContributorType::class)],
             'user_id' => [

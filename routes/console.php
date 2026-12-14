@@ -2,6 +2,7 @@
 
 use App\Domains\Analytics\Actions\AggregateArticleViews;
 use App\Domains\Editorial\Actions\PublishDueArticles;
+use App\Domains\Media\Actions\ConvertLegacyMediaToWebp;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
@@ -35,3 +36,18 @@ Schedule::command('analytics:aggregate')
     ->dailyAt('01:00')
     ->timezone('Asia/Dhaka')
     ->withoutOverlapping();
+
+Artisan::command('media:convert-legacy-webp {--apply}', function (
+    ConvertLegacyMediaToWebp $converter,
+): void {
+    $apply = (bool) $this->option('apply');
+    $count = $converter->handle($apply);
+
+    if ($apply) {
+        $this->info("Converted {$count} legacy image(s) to WebP. Original files were retained.");
+
+        return;
+    }
+
+    $this->info("{$count} legacy image(s) need conversion. No data or files were changed; pass --apply to convert.");
+})->purpose('Safely convert legacy image media to WebP; dry-run unless --apply is supplied');

@@ -170,7 +170,10 @@ export default function ShowArticle({
                         )}
                     </header>
 
-                    <ArticleBody content={content.body} />
+                    <ArticleBody
+                        content={content.body}
+                        relatedPrefix={t('editor.relatedPrefix')}
+                    />
 
                     <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
                         <div>

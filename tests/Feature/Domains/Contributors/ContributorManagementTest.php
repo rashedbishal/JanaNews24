@@ -77,6 +77,19 @@ it('rejects duplicate user links and preserves an existing profile image when om
     expect($contributor->fresh()->profile_media_id)->toBe($image->id);
 });
 
+it('rejects soft-deleted profile images', function (): void {
+    $image = Media::factory()->create();
+    $image->delete();
+
+    $this->post(
+        route('admin.contributors.store'),
+        contributorPayloadForTest([
+            'slug' => 'deleted-profile-image',
+            'profile_media_id' => $image->getKey(),
+        ]),
+    )->assertSessionHasErrors('profile_media_id');
+});
+
 it('refuses to delete a contributor on published articles and soft-deletes other profiles', function (): void {
     $publishedContributor = Contributor::factory()->create();
     $publishedArticle = Article::factory()->create([

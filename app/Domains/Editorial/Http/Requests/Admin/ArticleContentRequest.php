@@ -4,6 +4,7 @@ namespace App\Domains\Editorial\Http\Requests\Admin;
 
 use App\Domains\Geography\Models\District;
 use App\Domains\Geography\Models\Upazila;
+use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
 use App\Support\TipTap\TipTapReferences;
@@ -203,6 +204,22 @@ class ArticleContentRequest extends FormRequest
                     "attached_media.{$index}.media_id",
                     'একটি ছবি/ভিডিও ফাইল অথবা একটি এমবেড ভিডিও নির্বাচন করুন।',
                 );
+
+                continue;
+            }
+
+            if ($hasMedia) {
+                $media = Media::query()->find((int) $attachment['media_id']);
+
+                if (
+                    ! $media instanceof Media
+                    || ! in_array($media->media_type, [MediaType::Image, MediaType::Video], true)
+                ) {
+                    $validator->errors()->add(
+                        "attached_media.{$index}.media_id",
+                        'সংযুক্ত ফাইল হিসেবে শুধু ছবি বা ভিডিও ব্যবহার করা যাবে।',
+                    );
+                }
             }
         }
     }

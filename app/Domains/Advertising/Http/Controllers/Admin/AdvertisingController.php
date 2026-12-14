@@ -261,7 +261,14 @@ class AdvertisingController
                 AdType::HtmlCode->value,
                 AdType::NetworkUnit->value,
             ])],
-            'media_id' => ['required_if:ad_type,image_banner', 'nullable', 'integer', 'exists:media,id'],
+            'media_id' => [
+                'required_if:ad_type,image_banner',
+                'nullable',
+                'integer',
+                Rule::exists('media', 'id')
+                    ->where('media_type', MediaType::Image->value)
+                    ->whereNull('deleted_at'),
+            ],
             'target_url' => ['required_if:ad_type,image_banner', 'nullable', 'url', 'max:500', 'regex:/^https:\\/\\//i'],
             'html_code' => ['nullable', 'string', 'max:50000'],
             'network_slot_code' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],

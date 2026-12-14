@@ -9,6 +9,7 @@ use App\Http\Middleware\StartSessionForPublicRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
@@ -62,6 +63,25 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (PostTooLargeException $exception, Request $request) {
+            if (! $request->isMethod('post') || ! $request->is('admin/media')) {
+                return null;
+            }
+
+            $message = 'ফাইলটি সার্ভারের সর্বোচ্চ অনুরোধ সীমার চেয়ে বড়। ছোট ফাইল নির্বাচন করুন।';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'errors' => ['files' => [$message]],
+                ], 413);
+            }
+
+            return app(StartSession::class)->handle(
+                $request,
+                fn (Request $request) => back()->withErrors(['files' => $message]),
+            );
+        });
         $exceptions->render(function (ArticleStateException $exception, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $exception->getMessage()], 409);

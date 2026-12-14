@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
     EditorContent,
     NodeViewWrapper,
     ReactNodeViewRenderer,
     useEditor,
+    type NodeViewProps,
 } from '@tiptap/react';
-import { mergeAttributes, Node, type JSONContent } from '@tiptap/core';
+import {
+    mergeAttributes,
+    Node,
+    type Editor,
+    type JSONContent,
+} from '@tiptap/core';
 import { Blockquote } from '@tiptap/extension-blockquote';
 import { Bold } from '@tiptap/extension-bold';
 import { BulletList } from '@tiptap/extension-bullet-list';
@@ -20,20 +26,12 @@ import { OrderedList } from '@tiptap/extension-ordered-list';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { Placeholder } from '@tiptap/extension-placeholder';
 import { Text } from '@tiptap/extension-text';
-import {
-    Image,
-    Link2,
-    List,
-    ListOrdered,
-    Redo2,
-    Undo2,
-    Video,
-} from 'lucide-react';
 import { toast } from 'sonner';
 import {
     MediaPicker,
     type MediaPickerItem,
 } from '@/components/admin/media-picker';
+import { EditorToolbar } from '@/components/editor/editor-toolbar';
 import { VideoFacade } from '@/components/public/video-facade';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,6 +43,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useT } from '@/i18n';
 import { resolve } from '@/routes/admin/external-videos';
 
 type VideoProvider = 'youtube' | 'facebook';
@@ -58,7 +58,7 @@ type ResolvedVideo = {
 };
 
 type Props = {
-    value: JSONContent;
+    value: JSONContent | null;
     onChange: (content: JSONContent) => void;
     onInitialContent?: (content: JSONContent) => void;
     placeholder?: string;
@@ -79,7 +79,17 @@ type EditorNodeAttributes = {
     title?: string | null;
 };
 
-function isSafeLink(value: string): boolean {
+type EditorSelection = {
+    from: number;
+    to: number;
+};
+
+const emptyDocument: JSONContent = {
+    type: 'doc',
+    content: [{ type: 'paragraph' }],
+};
+
+export function normalizeLinkHref(value: string): string | null {
     const url = value.trim();
     const hasControlCharacters = url.split('').some((character) => {
         const code = character.charCodeAt(0);
@@ -87,28 +97,34 @@ function isSafeLink(value: string): boolean {
         return code <= 0x20 || code === 0x7f;
     });
 
-    if (url === '' || hasControlCharacters) {
-        return false;
+    if (url === '' || hasControlCharacters || url.startsWith('/')) {
+        return null;
     }
 
-    if (url.startsWith('/') && !url.startsWith('//')) {
-        return true;
-    }
+    const candidate = /^[a-z][a-z\d+.-]*:/i.test(url) ? url : `https://${url}`;
 
     try {
-        const parsed = new URL(url);
+        const parsed = new URL(candidate);
 
-        return ['http:', 'https:', 'mailto:'].includes(parsed.protocol);
+        if (
+            !['http:', 'https:', 'mailto:'].includes(parsed.protocol) ||
+            (['http:', 'https:'].includes(parsed.protocol) &&
+                parsed.hostname === '')
+        ) {
+            return null;
+        }
+
+        return candidate;
     } catch {
-        return false;
+        return null;
     }
 }
 
-function MediaImageNodeView({
-    node,
-}: {
-    node: { attrs: EditorNodeAttributes };
-}) {
+function isSafeLink(value: string): boolean {
+    return normalizeLinkHref(value) !== null;
+}
+
+function MediaImageNodeView({ node }: NodeViewProps) {
     const { src, alt, caption, credit } = node.attrs;
 
     return (
@@ -131,11 +147,8 @@ function MediaImageNodeView({
     );
 }
 
-function VideoEmbedNodeView({
-    node,
-}: {
-    node: { attrs: EditorNodeAttributes };
-}) {
+function VideoEmbedNodeView({ node }: NodeViewProps) {
+    const { t } = useT();
     const { provider, providerVideoId, caption } = node.attrs;
 
     return (
@@ -143,9 +156,24 @@ function VideoEmbedNodeView({
             <VideoFacade
                 provider={provider}
                 providerVideoId={providerVideoId}
-                title={caption ?? 'ভিডিও'}
+                title={caption ?? t('editor.video')}
                 caption={caption}
             />
+        </NodeViewWrapper>
+    );
+}
+
+function RelatedLinkNodeView({ node }: NodeViewProps) {
+    const { t } = useT();
+
+    return (
+        <NodeViewWrapper
+            as="span"
+            contentEditable={false}
+            className="related-article"
+        >
+            <span>{t('editor.relatedPrefix')}</span>{' '}
+            <span>{String(node.attrs.title ?? '')}</span>
         </NodeViewWrapper>
     );
 }
@@ -244,37 +272,46 @@ const RelatedLink = Node.create({
                 'data-article-id': articleId,
                 class: 'related-article',
             }),
-            `আরও পড়ুন: ${title ?? ''}`,
+            title ?? '',
         ];
+    },
+    addNodeView() {
+        return ReactNodeViewRenderer(RelatedLinkNodeView);
     },
 });
 
-const editorExtensions = [
-    Document,
-    Paragraph,
-    Text,
-    Heading.configure({ levels: [2, 3, 4] }),
-    Bold,
-    Italic,
-    Link.configure({
-        autolink: false,
-        linkOnPaste: false,
-        openOnClick: false,
-        HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' },
-        isAllowedUri: (url, { defaultValidate }) =>
-            isSafeLink(url) && defaultValidate(url),
-    }),
-    BulletList,
-    OrderedList,
-    ListItem,
-    Blockquote,
-    HardBreak,
-    History,
-    Placeholder.configure({ placeholder: 'এখানে সংবাদ লিখুন…' }),
-    ArticleImage,
-    VideoEmbed,
-    RelatedLink,
-];
+export function createArticleEditorExtensions(placeholder: string) {
+    return [
+        Document,
+        Paragraph,
+        Text,
+        Heading.configure({ levels: [2, 3, 4] }),
+        Bold,
+        Italic,
+        Link.configure({
+            autolink: false,
+            linkOnPaste: false,
+            openOnClick: false,
+            defaultProtocol: 'https',
+            HTMLAttributes: {
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            },
+            isAllowedUri: (url, { defaultValidate }) =>
+                isSafeLink(url) && defaultValidate(url),
+        }),
+        BulletList,
+        OrderedList,
+        ListItem,
+        Blockquote,
+        HardBreak,
+        History,
+        Placeholder.configure({ placeholder }),
+        ArticleImage,
+        VideoEmbed,
+        RelatedLink,
+    ];
+}
 
 function xsrfToken(): string | undefined {
     const cookie = document.cookie
@@ -288,7 +325,10 @@ function xsrfToken(): string | undefined {
     return decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
 }
 
-function parseResolvedVideo(value: unknown): ResolvedVideo {
+function parseResolvedVideo(
+    value: unknown,
+    invalidResponseMessage: string,
+): ResolvedVideo {
     if (
         typeof value !== 'object' ||
         value === null ||
@@ -303,7 +343,7 @@ function parseResolvedVideo(value: unknown): ResolvedVideo {
         !('caption' in value) ||
         (value.caption !== null && typeof value.caption !== 'string')
     ) {
-        throw new Error('ভিডিও সার্ভারের উত্তরটি সঠিক নয়।');
+        throw new Error(invalidResponseMessage);
     }
 
     return {
@@ -329,27 +369,79 @@ function stripPastedStyles(html: string): string {
             }
         }
 
-        if (
-            element.tagName === 'A' &&
-            !isSafeLink(element.getAttribute('href') ?? '')
-        ) {
-            element.replaceWith(...Array.from(element.childNodes));
+        if (element.tagName === 'A') {
+            const href = normalizeLinkHref(element.getAttribute('href') ?? '');
+
+            if (href === null) {
+                element.replaceWith(...Array.from(element.childNodes));
+            } else {
+                element.setAttribute('href', href);
+            }
         }
     });
 
     return documentFragment.body.innerHTML;
 }
 
+function setEditorDocument(
+    editor: ReturnType<typeof useEditor>,
+    value: JSONContent | null,
+): { content: JSONContent; invalid: boolean } {
+    if (!editor) {
+        return { content: emptyDocument, invalid: false };
+    }
+
+    if (value === null) {
+        editor.commands.setContent(emptyDocument, { emitUpdate: false });
+
+        return { content: editor.getJSON(), invalid: false };
+    }
+
+    if (
+        typeof value !== 'object' ||
+        value.type !== 'doc' ||
+        (value.content !== undefined && !Array.isArray(value.content))
+    ) {
+        editor.commands.setContent(emptyDocument, { emitUpdate: false });
+
+        return { content: editor.getJSON(), invalid: true };
+    }
+
+    try {
+        const applied = editor.commands.setContent(value, {
+            emitUpdate: false,
+        });
+
+        if (!applied) {
+            editor.commands.setContent(emptyDocument, { emitUpdate: false });
+
+            return { content: editor.getJSON(), invalid: true };
+        }
+
+        return { content: editor.getJSON(), invalid: false };
+    } catch {
+        editor.commands.setContent(emptyDocument, { emitUpdate: false });
+
+        return { content: editor.getJSON(), invalid: true };
+    }
+}
+
 export function ArticleEditor({
     value,
     onChange,
     onInitialContent,
-    placeholder = 'এখানে সংবাদ লিখুন…',
+    placeholder,
     error,
     className,
 }: Props) {
+    const { t, formatNumber } = useT();
+    const placeholderText = placeholder ?? t('editor.placeholder');
     const [wordCount, setWordCount] = useState(0);
+    const [invalidContent, setInvalidContent] = useState(false);
     const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
+    const [linkDialogOpen, setLinkDialogOpen] = useState(false);
+    const [linkHref, setLinkHref] = useState('');
+    const [linkError, setLinkError] = useState<string | null>(null);
     const [videoDialogOpen, setVideoDialogOpen] = useState(false);
     const [videoUrl, setVideoUrl] = useState('');
     const [videoCaption, setVideoCaption] = useState('');
@@ -358,6 +450,14 @@ export function ArticleEditor({
     const [relatedDialogOpen, setRelatedDialogOpen] = useState(false);
     const [relatedArticleId, setRelatedArticleId] = useState('');
     const [relatedTitle, setRelatedTitle] = useState('');
+    const linkInputId = useId();
+    const videoUrlInputId = useId();
+    const videoCaptionInputId = useId();
+    const videoErrorId = useId();
+    const relatedIdInputId = useId();
+    const relatedTitleInputId = useId();
+    const dialogSelection = useRef<EditorSelection | null>(null);
+    const linkSelection = useRef<EditorSelection | null>(null);
 
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
@@ -365,31 +465,33 @@ export function ArticleEditor({
     onInitialContentRef.current = onInitialContent;
     const editorCreated = useRef(false);
     const initialDocument = useRef<string | null>(null);
+    const valueRef = useRef(value);
+    valueRef.current = value;
     const extensions = useMemo(
-        () => [
-            ...editorExtensions.filter(
-                (extension) => extension.name !== 'placeholder',
-            ),
-            Placeholder.configure({ placeholder }),
-        ],
-        [placeholder],
+        () => createArticleEditorExtensions(placeholderText),
+        [placeholderText],
     );
     const editor = useEditor(
         {
             extensions,
-            content: value,
+            content: emptyDocument,
             immediatelyRender: false,
             editorProps: {
                 attributes: {
-                    class: 'min-h-80 px-4 py-3 break-words outline-none',
-                    'aria-label': 'সংবাদ লেখা',
+                    class: 'article-editor-content min-h-80 px-4 py-3 break-words outline-none',
+                    'aria-label': t('editor.content'),
                     spellcheck: 'true',
                 },
                 transformPastedHTML: stripPastedStyles,
             },
             onCreate: ({ editor: currentEditor }) => {
                 editorCreated.current = true;
-                const content = currentEditor.getJSON();
+                const result = setEditorDocument(
+                    currentEditor,
+                    valueRef.current,
+                );
+                const content = result.content;
+                setInvalidContent(result.invalid);
                 initialDocument.current = JSON.stringify(content);
                 onInitialContentRef.current?.(content);
                 setWordCount(
@@ -415,6 +517,7 @@ export function ArticleEditor({
                 const text = currentEditor.getText().trim();
 
                 setWordCount(text === '' ? 0 : text.split(/\s+/).length);
+                setInvalidContent(false);
                 onChangeRef.current(content);
             },
         },
@@ -427,9 +530,94 @@ export function ArticleEditor({
         }
 
         if (JSON.stringify(editor.getJSON()) !== JSON.stringify(value)) {
-            editor.commands.setContent(value, { emitUpdate: false });
+            const result = setEditorDocument(editor, value);
+            setInvalidContent(result.invalid);
         }
     }, [editor, value]);
+
+    function rememberDialogSelection(): void {
+        if (!editor) {
+            return;
+        }
+
+        const { from, to } = editor.state.selection;
+        dialogSelection.current = { from, to };
+    }
+
+    function restoreDialogSelection(currentEditor: Editor) {
+        const selection = dialogSelection.current;
+        const chain = currentEditor.chain().focus();
+
+        return selection ? chain.setTextSelection(selection) : chain;
+    }
+
+    function openMediaPicker(): void {
+        rememberDialogSelection();
+        setMediaPickerOpen(true);
+    }
+
+    function openVideoDialog(): void {
+        rememberDialogSelection();
+        setVideoDialogOpen(true);
+    }
+
+    function openRelatedDialog(): void {
+        rememberDialogSelection();
+        setRelatedDialogOpen(true);
+    }
+
+    function openLinkDialog(): void {
+        if (!editor) {
+            return;
+        }
+
+        const { from, to } = editor.state.selection;
+        linkSelection.current = { from, to };
+        setLinkHref(String(editor.getAttributes('link').href ?? ''));
+        setLinkError(null);
+        setLinkDialogOpen(true);
+    }
+
+    function applyLink(): void {
+        if (!editor) {
+            return;
+        }
+
+        const href = normalizeLinkHref(linkHref);
+
+        if (!href) {
+            setLinkError(t('editor.linkDialog.invalidUrl'));
+
+            return;
+        }
+
+        const selection = linkSelection.current;
+
+        if (!selection) {
+            return;
+        }
+
+        const chain = editor.chain().focus().setTextSelection(selection);
+
+        if (selection.from === selection.to && !editor.isActive('link')) {
+            chain
+                .insertContent({
+                    type: 'text',
+                    text: href,
+                    marks: [{ type: 'link', attrs: { href } }],
+                })
+                .run();
+        } else {
+            chain
+                .extendMarkRange('link')
+                .setLink({ href, target: '_blank', rel: 'noopener noreferrer' })
+                .run();
+        }
+
+        setLinkDialogOpen(false);
+        setLinkHref('');
+        setLinkError(null);
+    }
 
     function insertImage(selection: MediaPickerItem | MediaPickerItem[]): void {
         const image = Array.isArray(selection) ? selection[0] : selection;
@@ -438,9 +626,7 @@ export function ArticleEditor({
             return;
         }
 
-        editor
-            .chain()
-            .focus()
+        restoreDialogSelection(editor)
             .insertContent({
                 type: 'image',
                 attrs: {
@@ -452,11 +638,12 @@ export function ArticleEditor({
                 },
             })
             .run();
+        setMediaPickerOpen(false);
     }
 
     async function insertVideo(): Promise<void> {
         if (!editor || videoUrl.trim() === '') {
-            setVideoError('ভিডিও লিংক লিখুন।');
+            setVideoError(t('editor.videoDialog.enterUrl'));
             return;
         }
 
@@ -464,18 +651,31 @@ export function ArticleEditor({
         setVideoError(null);
 
         try {
-            const response = await fetch(resolve.url(), {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json',
-                    ...(xsrfToken() ? { 'X-XSRF-TOKEN': xsrfToken()! } : {}),
-                },
-                body: JSON.stringify({ url: videoUrl }),
-            });
+            const token = xsrfToken();
+            let response: Response;
 
-            const result: unknown = await response.json();
+            try {
+                response = await fetch(resolve.url(), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'X-XSRF-TOKEN': token } : {}),
+                    },
+                    body: JSON.stringify({ url: videoUrl }),
+                });
+            } catch {
+                throw new Error(t('editor.videoDialog.resolveFailed'));
+            }
+
+            let result: unknown;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error(t('editor.videoDialog.invalidResponse'));
+            }
 
             if (!response.ok) {
                 if (
@@ -487,17 +687,18 @@ export function ArticleEditor({
                     'url' in result.errors &&
                     Array.isArray(result.errors.url)
                 ) {
-                    throw new Error(String(result.errors.url[0]));
+                    throw new Error(t('editor.videoDialog.invalidUrl'));
                 }
 
-                throw new Error('ভিডিও লিংক যাচাই করা যায়নি।');
+                throw new Error(t('editor.videoDialog.resolveFailed'));
             }
 
-            const video = parseResolvedVideo(result);
+            const video = parseResolvedVideo(
+                result,
+                t('editor.videoDialog.invalidResponse'),
+            );
 
-            editor
-                .chain()
-                .focus()
+            restoreDialogSelection(editor)
                 .insertContent({
                     type: 'videoEmbed',
                     attrs: {
@@ -513,7 +714,9 @@ export function ArticleEditor({
             setVideoCaption('');
         } catch (cause) {
             const message =
-                cause instanceof Error ? cause.message : 'ভিডিও যোগ করা যায়নি।';
+                cause instanceof Error
+                    ? cause.message
+                    : t('editor.videoDialog.resolveFailed');
 
             setVideoError(message);
             toast.error(message);
@@ -535,9 +738,7 @@ export function ArticleEditor({
             return;
         }
 
-        editor
-            .chain()
-            .focus()
+        restoreDialogSelection(editor)
             .insertContent({
                 type: 'relatedLink',
                 attrs: { articleId, title },
@@ -548,179 +749,30 @@ export function ArticleEditor({
         setRelatedTitle('');
     }
 
-    function setLink(): void {
-        if (!editor) {
-            return;
-        }
-
-        const href = window.prompt('লিংকের ঠিকানা লিখুন');
-
-        if (href === null) {
-            return;
-        }
-
-        if (!isSafeLink(href)) {
-            toast.error('নিরাপদ ওয়েব লিংক লিখুন।');
-            return;
-        }
-
-        editor.chain().focus().extendMarkRange('link').setLink({ href }).run();
-    }
-
     return (
         <div
             className={`overflow-hidden rounded-lg border ${
                 error ? 'border-destructive' : 'border-input'
             } ${className ?? ''}`}
         >
-            <div
-                role="toolbar"
-                aria-label="লেখা সম্পাদনা"
-                className="flex flex-wrap gap-1 border-b bg-muted/40 p-2"
-            >
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="গাঢ় লেখা"
-                    disabled={!editor}
-                    onClick={() => editor?.chain().focus().toggleBold().run()}
-                >
-                    <strong>গাঢ়</strong>
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="তির্যক লেখা"
-                    disabled={!editor}
-                    onClick={() => editor?.chain().focus().toggleItalic().run()}
-                >
-                    <em>তির্যক</em>
-                </Button>
-                {[2, 3, 4].map((level) => (
-                    <Button
-                        key={level}
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        aria-label={`শিরোনাম ${level}`}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor
-                                ?.chain()
-                                .focus()
-                                .toggleHeading({ level: level as 2 | 3 | 4 })
-                                .run()
-                        }
-                    >
-                        H{level}
-                    </Button>
-                ))}
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="বুলেট তালিকা"
-                    disabled={!editor}
-                    onClick={() =>
-                        editor?.chain().focus().toggleBulletList().run()
-                    }
-                >
-                    <List />
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="নম্বর তালিকা"
-                    disabled={!editor}
-                    onClick={() =>
-                        editor?.chain().focus().toggleOrderedList().run()
-                    }
-                >
-                    <ListOrdered />
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="উদ্ধৃতি"
-                    disabled={!editor}
-                    onClick={() =>
-                        editor?.chain().focus().toggleBlockquote().run()
-                    }
-                >
-                    উদ্ধৃতি
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="লিংক যোগ করুন"
-                    disabled={!editor || editor.state.selection.empty}
-                    onClick={setLink}
-                >
-                    <Link2 />
-                    লিংক
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="ছবি যোগ করুন"
-                    disabled={!editor}
-                    onClick={() => setMediaPickerOpen(true)}
-                >
-                    <Image />
-                    ছবি
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="ভিডিও এমবেড"
-                    disabled={!editor}
-                    onClick={() => setVideoDialogOpen(true)}
-                >
-                    <Video />
-                    ভিডিও
-                </Button>
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label="সম্পর্কিত সংবাদ"
-                    disabled={!editor}
-                    onClick={() => setRelatedDialogOpen(true)}
-                >
-                    আরও পড়ুন
-                </Button>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label="পূর্বাবস্থায় ফেরান"
-                    disabled={!editor?.can().undo()}
-                    onClick={() => editor?.chain().focus().undo().run()}
-                >
-                    <Undo2 />
-                </Button>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label="পুনরায় করুন"
-                    disabled={!editor?.can().redo()}
-                    onClick={() => editor?.chain().focus().redo().run()}
-                >
-                    <Redo2 />
-                </Button>
-            </div>
+            <EditorToolbar
+                editor={editor}
+                onLink={openLinkDialog}
+                onImage={openMediaPicker}
+                onVideo={openVideoDialog}
+                onRelated={openRelatedDialog}
+            />
 
             <EditorContent editor={editor} />
             <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
-                <span>{wordCount} শব্দ</span>
+                <span>
+                    {t('editor.wordCount', {
+                        count: formatNumber(wordCount),
+                    })}
+                </span>
+                {invalidContent && (
+                    <span role="alert">{t('editor.invalidContent')}</span>
+                )}
                 {error && <span role="alert">{error}</span>}
             </div>
 
@@ -732,40 +784,125 @@ export function ArticleEditor({
             />
 
             <Dialog
+                open={linkDialogOpen}
+                onOpenChange={(open) => {
+                    setLinkDialogOpen(open);
+                    if (!open) {
+                        setLinkError(null);
+                    }
+                }}
+            >
+                <DialogContent closeLabel={t('editor.closeDialog')}>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('editor.linkDialog.title')}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('editor.linkDialog.description')}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-3">
+                        <Label htmlFor={linkInputId}>
+                            {t('editor.linkDialog.url')}
+                        </Label>
+                        <Input
+                            id={linkInputId}
+                            type="text"
+                            value={linkHref}
+                            placeholder={t('editor.linkDialog.placeholder')}
+                            onChange={(event) =>
+                                setLinkHref(event.currentTarget.value)
+                            }
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                    event.preventDefault();
+                                    applyLink();
+                                }
+                            }}
+                            aria-invalid={Boolean(linkError)}
+                            aria-describedby={
+                                linkError ? `${linkInputId}-error` : undefined
+                            }
+                        />
+                        {linkError && (
+                            <p
+                                id={`${linkInputId}-error`}
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
+                                {linkError}
+                            </p>
+                        )}
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setLinkDialogOpen(false)}
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button type="button" onClick={applyLink}>
+                            {t('editor.linkDialog.apply')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
                 open={videoDialogOpen}
                 onOpenChange={(open) => {
+                    if (resolvingVideo && !open) {
+                        return;
+                    }
+
                     setVideoDialogOpen(open);
                     if (!open) {
                         setVideoError(null);
                     }
                 }}
             >
-                <DialogContent>
+                <DialogContent closeLabel={t('editor.closeDialog')}>
                     <DialogHeader>
-                        <DialogTitle>ভিডিও এমবেড করুন</DialogTitle>
+                        <DialogTitle>
+                            {t('editor.videoDialog.title')}
+                        </DialogTitle>
                         <DialogDescription>
-                            YouTube বা Facebook ভিডিওর লিংক দিন।
+                            {t('editor.videoDialog.description')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-3">
+                        <Label htmlFor={videoUrlInputId}>
+                            {t('editor.videoDialog.url')}
+                        </Label>
                         <Input
+                            id={videoUrlInputId}
                             type="url"
                             value={videoUrl}
-                            placeholder="https://youtu.be/…"
+                            placeholder="https://youtu.be/..."
+                            disabled={resolvingVideo}
                             onChange={(event) =>
                                 setVideoUrl(event.currentTarget.value)
                             }
                             aria-invalid={Boolean(videoError)}
+                            aria-describedby={
+                                videoError ? videoErrorId : undefined
+                            }
                         />
+                        <Label htmlFor={videoCaptionInputId}>
+                            {t('editor.videoDialog.caption')}
+                        </Label>
                         <Input
+                            id={videoCaptionInputId}
                             value={videoCaption}
-                            placeholder="ক্যাপশন (ঐচ্ছিক)"
+                            disabled={resolvingVideo}
                             onChange={(event) =>
                                 setVideoCaption(event.currentTarget.value)
                             }
                         />
                         {videoError && (
                             <p
+                                id={videoErrorId}
                                 role="alert"
                                 className="text-sm text-destructive"
                             >
@@ -776,10 +913,20 @@ export function ArticleEditor({
                     <DialogFooter>
                         <Button
                             type="button"
-                            disabled={resolvingVideo || videoUrl.trim() === ''}
+                            variant="outline"
+                            disabled={resolvingVideo}
+                            onClick={() => setVideoDialogOpen(false)}
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={resolvingVideo}
                             onClick={() => void insertVideo()}
                         >
-                            {resolvingVideo ? 'যাচাই হচ্ছে…' : 'ভিডিও যোগ করুন'}
+                            {resolvingVideo
+                                ? t('editor.videoDialog.resolving')
+                                : t('editor.videoDialog.insert')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -789,26 +936,37 @@ export function ArticleEditor({
                 open={relatedDialogOpen}
                 onOpenChange={setRelatedDialogOpen}
             >
-                <DialogContent>
+                <DialogContent closeLabel={t('editor.closeDialog')}>
                     <DialogHeader>
-                        <DialogTitle>সম্পর্কিত সংবাদ যোগ করুন</DialogTitle>
+                        <DialogTitle>
+                            {t('editor.relatedDialog.title')}
+                        </DialogTitle>
                         <DialogDescription>
-                            সংবাদটির আইডি ও প্রদর্শিত শিরোনাম লিখুন।
+                            {t('editor.relatedDialog.description')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-3">
+                        <Label htmlFor={relatedIdInputId}>
+                            {t('editor.relatedDialog.articleId')}
+                        </Label>
                         <Input
+                            id={relatedIdInputId}
                             type="number"
                             min={1}
+                            step={1}
+                            required
                             value={relatedArticleId}
-                            placeholder="সংবাদ আইডি"
                             onChange={(event) =>
                                 setRelatedArticleId(event.currentTarget.value)
                             }
                         />
+                        <Label htmlFor={relatedTitleInputId}>
+                            {t('editor.relatedDialog.articleTitle')}
+                        </Label>
                         <Input
+                            id={relatedTitleInputId}
                             value={relatedTitle}
-                            placeholder="শিরোনাম"
+                            required
                             onChange={(event) =>
                                 setRelatedTitle(event.currentTarget.value)
                             }
@@ -817,13 +975,21 @@ export function ArticleEditor({
                     <DialogFooter>
                         <Button
                             type="button"
+                            variant="outline"
+                            onClick={() => setRelatedDialogOpen(false)}
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
                             disabled={
-                                relatedArticleId === '' ||
+                                !Number.isInteger(Number(relatedArticleId)) ||
+                                Number(relatedArticleId) < 1 ||
                                 relatedTitle.trim() === ''
                             }
                             onClick={insertRelatedLink}
                         >
-                            যোগ করুন
+                            {t('editor.relatedDialog.insert')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -61,8 +61,102 @@ describe('ArticleBody', () => {
         expect(markup).toContain('aria-label="ভিডিও চালান: ভিডিও শিরোনাম"');
         expect(markup).not.toContain('<iframe');
         expect(markup).not.toContain('youtube-nocookie.com');
-        expect(markup).toContain('rel="noopener nofollow"');
+        expect(markup).toContain('rel="noopener noreferrer nofollow"');
         expect(markup).not.toContain('must not render');
+    });
+
+    it('renders formatted text structures and keeps non-HTTP links in the current tab', () => {
+        const content: ArticleBodyContent = {
+            type: 'doc',
+            content: [
+                {
+                    type: 'heading',
+                    attrs: { level: 2 },
+                    content: [{ type: 'text', text: 'শিরোনাম' }],
+                },
+                {
+                    type: 'bulletList',
+                    content: [
+                        {
+                            type: 'listItem',
+                            content: [
+                                {
+                                    type: 'paragraph',
+                                    content: [
+                                        { type: 'text', text: 'তালিকার লেখা' },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    type: 'orderedList',
+                    attrs: { start: 3 },
+                    content: [
+                        {
+                            type: 'listItem',
+                            content: [
+                                {
+                                    type: 'paragraph',
+                                    content: [
+                                        { type: 'text', text: 'ক্রমযুক্ত লেখা' },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    type: 'blockquote',
+                    content: [
+                        {
+                            type: 'paragraph',
+                            content: [{ type: 'text', text: 'উদ্ধৃতি' }],
+                        },
+                    ],
+                },
+                {
+                    type: 'paragraph',
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'ইমেইল',
+                            marks: [
+                                {
+                                    type: 'link',
+                                    attrs: { href: 'mailto:desk@example.com' },
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    type: 'paragraph',
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'স্থানীয় পৃষ্ঠা',
+                            marks: [
+                                {
+                                    type: 'link',
+                                    attrs: { href: '/about' },
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        };
+        const markup = renderToStaticMarkup(<ArticleBody content={content} />);
+
+        expect(markup).toContain('<h2>শিরোনাম</h2>');
+        expect(markup).toContain('<ul><li>');
+        expect(markup).toContain('<ol start="3"><li>');
+        expect(markup).toContain('<blockquote>');
+        expect(markup).toContain('<a href="mailto:desk@example.com">ইমেইল</a>');
+        expect(markup).toContain('<a href="/about">স্থানীয় পৃষ্ঠা</a>');
+        expect(markup).not.toContain('target="_blank"');
     });
 
     it('does not render a facade for an unapproved provider', () => {

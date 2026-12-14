@@ -5,6 +5,7 @@ import { ReaderForm, ReaderPageShell } from '@/components/reader/page-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { isValidMediaId } from '@/lib/media-validation';
 import { update as updateProfile } from '@/routes/reader/account';
 import { update as updatePassword } from '@/routes/reader/account/password';
 
@@ -118,15 +119,17 @@ export default function ReaderProfile({ reader, status }: Props) {
                                 id="avatar_media_id"
                                 type="number"
                                 min="1"
+                                step="1"
                                 value={profile.data.avatar_media_id ?? ''}
-                                onChange={(event) =>
+                                onChange={(event) => {
+                                    const value = event.currentTarget.value
+                                        ? Number(event.currentTarget.value)
+                                        : null;
                                     profile.setData(
                                         'avatar_media_id',
-                                        event.currentTarget.value
-                                            ? Number(event.currentTarget.value)
-                                            : null,
-                                    )
-                                }
+                                        isValidMediaId(value) ? value : null,
+                                    );
+                                }}
                             />
                             <InputError
                                 message={profile.errors.avatar_media_id}

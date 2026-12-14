@@ -51,7 +51,6 @@ class SiteSettingController
                 'uploads' => [
                     'max_image_mb' => $settings['uploads.max_image_mb'] ?? 10,
                     'max_video_mb' => $settings['uploads.max_video_mb'] ?? 200,
-                    'max_document_mb' => $settings['uploads.max_document_mb'] ?? 10,
                 ],
                 'comments' => [
                     'enabled' => filter_var($settings['comments.enabled'] ?? true, FILTER_VALIDATE_BOOLEAN),

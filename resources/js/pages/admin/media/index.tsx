@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { index, store, update, destroy } from '@/routes/admin/media';
+import {
+    areMediaUploadFilesValid,
+    mediaUploadAccept,
+    type UploadableMediaType,
+} from '@/lib/media-validation';
 import type { Paginated } from '@/types';
 import { useT } from '@/i18n';
 
@@ -93,8 +98,15 @@ export default function MediaIndex({
         ],
         [mediaTypes],
     );
-    const uploadForm = useForm<{ files: File[] }>({ files: [] });
+    const uploadForm = useForm<{
+        type: UploadableMediaType;
+        files: File[];
+    }>({ type: 'image', files: [] });
+    const [clientUploadError, setClientUploadError] = useState<string | null>(
+        null,
+    );
     const uploadError =
+        clientUploadError ??
         uploadForm.errors.files ??
         Object.entries(uploadForm.errors).find(([key]) =>
             key.startsWith('files.'),
@@ -109,6 +121,23 @@ export default function MediaIndex({
 
     function upload(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
+
+        if (
+            !areMediaUploadFilesValid(
+                uploadForm.data.files,
+                uploadForm.data.type,
+            )
+        ) {
+            setClientUploadError(
+                uploadForm.data.files.length === 0
+                    ? t('media.error.chooseFile')
+                    : t('media.error.invalidFileType'),
+            );
+
+            return;
+        }
+
+        setClientUploadError(null);
         uploadForm.post(store.url(), {
             forceFormData: true,
             preserveScroll: true,
@@ -161,19 +190,70 @@ export default function MediaIndex({
                             >
                                 {t('media.message_eaff0dc838')}
                             </label>
+                            <div
+                                role="group"
+                                aria-label={t('media.message_d80ff07c93')}
+                                className="flex gap-2"
+                            >
+                                <Button
+                                    type="button"
+                                    variant={
+                                        uploadForm.data.type === 'image'
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    aria-pressed={
+                                        uploadForm.data.type === 'image'
+                                    }
+                                    onClick={() => {
+                                        uploadForm.setData('type', 'image');
+                                        uploadForm.setData('files', []);
+                                        setClientUploadError(null);
+                                    }}
+                                >
+                                    <Image />
+                                    {t('media.upload.image')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant={
+                                        uploadForm.data.type === 'video'
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    aria-pressed={
+                                        uploadForm.data.type === 'video'
+                                    }
+                                    onClick={() => {
+                                        uploadForm.setData('type', 'video');
+                                        uploadForm.setData('files', []);
+                                        setClientUploadError(null);
+                                    }}
+                                >
+                                    <Video />
+                                    {t('media.upload.video')}
+                                </Button>
+                            </div>
                             <Input
                                 id="media-files"
                                 type="file"
                                 multiple
-                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf"
-                                onChange={(event) =>
-                                    uploadForm.setData(
-                                        'files',
-                                        Array.from(
-                                            event.currentTarget.files ?? [],
-                                        ),
-                                    )
-                                }
+                                accept={mediaUploadAccept(uploadForm.data.type)}
+                                onChange={(event) => {
+                                    const files = Array.from(
+                                        event.currentTarget.files ?? [],
+                                    );
+                                    uploadForm.setData('files', files);
+                                    setClientUploadError(
+                                        files.length > 0 &&
+                                            !areMediaUploadFilesValid(
+                                                files,
+                                                uploadForm.data.type,
+                                            )
+                                            ? t('media.error.invalidFileType')
+                                            : null,
+                                    );
+                                }}
                                 aria-invalid={Boolean(uploadForm.errors.files)}
                             />
                             {uploadError && (
