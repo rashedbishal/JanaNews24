@@ -6,7 +6,7 @@ import {
     type FilterDefinition,
 } from '@/components/admin/filter-bar';
 import { PageHeader } from '@/components/admin/page-header';
-import { Pagination } from '@/components/admin/pagination';
+import { DataTable, type DataTableColumn } from '@/components/admin/data-table';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
 import { create, index } from '@/routes/admin/articles';
@@ -84,7 +84,7 @@ export default function ArticlesIndex({
         },
         {
             key: 'category_id',
-            label: t('articles.message_bd5f1e7928'),
+            label: t('table.category'),
             type: 'select',
             options: categoryOptions.map(({ id, name }) => ({
                 value: String(id),
@@ -118,6 +118,71 @@ export default function ArticlesIndex({
         },
     ];
 
+    const columns: DataTableColumn<ArticleRow>[] = [
+        {
+            id: 'title',
+            header: t('articles.message_1e3475191c'),
+            cell: (article) => (
+                <div className="max-w-md">
+                    <Link
+                        href={article.edit_url}
+                        className="font-medium hover:underline"
+                    >
+                        {article.title}
+                    </Link>
+                    {article.slug && (
+                        <p className="truncate text-xs text-muted-foreground">
+                            /{article.slug}
+                        </p>
+                    )}
+                </div>
+            ),
+        },
+        {
+            id: 'category',
+            header: t('table.category'),
+            cell: (article) => article.category_name ?? '—',
+        },
+        {
+            id: 'creator',
+            header: t('articles.creator'),
+            cell: (article) => article.author_name ?? '—',
+        },
+        {
+            id: 'byline',
+            header: t('articles.byline'),
+            cell: (article) =>
+                article.byline || (
+                    <span className="text-muted-foreground">
+                        {t('articles.noByline')}
+                    </span>
+                ),
+        },
+        {
+            id: 'status',
+            header: t('articles.message_e2669a159f'),
+            cell: (article) => (
+                <StatusBadge kind="article" status={article.status} />
+            ),
+        },
+        {
+            id: 'date',
+            header: t('articles.direct.publicDate'),
+            cell: (article) => {
+                const date =
+                    article.status === 'scheduled'
+                        ? article.go_live_at
+                        : article.published_at;
+
+                return (
+                    <span className="text-muted-foreground">
+                        {date ? formatDateTime(date) : '—'}
+                    </span>
+                );
+            },
+        },
+    ];
+
     return (
         <>
             <Head title={t('articles.message_511bfcb64c')} />
@@ -140,98 +205,17 @@ export default function ArticlesIndex({
                     initialValues={filters}
                 />
 
-                {articles.data.length === 0 ? (
-                    <EmptyState
-                        title={t('articles.message_78a064ad35')}
-                        description={t('articles.message_5ac0e2f168')}
-                        icon={Newspaper}
-                    />
-                ) : (
-                    <div className="overflow-x-auto rounded-lg border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50">
-                                <tr>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_1e3475191c')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_bd5f1e7928')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.creator')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.byline')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_e2669a159f')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.direct.publicDate')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {articles.data.map((article) => (
-                                    <tr key={article.id} className="border-t">
-                                        <td className="max-w-md px-4 py-3">
-                                            <Link
-                                                href={article.edit_url}
-                                                className="font-medium hover:underline"
-                                            >
-                                                {article.title}
-                                            </Link>
-                                            {article.slug && (
-                                                <p className="truncate text-xs text-muted-foreground">
-                                                    /{article.slug}
-                                                </p>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {article.category_name ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {article.author_name ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {article.byline ? (
-                                                article.byline
-                                            ) : (
-                                                <span className="text-muted-foreground">
-                                                    {t('articles.noByline')}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <StatusBadge
-                                                kind="article"
-                                                status={article.status}
-                                            />
-                                        </td>
-                                        <td className="px-4 py-3 text-muted-foreground">
-                                            {article.status === 'scheduled'
-                                                ? article.go_live_at
-                                                    ? formatDateTime(
-                                                          article.go_live_at,
-                                                      )
-                                                    : '—'
-                                                : article.published_at
-                                                  ? formatDateTime(
-                                                        article.published_at,
-                                                    )
-                                                  : '—'}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-                <Pagination
-                    links={articles.links}
-                    from={articles.from}
-                    to={articles.to}
-                    total={articles.total}
+                <DataTable
+                    paginator={articles}
+                    columns={columns}
+                    rowKey={(article) => article.id}
+                    emptyState={
+                        <EmptyState
+                            title={t('articles.message_78a064ad35')}
+                            description={t('articles.message_5ac0e2f168')}
+                            icon={Newspaper}
+                        />
+                    }
                 />
             </div>
         </>

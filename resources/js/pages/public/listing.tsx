@@ -46,7 +46,11 @@ export default function PublicListing({
                     <ol className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                         {breadcrumbs.map((breadcrumb, index) => (
                             <li key={`${breadcrumb.label}-${index}`}>
-                                {index > 0 && <span className="mr-2">/</span>}
+                                {index > 0 && (
+                                    <span aria-hidden="true" className="mr-2">
+                                        /
+                                    </span>
+                                )}
                                 {breadcrumb.href ? (
                                     <Link
                                         href={breadcrumb.href}

@@ -3,6 +3,7 @@ import fixtureData from '../../../../tests/fixtures/bangla-dates.json';
 import {
     formatCurrency,
     formatDate,
+    formatDateTime,
     formatRelative,
     formatTime,
     toBanglaDigits,
@@ -76,5 +77,19 @@ describe('Bangla formatting', () => {
                 { label: 'বিশেষ সময়', start: '00:00', end: '23:59' },
             ]),
         ).toBe('বিশেষ সময় ২:৩০ মিনিট');
+    });
+});
+
+describe('formatDateTime', () => {
+    it('writes the date with the Bangla day period', () => {
+        expect(formatDateTime('2026-12-14T06:28:00Z')).toBe(
+            '১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮',
+        );
+    });
+
+    it('falls back to the default periods when none covers the time', () => {
+        expect(formatDateTime('2026-12-14T06:28:00Z', [])).toBe(
+            '১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮',
+        );
     });
 });

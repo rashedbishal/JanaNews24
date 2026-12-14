@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin/page-header';
 import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useT } from '@/i18n';
@@ -131,14 +132,10 @@ export default function AnalyticsIndex({
         <>
             <Head title={t('analytics.message_1c7a5f9b17')} />
             <div className="space-y-6">
-                <header>
-                    <h1 className="text-2xl font-semibold">
-                        {t('analytics.message_1c7a5f9b17')}
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {t('analytics.message_937c22f0aa')}
-                    </p>
-                </header>
+                <PageHeader
+                    title={t('analytics.message_1c7a5f9b17')}
+                    description={t('analytics.message_937c22f0aa')}
+                />
 
                 <Card>
                     <CardHeader>

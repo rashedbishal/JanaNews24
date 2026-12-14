@@ -1,5 +1,7 @@
+import { PublicPagination } from '@/components/public/pagination';
+import { useDateTime } from '@/hooks/use-date-time';
 import { useState } from 'react';
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import CommentController from '@/actions/App/Domains/Engagement/Http/Controllers/Public/CommentController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -124,6 +126,7 @@ export function ArticleComments({
     enabled,
     reader,
 }: Props) {
+    const formatDateTime = useDateTime();
     const [replyTo, setReplyTo] = useState<number | null>(null);
 
     return (
@@ -162,13 +165,7 @@ export function ArticleComments({
                                         dateTime={comment.created_at}
                                         className="text-xs text-muted-foreground"
                                     >
-                                        {new Date(
-                                            comment.created_at,
-                                        ).toLocaleString('bn-BD', {
-                                            timeZone: 'Asia/Dhaka',
-                                            dateStyle: 'medium',
-                                            timeStyle: 'short',
-                                        })}
+                                        {formatDateTime(comment.created_at)}
                                     </time>
                                 )}
                             </header>
@@ -212,13 +209,9 @@ export function ArticleComments({
                                                 dateTime={reply.created_at}
                                                 className="text-xs text-muted-foreground"
                                             >
-                                                {new Date(
+                                                {formatDateTime(
                                                     reply.created_at,
-                                                ).toLocaleString('bn-BD', {
-                                                    timeZone: 'Asia/Dhaka',
-                                                    dateStyle: 'medium',
-                                                    timeStyle: 'short',
-                                                })}
+                                                )}
                                             </time>
                                         )}
                                     </div>
@@ -229,29 +222,11 @@ export function ArticleComments({
                             ))}
                         </article>
                     ))}
-                    <nav
-                        aria-label="মন্তব্যের পৃষ্ঠা"
-                        className="flex flex-wrap gap-2"
-                    >
-                        {comments.links.map((link, index) =>
-                            link.url ? (
-                                <Link
-                                    key={`${link.label}-${index}`}
-                                    href={link.url}
-                                    aria-current={
-                                        link.active ? 'page' : undefined
-                                    }
-                                    className="rounded border px-3 py-1.5 text-sm hover:bg-muted"
-                                >
-                                    {link.label === '&laquo; Previous'
-                                        ? 'আগের'
-                                        : link.label === 'Next &raquo;'
-                                          ? 'পরের'
-                                          : link.label}
-                                </Link>
-                            ) : null,
-                        )}
-                    </nav>
+                    <PublicPagination
+                        links={comments.links}
+                        label="মন্তব্যের পৃষ্ঠা"
+                        className="justify-start"
+                    />
                 </div>
             ) : (
                 <p className="text-sm text-muted-foreground">

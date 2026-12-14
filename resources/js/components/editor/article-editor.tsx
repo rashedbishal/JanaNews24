@@ -1,3 +1,4 @@
+import { csrfToken } from '@/lib/csrf';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
     EditorContent,
@@ -311,18 +312,6 @@ export function createArticleEditorExtensions(placeholder: string) {
         VideoEmbed,
         RelatedLink,
     ];
-}
-
-function xsrfToken(): string | undefined {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith('XSRF-TOKEN='));
-
-    if (!cookie) {
-        return undefined;
-    }
-
-    return decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
 }
 
 function parseResolvedVideo(
@@ -651,7 +640,7 @@ export function ArticleEditor({
         setVideoError(null);
 
         try {
-            const token = xsrfToken();
+            const token = csrfToken();
             let response: Response;
 
             try {

@@ -1,11 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import {
-    useEffect,
-    useRef,
-    useState,
-    type FormEvent,
-    type ReactNode,
-} from 'react';
+import { DesktopNavigation } from '@/components/public/desktop-navigation';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
 import { NoticeStrip } from '@/components/public/notice-strip';
@@ -41,97 +36,6 @@ import {
 type Props = {
     children: ReactNode;
 };
-
-/**
- * A native <details> keeps the submenu links in the server-rendered markup;
- * this adds the dismissal behaviour it lacks.
- */
-function useDismissibleDetails() {
-    const ref = useRef<HTMLDetailsElement>(null);
-
-    useEffect(() => {
-        function close(): void {
-            ref.current?.removeAttribute('open');
-        }
-
-        function onClick(event: MouseEvent): void {
-            const target = event.target as Element;
-
-            // A click elsewhere, or on a link inside the submenu.
-            if (!ref.current?.contains(target) || target.closest('a')) {
-                close();
-            }
-        }
-
-        function onKeyDown(event: KeyboardEvent): void {
-            if (event.key === 'Escape' && ref.current?.open) {
-                const hadFocus = ref.current.contains(document.activeElement);
-                close();
-
-                if (hadFocus) {
-                    ref.current.querySelector('summary')?.focus();
-                }
-            }
-        }
-
-        function onFocusIn(event: FocusEvent): void {
-            if (!ref.current?.contains(event.target as Node)) {
-                close();
-            }
-        }
-
-        document.addEventListener('click', onClick);
-        document.addEventListener('keydown', onKeyDown);
-        document.addEventListener('focusin', onFocusIn);
-        const stopListening = router.on('navigate', close);
-
-        return () => {
-            document.removeEventListener('click', onClick);
-            document.removeEventListener('keydown', onKeyDown);
-            document.removeEventListener('focusin', onFocusIn);
-            stopListening();
-        };
-    }, []);
-
-    return ref;
-}
-
-function DesktopNavigationItem({ item }: { item: NavigationItem }) {
-    const detailsRef = useDismissibleDetails();
-
-    return (
-        <li className="flex items-center">
-            <Link
-                href={item.href}
-                className="py-2.5 font-semibold hover:text-primary"
-            >
-                {item.name}
-            </Link>
-            {item.children.length > 0 && (
-                <details ref={detailsRef} className="group relative">
-                    <summary
-                        aria-label={`${item.name} উপবিভাগ`}
-                        className="cursor-pointer list-none px-1.5 py-2.5 hover:text-primary"
-                    >
-                        <span aria-hidden="true">⌄</span>
-                    </summary>
-                    <ul className="absolute top-full left-0 z-20 min-w-48 rounded-md border bg-popover p-2 shadow-lg">
-                        {item.children.map((child) => (
-                            <li key={child.id}>
-                                <Link
-                                    href={child.href}
-                                    className="block rounded px-3 py-2 text-sm hover:bg-muted"
-                                >
-                                    {child.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </details>
-            )}
-        </li>
-    );
-}
 
 function MobileNavigationItem({ item }: { item: NavigationItem }) {
     return (
@@ -364,6 +268,7 @@ export default function PublicLayout({ children }: Props) {
                             মেনু
                         </SheetTrigger>
                         <SheetContent
+                            closeLabel="বন্ধ করুন"
                             side="right"
                             className="overflow-y-auto p-0"
                             onClick={(event) => {
@@ -444,11 +349,7 @@ export default function PublicLayout({ children }: Props) {
                     aria-label="প্রধান নেভিগেশন"
                     className="hidden border-t-2 border-b border-t-foreground bg-card lg:block"
                 >
-                    <ul className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3.5 px-4">
-                        {navigation.map((item) => (
-                            <DesktopNavigationItem item={item} key={item.id} />
-                        ))}
-                    </ul>
+                    <DesktopNavigation items={navigation} />
                 </nav>
                 <div className="border-t-2 border-foreground lg:hidden" />
                 <BreakingTicker items={breakingNews} />

@@ -1,3 +1,5 @@
+import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -49,6 +51,17 @@ function ExternalVideoEditor({ video }: { video: Video }) {
         credit: video.credit ?? '',
         thumbnail_media_id: video.thumbnail_media_id,
     });
+    useTrackUnsavedChanges(
+        !form.processing &&
+            serializeSnapshot(form.data) !==
+                serializeSnapshot({
+                    title: video.title,
+                    description: video.description ?? '',
+                    caption: video.caption ?? '',
+                    credit: video.credit ?? '',
+                    thumbnail_media_id: video.thumbnail_media_id,
+                }),
+    );
 
     useEffect(() => {
         form.setData({
@@ -226,6 +239,7 @@ type Props = {
 export default function ExternalVideosIndex({ videos }: Props) {
     const { t } = useT();
     const addForm = useForm<{ url: string }>({ url: '' });
+    useTrackUnsavedChanges(addForm.data.url !== '' && !addForm.processing);
 
     function addVideo(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();

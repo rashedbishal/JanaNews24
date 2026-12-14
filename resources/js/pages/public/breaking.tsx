@@ -1,3 +1,4 @@
+import { useDateTime } from '@/hooks/use-date-time';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
 import type { BreakingPageItem, SeoMetadata } from '@/types/public';
@@ -7,17 +8,8 @@ type Props = {
     items: BreakingPageItem[];
 };
 
-function formatDhakaDate(value: string | null): string | null {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', {
-              timeZone: 'Asia/Dhaka',
-              dateStyle: 'long',
-              timeStyle: 'short',
-          })
-        : null;
-}
-
 export default function Breaking({ seo, items }: Props) {
+    const formatDateTime = useDateTime();
     return (
         <>
             <SeoHead seo={seo} />
@@ -57,15 +49,12 @@ export default function Breaking({ seo, items }: Props) {
                                         {item.article.summary}
                                     </p>
                                 )}
-                                {formatDhakaDate(item.article.published_at) && (
+                                {item.article.published_at && (
                                     <time
-                                        dateTime={
-                                            item.article.published_at ??
-                                            undefined
-                                        }
+                                        dateTime={item.article.published_at}
                                         className="block px-4 pb-4 text-xs text-muted-foreground"
                                     >
-                                        {formatDhakaDate(
+                                        {formatDateTime(
                                             item.article.published_at,
                                         )}
                                     </time>

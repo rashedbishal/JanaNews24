@@ -215,6 +215,23 @@ export function formatTime(
     return `${period} ${clock} মিনিট`;
 }
 
+/** "১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮" — the one date and time style of the site. */
+export function formatDateTime(
+    value: Date | string,
+    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+): string {
+    let time: { period: string; clock: string };
+
+    try {
+        time = toDayPeriodTime(value, dayPeriods);
+    } catch {
+        // Configured periods may leave a gap; a date must still render.
+        time = toDayPeriodTime(value);
+    }
+
+    return `${formatDate(value, 'j F Y')}, ${time.period} ${time.clock}`;
+}
+
 export function formatRelative(value: Date | string): string {
     const timestamp = parseDate(value).getTime();
     const difference = timestamp - Date.now();

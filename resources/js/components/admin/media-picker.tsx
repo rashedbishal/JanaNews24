@@ -1,3 +1,4 @@
+import { csrfToken } from '@/lib/csrf';
 import { useEffect, useState } from 'react';
 import { Check, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
@@ -131,16 +132,6 @@ function parseItem(
         media_type: value.media_type,
         original_name: value.original_name,
     };
-}
-
-function csrfToken(): string | undefined {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith('XSRF-TOKEN='));
-
-    return cookie
-        ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
-        : undefined;
 }
 
 function responseError(value: unknown): string | null {
@@ -372,7 +363,10 @@ export function MediaPicker({
                 }
             }}
         >
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+            <DialogContent
+                closeLabel={t('common.close')}
+                className="max-h-[90vh] overflow-y-auto sm:max-w-4xl"
+            >
                 <DialogHeader>
                     <DialogTitle>{t('media.message_b0e2e4884b')}</DialogTitle>
                     <DialogDescription>

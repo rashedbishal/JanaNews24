@@ -1,3 +1,4 @@
+import { selectClass } from '@/lib/control-styles';
 import { useState, type FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { ClipboardList } from 'lucide-react';
@@ -75,7 +76,7 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                         <select
                             value={userId}
                             onChange={(event) => setUserId(event.target.value)}
-                            className="h-9 min-w-48 rounded-md border bg-background px-3"
+                            className={selectClass}
                         >
                             <option value="">
                                 {t('audit.message_e5fdb66e0a')}

@@ -1,3 +1,4 @@
+import { PublicPagination } from '@/components/public/pagination';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
 import { show as galleryRoute } from '@/routes/public/gallery';
@@ -84,34 +85,10 @@ export default function Galleries({ seo, galleries }: Props) {
                     </div>
                 )}
                 {galleries.last_page > 1 && (
-                    <nav
-                        aria-label="গ্যালারি পৃষ্ঠা"
-                        className="flex flex-wrap justify-center gap-2"
-                    >
-                        {galleries.links.map((link, index) =>
-                            link.url ? (
-                                <Link
-                                    key={`${link.label}-${index}`}
-                                    href={link.url}
-                                    aria-current={
-                                        link.active ? 'page' : undefined
-                                    }
-                                    className={`rounded border px-3 py-2 text-sm ${
-                                        link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'hover:bg-muted'
-                                    }`}
-                                >
-                                    {link.label
-                                        .replace('Previous', 'আগের')
-                                        .replace('Next', 'পরের')
-                                        .replaceAll('&laquo;', '')
-                                        .replaceAll('&raquo;', '')
-                                        .trim()}
-                                </Link>
-                            ) : null,
-                        )}
-                    </nav>
+                    <PublicPagination
+                        links={galleries.links}
+                        label="গ্যালারি পৃষ্ঠা"
+                    />
                 )}
             </main>
         </>

@@ -62,7 +62,7 @@ function SortableRow({
                 {...attributes}
                 {...listeners}
                 aria-label={t('common.reorder')}
-                className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+                className="-mx-1.5 grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
             >
                 <GripVertical aria-hidden="true" className="size-5" />
             </button>

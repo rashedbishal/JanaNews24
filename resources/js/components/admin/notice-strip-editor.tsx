@@ -383,7 +383,7 @@ export function NoticeStripEditor({ value, onChange, error }: Props) {
                 {t('noticeStrips.characters', { count: characterCount })}
             </p>
             <Dialog open={linkDialogOpen} onOpenChange={setLinkDialogOpen}>
-                <DialogContent>
+                <DialogContent closeLabel={t('common.close')}>
                     <DialogHeader>
                         <DialogTitle>{t('noticeStrips.link')}</DialogTitle>
                         <DialogDescription>

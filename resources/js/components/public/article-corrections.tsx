@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/bangla';
 type Correction = {
     id: number;
     correction_note: string;
@@ -49,10 +50,7 @@ export function ArticleCorrections({ corrections }: Props) {
                         dateTime={correction.created_at}
                         className="block text-sm text-muted-foreground"
                     >
-                        {new Date(correction.created_at).toLocaleDateString(
-                            'bn-BD',
-                            { timeZone: 'Asia/Dhaka', dateStyle: 'long' },
-                        )}
+                        {formatDate(correction.created_at)}
                     </time>
                 </article>
             ))}

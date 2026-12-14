@@ -1,3 +1,4 @@
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
 import Heading from '@/components/heading';
@@ -37,6 +38,7 @@ export default function Security(props: Props) {
             <div className="space-y-10">
                 <section className="space-y-6">
                     <Heading
+                        as="h1"
                         variant="small"
                         title={t('settings.message_240d7ddbae')}
                         description={t('settings.message_0794e6abbd')}
@@ -50,6 +52,7 @@ export default function Security(props: Props) {
                             'current_password',
                         ]}
                         resetOnSuccess
+                        setDefaultsOnSuccess
                         onError={(errors) => {
                             if (errors.password) passwordInput.current?.focus();
                             if (errors.current_password)
@@ -59,6 +62,7 @@ export default function Security(props: Props) {
                     >
                         {({ errors, processing }) => (
                             <>
+                                <TrackFormChanges />
                                 <div className="grid gap-2">
                                     <Label htmlFor="current_password">
                                         {t('settings.message_a5873a70bc')}

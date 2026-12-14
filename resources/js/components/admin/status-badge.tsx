@@ -26,8 +26,9 @@ const colors: Record<string, string> = {
     rejected:
         'border-transparent bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
     spam: 'border-transparent bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
-    archived: 'border-transparent bg-muted text-muted-foreground',
-    hidden: 'border-transparent bg-muted text-muted-foreground',
+    archived:
+        'border-transparent bg-muted text-neutral-600 dark:text-neutral-300',
+    hidden: 'border-transparent bg-muted text-neutral-600 dark:text-neutral-300',
 };
 
 export function StatusBadge({

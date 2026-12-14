@@ -1,3 +1,4 @@
+import { selectClass } from '@/lib/control-styles';
 import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router, useFormContext } from '@inertiajs/react';
 import { useId } from 'react';
@@ -147,7 +148,7 @@ function SelectField({
                 name={name}
                 defaultValue={value ?? ''}
                 required={required}
-                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                className={`${selectClass} w-full`}
             >
                 {!required && (
                     <option value="">

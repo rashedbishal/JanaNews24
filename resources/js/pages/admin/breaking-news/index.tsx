@@ -1,3 +1,5 @@
+import { sameInstant } from '@/lib/unsaved-changes';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -65,6 +67,15 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
         ends_at: item.ends_at,
         is_active: item.is_active,
     });
+    useTrackUnsavedChanges(
+        !form.processing &&
+            (form.data.article_id !== item.article_id ||
+                form.data.headline_override !==
+                    (item.headline_override ?? '') ||
+                form.data.is_active !== item.is_active ||
+                !sameInstant(form.data.starts_at, item.starts_at) ||
+                !sameInstant(form.data.ends_at, item.ends_at)),
+    );
 
     useEffect(() => {
         form.setData({
@@ -220,6 +231,14 @@ export default function BreakingNewsIndex({
         ends_at: null,
         is_active: true,
     });
+    useTrackUnsavedChanges(
+        !form.processing &&
+            (form.data.article_id !== null ||
+                form.data.headline_override !== '' ||
+                form.data.starts_at !== null ||
+                form.data.ends_at !== null ||
+                !form.data.is_active),
+    );
 
     function create(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();

@@ -6,7 +6,7 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5 (including 2b and 2c) and the sticky-ad close button are committed on `main` and pushed. Batch 7 is also committed and pushed. Batches 6 and 8 are not approved. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. Batch 6 is not approved, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger).
 
 ## Session start checklist
 
@@ -123,7 +123,9 @@ resources/js/
 
 ### Shared CMS components (use these; do not re-create)
 
-`PageHeader`, `DataTable` (sorting, pagination, empty, loading), `FilterBar`, `FormField` and its variants in `form-field.tsx`, `ConfirmDialog`, `Pagination`, `EmptyState`, `StatusBadge`, `SortableList`, `MediaPicker`, `MediaImage`. Several pages bypass them (see CQ-01).
+`PageHeader`, `DataTable` (sorting, pagination, empty, loading), `FilterBar`, `FormField` and its variants in `form-field.tsx`, `ConfirmDialog`, `Pagination`, `EmptyState`, `StatusBadge`, `SortableList`, `MediaPicker`, `MediaImage`. Native selects and textareas take their classes from `lib/control-styles.ts`.
+
+Public pages share `components/public/pagination.tsx`, `hooks/use-date-time.ts` (one date style, from `lib/bangla.ts`) and `lib/csrf.ts` for `fetch` requests.
 
 ## 6. Responsive standards
 
@@ -166,8 +168,8 @@ Target WCAG 2.2 AA.
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (191 formatted, 181 linted) |
-| `vp test` | 14 files, 41 tests pass |
+| `vp check` | pass (206 formatted, 196 linted) |
+| `vp test` | 16 files, 47 tests pass |
 | `i18n:check` | pass |
 | PHP tests | 189 pass (after the merge; not re-run since, no PHP changes) |
 
@@ -198,13 +200,10 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 |---|---|---|---|---|
 | A11Y-04 | Medium | CMS | Focus ring contrast about 1.5:1 | Browser |
 | BE-01 | High | Backend: galleries | Creating a gallery always fails with a server error | Browser |
-| UX-06 | Low | CMS forms | Some forms still have no unsaved-change warning | Code |
-| UX-04 | Medium | CMS / profile | Media chosen by typing a numeric ID | Code |
+| UX-04 | Low | Reader profile | Profile picture is chosen by typing a numeric media ID (CMS logo fixed) | Code |
+| BE-02 | High | Backend: staff auth | Password confirmation always returns a server error, blocking Security settings | Browser |
+| BE-03 | Medium | Backend: settings | Saving the Site tab with an empty slogan or no logo can return a server error | Browser |
 | UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner) | Browser |
-| I18N-02 | Low | Public dates | Mixed English "PM" and several date formats | Browser |
-| A11Y-09 | Low | Public and CMS | Small targets; English "Close" 16x16 | Browser |
-| A11Y-11 | Low | CMS | "Archived" badge 4.35:1; profile page has no `h1` | Browser |
-| CQ-01 | Low | CMS | Shared components bypassed | Code |
 
 ### Resolved or closed
 
@@ -239,6 +238,13 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 | UX-01 | Fixed 2026-12-14 | One guard in the CMS layout covers category, contributor, gallery, site settings, homepage and advertising forms. Browser Back was not held back on any form, including article and notice; fixed | Test copy: warned after edit, not after save or when untouched; Back; reload prompt |
 | UX-02 | Fixed 2026-12-14 | Module links stay highlighted on sub-pages; galleries and site settings have their own icons | Test copy |
 | UX-03 | Fixed 2026-12-14 | One publication card; below `xl` the Save button is in a bar fixed to the bottom of the screen; public date shows the Dhaka hint | Test copy at 320, 390, 1024 and 1440px, keyboard at 390px |
+| UX-06 | Fixed 2026-12-14 | Tags, breaking news, external videos, media edit dialog, profile, password and comment moderation report unsaved changes | Test copy |
+| I18N-02 | Fixed 2026-12-14 | One Bangla date and time style on the public site; the search preview no longer shows a fixed domain | Test copy with SSR: no console errors |
+| A11Y-09 | Fixed 2026-12-14 | Close buttons 32px with translated labels, drag handles 32px, text links 24px, checkboxes 16px (their rows are 24px) | Test copy |
+| A11Y-11 | Fixed 2026-12-14 | Darker text on Archived badges and appearance tabs; settings pages have an `h1` | Test copy |
+| CQ-01 | Fixed 2026-12-14 | Article list uses `DataTable`; dashboard and analytics use `PageHeader`; native controls share focus styles. Analytics charts and the audit and newsletter tables stay custom | Test copy |
+| IM-01 to 06 | Done 2026-12-14 | "আরও" menu on one navigation row; ticker fade; shared helpers; article form split into `components/admin/article-sections/`; hidden breadcrumb slashes; four unused starter-kit files removed | Test copy at 1024 to 1440px; article create, save and reload |
+| F-08 | Fixed 2026-12-14 | Saved byline IDs are converted to numbers when the article form loads | Unit test; test copy: ticked on open, save and remove |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
@@ -251,26 +257,16 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 #### BE-01 Gallery creation fails (High, backend)
 `app/Domains/Media/Actions/SaveGallery.php` builds the audit snapshot from a new model whose `status` is still unset (the default comes from the database), so `$gallery->status->value` throws and the transaction rolls back. Reproduced on the test database; the code is unchanged by the frontend batches. **Not fixed: PHP, needs approval.** Setting the status when the model is created would fix it.
 
-#### UX-06 Unguarded forms (Low)
-Tags, breaking news, external videos, the media edit dialog, profile and security forms, and comment moderation notes can still lose input on navigation. They were not part of UX-01.
+#### BE-02 Password confirmation fails (High, backend)
+Fortify's username field is `login`, which is not a column, so confirming a password runs `where login is null` and errors. Change password and two-step verification cannot be reached once confirmation is required. **Needs a backend fix.**
 
-#### UX-04 Numeric media IDs (Medium)
-`reader/profile.tsx` asks readers for a "profile picture media ID"; `admin/settings/index.tsx` asks for a logo media ID. Use `MediaPicker` in the CMS. For readers, decide between an upload and removing the field (needs backend work).
+#### BE-03 Empty site settings cannot be saved (Medium, backend)
+An empty slogan or logo reaches the database as `null`, and `site_settings.setting_value` does not allow it. The Remove logo button was left out for this reason.
 
-#### UX-05 Default brand assets (Medium)
-`PublicSiteSettings.php:44` falls back to `apple-touch-icon.png`, which is the Laravel mark, as are the favicons. **Needs real logo files from the owner.**
+#### UX-04 Reader profile picture (Low)
+`reader/profile.tsx` asks readers for a media ID. Decide between an upload and removing the field (Q5); both need backend work.
 
-#### I18N-02 Date formats (Low)
-Cards show "১২:২৮ PM"; the homepage timeline shows "দুপুর ১২:২৮"; search shows seconds. Use `lib/bangla.ts` everywhere. `article-form.tsx:625` also hard-codes `jananews24.com/`.
-
-#### A11Y-09 Small targets (Low)
-Sheet and dialog close button 16x16 with English "Close"; login/register links 20px high; checkboxes 13-16px (their labels enlarge the target); CMS drag handles 20x20.
-
-#### A11Y-11 Minor CMS accessibility (Low)
-The "Archived" badge is 4.35:1; `/admin/settings/profile` has no `h1`.
-
-#### CQ-01 Bypassed components (Low)
-`articles/index.tsx`, `dashboard.tsx` and `analytics` build their own headers and tables; comments, settings and search use raw inputs and selects with differing heights and no focus style classes.
+---
 
 ## 10. Potential risks and recommendations
 
@@ -287,14 +283,9 @@ The "Archived" badge is 4.35:1; `/admin/settings/profile` has no `h1`.
 | RK-07 | Media picker "Loading" and pagination races | No focus handling after page change; upload input is `sr-only` with no visible focus |
 | RK-08 | Analytics bar chart is inaccessible | `role="img"` hides values; tooltips are `title` only |
 
-### Improvements (optional)
+### Improvements
 
-- IM-01 Desktop category nav wraps to two rows with 16+ categories: add a "more" menu.
-- IM-02 Ticker scrolls horizontally with a hidden overflow cue: add a fade.
-- IM-03 Consolidate pagination, date formatting and CSRF helpers.
-- IM-04 Split `article-form.tsx` into section components.
-- IM-05 Breadcrumb separators should be `aria-hidden`.
-- IM-06 Remove unused starter-kit layouts (`app-header`, `auth-card`, `auth-split`) after confirming they are unused.
+IM-01 to IM-06 are done (see section 9).
 
 ## 11. Prioritized roadmap
 
@@ -309,10 +300,10 @@ Each batch is small and separately approvable.
 | 3 | F-02, F-03, A11Y-02, A11Y-06, A11Y-07 | **Done** | — |
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | **Done** | — |
-| — | BE-01 | Backend fix, needs approval | Very small |
+| — | BE-01, BE-02, BE-03 | Backend fixes | Small |
 | 6 | A11Y-04, UX-05 | Needs design approval or files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
-| 8 | UX-04, UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | Optional | Varies |
+| 8 | UX-04 (CMS), UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | **Done** | — |
 
 ## 12. Testing and regression strategy
 
@@ -366,7 +357,10 @@ Build a copy of the project outside the repository, point its `.env` at `jananew
 | 2026-12-14 | Batch 5 (PERF-01) | **Approved**, done | Owner |
 | 2026-12-14 | Commit and push batches 1-5 | **Approved**, done | Owner |
 | 2026-12-14 | Batch 7 (UX-01, UX-02, UX-03, I18N-03) | **Approved**, done, committed and pushed | Owner |
-| — | Batches 6 and 8, BE-01 | Not approved | — |
+| 2026-12-14 | Gallery creation bug (BE-01) | To be passed to the colleague; no change made here | Owner |
+| 2026-12-14 | Batch 8 | **Approved**, done, committed and pushed | Owner |
+| 2026-12-14 | Byline fix (F-08) | **Approved**, done, committed and pushed | Owner |
+| — | Batch 6, BE-02, BE-03, Q5 | Not approved or undecided | — |
 
 ### Open questions
 
@@ -393,3 +387,4 @@ After `app.tsx` is edited, the running Vite dev server can load it twice (`app.t
 
 2026-12-14: batch 4 committed, work consolidated on `main`, batch 5 implemented.
 | 2026-12-14 | Batch 7 implemented. Browser Back protection fixed; BE-01 and UX-06 found. |
+| 2026-12-14 | Batch 8 implemented. Fixed a batch 7 wording slip (the article list's category column read "Division"). F-08, BE-02 and BE-03 found. |

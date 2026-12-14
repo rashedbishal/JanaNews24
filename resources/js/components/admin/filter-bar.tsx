@@ -1,3 +1,4 @@
+import { selectClass } from '@/lib/control-styles';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { router } from '@inertiajs/react';
 import { useT } from '@/i18n';
@@ -170,7 +171,7 @@ export function FilterBar({
                                     false,
                                 )
                             }
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            className={selectClass}
                         >
                             <option value="">{t('common.all')}</option>
                             {filter.options.map((option) => (

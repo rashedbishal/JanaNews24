@@ -1,3 +1,4 @@
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { DataTable, type DataTableColumn } from '@/components/admin/data-table';
@@ -50,10 +51,12 @@ export default function TagsIndex({ tags, filters }: Props) {
                     <Form
                         {...TagController.update.form({ tag: tag.id })}
                         options={{ preserveScroll: true }}
+                        setDefaultsOnSuccess
                         className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
                     >
                         {({ processing, errors }) => (
                             <>
+                                <TrackFormChanges />
                                 <div className="grid gap-1">
                                     <Label
                                         htmlFor={`tag-name-${tag.id}`}
@@ -123,10 +126,12 @@ export default function TagsIndex({ tags, filters }: Props) {
                 <Form
                     {...store.form()}
                     options={{ preserveScroll: true }}
+                    setDefaultsOnSuccess
                     className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]"
                 >
                     {({ processing, errors }) => (
                         <>
+                            <TrackFormChanges />
                             <div className="grid gap-2">
                                 <Label htmlFor="new-tag-name">
                                     {t('tags.message_8e7bacf27f')}

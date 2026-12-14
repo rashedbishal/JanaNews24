@@ -57,7 +57,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 {canResetPassword && (
                                     <TextLink
                                         href={request()}
-                                        className="ml-auto text-sm"
+                                        className="ml-auto inline-block py-0.5 text-sm"
                                     >
                                         {t('auth.forgotPassword')}
                                     </TextLink>

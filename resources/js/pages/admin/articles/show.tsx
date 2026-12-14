@@ -179,7 +179,7 @@ export default function ShowArticle({
                     <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
                         <div>
                             <h2 className="font-semibold">
-                                {t('articles.message_bd5f1e7928')}
+                                {t('table.category')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
                                 {content.categories_snapshot

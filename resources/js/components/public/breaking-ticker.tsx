@@ -1,4 +1,6 @@
 import { Link } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { breaking as breakingRoute } from '@/routes/public';
 import type { BreakingTickerItem } from '@/types/public';
 
@@ -7,6 +9,32 @@ type Props = {
 };
 
 export function BreakingTicker({ items }: Props) {
+    const listRef = useRef<HTMLUListElement>(null);
+    const [hasMore, setHasMore] = useState(false);
+
+    // Fade the right edge only while headlines are out of view there.
+    useEffect(() => {
+        const list = listRef.current;
+
+        if (!list) {
+            return;
+        }
+
+        const update = (): void =>
+            setHasMore(
+                list.scrollLeft + list.clientWidth < list.scrollWidth - 1,
+            );
+        const observer = new ResizeObserver(update);
+        observer.observe(list);
+        list.addEventListener('scroll', update, { passive: true });
+        update();
+
+        return () => {
+            observer.disconnect();
+            list.removeEventListener('scroll', update);
+        };
+    }, [items]);
+
     if (items.length === 0) {
         return null;
     }
@@ -20,7 +48,14 @@ export function BreakingTicker({ items }: Props) {
                 >
                     ব্রেকিং
                 </Link>
-                <ul className="flex min-w-0 flex-1 items-center gap-6 overflow-x-auto py-2.5 text-sm font-semibold">
+                <ul
+                    ref={listRef}
+                    className={cn(
+                        'flex min-w-0 flex-1 items-center gap-6 overflow-x-auto py-2.5 text-sm font-semibold',
+                        hasMore &&
+                            '[mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)]',
+                    )}
+                >
                     {items.map((item) => (
                         <li key={item.id} className="shrink-0">
                             <Link

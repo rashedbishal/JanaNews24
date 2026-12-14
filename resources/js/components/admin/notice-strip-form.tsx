@@ -1,3 +1,4 @@
+import { selectClass } from '@/lib/control-styles';
 import { useMemo, useRef, type FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -165,7 +166,7 @@ export function NoticeStripForm({
                                         form.setData('speed', nextSpeed);
                                     }
                                 }}
-                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                className={`${selectClass} w-full`}
                             >
                                 {speeds.map((speed) => (
                                     <option

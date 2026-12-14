@@ -1,3 +1,5 @@
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
+import { selectClass } from '@/lib/control-styles';
 import { useState, type FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { PageHeader } from '@/components/admin/page-header';
@@ -40,6 +42,81 @@ type Props = {
     statuses: { value: CommentStatus; label: string }[];
 };
 
+function ModerationForm({
+    comment,
+    statuses,
+}: {
+    comment: { id: number; status: string; moderation_note: string | null };
+    statuses: { value: CommentStatus; label: string }[];
+}) {
+    const { t } = useT();
+    const initial = {
+        status: comment.status === 'pending' ? 'approved' : comment.status,
+        note: comment.moderation_note ?? '',
+    };
+    const [values, setValues] = useState(initial);
+    const [saved, setSaved] = useState(initial);
+    const [processing, setProcessing] = useState(false);
+    useTrackUnsavedChanges(
+        !processing &&
+            (values.status !== saved.status || values.note !== saved.note),
+    );
+
+    function submit(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        router.patch(updateRoute({ comment: comment.id }).url, values, {
+            preserveScroll: true,
+            onStart: () => setProcessing(true),
+            onFinish: () => setProcessing(false),
+            onSuccess: () => setSaved(values),
+        });
+    }
+
+    return (
+        <form
+            onSubmit={submit}
+            className="grid gap-3 border-t pt-3 sm:grid-cols-[12rem_1fr_auto]"
+        >
+            <div className="grid gap-1">
+                <Label htmlFor={`status-${comment.id}`} className="sr-only">
+                    {t('comments.message_7aa2c28d8d')}
+                </Label>
+                <select
+                    id={`status-${comment.id}`}
+                    value={values.status}
+                    onChange={(event) =>
+                        setValues({ ...values, status: event.target.value })
+                    }
+                    className={selectClass}
+                >
+                    {statuses.map((status) => (
+                        <option key={status.value} value={status.value}>
+                            {status.label}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor={`note-${comment.id}`} className="sr-only">
+                    {t('comments.message_f6445cc4c0')}
+                </Label>
+                <Input
+                    id={`note-${comment.id}`}
+                    value={values.note}
+                    onChange={(event) =>
+                        setValues({ ...values, note: event.target.value })
+                    }
+                    maxLength={500}
+                    placeholder={t('comments.message_d4fd501e54')}
+                />
+            </div>
+            <Button type="submit" variant="outline" disabled={processing}>
+                {t('comments.message_f0f7c2d0fb')}
+            </Button>
+        </form>
+    );
+}
+
 export default function CommentsIndex({
     comments,
     filters,
@@ -67,6 +144,7 @@ export default function CommentsIndex({
     );
     const [bulkStatus, setBulkStatus] = useState<CommentStatus>('approved');
     const [bulkNote, setBulkNote] = useState('');
+    useTrackUnsavedChanges(selectedIds.length > 0 && bulkNote !== '');
 
     function applyFilters(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -89,18 +167,6 @@ export default function CommentsIndex({
         );
     }
 
-    function moderateOne(
-        commentId: number,
-        status: string,
-        note: string,
-    ): void {
-        router.patch(
-            updateRoute({ comment: commentId }).url,
-            { status, note },
-            { preserveScroll: true },
-        );
-    }
-
     function moderateSelected(): void {
         router.post(
             bulkRoute().url,
@@ -111,7 +177,10 @@ export default function CommentsIndex({
             },
             {
                 preserveScroll: true,
-                onSuccess: () => setSelectedIds([]),
+                onSuccess: () => {
+                    setSelectedIds([]);
+                    setBulkNote('');
+                },
             },
         );
     }
@@ -218,7 +287,7 @@ export default function CommentsIndex({
                                         event.target.value as CommentStatus,
                                     )
                                 }
-                                className="h-9 rounded-md border bg-background px-3 text-sm"
+                                className={selectClass}
                             >
                                 {moderationStatuses.map((status) => (
                                     <option
@@ -251,10 +320,11 @@ export default function CommentsIndex({
                     </section>
                 )}
 
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex min-h-6 items-center gap-2 text-sm">
                     <input
                         id="select-page"
                         type="checkbox"
+                        className="size-4 accent-primary"
                         checked={
                             comments.data.length > 0 &&
                             comments.data.every((comment) =>
@@ -307,7 +377,7 @@ export default function CommentsIndex({
                                         onChange={() =>
                                             toggleSelected(comment.id)
                                         }
-                                        className="mt-1"
+                                        className="m-1 size-4 accent-primary"
                                     />
                                     <div className="min-w-0 flex-1 space-y-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -356,100 +426,10 @@ export default function CommentsIndex({
                                                 )}
                                             </time>
                                         )}
-                                        <form
-                                            onSubmit={(event) => {
-                                                event.preventDefault();
-                                                const statusField =
-                                                    event.currentTarget.elements.namedItem(
-                                                        'status',
-                                                    );
-                                                const noteField =
-                                                    event.currentTarget.elements.namedItem(
-                                                        'note',
-                                                    );
-
-                                                if (
-                                                    statusField instanceof
-                                                        HTMLSelectElement &&
-                                                    noteField instanceof
-                                                        HTMLInputElement
-                                                ) {
-                                                    moderateOne(
-                                                        comment.id,
-                                                        statusField.value,
-                                                        noteField.value,
-                                                    );
-                                                }
-                                            }}
-                                            className="grid gap-3 border-t pt-3 sm:grid-cols-[12rem_1fr_auto]"
-                                        >
-                                            <div className="grid gap-1">
-                                                <Label
-                                                    htmlFor={`status-${comment.id}`}
-                                                    className="sr-only"
-                                                >
-                                                    {t(
-                                                        'comments.message_7aa2c28d8d',
-                                                    )}
-                                                </Label>
-                                                <select
-                                                    id={`status-${comment.id}`}
-                                                    name="status"
-                                                    defaultValue={
-                                                        comment.status ===
-                                                        'pending'
-                                                            ? 'approved'
-                                                            : comment.status
-                                                    }
-                                                    className="h-9 rounded-md border bg-background px-3 text-sm"
-                                                >
-                                                    {moderationStatuses.map(
-                                                        (status) => (
-                                                            <option
-                                                                key={
-                                                                    status.value
-                                                                }
-                                                                value={
-                                                                    status.value
-                                                                }
-                                                            >
-                                                                {status.label}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label
-                                                    htmlFor={`note-${comment.id}`}
-                                                    className="sr-only"
-                                                >
-                                                    {t(
-                                                        'comments.message_f6445cc4c0',
-                                                    )}
-                                                </Label>
-                                                <Input
-                                                    id={`note-${comment.id}`}
-                                                    name="note"
-                                                    defaultValue={
-                                                        comment.moderation_note ??
-                                                        ''
-                                                    }
-                                                    maxLength={500}
-                                                    placeholder={t(
-                                                        'comments.message_d4fd501e54',
-                                                    )}
-                                                />
-                                            </div>
-                                            <Button
-                                                type="submit"
-                                                variant="outline"
-                                            >
-                                                {t(
-                                                    'comments.message_f0f7c2d0fb',
-                                                )}
-                                            </Button>
-                                        </form>
+                                        <ModerationForm
+                                            comment={comment}
+                                            statuses={moderationStatuses}
+                                        />
                                     </div>
                                 </div>
                             </article>

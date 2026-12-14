@@ -1,3 +1,5 @@
+import { textareaClass } from '@/lib/control-styles';
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import InputError from '@/components/input-error';
@@ -28,6 +30,7 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
             <Head title={t('settings.message_c3ad4a96f7')} />
             <div className="space-y-6">
                 <Heading
+                    as="h1"
                     variant="small"
                     title={t('settings.message_61a4e809f8')}
                     description={t('settings.message_043889e95c')}
@@ -35,10 +38,12 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                 <Form
                     {...ProfileController.update.form()}
                     options={{ preserveScroll: true }}
+                    setDefaultsOnSuccess
                     className="space-y-6"
                 >
                     {({ processing, errors }) => (
                         <>
+                            <TrackFormChanges />
                             <div className="grid gap-2">
                                 <Label htmlFor="name">
                                     {t('settings.message_5da65472dc')}
@@ -120,7 +125,7 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                     name="bio"
                                     defaultValue={profile.bio ?? ''}
                                     rows={5}
-                                    className="flex min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className={textareaClass}
                                 />
                                 <InputError message={errors.bio} />
                             </div>

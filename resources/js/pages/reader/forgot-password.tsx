@@ -54,7 +54,7 @@ export default function ReaderForgotPassword({ status }: Props) {
                     </form>
                     <Link
                         href={login()}
-                        className="mt-5 inline-block text-sm text-primary underline"
+                        className="mt-5 inline-block py-0.5 text-sm text-primary underline"
                     >
                         লগইনে ফিরুন
                     </Link>

@@ -1,3 +1,4 @@
+import { selectClass } from '@/lib/control-styles';
 import { useState, type FormEvent } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Download, Mail } from 'lucide-react';
@@ -84,7 +85,7 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                         <select
                             value={status}
                             onChange={(event) => setStatus(event.target.value)}
-                            className="h-9 min-w-48 rounded-md border bg-background px-3"
+                            className={selectClass}
                         >
                             {statuses.map((item) => (
                                 <option key={item.value} value={item.value}>

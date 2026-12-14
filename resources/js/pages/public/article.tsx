@@ -1,3 +1,4 @@
+import { useDateTime } from '@/hooks/use-date-time';
 import { useEffect, useState } from 'react';
 import {
     ArticleBody,
@@ -105,16 +106,6 @@ type Props = {
     }[];
 };
 
-function formatDhakaDate(value: string | null): string | null {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', {
-              timeZone: 'Asia/Dhaka',
-              dateStyle: 'long',
-              timeStyle: 'short',
-          })
-        : null;
-}
-
 function ShareLinks({ title, url }: { title: string; url: string }) {
     const [copyMessage, setCopyMessage] = useState('');
     const encodedUrl = encodeURIComponent(url);
@@ -187,9 +178,14 @@ export default function PublicArticle({
     comments,
     comments_enabled,
 }: Props) {
+    const formatDateTime = useDateTime();
     const [textSize, setTextSize] = useState(18);
-    const publishedDate = formatDhakaDate(article.published_at);
-    const updatedDate = formatDhakaDate(article.content_updated_at);
+    const publishedDate = article.published_at
+        ? formatDateTime(article.published_at)
+        : null;
+    const updatedDate = article.content_updated_at
+        ? formatDateTime(article.content_updated_at)
+        : null;
     const { reader } = usePage<PageProps & { reader: ReaderSummary | null }>()
         .props;
 
@@ -224,7 +220,12 @@ export default function PublicArticle({
                                             key={`${breadcrumb.label}-${index}`}
                                         >
                                             {index > 0 && (
-                                                <span className="mr-2">/</span>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="mr-2"
+                                                >
+                                                    /
+                                                </span>
                                             )}
                                             {breadcrumb.href ? (
                                                 <Link

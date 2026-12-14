@@ -119,7 +119,10 @@ export default function ReaderRegister({ passwordRules }: Props) {
                     </form>
                     <p className="mt-5 text-sm text-muted-foreground">
                         আগে থেকেই অ্যাকাউন্ট আছে?{' '}
-                        <Link href={login()} className="text-primary underline">
+                        <Link
+                            href={login()}
+                            className="inline-block py-0.5 text-primary underline"
+                        >
                             লগইন করুন
                         </Link>
                     </p>

@@ -1,3 +1,9 @@
+import {
+    MediaPicker,
+    type MediaPickerItem,
+} from '@/components/admin/media-picker';
+import { MediaImage } from '@/components/admin/media-image';
+import { selectClass } from '@/lib/control-styles';
 import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useState, type FormEvent } from 'react';
@@ -10,7 +16,6 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isValidMediaId } from '@/lib/media-validation';
 import { update as updateSettings } from '@/routes/admin/settings';
 import { useT } from '@/i18n';
 
@@ -65,6 +70,8 @@ export default function SiteSettingsIndex({ settings }: Props) {
     const [activeGroup, setActiveGroup] = useState<GroupKey>('site');
     const [activePage, setActivePage] = useState<PageKey>('about');
     const activeSettings = form.data.settings;
+    const [logoPickerOpen, setLogoPickerOpen] = useState(false);
+    const [logo, setLogo] = useState<MediaPickerItem | null>(null);
     // Saving stores only the open group, so the others can stay unsaved.
     const [savedSettings, setSavedSettings] = useState(settings);
     useTrackUnsavedChanges(
@@ -228,28 +235,35 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2 sm:col-span-2">
-                                <Label htmlFor="site-logo">
-                                    {t('settings.message_0396f704f3')}
-                                </Label>
-                                <Input
-                                    id="site-logo"
-                                    type="number"
-                                    min={1}
-                                    step={1}
-                                    value={
-                                        activeSettings.site.logo_media_id ?? ''
-                                    }
-                                    onChange={(event) => {
-                                        const value = event.target.value
-                                            ? Number(event.target.value)
-                                            : null;
-                                        updateSite({
-                                            logo_media_id: isValidMediaId(value)
-                                                ? value
-                                                : null,
-                                        });
-                                    }}
-                                />
+                                <span className="text-sm font-medium">
+                                    {t('settings.logo')}
+                                </span>
+                                {logo ? (
+                                    <MediaImage
+                                        src={logo.url}
+                                        variants={logo.variants}
+                                        alt={logo.alt ?? logo.original_name}
+                                        className="max-h-32 w-fit rounded-md border object-contain"
+                                    />
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        {activeSettings.site.logo_media_id
+                                            ? t('settings.logoSelected', {
+                                                  id: activeSettings.site
+                                                      .logo_media_id,
+                                              })
+                                            : t('settings.logoNone')}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setLogoPickerOpen(true)}
+                                    >
+                                        {t('settings.logoChoose')}
+                                    </Button>
+                                </div>
                                 <InputError
                                     message={error(
                                         'settings.site.logo_media_id',
@@ -475,7 +489,7 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                                     : 'bn',
                                         })
                                     }
-                                    className="h-10 rounded-md border bg-background px-3"
+                                    className={selectClass}
                                 >
                                     <option value="bn">
                                         {t('settings.message_d1df923bc3')}
@@ -585,6 +599,21 @@ export default function SiteSettingsIndex({ settings }: Props) {
                     </div>
                 </form>
             </div>
+            <MediaPicker
+                open={logoPickerOpen}
+                onOpenChange={setLogoPickerOpen}
+                type="image"
+                onSelect={(selection) => {
+                    const image = Array.isArray(selection)
+                        ? selection[0]
+                        : selection;
+
+                    if (image) {
+                        setLogo(image);
+                        updateSite({ logo_media_id: image.id });
+                    }
+                }}
+            />
         </>
     );
 }

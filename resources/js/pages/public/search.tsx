@@ -1,3 +1,5 @@
+import { PublicPagination } from '@/components/public/pagination';
+import { useDateTime } from '@/hooks/use-date-time';
 import { SeoHead } from '@/components/public/seo-head';
 import { Link, router } from '@inertiajs/react';
 import type { FormEvent } from 'react';
@@ -66,18 +68,6 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
     );
 }
 
-function paginationLabel(label: string): string {
-    if (label.includes('Previous')) {
-        return 'আগের';
-    }
-
-    if (label.includes('Next')) {
-        return 'পরের';
-    }
-
-    return label.replaceAll('&laquo;', '').replaceAll('&raquo;', '').trim();
-}
-
 export default function SearchPage({
     seo,
     title,
@@ -87,6 +77,7 @@ export default function SearchPage({
     highlight_terms,
     articles,
 }: Props) {
+    const formatDateTime = useDateTime();
     // An Inertia visit adds one history entry; the native submit added two.
     // The action and method remain for readers without JavaScript.
     function submit(event: FormEvent<HTMLFormElement>): void {
@@ -228,48 +219,20 @@ export default function SearchPage({
                                             dateTime={article.published_at}
                                             className="text-xs text-muted-foreground"
                                         >
-                                            {new Date(
+                                            {formatDateTime(
                                                 article.published_at,
-                                            ).toLocaleString('bn-BD', {
-                                                timeZone: 'Asia/Dhaka',
-                                            })}
+                                            )}
                                         </time>
                                     )}
                                 </article>
                             ))}
                         </div>
                         {articles.last_page > 1 && (
-                            <nav
-                                aria-label="অনুসন্ধানের পৃষ্ঠা"
-                                className="flex flex-wrap justify-center gap-2"
-                            >
-                                {articles.links.map((link, index) =>
-                                    link.url ? (
-                                        <Link
-                                            key={`${link.label}-${index}`}
-                                            href={link.url}
-                                            aria-current={
-                                                link.active ? 'page' : undefined
-                                            }
-                                            className={`rounded border px-3 py-2 text-sm ${
-                                                link.active
-                                                    ? 'border-primary bg-primary text-primary-foreground'
-                                                    : 'hover:bg-muted'
-                                            }`}
-                                        >
-                                            {paginationLabel(link.label)}
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            key={`${link.label}-${index}`}
-                                            aria-disabled="true"
-                                            className="rounded border px-3 py-2 text-sm opacity-50"
-                                        >
-                                            {paginationLabel(link.label)}
-                                        </span>
-                                    ),
-                                )}
-                            </nav>
+                            <PublicPagination
+                                links={articles.links}
+                                label="অনুসন্ধানের পৃষ্ঠা"
+                                showUnavailable
+                            />
                         )}
                     </div>
                 )}

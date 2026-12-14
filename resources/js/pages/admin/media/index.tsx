@@ -1,3 +1,5 @@
+import { textareaClass } from '@/lib/control-styles';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { FileText, Image, Pencil, Upload, Video } from 'lucide-react';
@@ -118,6 +120,14 @@ export default function MediaIndex({
     }>({ alt_text: '', caption: '', credit: '' });
     const [editing, setEditing] = useState<MediaItem | null>(null);
     const [editOpen, setEditOpen] = useState(false);
+    useTrackUnsavedChanges(
+        editOpen &&
+            editing !== null &&
+            !metadataForm.processing &&
+            (metadataForm.data.alt_text !== (editing.alt_text ?? '') ||
+                metadataForm.data.caption !== (editing.caption ?? '') ||
+                metadataForm.data.credit !== (editing.credit ?? '')),
+    );
 
     function upload(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -419,7 +429,7 @@ export default function MediaIndex({
             </div>
 
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent>
+                <DialogContent closeLabel={t('common.close')}>
                     <DialogHeader>
                         <DialogTitle>
                             {t('media.message_dcd34d20b7')}
@@ -471,7 +481,7 @@ export default function MediaIndex({
                                         event.currentTarget.value,
                                     )
                                 }
-                                className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                className={textareaClass}
                                 aria-invalid={Boolean(
                                     metadataForm.errors.caption,
                                 )}

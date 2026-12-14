@@ -89,13 +89,13 @@ export default function ReaderLogin({ status }: Props) {
                     <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
                         <Link
                             href={forgotPasswordRoute()}
-                            className="text-primary underline"
+                            className="inline-block py-0.5 text-primary underline"
                         >
                             পাসওয়ার্ড ভুলে গেছেন?
                         </Link>
                         <Link
                             href={register()}
-                            className="text-primary underline"
+                            className="inline-block py-0.5 text-primary underline"
                         >
                             নতুন অ্যাকাউন্ট খুলুন
                         </Link>

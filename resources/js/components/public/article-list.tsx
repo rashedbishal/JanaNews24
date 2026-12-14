@@ -1,3 +1,5 @@
+import { PublicPagination } from '@/components/public/pagination';
+import { useDateTime } from '@/hooks/use-date-time';
 import { Link } from '@inertiajs/react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
@@ -16,29 +18,8 @@ type Props = {
     articles: PublicArticlePaginator;
 };
 
-function formatDhakaDate(value: string | null): string | null {
-    return value
-        ? new Date(value).toLocaleString('bn-BD', {
-              timeZone: 'Asia/Dhaka',
-              dateStyle: 'long',
-              timeStyle: 'short',
-          })
-        : null;
-}
-
-function paginationLabel(label: string): string {
-    if (label.includes('Previous')) {
-        return 'আগের';
-    }
-
-    if (label.includes('Next')) {
-        return 'পরের';
-    }
-
-    return label.replaceAll('&laquo;', '').replaceAll('&raquo;', '').trim();
-}
-
 export function ArticleList({ articles }: Props) {
+    const formatDateTime = useDateTime();
     if (articles.data.length === 0) {
         return (
             <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
@@ -121,13 +102,19 @@ export function ArticleList({ articles }: Props) {
                                         )}
                                     </span>
                                 )}
-                                {formatDhakaDate(article.published_at) && (
+                                {(article.published_at
+                                    ? formatDateTime(article.published_at)
+                                    : null) && (
                                     <time
                                         dateTime={
                                             article.published_at ?? undefined
                                         }
                                     >
-                                        {formatDhakaDate(article.published_at)}
+                                        {article.published_at
+                                            ? formatDateTime(
+                                                  article.published_at,
+                                              )
+                                            : null}
                                     </time>
                                 )}
                             </div>
@@ -136,35 +123,11 @@ export function ArticleList({ articles }: Props) {
                 ))}
             </div>
             {articles.last_page > 1 && (
-                <nav
-                    aria-label="সংবাদ পৃষ্ঠা"
-                    className="flex flex-wrap justify-center gap-2"
-                >
-                    {articles.links.map((link, index) =>
-                        link.url ? (
-                            <Link
-                                key={`${link.label}-${index}`}
-                                href={link.url}
-                                aria-current={link.active ? 'page' : undefined}
-                                className={`rounded border px-3 py-2 text-sm ${
-                                    link.active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'hover:bg-muted'
-                                }`}
-                            >
-                                {paginationLabel(link.label)}
-                            </Link>
-                        ) : (
-                            <span
-                                key={`${link.label}-${index}`}
-                                aria-disabled="true"
-                                className="rounded border px-3 py-2 text-sm opacity-50"
-                            >
-                                {paginationLabel(link.label)}
-                            </span>
-                        ),
-                    )}
-                </nav>
+                <PublicPagination
+                    links={articles.links}
+                    label="সংবাদ পৃষ্ঠা"
+                    showUnavailable
+                />
             )}
         </div>
     );

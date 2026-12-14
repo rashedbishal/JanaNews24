@@ -62,7 +62,7 @@ export function ConfirmDialog(props: Props) {
             {'trigger' in props && props.trigger && (
                 <DialogTrigger asChild>{props.trigger}</DialogTrigger>
             )}
-            <DialogContent role="alertdialog">
+            <DialogContent closeLabel={t('common.close')} role="alertdialog">
                 <DialogHeader>
                     <DialogTitle>{props.title}</DialogTitle>
                     <DialogDescription>{props.description}</DialogDescription>

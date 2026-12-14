@@ -1,12 +1,25 @@
+import { csrfToken } from '@/lib/csrf';
+import { normalizeAuthors } from '@/components/admin/article-sections/normalize-authors';
+import { SeoSection } from '@/components/admin/article-sections/seo-section';
+import { PublicationSection } from '@/components/admin/article-sections/publication-section';
+import { TaxonomySection } from '@/components/admin/article-sections/taxonomy-section';
+import { BylineSection } from '@/components/admin/article-sections/byline-section';
+import { FeaturedImageSection } from '@/components/admin/article-sections/featured-image-section';
+import { AttachmentsSection } from '@/components/admin/article-sections/attachments-section';
+import { LocationsSection } from '@/components/admin/article-sections/locations-section';
+import { SponsorshipSection } from '@/components/admin/article-sections/sponsorship-section';
+import type {
+    AttachmentDraft,
+    DraftData,
+} from '@/components/admin/article-sections/types';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, router } from '@inertiajs/react';
 import type { JSONContent } from '@tiptap/core';
-import { ExternalLink, ImagePlus, Plus, Trash2, Video } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import DirectArticleController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/DirectArticleController';
 import SlugController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/SlugController';
 import { ArticleEditor } from '@/components/editor/article-editor';
-import { MediaImage } from '@/components/admin/media-image';
 import {
     MediaPicker,
     type MediaPickerItem,
@@ -14,15 +27,8 @@ import {
 import { PageHeader } from '@/components/admin/page-header';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
-import {
-    MultiSelectField,
-    SelectField,
-    SwitchField,
-    TextareaField,
-    TextField,
-} from '@/components/admin/form-field';
+import { TextareaField, TextField } from '@/components/admin/form-field';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { index, show as showArticle } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
@@ -31,52 +37,6 @@ import {
     snapshotsDiffer,
     useUnsavedChangesGuard,
 } from '@/hooks/use-unsaved-changes-guard';
-
-type AuthorDraft = {
-    contributor_id: number;
-    contribution: string | null;
-};
-
-type LocationDraft = {
-    division_id: string;
-    district_id: string;
-    upazila_id: string;
-};
-
-type AttachmentDraft = {
-    media_id: number | null;
-    external_video_id: number | null;
-    order: number;
-    caption_override: string | null;
-    label?: string;
-};
-
-type DraftData = {
-    title: string;
-    slug: string;
-    subtitle: string;
-    summary: string;
-    body: JSONContent;
-    primary_category_id: string;
-    secondary_category_ids: string[];
-    tag_ids: string[];
-    authors: AuthorDraft[];
-    featured_media_id: number | null;
-    featured_image_caption: string;
-    featured_image_credit: string;
-    attached_media: AttachmentDraft[];
-    locations: LocationDraft[];
-    meta_title: string;
-    meta_description: string;
-    canonical_url: string;
-    is_sponsored: boolean;
-    sponsor_name: string;
-    allow_comments: boolean;
-    priority: number;
-    status: ArticleStatus;
-    published_at: string;
-    go_live_at: string;
-};
 
 type DraftPayload = Omit<
     DraftData,
@@ -119,16 +79,6 @@ export type ArticleFormProps = {
 };
 
 type ErrorMap = Record<string, string>;
-
-function csrfToken(): string | undefined {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith('XSRF-TOKEN='));
-
-    return cookie
-        ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
-        : undefined;
-}
 
 function payloadFor(data: DraftData): DraftPayload {
     return {
@@ -186,6 +136,7 @@ export function ArticleForm({
             status: initialStatus,
             published_at: defaults.published_at ?? '',
             go_live_at: defaults.go_live_at ?? '',
+            authors: normalizeAuthors(defaults.authors),
             attached_media: defaults.attached_media.map((attachment) => ({
                 ...attachment,
                 label:
@@ -441,28 +392,6 @@ export function ArticleForm({
         setAttachmentPickerOpen(false);
     }
 
-    function toggleAuthor(contributorId: number, checked: boolean): void {
-        const authors = checked
-            ? [
-                  ...draft.authors,
-                  { contributor_id: contributorId, contribution: null },
-              ]
-            : draft.authors.filter(
-                  (author) => author.contributor_id !== contributorId,
-              );
-
-        update('authors', authors);
-    }
-
-    function updateLocation(index: number, next: LocationDraft): void {
-        update(
-            'locations',
-            draft.locations.map((location, locationIndex) =>
-                locationIndex === index ? next : location,
-            ),
-        );
-    }
-
     function errorFor(key: string): string | undefined {
         return (
             errors[key] ??
@@ -472,12 +401,6 @@ export function ArticleForm({
         );
     }
 
-    const secondaryCategoryOptions = categories
-        .filter((category) => String(category.id) !== draft.primary_category_id)
-        .map((category) => ({
-            value: String(category.id),
-            label: category.name,
-        }));
     const saveControls = (
         <>
             <p aria-live="polite" className="text-sm text-muted-foreground">
@@ -606,668 +529,76 @@ export function ArticleForm({
                             />
                         </section>
 
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <h2 className="font-semibold">
-                                {t('articles.message_10d7e1e827')}
-                            </h2>
-                            <TextField
-                                id="meta_title"
-                                name="meta_title"
-                                label={t('articles.message_648abe003b')}
-                                maxLength={255}
-                                value={draft.meta_title}
-                                onChange={(event) =>
-                                    update(
-                                        'meta_title',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('meta_title')}
-                            />
-                            <TextareaField
-                                id="meta_description"
-                                name="meta_description"
-                                label={t('articles.message_3ef2bcd9f7')}
-                                rows={2}
-                                maxLength={500}
-                                value={draft.meta_description}
-                                onChange={(event) =>
-                                    update(
-                                        'meta_description',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('meta_description')}
-                            />
-                            <TextField
-                                id="canonical_url"
-                                name="canonical_url"
-                                label={t('articles.message_80b5fe56b9')}
-                                type="url"
-                                maxLength={500}
-                                value={draft.canonical_url}
-                                onChange={(event) =>
-                                    update(
-                                        'canonical_url',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('canonical_url')}
-                            />
-                            <div className="rounded-md border bg-muted/30 p-3">
-                                <p className="truncate text-sm text-emerald-700">
-                                    jananews24.com/
-                                    {draft.slug ||
-                                        t('articles.message_89f51623e7')}
-                                </p>
-                                <p className="mt-1 line-clamp-1 font-medium">
-                                    {draft.meta_title ||
-                                        draft.title ||
-                                        t('articles.message_1e3475191c')}
-                                </p>
-                                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                                    {draft.meta_description ||
-                                        draft.summary ||
-                                        t('articles.message_3d2afaf653')}
-                                </p>
-                            </div>
-                        </section>
+                        <SeoSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            articleId={articleId}
+                        />
                     </div>
 
                     <aside className="space-y-5">
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <h2 className="font-semibold">
-                                {t('articles.direct.publication')}
-                            </h2>
-                            {!isEditing || status === 'archived' ? (
-                                <SelectField
-                                    id="status"
-                                    name="status"
-                                    label={t('articles.direct.status')}
-                                    value={draft.status}
-                                    options={[
-                                        {
-                                            value: 'published',
-                                            label: t(
-                                                'status.article.published',
-                                            ),
-                                        },
-                                        {
-                                            value: 'scheduled',
-                                            label: t(
-                                                'status.article.scheduled',
-                                            ),
-                                        },
-                                    ]}
-                                    onChange={(event) => {
-                                        const nextStatus =
-                                            event.currentTarget.value;
-                                        if (
-                                            nextStatus === 'published' ||
-                                            nextStatus === 'scheduled'
-                                        ) {
-                                            update('status', nextStatus);
-                                        }
-                                    }}
-                                    error={errorFor('status')}
-                                />
-                            ) : (
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm text-muted-foreground">
-                                        {t('articles.direct.status')}
-                                    </span>
-                                    <StatusBadge
-                                        kind="article"
-                                        status={status}
-                                    />
-                                </div>
-                            )}
-                            <TextField
-                                id="published_at"
-                                name="published_at"
-                                label={t('articles.direct.publicDate')}
-                                hint={t('common.message_5b8e76d7a1')}
-                                type="datetime-local"
-                                value={draft.published_at}
-                                onChange={(event) =>
-                                    update(
-                                        'published_at',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('published_at')}
-                            />
-                            {draft.status === 'scheduled' && (
-                                <TextField
-                                    id="go_live_at"
-                                    name="go_live_at"
-                                    label={t('articles.direct.goLiveAt')}
-                                    type="datetime-local"
-                                    required
-                                    value={draft.go_live_at}
-                                    onChange={(event) =>
-                                        update(
-                                            'go_live_at',
-                                            event.currentTarget.value,
-                                        )
-                                    }
-                                    error={errorFor('go_live_at')}
-                                />
-                            )}
-                            <SwitchField
-                                id="allow_comments"
-                                name="allow_comments"
-                                label={t('articles.message_017aa00995')}
-                                checked={draft.allow_comments}
-                                onChange={(event) =>
-                                    update(
-                                        'allow_comments',
-                                        event.currentTarget.checked,
-                                    )
-                                }
-                            />
-                            <TextField
-                                id="priority"
-                                name="priority"
-                                label={t('articles.message_26f21ca3d9')}
-                                type="number"
-                                min={0}
-                                max={255}
-                                value={String(draft.priority)}
-                                onChange={(event) =>
-                                    update(
-                                        'priority',
-                                        Number(event.currentTarget.value),
-                                    )
-                                }
-                                error={errorFor('priority')}
-                            />
-                            <div className="hidden space-y-3 border-t pt-4 xl:block">
-                                {saveControls}
-                            </div>
-                        </section>
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <h2 className="font-semibold">
-                                {t('articles.message_18c3cfc1b5')}
-                            </h2>
-                            <SelectField
-                                id="primary_category_id"
-                                name="primary_category_id"
-                                label={t('articles.message_4f893a735f')}
-                                required
-                                value={draft.primary_category_id}
-                                options={categories.map((category) => ({
-                                    value: String(category.id),
-                                    label: category.name,
-                                }))}
-                                onChange={(event) =>
-                                    update(
-                                        'primary_category_id',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('primary_category_id')}
-                            />
-                            <MultiSelectField
-                                id="secondary_category_ids"
-                                name="secondary_category_ids"
-                                label={t('articles.message_f354bcdd68')}
-                                value={draft.secondary_category_ids}
-                                options={secondaryCategoryOptions}
-                                onChange={(event) =>
-                                    update(
-                                        'secondary_category_ids',
-                                        Array.from(
-                                            event.currentTarget.selectedOptions,
-                                            (option) => option.value,
-                                        ),
-                                    )
-                                }
-                                error={errorFor('secondary_category_ids')}
-                            />
-                            <MultiSelectField
-                                id="tag_ids"
-                                name="tag_ids"
-                                label={t('articles.message_ec68846ba3')}
-                                value={draft.tag_ids}
-                                options={tags.map((tag) => ({
-                                    value: String(tag.id),
-                                    label: tag.name,
-                                }))}
-                                onChange={(event) =>
-                                    update(
-                                        'tag_ids',
-                                        Array.from(
-                                            event.currentTarget.selectedOptions,
-                                            (option) => option.value,
-                                        ),
-                                    )
-                                }
-                                error={errorFor('tag_ids')}
-                            />
-                        </section>
+                        <PublicationSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            status={status}
+                            isEditing={isEditing}
+                        >
+                            {saveControls}
+                        </PublicationSection>
+                        <TaxonomySection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            categories={categories}
+                            tags={tags}
+                        />
 
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <h2 className="font-semibold">
-                                {t('articles.bylineOptional')}
-                            </h2>
-                            <p className="text-sm text-muted-foreground">
-                                {t('articles.bylineOptionalHelp')}
-                            </p>
-                            <div className="max-h-60 space-y-2 overflow-auto">
-                                {contributors.map((contributor) => {
-                                    const authorIndex = draft.authors.findIndex(
-                                        (author) =>
-                                            author.contributor_id ===
-                                            contributor.id,
-                                    );
+                        <BylineSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            contributors={contributors}
+                        />
 
-                                    return (
-                                        <Label
-                                            key={contributor.id}
-                                            className="flex items-start gap-2 font-normal"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={authorIndex >= 0}
-                                                onChange={(event) =>
-                                                    toggleAuthor(
-                                                        contributor.id,
-                                                        event.currentTarget
-                                                            .checked,
-                                                    )
-                                                }
-                                                className="mt-1"
-                                            />
-                                            <span>
-                                                {authorIndex >= 0
-                                                    ? `${authorIndex + 1}. `
-                                                    : ''}
-                                                {contributor.name}
-                                                {contributor.designation
-                                                    ? ` · ${contributor.designation}`
-                                                    : ''}
-                                            </span>
-                                        </Label>
-                                    );
-                                })}
-                            </div>
-                            {errorFor('authors') && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {errorFor('authors')}
-                                </p>
-                            )}
-                        </section>
+                        <FeaturedImageSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            image={featuredImage}
+                            onChoose={() => setFeaturedPickerOpen(true)}
+                            onRemove={() => {
+                                setFeaturedImage(null);
+                                update('featured_media_id', null);
+                            }}
+                        />
 
-                        <section className="space-y-3 rounded-lg border p-5">
-                            <div className="flex items-center justify-between">
-                                <h2 className="font-semibold">
-                                    {t('articles.message_ea5e3e58e8')}
-                                </h2>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setFeaturedPickerOpen(true)}
-                                >
-                                    <ImagePlus className="mr-2 size-4" />
-                                    {t('articles.message_c47ce7f3f4')}
-                                </Button>
-                            </div>
-                            {featuredImage ? (
-                                <MediaImage
-                                    src={featuredImage.url}
-                                    variants={featuredImage.variants}
-                                    alt={
-                                        featuredImage.alt ??
-                                        featuredImage.original_name
-                                    }
-                                    className="max-h-48 w-full rounded-md object-contain"
-                                />
-                            ) : (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('articles.message_a5a68714ae')}
-                                </p>
-                            )}
-                            {featuredImage && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                        setFeaturedImage(null);
-                                        update('featured_media_id', null);
-                                    }}
-                                >
-                                    {t('articles.message_b69c5a0faf')}
-                                </Button>
-                            )}
-                            <TextField
-                                id="featured_image_caption"
-                                name="featured_image_caption"
-                                label={t('articles.message_fce9270e32')}
-                                maxLength={500}
-                                value={draft.featured_image_caption}
-                                onChange={(event) =>
-                                    update(
-                                        'featured_image_caption',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('featured_image_caption')}
-                            />
-                            <TextField
-                                id="featured_image_credit"
-                                name="featured_image_credit"
-                                label={t('articles.message_4b1f51bc1f')}
-                                maxLength={255}
-                                value={draft.featured_image_credit}
-                                onChange={(event) =>
-                                    update(
-                                        'featured_image_credit',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errorFor('featured_image_credit')}
-                            />
-                        </section>
+                        <AttachmentsSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            onAdd={(type) => {
+                                setAttachmentPickerType(type);
+                                setAttachmentPickerOpen(true);
+                            }}
+                        />
 
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <div className="flex items-center justify-between">
-                                <h2 className="font-semibold">
-                                    {t('articles.message_ea2c212603')}
-                                </h2>
-                                <div className="flex gap-2">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                            setAttachmentPickerType('image');
-                                            setAttachmentPickerOpen(true);
-                                        }}
-                                    >
-                                        <ImagePlus className="mr-2 size-4" />
-                                        {t('articles.attachImage')}
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                            setAttachmentPickerType('video');
-                                            setAttachmentPickerOpen(true);
-                                        }}
-                                    >
-                                        <Video className="mr-2 size-4" />
-                                        {t('articles.attachVideo')}
-                                    </Button>
-                                </div>
-                            </div>
-                            {draft.attached_media.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('articles.message_fcb87e4ab6')}
-                                </p>
-                            ) : (
-                                <ul className="space-y-2">
-                                    {draft.attached_media.map(
-                                        (attachment, attachmentIndex) => (
-                                            <li
-                                                key={`${attachment.media_id ?? 'video'}-${attachment.external_video_id ?? attachmentIndex}`}
-                                                className="flex items-center justify-between gap-2 rounded-md border p-2 text-sm"
-                                            >
-                                                <span className="truncate">
-                                                    {attachment.label ??
-                                                        t(
-                                                            'articles.message_57c36a280a',
-                                                            {
-                                                                p0:
-                                                                    attachment.media_id ??
-                                                                    String(
-                                                                        attachment.external_video_id,
-                                                                    ),
-                                                            },
-                                                        )}
-                                                </span>
-                                                <Button
-                                                    type="button"
-                                                    size="icon"
-                                                    variant="ghost"
-                                                    aria-label={t(
-                                                        'articles.message_f09b16032a',
-                                                    )}
-                                                    onClick={() =>
-                                                        update(
-                                                            'attached_media',
-                                                            draft.attached_media
-                                                                .filter(
-                                                                    (
-                                                                        _,
-                                                                        index,
-                                                                    ) =>
-                                                                        index !==
-                                                                        attachmentIndex,
-                                                                )
-                                                                .map(
-                                                                    (
-                                                                        item,
-                                                                        index,
-                                                                    ) => ({
-                                                                        ...item,
-                                                                        order: index,
-                                                                    }),
-                                                                ),
-                                                        )
-                                                    }
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </Button>
-                                            </li>
-                                        ),
-                                    )}
-                                </ul>
-                            )}
-                            {errorFor('attached_media') && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {errorFor('attached_media')}
-                                </p>
-                            )}
-                        </section>
+                        <LocationsSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            errors={errors}
+                            divisions={divisions}
+                            districts={districts}
+                            upazilas={upazilas}
+                        />
 
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <div className="flex items-center justify-between">
-                                <h2 className="font-semibold">
-                                    {t('articles.message_3aca3dabe4')}
-                                </h2>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() =>
-                                        update('locations', [
-                                            ...draft.locations,
-                                            {
-                                                division_id: '',
-                                                district_id: '',
-                                                upazila_id: '',
-                                            },
-                                        ])
-                                    }
-                                >
-                                    <Plus className="mr-2 size-4" />
-                                    {t('articles.message_f749a0177c')}
-                                </Button>
-                            </div>
-                            {draft.locations.map((location, locationIndex) => {
-                                const districtOptions = districts.filter(
-                                    (district) =>
-                                        String(district.division_id) ===
-                                        location.division_id,
-                                );
-                                const upazilaOptions = upazilas.filter(
-                                    (upazila) =>
-                                        String(upazila.district_id) ===
-                                        location.district_id,
-                                );
-
-                                return (
-                                    <div
-                                        key={locationIndex}
-                                        className="space-y-3 rounded-md border p-3"
-                                    >
-                                        <SelectField
-                                            id={`division-${locationIndex}`}
-                                            name={`locations[${locationIndex}][division_id]`}
-                                            label={t(
-                                                'articles.message_bd5f1e7928',
-                                            )}
-                                            value={location.division_id}
-                                            options={divisions.map(
-                                                (division) => ({
-                                                    value: String(division.id),
-                                                    label: division.name,
-                                                }),
-                                            )}
-                                            onChange={(event) =>
-                                                updateLocation(locationIndex, {
-                                                    division_id:
-                                                        event.currentTarget
-                                                            .value,
-                                                    district_id: '',
-                                                    upazila_id: '',
-                                                })
-                                            }
-                                            error={
-                                                errors[
-                                                    `locations.${locationIndex}.division_id`
-                                                ]
-                                            }
-                                        />
-                                        <SelectField
-                                            id={`district-${locationIndex}`}
-                                            name={`locations[${locationIndex}][district_id]`}
-                                            label={t(
-                                                'articles.message_3d7e903453',
-                                            )}
-                                            value={location.district_id}
-                                            options={districtOptions.map(
-                                                (district) => ({
-                                                    value: String(district.id),
-                                                    label: district.name,
-                                                }),
-                                            )}
-                                            onChange={(event) =>
-                                                updateLocation(locationIndex, {
-                                                    ...location,
-                                                    district_id:
-                                                        event.currentTarget
-                                                            .value,
-                                                    upazila_id: '',
-                                                })
-                                            }
-                                            error={
-                                                errors[
-                                                    `locations.${locationIndex}.district_id`
-                                                ]
-                                            }
-                                        />
-                                        <SelectField
-                                            id={`upazila-${locationIndex}`}
-                                            name={`locations[${locationIndex}][upazila_id]`}
-                                            label={t(
-                                                'articles.message_5dbb7579d9',
-                                            )}
-                                            value={location.upazila_id}
-                                            options={upazilaOptions.map(
-                                                (upazila) => ({
-                                                    value: String(upazila.id),
-                                                    label: upazila.name,
-                                                }),
-                                            )}
-                                            onChange={(event) =>
-                                                updateLocation(locationIndex, {
-                                                    ...location,
-                                                    upazila_id:
-                                                        event.currentTarget
-                                                            .value,
-                                                })
-                                            }
-                                            error={
-                                                errors[
-                                                    `locations.${locationIndex}.upazila_id`
-                                                ]
-                                            }
-                                        />
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() =>
-                                                update(
-                                                    'locations',
-                                                    draft.locations.filter(
-                                                        (_, index) =>
-                                                            index !==
-                                                            locationIndex,
-                                                    ),
-                                                )
-                                            }
-                                        >
-                                            {t('articles.message_366022ff93')}
-                                        </Button>
-                                    </div>
-                                );
-                            })}
-                            {errorFor('locations') && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {errorFor('locations')}
-                                </p>
-                            )}
-                        </section>
-
-                        <section className="space-y-4 rounded-lg border p-5">
-                            <h2 className="font-semibold">
-                                {t('articles.message_c807d572f9')}
-                            </h2>
-                            <SwitchField
-                                id="is_sponsored"
-                                name="is_sponsored"
-                                label={t('articles.message_acc74b4b06')}
-                                checked={draft.is_sponsored}
-                                onChange={(event) =>
-                                    update(
-                                        'is_sponsored',
-                                        event.currentTarget.checked,
-                                    )
-                                }
-                            />
-                            {draft.is_sponsored && (
-                                <TextField
-                                    id="sponsor_name"
-                                    name="sponsor_name"
-                                    label={t('articles.message_5307daef96')}
-                                    required
-                                    maxLength={150}
-                                    value={draft.sponsor_name}
-                                    onChange={(event) =>
-                                        update(
-                                            'sponsor_name',
-                                            event.currentTarget.value,
-                                        )
-                                    }
-                                    error={errorFor('sponsor_name')}
-                                />
-                            )}
-                        </section>
+                        <SponsorshipSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                        />
                     </aside>
                 </div>
                 <div className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 md:-mx-6 md:px-6 xl:hidden">

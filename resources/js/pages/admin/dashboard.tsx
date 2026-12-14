@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin/page-header';
 import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge } from '@/components/admin/status-badge';
@@ -123,22 +124,18 @@ export default function Dashboard({ widgets }: Props) {
         <>
             <Head title={t('common.message_08f615a91e')} />
             <div className="space-y-6">
-                <header className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold">
-                            {t('common.message_7770861f44')}
-                        </h1>
-                        <p className="mt-1 text-muted-foreground">
-                            {t('articles.direct.dashboardDescription')}
-                        </p>
-                    </div>
-                    <Link
-                        href={articlesIndex().url}
-                        className="text-sm text-primary hover:underline"
-                    >
-                        {t('articles.direct.allArticles')}
-                    </Link>
-                </header>
+                <PageHeader
+                    title={t('common.message_7770861f44')}
+                    description={t('articles.direct.dashboardDescription')}
+                    actions={
+                        <Link
+                            href={articlesIndex().url}
+                            className="text-sm text-primary hover:underline"
+                        >
+                            {t('articles.direct.allArticles')}
+                        </Link>
+                    }
+                />
 
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <Metric
