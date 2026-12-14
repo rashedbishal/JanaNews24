@@ -18,6 +18,20 @@ class HomeController
     {
         $site = $this->siteSettings->get();
         $canonical = route('public.home');
+        $organization = [
+            '@type' => 'Organization',
+            '@id' => $canonical.'#organization',
+            'name' => $site['name'],
+            'url' => $canonical,
+            'sameAs' => array_column($site['social_links'], 'href'),
+        ];
+
+        if ($site['logo_url'] !== null) {
+            $organization['logo'] = [
+                '@type' => 'ImageObject',
+                'url' => $site['logo_url'],
+            ];
+        }
 
         return Inertia::render('public/home', [
             'seo' => [
@@ -30,17 +44,7 @@ class HomeController
                 'json_ld' => [
                     '@context' => 'https://schema.org',
                     '@graph' => [
-                        [
-                            '@type' => 'Organization',
-                            '@id' => $canonical.'#organization',
-                            'name' => $site['name'],
-                            'url' => $canonical,
-                            'logo' => [
-                                '@type' => 'ImageObject',
-                                'url' => $site['logo_url'],
-                            ],
-                            'sameAs' => array_column($site['social_links'], 'href'),
-                        ],
+                        $organization,
                         [
                             '@type' => 'WebSite',
                             '@id' => $canonical.'#website',

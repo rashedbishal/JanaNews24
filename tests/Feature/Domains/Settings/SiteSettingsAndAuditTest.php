@@ -6,7 +6,9 @@ use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Models\SiteSetting;
 use App\Mail\ContactMessage;
+use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -73,6 +75,187 @@ it('rejects a non-image or deleted media ID as the site logo', function (): void
             ])
             ->assertSessionHasErrors('settings.site.logo_media_id');
     }
+});
+
+it('saves every settings tab when optional values are empty', function (): void {
+    $this->seed(SiteSettingSeeder::class);
+    $user = User::factory()->create();
+
+    $groups = [
+        [
+            'group' => 'site',
+            'settings' => [
+                'site' => ['name' => 'JanaNews24', 'tagline' => '', 'logo_media_id' => null],
+            ],
+        ],
+        [
+            'group' => 'contact',
+            'settings' => [
+                'contact' => ['address' => '', 'phone' => '', 'email' => ''],
+            ],
+        ],
+        [
+            'group' => 'social',
+            'settings' => [
+                'social' => ['facebook' => '', 'youtube' => '', 'x' => ''],
+            ],
+        ],
+        [
+            'group' => 'seo',
+            'settings' => [
+                'seo' => ['default_meta_description' => '', 'robots_rules' => ''],
+            ],
+        ],
+        [
+            'group' => 'uploads',
+            'settings' => [
+                'uploads' => ['max_image_mb' => 10, 'max_video_mb' => 200],
+            ],
+        ],
+        [
+            'group' => 'comments',
+            'settings' => ['comments' => ['enabled' => false]],
+        ],
+        [
+            'group' => 'display',
+            'settings' => [
+                'display' => ['numerals' => 'bn', 'secondary_calendar' => false],
+            ],
+        ],
+        [
+            'group' => 'pages',
+            'settings' => [
+                'pages' => [
+                    'about' => ['title' => '', 'body' => null],
+                    'contact' => ['title' => '', 'body' => null],
+                    'editorial_policy' => ['title' => '', 'body' => null],
+                    'privacy_policy' => ['title' => '', 'body' => null],
+                ],
+            ],
+        ],
+    ];
+
+    foreach ($groups as $payload) {
+        $this->actingAs($user)
+            ->put(route('admin.settings.update'), $payload)
+            ->assertRedirect(route('admin.settings.index'));
+    }
+
+    $this->get(route('admin.settings.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('settings.site.tagline', '')
+            ->where('settings.site.logo_media_id', null)
+            ->where('settings.contact.address', '')
+            ->where('settings.contact.phone', '')
+            ->where('settings.contact.email', '')
+            ->where('settings.social.facebook', '')
+            ->where('settings.social.youtube', '')
+            ->where('settings.social.x', '')
+            ->where('settings.seo.default_meta_description', '')
+            ->where('settings.seo.robots_rules', '')
+            ->where('settings.uploads.max_image_mb', 10)
+            ->where('settings.uploads.max_video_mb', 200)
+            ->where('settings.comments.enabled', false)
+            ->where('settings.display.numerals', 'bn')
+            ->where('settings.display.secondary_calendar', false)
+            ->where('settings.pages.about.title', '')
+            ->where('settings.pages.about.body.type', 'doc')
+            ->where('settings.pages.about.body.content.0.type', 'paragraph'));
+});
+
+it('clears the existing logo and default SEO description, audits the change, and renders the public home page', function (): void {
+    $this->seed(SiteSettingSeeder::class);
+    $user = User::factory()->create();
+    $logo = Media::factory()->create();
+
+    foreach ([
+        'site.tagline' => 'সংবাদের নির্ভরযোগ্য ঠিকানা',
+        'site.logo_media_id' => $logo->getKey(),
+        'seo.default_meta_description' => 'আগের মেটা বর্ণনা',
+    ] as $key => $value) {
+        $setting = SiteSetting::query()->where('setting_key', $key)->firstOrFail();
+        $setting->setting_value = $value;
+        $setting->save();
+    }
+
+    $oldCacheVersion = (int) Cache::get('public:seo-cache-version', 0);
+
+    $this->actingAs($user)
+        ->put(route('admin.settings.update'), [
+            'group' => 'site',
+            'settings' => [
+                'site' => [
+                    'name' => 'JanaNews24',
+                    'tagline' => '',
+                    'logo_media_id' => null,
+                ],
+            ],
+        ])
+        ->assertRedirect(route('admin.settings.index'));
+
+    $siteAudit = AuditLog::query()->where('action', 'settings.updated')->sole();
+
+    $this->put(route('admin.settings.update'), [
+        'group' => 'seo',
+        'settings' => [
+            'seo' => ['default_meta_description' => '', 'robots_rules' => ''],
+        ],
+    ])->assertRedirect(route('admin.settings.index'));
+
+    expect(SiteSetting::query()->where('setting_key', 'site.tagline')->value('setting_value'))->toBe('')
+        ->and(SiteSetting::query()->where('setting_key', 'site.logo_media_id')->value('setting_value'))->toBeNull()
+        ->and(DB::table('site_settings')->where('setting_key', 'site.logo_media_id')->value('setting_value'))->toBe('null')
+        ->and(SiteSetting::query()
+            ->where('setting_key', 'seo.default_meta_description')
+            ->value('setting_value'))->toBe('')
+        ->and(Media::query()->whereKey($logo->getKey())->exists())->toBeTrue()
+        ->and((int) Cache::get('public:seo-cache-version', 0))->toBeGreaterThan($oldCacheVersion);
+
+    $seoAudit = AuditLog::query()
+        ->where('action', 'settings.updated')
+        ->latest('id')
+        ->firstOrFail();
+
+    expect($siteAudit->new_values['site.tagline'])->toBe('')
+        ->and($siteAudit->new_values['site.logo_media_id'])->toBeNull()
+        ->and($seoAudit->new_values['seo.default_meta_description'])->toBe('');
+
+    $this->get(route('admin.settings.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('settings.site.tagline', '')
+            ->where('settings.site.logo_media_id', null)
+            ->where('settings.seo.default_meta_description', ''));
+
+    $this->get(route('public.home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('publicSite.tagline', '')
+            ->where('publicSite.logo_url', null)
+            ->where('publicSite.default_meta_description', '')
+            ->where('seo.description', '')
+            ->where('seo.image', null));
+});
+
+it('keeps the site name and upload limits required', function (): void {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put(route('admin.settings.update'), [
+            'group' => 'site',
+            'settings' => [
+                'site' => ['name' => '', 'tagline' => '', 'logo_media_id' => null],
+            ],
+        ])
+        ->assertSessionHasErrors('settings.site.name');
+
+    $this->put(route('admin.settings.update'), [
+        'group' => 'uploads',
+        'settings' => [
+            'uploads' => ['max_image_mb' => null, 'max_video_mb' => 200],
+        ],
+    ])->assertSessionHasErrors('settings.uploads.max_image_mb');
 });
 
 it('shows filtered append-only audit entries and their old and new values', function (): void {

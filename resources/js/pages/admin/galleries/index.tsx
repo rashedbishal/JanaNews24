@@ -1,10 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import { EmptyState } from '@/components/admin/empty-state';
+import { FilterBar } from '@/components/admin/filter-bar';
 import { PageHeader } from '@/components/admin/page-header';
 import { Pagination } from '@/components/admin/pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { create, edit } from '@/routes/admin/galleries';
+import {
+    create,
+    edit,
+    index as galleriesIndex,
+} from '@/routes/admin/galleries';
 import type { Paginated } from '@/types';
 import { useT, type TranslationKey } from '@/i18n';
 
@@ -23,8 +28,9 @@ type Props = {
     filters: { search: string };
 };
 
-export default function GalleryIndex({ galleries }: Props) {
+export default function GalleryIndex({ galleries, filters }: Props) {
     const { t } = useT();
+    const isFiltered = filters.search !== '';
     const galleryStatusKeys: Record<Gallery['status'], TranslationKey> = {
         draft: 'status.gallery.draft',
         published: 'status.gallery.published',
@@ -49,10 +55,30 @@ export default function GalleryIndex({ galleries }: Props) {
                         </Button>
                     }
                 />
+                <FilterBar
+                    url={galleriesIndex().url}
+                    initialValues={filters}
+                    filters={[
+                        {
+                            key: 'search',
+                            label: t('galleries.search'),
+                            type: 'search',
+                            placeholder: t('galleries.searchPlaceholder'),
+                        },
+                    ]}
+                />
                 {galleries.data.length === 0 ? (
                     <EmptyState
-                        title={t('galleries.message_f48783ecd6')}
-                        description={t('galleries.message_191853673e')}
+                        title={t(
+                            isFiltered
+                                ? 'galleries.noResults'
+                                : 'galleries.message_f48783ecd6',
+                        )}
+                        description={
+                            isFiltered
+                                ? undefined
+                                : t('galleries.message_191853673e')
+                        }
                     />
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

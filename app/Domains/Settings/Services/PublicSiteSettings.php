@@ -13,7 +13,7 @@ class PublicSiteSettings
      * @return array{
      *     name: string,
      *     tagline: string,
-     *     logo_url: string,
+     *     logo_url: string|null,
      *     home_url: string,
      *     social_links: list<array{label: string, href: string}>,
      *     footer_links: list<array{label: string, href: string}>,
@@ -41,7 +41,7 @@ class PublicSiteSettings
             ->all();
 
         $name = $this->stringValue($settings['site.name'] ?? null) ?: (string) config('app.name');
-        $logoUrl = asset('apple-touch-icon.png');
+        $logoUrl = null;
         $logoMediaId = $settings['site.logo_media_id'] ?? null;
 
         if (is_numeric($logoMediaId)) {
@@ -59,8 +59,9 @@ class PublicSiteSettings
             'home_url' => Route::has('public.home') ? route('public.home', [], false) : '/',
             'social_links' => $this->socialLinks($settings['social'] ?? null),
             'footer_links' => $this->footerLinks(),
-            'default_meta_description' => $this->stringValue($settings['seo.default_meta_description'] ?? null)
-                ?: 'বাংলাদেশ ও বিশ্বের সর্বশেষ সংবাদ, রাজনীতি, অর্থনীতি, খেলাধুলা, বিনোদন ও গুরুত্বপূর্ণ খবর পড়ুন JanaNews24-এ।',
+            'default_meta_description' => array_key_exists('seo.default_meta_description', $settings)
+                ? $this->stringValue($settings['seo.default_meta_description'])
+                : 'বাংলাদেশ ও বিশ্বের সর্বশেষ সংবাদ, রাজনীতি, অর্থনীতি, খেলাধুলা, বিনোদন ও গুরুত্বপূর্ণ খবর পড়ুন JanaNews24-এ।',
             'secondary_calendar' => filter_var($settings['display.secondary_calendar'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'day_periods' => app(BanglaFormatter::class)->dayPeriods(),
             'server_time' => now()->toIso8601String(),

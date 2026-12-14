@@ -310,11 +310,13 @@ export default function PublicLayout({ children }: Props) {
                             href={publicSite.home_url}
                             className="flex min-w-0 flex-1 items-center gap-3"
                         >
-                            <img
-                                src={publicSite.logo_url}
-                                alt=""
-                                className="size-9 shrink-0 rounded-lg object-contain sm:size-13"
-                            />
+                            {publicSite.logo_url && (
+                                <img
+                                    src={publicSite.logo_url}
+                                    alt=""
+                                    className="size-9 shrink-0 rounded-lg object-contain sm:size-13"
+                                />
+                            )}
                             <span className="min-w-0">
                                 <Wordmark name={publicSite.name} />
                                 {publicSite.tagline && (
@@ -426,7 +428,7 @@ export default function PublicLayout({ children }: Props) {
                     }`}
                 >
                     <div className="mx-auto flex max-w-7xl items-center">
-                        {navStuck && (
+                        {navStuck && publicSite.logo_url && (
                             <Link
                                 href={publicSite.home_url}
                                 aria-label={publicSite.name}

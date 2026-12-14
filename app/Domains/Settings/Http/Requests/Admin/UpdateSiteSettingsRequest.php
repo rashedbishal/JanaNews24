@@ -45,7 +45,7 @@ class UpdateSiteSettingsRequest extends FormRequest
             'seo' => [
                 'settings.seo' => ['required', 'array'],
                 'settings.seo.default_meta_description' => ['present', 'nullable', 'string', 'max:320'],
-                'settings.seo.robots_rules' => ['present', 'string', 'max:5000'],
+                'settings.seo.robots_rules' => ['present', 'nullable', 'string', 'max:5000'],
             ],
             'uploads' => [
                 'settings.uploads' => ['required', 'array'],
@@ -67,11 +67,15 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.pages.contact' => ['required', 'array'],
                 'settings.pages.editorial_policy' => ['required', 'array'],
                 'settings.pages.privacy_policy' => ['required', 'array'],
-                'settings.pages.*.title' => ['required', 'string', 'max:150'],
+                'settings.pages.*.title' => ['present', 'nullable', 'string', 'max:150'],
                 'settings.pages.*.body' => [
-                    'required',
-                    'array',
+                    'present',
+                    'nullable',
                     function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value === null) {
+                            return;
+                        }
+
                         if (! is_array($value)) {
                             $fail('পৃষ্ঠার লেখা সঠিক ফরম্যাটে নেই।');
 

@@ -4,6 +4,7 @@ namespace App\Domains\Media\Actions;
 
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Enums\GalleryStatus;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Gallery;
 use App\Domains\Media\Models\Media;
@@ -21,7 +22,10 @@ class SaveGallery
 
         return DB::transaction(function () use ($gallery, $values, $actor): Gallery {
             $gallery = $gallery === null
-                ? new Gallery(['created_by' => $actor->getKey()])
+                ? new Gallery([
+                    'created_by' => $actor->getKey(),
+                    'status' => GalleryStatus::Draft,
+                ])
                 : Gallery::query()->whereKey($gallery->getKey())->lockForUpdate()->firstOrFail();
             if ($values['cover_media_id'] !== null) {
                 $hasUsableCover = Media::query()

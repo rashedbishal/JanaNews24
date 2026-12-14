@@ -23,6 +23,195 @@ it('allows every active staff member to manage galleries', function (): void {
         ->assertOk();
 });
 
+it('creates a draft gallery for the active staff member', function (): void {
+    $staff = User::factory()->create();
+
+    $response = $this->actingAs($staff)
+        ->post(route('admin.galleries.store'), [
+            'title' => 'শহরের ছবি',
+            'slug' => 'city-photos',
+            'description' => '',
+            'cover_media_id' => null,
+        ]);
+
+    $response->assertRedirect();
+
+    $gallery = Gallery::query()->where('slug', 'city-photos')->sole();
+
+    $response->assertRedirect(route('admin.galleries.edit', ['gallery' => $gallery]));
+
+    expect($gallery->status)->toBe(GalleryStatus::Draft)
+        ->and($gallery->created_by)->toBe($staff->getKey());
+});
+
+it('supports the complete gallery lifecycle for an active staff member', function (): void {
+    $staff = User::factory()->create();
+    $cover = Media::factory()->create();
+    $photos = Media::factory()->count(3)->create();
+
+    $this->actingAs($staff)
+        ->post(route('admin.galleries.store'), [
+            'title' => 'শহরের ছবি',
+            'slug' => 'city-gallery',
+            'description' => '',
+            'cover_media_id' => null,
+        ])
+        ->assertRedirect();
+
+    $gallery = Gallery::query()->where('slug', 'city-gallery')->sole();
+
+    $this->get(route('public.photos'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('galleries.data', 0));
+    $this->get(route('public.gallery.show', [
+        'id' => $gallery->getKey(),
+        'slug' => $gallery->slug,
+    ]))->assertNotFound();
+
+    $this->put(route('admin.galleries.update', $gallery), [
+        'title' => 'শহরের তিন ছবি',
+        'slug' => 'city-gallery-updated',
+        'description' => 'শহরের ছবির গল্প',
+        'cover_media_id' => $cover->getKey(),
+    ])->assertRedirect();
+
+    $this->get(route('admin.galleries.edit', $gallery))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('gallery.title', 'শহরের তিন ছবি')
+            ->where('gallery.cover_media_id', $cover->getKey())
+            ->has('gallery.items', 0));
+
+    $this->post(route('admin.galleries.items.store', $gallery), [
+        'media_ids' => $photos->modelKeys(),
+    ])->assertRedirect();
+
+    $items = GalleryItem::query()
+        ->where('gallery_id', $gallery->getKey())
+        ->orderBy('display_order')
+        ->get();
+
+    expect($items)->toHaveCount(3);
+
+    $this->patch(route('admin.galleries.items.update', [
+        'gallery' => $gallery,
+        'item' => $items[0],
+    ]), [
+        'caption' => 'প্রথম ছবির ক্যাপশন',
+    ])->assertRedirect();
+
+    $orderedItems = $items->reverse()->values();
+    $this->post(route('admin.galleries.items.reorder', $gallery), [
+        'order' => $orderedItems->modelKeys(),
+    ])->assertRedirect();
+
+    expect(GalleryItem::query()
+        ->where('gallery_id', $gallery->getKey())
+        ->orderBy('display_order')
+        ->pluck('id')
+        ->map(static fn (int|string $id): int => (int) $id)
+        ->all())->toBe($orderedItems->modelKeys());
+
+    $this->delete(route('admin.galleries.items.destroy', [
+        'gallery' => $gallery,
+        'item' => $items[1],
+    ]))->assertRedirect();
+
+    expect(GalleryItem::query()->where('gallery_id', $gallery->getKey())->count())->toBe(2);
+
+    $this->post(route('admin.galleries.publish', $gallery))->assertRedirect();
+    $gallery->refresh();
+    expect($gallery->status)->toBe(GalleryStatus::Published);
+
+    $this->get(route('public.photos'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('galleries.data.0.id', $gallery->getKey()));
+
+    $this->get(route('public.gallery.show', [
+        'id' => $gallery->getKey(),
+        'slug' => $gallery->slug,
+    ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('gallery.items.1.caption', 'প্রথম ছবির ক্যাপশন')
+            ->has('gallery.items', 2));
+
+    $this->post(route('admin.galleries.archive', $gallery))->assertRedirect();
+    $gallery->refresh();
+    expect($gallery->status)->toBe(GalleryStatus::Archived);
+
+    $this->get(route('public.photos'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('galleries.data', 0));
+
+    $this->get(route('public.gallery.show', [
+        'id' => $gallery->getKey(),
+        'slug' => $gallery->slug,
+    ]))->assertNotFound();
+
+    $this->post(route('admin.galleries.publish', $gallery))->assertRedirect();
+    expect($gallery->fresh()->status)->toBe(GalleryStatus::Published);
+
+    $this->delete(route('admin.galleries.destroy', $gallery))
+        ->assertRedirect(route('admin.galleries.index'));
+
+    expect(Gallery::withTrashed()->whereKey($gallery->getKey())->exists())->toBeTrue();
+
+    $this->get(route('public.gallery.show', [
+        'id' => $gallery->getKey(),
+        'slug' => $gallery->slug,
+    ]))->assertNotFound();
+});
+
+it('validates image-only covers and gallery items without returning a server error', function (): void {
+    $staff = User::factory()->create();
+    $video = Media::factory()->create(['media_type' => MediaType::Video]);
+
+    $this->actingAs($staff)
+        ->post(route('admin.galleries.store'), [
+            'title' => 'ভিডিও কভার',
+            'slug' => 'video-cover',
+            'cover_media_id' => $video->getKey(),
+        ])
+        ->assertSessionHasErrors('cover_media_id');
+
+    $gallery = Gallery::query()->create([
+        'title' => 'ছবির গ্যালারি',
+        'slug' => 'photo-gallery',
+        'created_by' => $staff->getKey(),
+    ]);
+
+    $this->post(route('admin.galleries.items.store', $gallery), [
+        'media_ids' => [$video->getKey()],
+    ])->assertSessionHasErrors('media_ids.0');
+
+    $this->post(route('admin.galleries.publish', $gallery))
+        ->assertSessionHasErrors('gallery');
+});
+
+it('filters the admin gallery index by title and slug', function (): void {
+    $staff = User::factory()->create();
+    Gallery::query()->create([
+        'title' => 'নদীর ছবি',
+        'slug' => 'river-photo-set',
+        'created_by' => $staff->getKey(),
+    ]);
+    $matched = Gallery::query()->create([
+        'title' => 'শহরের ছবি',
+        'slug' => 'city-photo-set',
+        'created_by' => $staff->getKey(),
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('admin.galleries.index', ['search' => 'city-photo']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.search', 'city-photo')
+            ->has('galleries.data', 1)
+            ->where('galleries.data.0.id', $matched->getKey()));
+});
+
 it('publishes a gallery with usable photos and keeps it publicly visible only after publish', function (): void {
     $photographer = User::factory()->create();
     $gallery = Gallery::query()->create([

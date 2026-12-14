@@ -9,7 +9,7 @@ export type NavigationItem = {
 export type PublicSite = {
     name: string;
     tagline: string;
-    logo_url: string;
+    logo_url: string | null;
     home_url: string;
     social_links: { label: string; href: string }[];
     footer_links: { label: string; href: string }[];
@@ -26,7 +26,7 @@ export type SeoMetadata = {
     canonical: string;
     type: 'website' | 'article';
     author?: string | null;
-    image: string;
+    image: string | null;
     json_ld: Record<string, unknown>;
 };
 

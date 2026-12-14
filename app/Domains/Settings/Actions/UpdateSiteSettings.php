@@ -5,6 +5,7 @@ namespace App\Domains\Settings\Actions;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Settings\Support\SiteSettingValues;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -33,10 +34,9 @@ class UpdateSiteSettings
                 $oldValues[$key] = $oldValue;
                 $newValues[$key] = $value;
                 $setting ??= new SiteSetting(['setting_key' => $key]);
-                $setting->fill([
-                    'setting_value' => $value,
-                    'updated_by' => $user->getKey(),
-                ])->save();
+                $setting->fill(['updated_by' => $user->getKey()]);
+                $setting->setJsonValue($value);
+                $setting->save();
             }
 
             if ($newValues === []) {
@@ -58,35 +58,67 @@ class UpdateSiteSettings
     {
         return match ($group) {
             'site' => [
-                'site.name' => $settings['site']['name'],
-                'site.tagline' => $settings['site']['tagline'],
-                'site.logo_media_id' => isset($settings['site']['logo_media_id'])
-                    ? (int) $settings['site']['logo_media_id']
-                    : null,
+                'site.name' => SiteSettingValues::normalize('site.name', $settings['site']['name'] ?? null),
+                'site.tagline' => SiteSettingValues::normalize('site.tagline', $settings['site']['tagline'] ?? null),
+                'site.logo_media_id' => SiteSettingValues::normalize(
+                    'site.logo_media_id',
+                    $settings['site']['logo_media_id'] ?? null,
+                ),
             ],
-            'contact' => ['contact' => $settings['contact']],
-            'social' => ['social' => $settings['social']],
+            'contact' => ['contact' => SiteSettingValues::normalize('contact', $settings['contact'] ?? null)],
+            'social' => ['social' => SiteSettingValues::normalize('social', $settings['social'] ?? null)],
             'seo' => [
-                'seo.default_meta_description' => $settings['seo']['default_meta_description'],
-                'robots.rules' => array_values(array_filter(
-                    array_map('trim', preg_split('/\R/u', $settings['seo']['robots_rules']) ?: []),
+                'seo.default_meta_description' => SiteSettingValues::normalize(
+                    'seo.default_meta_description',
+                    $settings['seo']['default_meta_description'] ?? null,
+                ),
+                'robots.rules' => SiteSettingValues::normalize('robots.rules', array_values(array_filter(
+                    array_map(
+                        'trim',
+                        preg_split('/\R/u', is_string($settings['seo']['robots_rules'] ?? null)
+                            ? $settings['seo']['robots_rules']
+                            : '') ?: [],
+                    ),
                     static fn (string $rule): bool => $rule !== '',
-                )),
+                ))),
             ],
             'uploads' => [
-                'uploads.max_image_mb' => (int) $settings['uploads']['max_image_mb'],
-                'uploads.max_video_mb' => (int) $settings['uploads']['max_video_mb'],
+                'uploads.max_image_mb' => SiteSettingValues::normalize(
+                    'uploads.max_image_mb',
+                    $settings['uploads']['max_image_mb'] ?? null,
+                ),
+                'uploads.max_video_mb' => SiteSettingValues::normalize(
+                    'uploads.max_video_mb',
+                    $settings['uploads']['max_video_mb'] ?? null,
+                ),
             ],
-            'comments' => ['comments.enabled' => (bool) $settings['comments']['enabled']],
+            'comments' => [
+                'comments.enabled' => SiteSettingValues::normalize(
+                    'comments.enabled',
+                    $settings['comments']['enabled'] ?? null,
+                ),
+            ],
             'display' => [
-                'display.numerals' => $settings['display']['numerals'],
-                'display.secondary_calendar' => (bool) $settings['display']['secondary_calendar'],
+                'display.numerals' => SiteSettingValues::normalize(
+                    'display.numerals',
+                    $settings['display']['numerals'] ?? null,
+                ),
+                'display.secondary_calendar' => SiteSettingValues::normalize(
+                    'display.secondary_calendar',
+                    $settings['display']['secondary_calendar'] ?? null,
+                ),
             ],
             'pages' => [
-                'pages.about' => $settings['pages']['about'],
-                'pages.contact' => $settings['pages']['contact'],
-                'pages.editorial_policy' => $settings['pages']['editorial_policy'],
-                'pages.privacy_policy' => $settings['pages']['privacy_policy'],
+                'pages.about' => SiteSettingValues::normalize('pages.about', $settings['pages']['about'] ?? null),
+                'pages.contact' => SiteSettingValues::normalize('pages.contact', $settings['pages']['contact'] ?? null),
+                'pages.editorial_policy' => SiteSettingValues::normalize(
+                    'pages.editorial_policy',
+                    $settings['pages']['editorial_policy'] ?? null,
+                ),
+                'pages.privacy_policy' => SiteSettingValues::normalize(
+                    'pages.privacy_policy',
+                    $settings['pages']['privacy_policy'] ?? null,
+                ),
             ],
             default => throw new InvalidArgumentException("Unsupported settings group [{$group}]."),
         };
