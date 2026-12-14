@@ -18,6 +18,7 @@ type Props = {
     content: ArticleBodyContent;
     whitelistedLinkDomains?: string[];
     getArticleHref?: (articleId: number) => string;
+    relatedPrefix?: string;
     videoEmbeds?: Record<
         string,
         { title: string; poster_url: string | null; credit: string | null }
@@ -122,8 +123,12 @@ function renderMark(
         <a
             key={`link-${index}`}
             href={href}
-            target="_blank"
-            rel={`noopener${external && !whitelisted ? ' nofollow' : ''}`}
+            target={external ? '_blank' : undefined}
+            rel={
+                external
+                    ? `noopener noreferrer${whitelisted ? '' : ' nofollow'}`
+                    : undefined
+            }
         >
             {child}
         </a>
@@ -135,6 +140,7 @@ function renderNode(
     key: string,
     whitelistedDomains: string[],
     getArticleHref: ((articleId: number) => string) | undefined,
+    relatedPrefix: string,
     videoEmbeds: Record<
         string,
         { title: string; poster_url: string | null; credit: string | null }
@@ -147,6 +153,7 @@ function renderNode(
             `${key}-${index}`,
             whitelistedDomains,
             getArticleHref,
+            relatedPrefix,
             videoEmbeds,
         ),
     );
@@ -281,11 +288,9 @@ function renderNode(
                     key={key}
                     className="my-4 inline-flex rounded-md border-l-4 border-primary bg-muted px-4 py-3"
                 >
-                    <span className="mr-1 font-semibold">আরও পড়ুন:</span>
+                    <span className="mr-1 font-semibold">{relatedPrefix}</span>
                     {href && isSafeLink(href) ? (
-                        <a href={href} rel="noopener">
-                            {title}
-                        </a>
+                        <a href={href}>{title}</a>
                     ) : (
                         <span>{title}</span>
                     )}
@@ -301,6 +306,7 @@ export function ArticleBody({
     content,
     whitelistedLinkDomains = [],
     getArticleHref,
+    relatedPrefix = 'আরও পড়ুন:',
     videoEmbeds = {},
 }: Props) {
     if (content.type !== 'doc') {
@@ -314,6 +320,7 @@ export function ArticleBody({
                 'article',
                 whitelistedLinkDomains,
                 getArticleHref,
+                relatedPrefix,
                 videoEmbeds,
             )}
         </div>

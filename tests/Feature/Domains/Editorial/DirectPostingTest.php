@@ -72,6 +72,64 @@ it('posts article content and live relations without creating revisions', functi
     Event::assertDispatched(ArticlePublished::class);
 });
 
+it('persists rich article structures and extracts their plain text', function (): void {
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $data = directArticleData($category, $contributor);
+    $data['body'] = [
+        'type' => 'doc',
+        'content' => [
+            [
+                'type' => 'heading',
+                'attrs' => ['level' => 2],
+                'content' => [['type' => 'text', 'text' => 'শিরোনাম']],
+            ],
+            [
+                'type' => 'bulletList',
+                'content' => [[
+                    'type' => 'listItem',
+                    'content' => [[
+                        'type' => 'paragraph',
+                        'content' => [['type' => 'text', 'text' => 'বুলেট']],
+                    ]],
+                ]],
+            ],
+            [
+                'type' => 'orderedList',
+                'attrs' => ['start' => 3],
+                'content' => [[
+                    'type' => 'listItem',
+                    'content' => [[
+                        'type' => 'paragraph',
+                        'content' => [['type' => 'text', 'text' => 'ক্রম']],
+                    ]],
+                ]],
+            ],
+            [
+                'type' => 'blockquote',
+                'content' => [[
+                    'type' => 'paragraph',
+                    'content' => [['type' => 'text', 'text' => 'উদ্ধৃতি']],
+                ]],
+            ],
+            [
+                'type' => 'paragraph',
+                'content' => [
+                    ['type' => 'text', 'text' => 'প্রথম'],
+                    ['type' => 'hardBreak'],
+                    ['type' => 'text', 'text' => 'দ্বিতীয়'],
+                ],
+            ],
+        ],
+    ];
+
+    $article = app(PostArticle::class)->handle($actor, $data)->refresh();
+
+    expect($article->body)->toEqual($data['body'])
+        ->and($article->body_plain_text)->toBe("শিরোনাম\nবুলেট\nক্রম\nউদ্ধৃতি\nপ্রথম\nদ্বিতীয়");
+});
+
 it('routes validated direct posts through the direct-posting action', function (): void {
     Event::fake([ArticlePublished::class]);
     $actor = User::factory()->create();
