@@ -20,6 +20,7 @@ export const bn = {
     'common.location': 'অবস্থান',
     'common.showHideSidebar': 'সাইডবার দেখান বা লুকান',
     'common.staff': 'নিউজরুম',
+    'common.skipToContent': 'মূল অংশে যান',
     'common.profileSettings': 'প্রোফাইল ও সেটিংস',
     'common.logout': 'লগআউট',
     'common.notifications': 'বিজ্ঞপ্তি',
@@ -52,6 +53,8 @@ export const bn = {
     'auth.login': 'লগইন',
     'auth.emailOrPhone': 'ইমেইল অথবা ফোন নম্বর',
     'auth.password': 'পাসওয়ার্ড',
+    'auth.showPassword': 'পাসওয়ার্ড দেখান',
+    'auth.hidePassword': 'পাসওয়ার্ড লুকান',
     'auth.forgotPassword': 'পাসওয়ার্ড ভুলে গেছেন?',
     'auth.rememberLogin': 'লগইন মনে রাখুন',
     'auth.loginDescription':

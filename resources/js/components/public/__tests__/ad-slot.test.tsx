@@ -5,6 +5,19 @@ vi.mock('@inertiajs/react', () => ({
     usePage: () => ({
         props: {
             adPlacements: {
+                mobile_sticky_bottom: [
+                    {
+                        id: 9,
+                        title: 'Sticky advertisement',
+                        type: 'html_code',
+                        width: 360,
+                        height: 100,
+                        image_url: null,
+                        target_url: null,
+                        html_code: '<b>Sticky</b>',
+                        network: null,
+                    },
+                ],
                 home_top: [
                     {
                         id: 8,
@@ -35,6 +48,17 @@ describe('AdSlot', () => {
         expect(markup).toContain('width="1200"');
         expect(markup).toContain('height="120"');
         expect(markup).not.toContain('allow-scripts');
+    });
+
+    it('offers a close button on the mobile sticky slot only', () => {
+        const close = 'বিজ্ঞাপন বন্ধ করুন';
+        const render = (placementKey: string) =>
+            renderToStaticMarkup(
+                <AdSlot placementKey={placementKey} onClose={() => {}} />,
+            );
+
+        expect(render('mobile_sticky_bottom')).toContain(close);
+        expect(render('home_top')).not.toContain(close);
     });
 
     it('renders no slot when there are no active placements', () => {

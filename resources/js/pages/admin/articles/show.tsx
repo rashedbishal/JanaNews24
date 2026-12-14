@@ -99,7 +99,7 @@ export default function ShowArticle({
                         { title: content.title },
                     ]}
                     actions={
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             {canEdit && (
                                 <Button asChild>
                                     <Link
@@ -127,7 +127,7 @@ export default function ShowArticle({
                     can={publication.can}
                 />
 
-                <article className="space-y-6 rounded-lg border p-6">
+                <article className="space-y-6 rounded-lg border p-6 break-words">
                     <header className="space-y-3 border-b pb-5">
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                             <span>

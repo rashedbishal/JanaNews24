@@ -381,7 +381,7 @@ export function ArticleEditor({
             immediatelyRender: false,
             editorProps: {
                 attributes: {
-                    class: 'min-h-80 px-4 py-3 outline-none',
+                    class: 'min-h-80 px-4 py-3 break-words outline-none',
                     'aria-label': 'সংবাদ লেখা',
                     spellcheck: 'true',
                 },

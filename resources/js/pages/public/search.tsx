@@ -105,8 +105,9 @@ export default function SearchPage({
                     <label className="grid gap-2 lg:col-span-2">
                         <span className="text-sm font-medium">খোঁজার শব্দ</span>
                         <input
+                            key={query}
                             name="q"
-                            value={query}
+                            defaultValue={query}
                             maxLength={100}
                             required
                             className="h-10 rounded-md border bg-background px-3"

@@ -1,11 +1,18 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type FormEvent,
+    type ReactNode,
+} from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
 import { NoticeStrip } from '@/components/public/notice-strip';
 import { AdSlot } from '@/components/public/ad-slot';
 import { NewsletterSignup } from '@/components/public/newsletter-signup';
 import { ThemeToggle } from '@/components/public/theme-toggle';
+import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
 import {
     Sheet,
     SheetContent,
@@ -34,7 +41,63 @@ type Props = {
     children: ReactNode;
 };
 
+/**
+ * A native <details> keeps the submenu links in the server-rendered markup;
+ * this adds the dismissal behaviour it lacks.
+ */
+function useDismissibleDetails() {
+    const ref = useRef<HTMLDetailsElement>(null);
+
+    useEffect(() => {
+        function close(): void {
+            ref.current?.removeAttribute('open');
+        }
+
+        function onClick(event: MouseEvent): void {
+            const target = event.target as Element;
+
+            // A click elsewhere, or on a link inside the submenu.
+            if (!ref.current?.contains(target) || target.closest('a')) {
+                close();
+            }
+        }
+
+        function onKeyDown(event: KeyboardEvent): void {
+            if (event.key === 'Escape' && ref.current?.open) {
+                const hadFocus = ref.current.contains(document.activeElement);
+                close();
+
+                if (hadFocus) {
+                    ref.current.querySelector('summary')?.focus();
+                }
+            }
+        }
+
+        function onFocusIn(event: FocusEvent): void {
+            if (!ref.current?.contains(event.target as Node)) {
+                close();
+            }
+        }
+
+        document.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('focusin', onFocusIn);
+        const stopListening = router.on('navigate', close);
+
+        return () => {
+            document.removeEventListener('click', onClick);
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('focusin', onFocusIn);
+            stopListening();
+        };
+    }, []);
+
+    return ref;
+}
+
 function DesktopNavigationItem({ item }: { item: NavigationItem }) {
+    const detailsRef = useDismissibleDetails();
+
     return (
         <li className="flex items-center">
             <Link
@@ -44,7 +107,7 @@ function DesktopNavigationItem({ item }: { item: NavigationItem }) {
                 {item.name}
             </Link>
             {item.children.length > 0 && (
-                <details className="group relative">
+                <details ref={detailsRef} className="group relative">
                     <summary
                         aria-label={`${item.name} উপবিভাগ`}
                         className="cursor-pointer list-none px-1.5 py-2.5 hover:text-primary"
@@ -190,6 +253,13 @@ export default function PublicLayout({ children }: Props) {
             adPlacements?: PageProps['adPlacements'];
         }>
     >().props;
+    // The layout persists across visits, so a closed ad stays closed until reload.
+    const [stickyAdClosed, setStickyAdClosed] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    // Covers the drawer's search form and the browser's back button.
+    useEffect(() => router.on('navigate', () => setMenuOpen(false)), []);
+    const showStickyAd =
+        !stickyAdClosed && Boolean(adPlacements?.mobile_sticky_bottom?.length);
 
     if (!navigation || !publicSite) {
         throw new Error(
@@ -202,11 +272,10 @@ export default function PublicLayout({ children }: Props) {
     return (
         <div
             className={`min-h-svh bg-background text-foreground lg:pb-0 ${
-                adPlacements?.mobile_sticky_bottom?.length
-                    ? 'pb-48 md:pb-16'
-                    : 'pb-14'
+                showStickyAd ? 'pb-48 md:pb-16' : 'pb-14'
             }`}
         >
+            <SkipLink label="মূল অংশে যান" />
             <header>
                 <div className="border-b">
                     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 text-sm text-muted-foreground">
@@ -288,13 +357,19 @@ export default function PublicLayout({ children }: Props) {
                             সংরক্ষিত খবর
                         </Link>
                     </div>
-                    <Sheet>
+                    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                         <SheetTrigger className="h-11 rounded-lg border px-4 font-medium lg:hidden">
                             মেনু
                         </SheetTrigger>
                         <SheetContent
                             side="right"
                             className="overflow-y-auto p-0"
+                            onClick={(event) => {
+                                // Also closes for the current page's own link.
+                                if ((event.target as Element).closest('a')) {
+                                    setMenuOpen(false);
+                                }
+                            }}
                         >
                             <SheetHeader>
                                 <SheetTitle>{publicSite.name}</SheetTitle>
@@ -377,8 +452,15 @@ export default function PublicLayout({ children }: Props) {
                 <BreakingTicker items={breakingNews} />
                 <NoticeStrip items={noticeStrips} />
             </header>
-            {children}
-            <AdSlot placementKey="mobile_sticky_bottom" />
+            <div id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
+                {children}
+            </div>
+            {showStickyAd && (
+                <AdSlot
+                    placementKey="mobile_sticky_bottom"
+                    onClose={() => setStickyAdClosed(true)}
+                />
+            )}
             <BottomNavigation homeUrl={publicSite.home_url} />
             <footer className="mt-12 border-t-2 border-foreground bg-card">
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2">

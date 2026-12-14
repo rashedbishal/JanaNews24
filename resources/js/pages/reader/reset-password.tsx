@@ -5,6 +5,7 @@ import { ReaderForm, ReaderPageShell } from '@/components/reader/page-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { describePasswordRules } from '@/lib/password-rules';
 import { update as resetPassword } from '@/routes/reader/password';
 
 type Props = {
@@ -61,6 +62,7 @@ export default function ReaderResetPassword({
                                 id="password"
                                 type="password"
                                 autoComplete="new-password"
+                                passwordrules={passwordRules}
                                 value={form.data.password}
                                 onChange={(event) =>
                                     form.setData(
@@ -71,7 +73,7 @@ export default function ReaderResetPassword({
                                 required
                             />
                             <p className="text-xs text-muted-foreground">
-                                {passwordRules}
+                                {describePasswordRules(passwordRules)}
                             </p>
                             <InputError message={form.errors.password} />
                         </div>

@@ -87,7 +87,7 @@ function ArticleList({
                                             article: article.id,
                                         }).url
                                     }
-                                    className="min-w-0 flex-1 truncate font-medium hover:underline"
+                                    className="min-w-0 flex-1 basis-full font-medium break-words hover:underline lg:basis-0 lg:truncate"
                                 >
                                     {article.title}
                                 </Link>
@@ -181,7 +181,7 @@ export default function Dashboard({ widgets }: Props) {
                     </CardContent>
                 </Card>
 
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>

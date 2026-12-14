@@ -359,7 +359,7 @@ export default function AdvertisingIndex({
                                     step="0.01"
                                     value={campaign.budget_bdt}
                                 />
-                                <div className="flex items-center justify-between gap-3 md:col-span-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
                                         {t('advertising.message_d1f3d9adb7')}
                                         {campaign.advertisements_count}
@@ -673,7 +673,7 @@ export default function AdvertisingIndex({
                                     />
                                     <InputError />
                                 </div>
-                                <div className="flex items-center justify-between gap-3 md:col-span-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
                                         {advertisement.placements_count}
                                         {t(

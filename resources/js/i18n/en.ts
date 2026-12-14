@@ -18,6 +18,7 @@ export const en = {
     'common.location': 'Breadcrumb',
     'common.showHideSidebar': 'Show or hide sidebar',
     'common.staff': 'Newsroom',
+    'common.skipToContent': 'Skip to main content',
     'common.profileSettings': 'Profile and settings',
     'common.logout': 'Log out',
     'common.notifications': 'Notifications',
@@ -50,6 +51,8 @@ export const en = {
     'auth.login': 'Log in',
     'auth.emailOrPhone': 'Email or phone number',
     'auth.password': 'Password',
+    'auth.showPassword': 'Show password',
+    'auth.hidePassword': 'Hide password',
     'auth.forgotPassword': 'Forgot your password?',
     'auth.rememberLogin': 'Remember me',
     'auth.loginDescription':

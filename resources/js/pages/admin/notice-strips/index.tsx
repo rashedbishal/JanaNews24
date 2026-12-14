@@ -46,8 +46,8 @@ function NoticeStripRow({ item }: { item: Item }) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <p className="font-medium">{item.plain_text}</p>
+                <div className="min-w-0 flex-1 basis-full lg:basis-0">
+                    <p className="font-medium break-words">{item.plain_text}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <NoticeStripStatusBadge status={item.status} />
                         <span>{t(speedLabelKeys[item.speed])}</span>

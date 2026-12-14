@@ -26,6 +26,7 @@ import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
 import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { FlashToaster } from '@/components/admin/flash-toaster';
+import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,6 +48,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarTrigger,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -195,6 +197,29 @@ const moduleItems: ModuleItem[] = [
     },
 ];
 
+/** Closes the phone drawer once one of its links is followed. */
+function CloseDrawerOnFollow({ children }: { children: ReactNode }) {
+    const { setOpenMobile } = useSidebar();
+
+    useEffect(
+        () => router.on('navigate', () => setOpenMobile(false)),
+        [setOpenMobile],
+    );
+
+    return (
+        <div
+            className="contents"
+            onClick={(event) => {
+                if ((event.target as Element).closest('a')) {
+                    setOpenMobile(false);
+                }
+            }}
+        >
+            {children}
+        </div>
+    );
+}
+
 function UserMenu({ user }: { user: User }) {
     const getInitials = useInitials();
     const { t } = useT();
@@ -333,117 +358,135 @@ export default function AdminLayout({ children }: Props) {
 
     return (
         <AppShell variant="sidebar">
+            <SkipLink label={t('common.skipToContent')} />
             <FlashToaster flash={flash} />
             <Sidebar collapsible="icon" variant="inset">
-                <SidebarHeader>
-                    <SidebarMenu>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton size="lg" asChild>
-                                <Link href={dashboard()} prefetch>
-                                    <AppLogo />
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    </SidebarMenu>
-                </SidebarHeader>
-
-                <SidebarContent>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>
-                            {t('nav.editorial')}
-                        </SidebarGroupLabel>
+                <CloseDrawerOnFollow>
+                    <SidebarHeader>
                         <SidebarMenu>
                             <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(dashboard())}
-                                    tooltip={t('nav.dashboard')}
-                                >
+                                <SidebarMenuButton size="lg" asChild>
                                     <Link href={dashboard()} prefetch>
-                                        <LayoutDashboard />
-                                        <span>{t('nav.dashboard')}</span>
+                                        <AppLogo />
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                            {moduleItems.map(({ title, icon: Icon, href }) => (
-                                <SidebarMenuItem key={title}>
+                        </SidebarMenu>
+                    </SidebarHeader>
+
+                    <SidebarContent>
+                        <SidebarGroup>
+                            <SidebarGroupLabel>
+                                {t('nav.editorial')}
+                            </SidebarGroupLabel>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
                                     <SidebarMenuButton
                                         asChild
-                                        isActive={isCurrentUrl(href)}
-                                        tooltip={t(title)}
+                                        isActive={isCurrentUrl(dashboard())}
+                                        tooltip={t('nav.dashboard')}
                                     >
-                                        <Link href={href} prefetch>
-                                            <Icon />
-                                            <span className="min-w-0 truncate">
-                                                {t(title)}
-                                            </span>
+                                        <Link href={dashboard()} prefetch>
+                                            <LayoutDashboard />
+                                            <span>{t('nav.dashboard')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroup>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>{t('nav.system')}</SidebarGroupLabel>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(profileSettings())}
-                                    tooltip={t('nav.settings')}
-                                >
-                                    <Link href={profileSettings()} prefetch>
-                                        <Settings />
-                                        <span>{t('nav.settings')}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(siteSettingsIndex())}
-                                    tooltip={t('nav.siteSettings')}
-                                >
-                                    <Link href={siteSettingsIndex()} prefetch>
-                                        <Settings />
-                                        <span>{t('nav.siteSettings')}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(auditLogsIndex())}
-                                    tooltip={t('nav.auditLogs')}
-                                >
-                                    <Link href={auditLogsIndex()} prefetch>
-                                        <ClipboardList />
-                                        <span>{t('nav.auditLogs')}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroup>
-                </SidebarContent>
+                                {moduleItems.map(
+                                    ({ title, icon: Icon, href }) => (
+                                        <SidebarMenuItem key={title}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={isCurrentUrl(href)}
+                                                tooltip={t(title)}
+                                            >
+                                                <Link href={href} prefetch>
+                                                    <Icon />
+                                                    <span className="min-w-0 truncate">
+                                                        {t(title)}
+                                                    </span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    ),
+                                )}
+                            </SidebarMenu>
+                        </SidebarGroup>
+                        <SidebarGroup>
+                            <SidebarGroupLabel>
+                                {t('nav.system')}
+                            </SidebarGroupLabel>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            profileSettings(),
+                                        )}
+                                        tooltip={t('nav.settings')}
+                                    >
+                                        <Link href={profileSettings()} prefetch>
+                                            <Settings />
+                                            <span>{t('nav.settings')}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            siteSettingsIndex(),
+                                        )}
+                                        tooltip={t('nav.siteSettings')}
+                                    >
+                                        <Link
+                                            href={siteSettingsIndex()}
+                                            prefetch
+                                        >
+                                            <Settings />
+                                            <span>{t('nav.siteSettings')}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            auditLogsIndex(),
+                                        )}
+                                        tooltip={t('nav.auditLogs')}
+                                    >
+                                        <Link href={auditLogsIndex()} prefetch>
+                                            <ClipboardList />
+                                            <span>{t('nav.auditLogs')}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </SidebarGroup>
+                    </SidebarContent>
 
-                {auth.user && (
-                    <SidebarFooter className="text-sm text-sidebar-foreground">
-                        <span className="truncate px-2">{auth.user.name}</span>
-                    </SidebarFooter>
-                )}
+                    {auth.user && (
+                        <SidebarFooter className="text-sm text-sidebar-foreground">
+                            <span className="truncate px-2">
+                                {auth.user.name}
+                            </span>
+                        </SidebarFooter>
+                    )}
+                </CloseDrawerOnFollow>
             </Sidebar>
 
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 md:px-6">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                         <SidebarTrigger
                             aria-label={t('common.showHideSidebar')}
                         />
-                        <span className="max-w-[40vw] truncate font-semibold">
+                        <span className="min-w-0 truncate font-semibold">
                             {app.name} · {t('common.staff')}
                         </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <AdminLocaleToggle />
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -464,7 +507,7 @@ export default function AdminLayout({ children }: Props) {
                                     <Bell />
                                     {(notificationFeed?.unread_count ?? 0) >
                                         0 && (
-                                        <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-[10px] leading-5 text-destructive-foreground">
+                                        <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-[10px] leading-5 text-white">
                                             {notificationFeed?.unread_count}
                                         </span>
                                     )}
@@ -516,7 +559,13 @@ export default function AdminLayout({ children }: Props) {
                         {auth.user && <UserMenu user={auth.user} />}
                     </div>
                 </header>
-                <main className="flex-1 p-4 md:p-6">{children}</main>
+                <main
+                    id={MAIN_CONTENT_ID}
+                    tabIndex={-1}
+                    className="flex-1 p-4 outline-none md:p-6"
+                >
+                    {children}
+                </main>
             </AppContent>
         </AppShell>
     );

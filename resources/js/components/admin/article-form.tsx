@@ -517,9 +517,9 @@ export function ArticleForm({
 
             <form
                 onSubmit={handleSubmit}
-                className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+                className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
             >
-                <main className="space-y-5">
+                <div className="space-y-5">
                     <section className="space-y-4 rounded-lg border p-5">
                         <TextField
                             id="title"
@@ -637,7 +637,7 @@ export function ArticleForm({
                             </p>
                         </div>
                     </section>
-                </main>
+                </div>
 
                 <aside className="space-y-5">
                     <section className="space-y-4 rounded-lg border p-5">

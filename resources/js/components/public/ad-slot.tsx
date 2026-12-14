@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePage } from '@inertiajs/react';
+import { X } from 'lucide-react';
 import type { AdCreative } from '@/types/public';
 import type { PageProps } from '@/types/ui';
 
@@ -144,7 +145,13 @@ function AdCreativeView({ ad }: { ad: AdCreative }) {
     return null;
 }
 
-export function AdSlot({ placementKey }: { placementKey: string }) {
+type AdSlotProps = {
+    placementKey: string;
+    /** Shows a close button on the sticky slot when provided. */
+    onClose?: () => void;
+};
+
+export function AdSlot({ placementKey, onClose }: AdSlotProps) {
     const { adPlacements = {} } = usePage<PageProps>().props;
     const ads = adPlacements[placementKey];
 
@@ -152,30 +159,48 @@ export function AdSlot({ placementKey }: { placementKey: string }) {
         return null;
     }
 
+    const creatives = ads.map((ad) => (
+        <div
+            key={ad.id}
+            className="mx-auto flex w-full flex-col items-center justify-start"
+            style={{
+                maxWidth: ad.width,
+                minHeight: ad.height + 24,
+            }}
+        >
+            <span className="mb-1 text-xs text-muted-foreground">বিজ্ঞাপন</span>
+            <AdCreativeView ad={ad} />
+        </div>
+    ));
+
+    if (placementKey !== 'mobile_sticky_bottom') {
+        return (
+            <aside
+                aria-label="বিজ্ঞাপন"
+                className="my-5 w-full space-y-3 overflow-hidden text-center"
+            >
+                {creatives}
+            </aside>
+        );
+    }
+
     return (
         <aside
             aria-label="বিজ্ঞাপন"
-            className={
-                placementKey === 'mobile_sticky_bottom'
-                    ? 'fixed inset-x-0 bottom-14 z-40 w-full space-y-1 overflow-hidden border-t bg-background/95 p-2 text-center shadow-lg md:hidden'
-                    : 'my-5 w-full space-y-3 overflow-hidden text-center'
-            }
+            className="fixed inset-x-0 bottom-14 z-40 w-full border-t bg-background/95 text-center shadow-lg md:hidden"
         >
-            {ads.map((ad) => (
-                <div
-                    key={ad.id}
-                    className="mx-auto flex w-full flex-col items-center justify-start"
-                    style={{
-                        maxWidth: ad.width,
-                        minHeight: ad.height + 24,
-                    }}
+            {onClose && (
+                // Sits above the ad, so it never covers the creative.
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="বিজ্ঞাপন বন্ধ করুন"
+                    className="absolute right-0 bottom-full grid size-11 place-items-center rounded-tl-lg border border-r-0 border-b-0 bg-background text-foreground"
                 >
-                    <span className="mb-1 text-xs text-muted-foreground">
-                        বিজ্ঞাপন
-                    </span>
-                    <AdCreativeView ad={ad} />
-                </div>
-            ))}
+                    <X aria-hidden="true" className="size-5" />
+                </button>
+            )}
+            <div className="space-y-1 overflow-hidden p-2">{creatives}</div>
         </aside>
     );
 }

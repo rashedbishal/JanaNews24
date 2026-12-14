@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { SeoHead } from '@/components/public/seo-head';
 import { photos } from '@/routes/public';
@@ -29,6 +30,7 @@ type Props = {
 export default function PublicGallery({ seo, gallery }: Props) {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const touchStart = useRef<number | null>(null);
+    const openerRef = useRef<HTMLButtonElement | null>(null);
     const activeImage =
         activeIndex === null ? null : (gallery.items[activeIndex] ?? null);
 
@@ -53,9 +55,7 @@ export default function PublicGallery({ seo, gallery }: Props) {
         }
 
         function onKeyDown(event: KeyboardEvent) {
-            if (event.key === 'Escape') {
-                setActiveIndex(null);
-            } else if (event.key === 'ArrowLeft') {
+            if (event.key === 'ArrowLeft') {
                 move(-1);
             } else if (event.key === 'ArrowRight') {
                 move(1);
@@ -99,7 +99,10 @@ export default function PublicGallery({ seo, gallery }: Props) {
                             >
                                 <button
                                     type="button"
-                                    onClick={() => setActiveIndex(index)}
+                                    onClick={(event) => {
+                                        openerRef.current = event.currentTarget;
+                                        setActiveIndex(index);
+                                    }}
                                     aria-label={`${index + 1} নম্বর ছবি বড় করে দেখুন`}
                                     className="block w-full"
                                 >
@@ -124,80 +127,101 @@ export default function PublicGallery({ seo, gallery }: Props) {
                     </div>
                 )}
             </main>
-            {activeImage && activeIndex !== null && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="ছবির পূর্ণ দৃশ্য"
-                    className="fixed inset-0 z-50 grid place-items-center bg-black/95 p-4 text-white"
-                    onTouchStart={(event) => {
-                        touchStart.current =
-                            event.changedTouches[0]?.clientX ?? null;
-                    }}
-                    onTouchEnd={(event) => {
-                        const start = touchStart.current;
-                        const end = event.changedTouches[0]?.clientX;
-                        touchStart.current = null;
+            <DialogPrimitive.Root
+                open={activeImage !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setActiveIndex(null);
+                    }
+                }}
+            >
+                <DialogPrimitive.Portal>
+                    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/95" />
+                    <DialogPrimitive.Content
+                        aria-describedby={undefined}
+                        className="fixed inset-0 z-50 grid place-items-center p-4 text-white outline-none"
+                        onCloseAutoFocus={(event) => {
+                            // There is no Dialog.Trigger, so restore focus here.
+                            event.preventDefault();
+                            openerRef.current?.focus();
+                        }}
+                        onTouchStart={(event) => {
+                            touchStart.current =
+                                event.changedTouches[0]?.clientX ?? null;
+                        }}
+                        onTouchEnd={(event) => {
+                            const start = touchStart.current;
+                            const end = event.changedTouches[0]?.clientX;
+                            touchStart.current = null;
 
-                        if (
-                            start !== null &&
-                            end !== undefined &&
-                            Math.abs(end - start) > 40
-                        ) {
-                            move(end < start ? 1 : -1);
-                        }
-                    }}
-                    onClick={(event) => {
-                        if (event.target === event.currentTarget) {
-                            setActiveIndex(null);
-                        }
-                    }}
-                >
-                    <button
-                        type="button"
-                        onClick={() => setActiveIndex(null)}
-                        aria-label="বন্ধ করুন"
-                        className="absolute top-4 right-4 rounded-full bg-white/10 p-3 hover:bg-white/20"
+                            if (
+                                start !== null &&
+                                end !== undefined &&
+                                Math.abs(end - start) > 40
+                            ) {
+                                move(end < start ? 1 : -1);
+                            }
+                        }}
+                        onClick={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setActiveIndex(null);
+                            }
+                        }}
                     >
-                        <X aria-hidden="true" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => move(-1)}
-                        aria-label="আগের ছবি"
-                        className="absolute left-2 rounded-full bg-white/10 p-3 hover:bg-white/20 md:left-6"
-                    >
-                        <ChevronLeft aria-hidden="true" />
-                    </button>
-                    <figure className="grid max-h-full max-w-full justify-items-center gap-3">
-                        <img
-                            src={activeImage.url}
-                            alt={activeImage.alt ?? ''}
-                            className="max-h-[78vh] max-w-full object-contain"
-                        />
-                        {(activeImage.caption || activeImage.credit) && (
-                            <figcaption className="text-center text-sm text-white/80">
-                                {activeImage.caption}
-                                {activeImage.caption && activeImage.credit
-                                    ? ' · '
-                                    : ''}
-                                {activeImage.credit}
-                            </figcaption>
+                        <DialogPrimitive.Title className="sr-only">
+                            ছবির পূর্ণ দৃশ্য
+                        </DialogPrimitive.Title>
+                        <DialogPrimitive.Close
+                            aria-label="বন্ধ করুন"
+                            className="absolute top-4 right-4 rounded-full bg-white/10 p-3 hover:bg-white/20"
+                        >
+                            <X aria-hidden="true" />
+                        </DialogPrimitive.Close>
+                        <button
+                            type="button"
+                            onClick={() => move(-1)}
+                            aria-label="আগের ছবি"
+                            className="absolute left-2 rounded-full bg-white/10 p-3 hover:bg-white/20 md:left-6"
+                        >
+                            <ChevronLeft aria-hidden="true" />
+                        </button>
+                        {activeImage && activeIndex !== null && (
+                            <figure className="grid max-h-full max-w-full justify-items-center gap-3">
+                                <img
+                                    src={activeImage.url}
+                                    alt={activeImage.alt ?? ''}
+                                    className="max-h-[78vh] max-w-full object-contain"
+                                />
+                                {(activeImage.caption ||
+                                    activeImage.credit) && (
+                                    <figcaption className="text-center text-sm text-white/80">
+                                        {activeImage.caption}
+                                        {activeImage.caption &&
+                                        activeImage.credit
+                                            ? ' · '
+                                            : ''}
+                                        {activeImage.credit}
+                                    </figcaption>
+                                )}
+                                <p
+                                    aria-live="polite"
+                                    className="text-xs text-white/60"
+                                >
+                                    {activeIndex + 1} / {gallery.items.length}
+                                </p>
+                            </figure>
                         )}
-                        <p className="text-xs text-white/60">
-                            {activeIndex + 1} / {gallery.items.length}
-                        </p>
-                    </figure>
-                    <button
-                        type="button"
-                        onClick={() => move(1)}
-                        aria-label="পরের ছবি"
-                        className="absolute right-2 rounded-full bg-white/10 p-3 hover:bg-white/20 md:right-6"
-                    >
-                        <ChevronRight aria-hidden="true" />
-                    </button>
-                </div>
-            )}
+                        <button
+                            type="button"
+                            onClick={() => move(1)}
+                            aria-label="পরের ছবি"
+                            className="absolute right-2 rounded-full bg-white/10 p-3 hover:bg-white/20 md:right-6"
+                        >
+                            <ChevronRight aria-hidden="true" />
+                        </button>
+                    </DialogPrimitive.Content>
+                </DialogPrimitive.Portal>
+            </DialogPrimitive.Root>
         </>
     );
 }
