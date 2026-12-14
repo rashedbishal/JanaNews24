@@ -1,3 +1,5 @@
+import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -66,6 +68,9 @@ function GalleryItemEditor({
     const form = useForm<{ caption: string }>({
         caption: item.caption ?? '',
     });
+    useTrackUnsavedChanges(
+        form.data.caption !== (item.caption ?? '') && !form.processing,
+    );
 
     useEffect(() => {
         form.setData('caption', item.caption ?? '');
@@ -146,6 +151,16 @@ export default function GalleryEdit({ gallery }: Props) {
     });
     const [coverPickerOpen, setCoverPickerOpen] = useState(false);
     const [itemsPickerOpen, setItemsPickerOpen] = useState(false);
+    useTrackUnsavedChanges(
+        !form.processing &&
+            serializeSnapshot(form.data) !==
+                serializeSnapshot({
+                    title: gallery.title,
+                    slug: gallery.slug,
+                    description: gallery.description ?? '',
+                    cover_media_id: gallery.cover_media_id,
+                }),
+    );
 
     useEffect(() => {
         form.setData({

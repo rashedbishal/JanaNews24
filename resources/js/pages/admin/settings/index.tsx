@@ -1,3 +1,5 @@
+import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useState, type FormEvent } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import type { FormDataKeys } from '@inertiajs/core';
@@ -63,11 +65,27 @@ export default function SiteSettingsIndex({ settings }: Props) {
     const [activeGroup, setActiveGroup] = useState<GroupKey>('site');
     const [activePage, setActivePage] = useState<PageKey>('about');
     const activeSettings = form.data.settings;
+    // Saving stores only the open group, so the others can stay unsaved.
+    const [savedSettings, setSavedSettings] = useState(settings);
+    useTrackUnsavedChanges(
+        !form.processing &&
+            serializeSnapshot(activeSettings) !==
+                serializeSnapshot(savedSettings),
+    );
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         form.setData('group', activeGroup);
-        form.put(updateSettings().url, { preserveScroll: true });
+        const group = activeGroup;
+        const submitted = activeSettings[group];
+        form.put(updateSettings().url, {
+            preserveScroll: true,
+            onSuccess: () =>
+                setSavedSettings((saved) => ({
+                    ...saved,
+                    [group]: submitted,
+                })),
+        });
     }
 
     function updateSite(patch: Partial<SettingsData['site']>): void {

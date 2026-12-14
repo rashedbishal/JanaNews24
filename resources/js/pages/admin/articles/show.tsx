@@ -131,8 +131,9 @@ export default function ShowArticle({
                     <header className="space-y-3 border-b pb-5">
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                             <span>
-                                {t('articles.message_f95a458e2b')}
-                                {article.author_name ?? '—'}
+                                {t('articles.message_f95a458e2b', {
+                                    name: article.author_name ?? '—',
+                                })}
                             </span>
                             <span>·</span>
                             <span>
@@ -224,8 +225,9 @@ export default function ShowArticle({
 
                     {content.is_sponsored && (
                         <p className="rounded-md bg-muted p-3 text-sm">
-                            {t('articles.message_d550b41ee8')}
-                            {content.sponsor_name}
+                            {t('articles.message_d550b41ee8', {
+                                name: content.sponsor_name ?? '',
+                            })}
                         </p>
                     )}
                 </article>

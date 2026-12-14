@@ -1,3 +1,4 @@
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useState, type FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
@@ -27,6 +28,7 @@ export default function GalleryCreate() {
         cover_media_id: null,
     });
     const [pickerOpen, setPickerOpen] = useState(false);
+    useTrackUnsavedChanges(form.isDirty && !form.processing);
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -112,9 +114,9 @@ export default function GalleryCreate() {
                         </p>
                         {form.data.cover_media_id ? (
                             <p className="text-sm text-muted-foreground">
-                                {t('galleries.message_3bf20b4343')}
-                                {form.data.cover_media_id}{' '}
-                                {t('galleries.message_a573bd311e')}
+                                {t('galleries.message_3bf20b4343', {
+                                    id: form.data.cover_media_id,
+                                })}
                             </p>
                         ) : (
                             <p className="text-sm text-muted-foreground">

@@ -84,8 +84,10 @@ function ExternalVideoEditor({ video }: { video: Video }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <p className="text-sm text-muted-foreground">
-                        {video.provider_label} · {video.articles_count}
-                        {t('media.message_ce158dce20')}
+                        {video.provider_label} ·{' '}
+                        {t('media.message_ce158dce20', {
+                            count: video.articles_count,
+                        })}
                     </p>
                     <a
                         href={video.original_url}

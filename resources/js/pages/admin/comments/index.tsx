@@ -244,8 +244,9 @@ export default function CommentsIndex({
                             />
                         </div>
                         <Button type="button" onClick={moderateSelected}>
-                            {selectedIds.length}
-                            {t('comments.message_c622e503d4')}
+                            {t('comments.message_c622e503d4', {
+                                count: selectedIds.length,
+                            })}
                         </Button>
                     </section>
                 )}
@@ -327,9 +328,10 @@ export default function CommentsIndex({
                                             </span>
                                         </div>
                                         <p className="text-sm text-muted-foreground">
-                                            {t('comments.message_e68bc94bb3')}
-                                            {comment.article_title} · #
-                                            {comment.article_id}
+                                            {t('comments.message_e68bc94bb3', {
+                                                title: comment.article_title,
+                                            })}{' '}
+                                            · #{comment.article_id}
                                             {comment.parent_id !== null &&
                                                 t(
                                                     'comments.message_0770b9b571',

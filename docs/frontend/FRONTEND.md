@@ -6,7 +6,7 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5 (including 2b and 2c) and the sticky-ad close button are done (committed on `main` and pushed to `origin`). Nothing else is approved. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation:** Batches 1 to 5 (including 2b and 2c) and the sticky-ad close button are committed on `main` and pushed. Batch 7 is also committed and pushed. Batches 6 and 8 are not approved. See the [approval ledger](#13-decisions-and-approval-ledger).
 
 ## Session start checklist
 
@@ -144,8 +144,12 @@ Target WCAG 2.2 AA.
 - One `<main>` per page, sequential headings. Layouts provide `SkipLink` and the `main-content` target (`components/skip-link.tsx`); keep both in new layouts.
 - Drawers and menus inside a persistent layout must close on navigation. Build overlays on the Radix dialog, not a hand-made `div`.
 - Moving content has a pause control and respects `prefers-reduced-motion`.
-- Destructive actions use `ConfirmDialog`; long forms use `useUnsavedChangesGuard`.
+- Destructive actions use `ConfirmDialog`.
+- Every CMS editing form warns before unsaved input is lost. On a CMS page, report the form with `useTrackUnsavedChanges(dirty && !processing)`, or put `<TrackFormChanges />` inside an Inertia `<Form setDefaultsOnSuccess>` (`components/admin/unsaved-changes.tsx`). The article and notice forms call `useUnsavedChangesGuard` themselves; do not also track them.
+- Code that must act on browser Back before the router uses `interceptPopstate` (`lib/popstate-interceptor.ts`), not its own `popstate` listener, which would run too late.
+- CMS module links stay highlighted on create, edit and show pages.
 - CMS strings go through `useT()`, including `components/editor`.
+- CMS English is sentence case and says article (not news), category (not department) and status (not condition). Put values inside the string (`'{count} photos'`), never beside it; a test checks both locales use the same placeholders.
 - Put `InputError` directly after its control (or the control's wrapper); it wires up `aria-describedby` and `aria-invalid` itself.
 - Public and reader confirmations: flash `success` or `error` from the controller; `usePublicFlash` shows it. Do not print `flash` in a component.
 - Text contrast 4.5:1 (3:1 large), checked in light and dark.
@@ -157,15 +161,17 @@ Target WCAG 2.2 AA.
 - Load heavy CMS modules (TipTap, dnd-kit) only on pages that use them (already true for TipTap).
 - Before finishing: `npm run check`, `npm run types:check`, `npm run test`, `npm run i18n:check`.
 
-### Baseline measured 2026-12-14 (after batch 5)
+### Baseline measured 2026-12-14 (after batch 7)
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (186 formatted, 176 linted) |
-| `vp test` | 12 files, 36 tests pass |
-| `i18n:check` | pass (scope excludes `components/editor`, see I18N-01) |
-| PHP tests | 189 pass (after the merge) |
+| `vp check` | pass (191 formatted, 181 linted) |
+| `vp test` | 14 files, 41 tests pass |
+| `i18n:check` | pass |
+| PHP tests | 189 pass (after the merge; not re-run since, no PHP changes) |
+
+Page weights below were measured after batch 5.
 
 | JavaScript loaded by page (build) | Before batch 5 (raw / gzip) | After (raw / gzip) |
 |---|---|---|
@@ -190,11 +196,9 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| I18N-03 | Medium | CMS English | Wrong or broken English wording | Browser |
 | A11Y-04 | Medium | CMS | Focus ring contrast about 1.5:1 | Browser |
-| UX-01 | Medium | CMS forms | Unsaved-change warning on only two forms | Code |
-| UX-02 | Medium | CMS nav | Sidebar highlight lost on sub-pages | Browser |
-| UX-03 | Medium | Article form | Duplicate status block; Save buried mid-sidebar | Browser |
+| BE-01 | High | Backend: galleries | Creating a gallery always fails with a server error | Browser |
+| UX-06 | Low | CMS forms | Some forms still have no unsaved-change warning | Code |
 | UX-04 | Medium | CMS / profile | Media chosen by typing a numeric ID | Code |
 | UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner) | Browser |
 | I18N-02 | Low | Public dates | Mixed English "PM" and several date formats | Browser |
@@ -231,26 +235,24 @@ Core Web Vitals (LCP, CLS, INP) were **not measured**.
 | F-06 | Fixed 2026-12-14 | Results-page search submits through Inertia | Production build: one entry, Back and Forward. A shared link with unsorted parameters was not re-tested |
 | I18N-01 | Fixed upstream (`fcaa919`) | The colleague's editor rewrite moved editor strings into `i18n` | Code; not checked in a browser |
 | PERF-01 | Fixed 2026-12-14 | Staff layouts and CMS translations load on demand | Production build with SSR: public pages load neither; layouts, persistence, login and logout work; no console errors |
+| I18N-03 | Fixed 2026-12-14 | English CMS strings rewritten; values moved inside strings in both locales. Unused `message_*` keys were left as they were | Test copy: counts and labels in both locales |
+| UX-01 | Fixed 2026-12-14 | One guard in the CMS layout covers category, contributor, gallery, site settings, homepage and advertising forms. Browser Back was not held back on any form, including article and notice; fixed | Test copy: warned after edit, not after save or when untouched; Back; reload prompt |
+| UX-02 | Fixed 2026-12-14 | Module links stay highlighted on sub-pages; galleries and site settings have their own icons | Test copy |
+| UX-03 | Fixed 2026-12-14 | One publication card; below `xl` the Save button is in a bar fixed to the bottom of the screen; public date shows the Dhaka hint | Test copy at 320, 390, 1024 and 1440px, keyboard at 390px |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
-
-#### I18N-03 English CMS wording (Medium)
-`i18n/en.ts` reads like machine translation: "the news", "new news", "condition" (status), "department" (category), "the slug", "up to date" (the update button), "editing" (edit), and "last name" labelling the contributor **designation** field. The last one is actively misleading. Needs an editorial pass; check `bn.ts` too.
 
 #### A11Y-04 Weak focus ring in CMS (Medium)
 - **Where:** `--ring: oklch(0.87 0 0)` in `:root`, often drawn at 50% (`ring-ring/50`). Confirmed in browser on the sidebar.
 - **Root cause:** token is about 1.48:1 on white before opacity. Dark mode `0.439` is also weak.
 - **Fix:** darker ring token. **Visual change across the CMS; needs approval.**
 
-#### UX-01 Unsaved changes (Medium)
-`useUnsavedChangesGuard` is used only by `article-form.tsx` and `notice-strip-form.tsx`. Category, contributor, gallery, settings (including static page bodies), homepage and advertising forms can lose input on navigation.
+#### BE-01 Gallery creation fails (High, backend)
+`app/Domains/Media/Actions/SaveGallery.php` builds the audit snapshot from a new model whose `status` is still unset (the default comes from the database), so `$gallery->status->value` throws and the transaction rolls back. Reproduced on the test database; the code is unchanged by the frontend batches. **Not fixed: PHP, needs approval.** Setting the status when the model is created would fix it.
 
-#### UX-02 Sidebar active state (Medium)
-`admin-layout.tsx` uses exact-path `isCurrentUrl`, so create, edit and show pages highlight nothing. Use `isCurrentOrParentUrl` for modules (keep exact match for Dashboard and the two settings entries, whose URLs nest). Galleries/Media and the two Settings items also share icons.
-
-#### UX-03 Article form layout (Medium)
-`article-form.tsx` renders two status cards with the same badge (about lines 643 and 715). The Save button sits in the second card; below `xl` it follows the whole body and SEO sections. The publication date fields also omit the "Dhaka time" hint that `DateTimeField` shows. Server conversion is correct.
+#### UX-06 Unguarded forms (Low)
+Tags, breaking news, external videos, the media edit dialog, profile and security forms, and comment moderation notes can still lose input on navigation. They were not part of UX-01.
 
 #### UX-04 Numeric media IDs (Medium)
 `reader/profile.tsx` asks readers for a "profile picture media ID"; `admin/settings/index.tsx` asks for a logo media ID. Use `MediaPicker` in the CMS. For readers, decide between an upload and removing the field (needs backend work).
@@ -307,9 +309,10 @@ Each batch is small and separately approvable.
 | 3 | F-02, F-03, A11Y-02, A11Y-06, A11Y-07 | **Done** | — |
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | **Done** | — |
+| — | BE-01 | Backend fix, needs approval | Very small |
 | 6 | A11Y-04, UX-05 | Needs design approval or files | Small |
-| 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | CMS usability | Medium |
-| 8 | UX-04, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | Optional | Varies |
+| 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
+| 8 | UX-04, UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | Optional | Varies |
 
 ## 12. Testing and regression strategy
 
@@ -331,9 +334,13 @@ After batch 2c, 31 CMS and 15 public pages were checked at 320, 360 and 414px (1
 
 At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete confirmation and media picker fit the screen and take focus (no destructive action was run).
 
+### Testing CMS saves safely
+
+Build a copy of the project outside the repository, point its `.env` at `jananews_test` with file cache and sessions, and serve it on another port. The full seeder needs geography files that are not in the repository; `CategorySeeder`, `HomepageSectionSeeder` and `SiteSettingSeeder` run on their own.
+
 ### Not yet verified
 
-- CMS in the Bangla locale, saving or deleting anything, toasts, drag and drop, TipTap editing, uploads.
+- Deleting, drag and drop, uploads and media picking in the CMS; most of the Bangla CMS locale.
 - Screen reader behaviour, Firefox and Safari, real devices, touch gestures.
 - Slow network, failed requests, production build and production SSR.
 - Very long names, emails and large numbers (seed data is mostly moderate).
@@ -357,7 +364,9 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 | 2026-12-14 | Batch 4 (F-04, A11Y-05, A11Y-10, F-06) | **Approved**, done | Owner |
 | 2026-12-14 | Commit batch 4; keep all work on `main` | **Approved**, done | Owner |
 | 2026-12-14 | Batch 5 (PERF-01) | **Approved**, done | Owner |
-| — | Batches 6-8 | Not approved | — |
+| 2026-12-14 | Commit and push batches 1-5 | **Approved**, done | Owner |
+| 2026-12-14 | Batch 7 (UX-01, UX-02, UX-03, I18N-03) | **Approved**, done, committed and pushed | Owner |
+| — | Batches 6 and 8, BE-01 | Not approved | — |
 
 ### Open questions
 
@@ -383,3 +392,4 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 After `app.tsx` is edited, the running Vite dev server can load it twice (`app.tsx` and `app.tsx?t=...`), which starts two copies of the app: duplicate toasts and stuck navigation. Restart `composer dev` before judging behaviour; a production build does not do this (this explains RK-02).
 
 2026-12-14: batch 4 committed, work consolidated on `main`, batch 5 implemented.
+| 2026-12-14 | Batch 7 implemented. Browser Back protection fixed; BE-01 and UX-06 found. |

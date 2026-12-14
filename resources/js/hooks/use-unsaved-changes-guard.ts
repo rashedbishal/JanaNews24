@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import type { PendingVisit } from '@inertiajs/core';
+import { interceptPopstate } from '@/lib/popstate-interceptor';
 
 type GuardedVisit = Pick<
     PendingVisit,
@@ -159,13 +160,13 @@ export function useUnsavedChangesGuard(isDirty: boolean, enabled: boolean) {
             event.returnValue = '';
         }
 
-        window.addEventListener('popstate', handlePopstate, true);
+        const removePopstate = interceptPopstate(handlePopstate);
         window.addEventListener('beforeunload', warnBeforeUnload);
 
         return () => {
             removeBefore();
             removeNavigate();
-            window.removeEventListener('popstate', handlePopstate, true);
+            removePopstate();
             window.removeEventListener('beforeunload', warnBeforeUnload);
         };
     }, [enabled, isDirty]);

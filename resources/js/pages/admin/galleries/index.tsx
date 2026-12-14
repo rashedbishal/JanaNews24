@@ -76,9 +76,11 @@ export default function GalleryIndex({ galleries }: Props) {
                                                 {gallery.title}
                                             </h2>
                                             <p className="text-sm text-muted-foreground">
-                                                {gallery.items_count}
                                                 {t(
                                                     'galleries.message_028226535f',
+                                                    {
+                                                        count: gallery.items_count,
+                                                    },
                                                 )}{' '}
                                                 {t(
                                                     galleryStatusKeys[

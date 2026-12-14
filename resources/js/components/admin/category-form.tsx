@@ -1,3 +1,4 @@
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { useRef, useState } from 'react';
 import { Form } from '@inertiajs/react';
 import CategoryController from '@/actions/App/Domains/Taxonomy/Http/Controllers/Admin/CategoryController';
@@ -74,10 +75,17 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
             <Form
                 {...action}
                 options={{ preserveScroll: true }}
+                setDefaultsOnSuccess
                 className="space-y-5 rounded-lg border p-5"
             >
                 {({ processing, errors }) => (
                     <>
+                        <TrackFormChanges
+                            dirty={
+                                selectedImageId !==
+                                (category?.image_media_id ?? null)
+                            }
+                        />
                         <div className="grid gap-4 sm:grid-cols-2">
                             <TextField
                                 id="name"
@@ -181,8 +189,9 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 />
                             ) : selectedImageLabel ? (
                                 <p className="text-sm text-muted-foreground">
-                                    {t('categories.message_8938fc605f')}
-                                    {selectedImageLabel}
+                                    {t('categories.message_8938fc605f', {
+                                        name: selectedImageLabel,
+                                    })}
                                 </p>
                             ) : (
                                 <p className="text-sm text-muted-foreground">

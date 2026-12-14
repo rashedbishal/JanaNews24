@@ -46,8 +46,9 @@ export default function NotificationsIndex({
                             {t('notifications.message_496a0bca3b')}
                         </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            {unreadCount}
-                            {t('notifications.message_6967e7aff9')}
+                            {t('notifications.message_6967e7aff9', {
+                                count: unreadCount,
+                            })}
                         </p>
                     </div>
                     {unreadCount > 0 && (

@@ -518,8 +518,10 @@ export function MediaPicker({
                                 {t('media.message_d82d03a996')}
                             </Button>
                             <span className="text-sm text-muted-foreground">
-                                {t('media.message_af08a86351')}
-                                {page} / {lastPage}
+                                {t('media.message_af08a86351', {
+                                    page,
+                                    lastPage,
+                                })}
                             </span>
                             <Button
                                 type="button"
@@ -548,8 +550,9 @@ export function MediaPicker({
                             disabled={selected.length === 0}
                             onClick={confirmSelection}
                         >
-                            {t('media.message_296cf9a844')}
-                            {selected.length})
+                            {t('media.message_296cf9a844', {
+                                count: selected.length,
+                            })}
                         </Button>
                     )}
                 </div>

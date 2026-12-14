@@ -7,6 +7,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import { useFocusFirstError } from '@/hooks/use-focus-first-error';
 import PublicLayout from '@/layouts/public-layout';
 import { layoutArea, type LayoutArea } from '@/lib/layout-area';
+import { installPopstateInterceptor } from '@/lib/popstate-interceptor';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -45,6 +46,9 @@ function ClientOnlyToaster() {
 
     return mounted ? <Toaster /> : null;
 }
+
+// Before the router subscribes, so unsaved-change guards can hold back Back.
+installPopstateInterceptor();
 
 void createInertiaApp({
     title: (title) =>

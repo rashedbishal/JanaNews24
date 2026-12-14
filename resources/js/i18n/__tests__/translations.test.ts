@@ -12,4 +12,15 @@ describe('admin translations', () => {
             true,
         );
     });
+
+    it('uses the same placeholders in both locales', () => {
+        const placeholders = (value: string) =>
+            (value.match(/\{\w+\}/g) ?? []).sort();
+
+        for (const [key, value] of Object.entries(en)) {
+            expect(placeholders(bn[key as keyof typeof bn]), key).toEqual(
+                placeholders(value),
+            );
+        }
+    });
 });

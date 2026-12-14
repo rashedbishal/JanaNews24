@@ -1,3 +1,4 @@
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router, useFormContext } from '@inertiajs/react';
 import { useId } from 'react';
 import { PageHeader } from '@/components/admin/page-header';
@@ -271,6 +272,7 @@ export default function AdvertisingIndex({
                         {...AdvertisingController.storeCampaign.form()}
                         options={{ preserveScroll: true }}
                         onError={showValidationError}
+                        setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
@@ -313,6 +315,7 @@ export default function AdvertisingIndex({
                                 {t('advertising.message_86ead67830')}
                             </Button>
                         </div>
+                        <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
                         {campaigns.map((campaign) => (
@@ -323,6 +326,7 @@ export default function AdvertisingIndex({
                                 })}
                                 options={{ preserveScroll: true }}
                                 onError={showValidationError}
+                                setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
@@ -367,8 +371,9 @@ export default function AdvertisingIndex({
                                 />
                                 <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
-                                        {t('advertising.message_d1f3d9adb7')}
-                                        {campaign.advertisements_count}
+                                        {t('advertising.message_d1f3d9adb7', {
+                                            count: campaign.advertisements_count,
+                                        })}
                                     </span>
                                     <div className="flex gap-2">
                                         <Button type="submit" variant="outline">
@@ -397,6 +402,7 @@ export default function AdvertisingIndex({
                                         />
                                     </div>
                                 </div>
+                                <TrackFormChanges />
                             </Form>
                         ))}
                     </div>
@@ -410,6 +416,7 @@ export default function AdvertisingIndex({
                         {...AdvertisingController.storeNetwork.form()}
                         options={{ preserveScroll: true }}
                         onError={showValidationError}
+                        setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
@@ -448,6 +455,7 @@ export default function AdvertisingIndex({
                                 {t('advertising.message_cb3cbaeaa5')}
                             </Button>
                         </div>
+                        <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
                         {networks.map((network) => (
@@ -458,6 +466,7 @@ export default function AdvertisingIndex({
                                 })}
                                 options={{ preserveScroll: true }}
                                 onError={showValidationError}
+                                setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
@@ -518,6 +527,7 @@ export default function AdvertisingIndex({
                                         }
                                     />
                                 </div>
+                                <TrackFormChanges />
                             </Form>
                         ))}
                     </div>
@@ -531,6 +541,7 @@ export default function AdvertisingIndex({
                         {...AdvertisingController.storeAdvertisement.form()}
                         options={{ preserveScroll: true }}
                         onError={showValidationError}
+                        setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <Field
@@ -597,6 +608,7 @@ export default function AdvertisingIndex({
                                 {t('advertising.message_666c3ef43d')}
                             </Button>
                         </div>
+                        <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
                         {advertisements.data.map((advertisement) => (
@@ -607,6 +619,7 @@ export default function AdvertisingIndex({
                                 )}
                                 options={{ preserveScroll: true }}
                                 onError={showValidationError}
+                                setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <Field
@@ -681,10 +694,9 @@ export default function AdvertisingIndex({
                                 </div>
                                 <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
-                                        {advertisement.placements_count}
-                                        {t(
-                                            'advertising.message_8224c00dbb',
-                                        )}{' '}
+                                        {t('advertising.message_8224c00dbb', {
+                                            count: advertisement.placements_count,
+                                        })}{' '}
                                         {advertisement.campaign_name ??
                                             t('advertising.message_a278fc63b1')}
                                     </span>
@@ -715,6 +727,7 @@ export default function AdvertisingIndex({
                                         />
                                     </div>
                                 </div>
+                                <TrackFormChanges />
                             </Form>
                         ))}
                     </div>
@@ -728,6 +741,7 @@ export default function AdvertisingIndex({
                         {...AdvertisingController.storePlacement.form()}
                         options={{ preserveScroll: true }}
                         onError={showValidationError}
+                        setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
                         <SelectField
@@ -791,6 +805,7 @@ export default function AdvertisingIndex({
                                 {t('advertising.message_31ba9b08b4')}
                             </Button>
                         </div>
+                        <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
                         {placements.map((placement) => (
@@ -801,6 +816,7 @@ export default function AdvertisingIndex({
                                 })}
                                 options={{ preserveScroll: true }}
                                 onError={showValidationError}
+                                setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
                                 <SelectField
@@ -888,6 +904,7 @@ export default function AdvertisingIndex({
                                         }
                                     />
                                 </div>
+                                <TrackFormChanges />
                             </Form>
                         ))}
                     </div>

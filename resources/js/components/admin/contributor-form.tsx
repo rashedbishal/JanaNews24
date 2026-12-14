@@ -1,3 +1,4 @@
+import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { useRef, useState } from 'react';
 import { Form } from '@inertiajs/react';
 import ContributorController from '@/actions/App/Domains/Contributors/Http/Controllers/Admin/ContributorController';
@@ -64,10 +65,17 @@ export function ContributorForm({
             <Form
                 {...action}
                 options={{ preserveScroll: true }}
+                setDefaultsOnSuccess
                 className="space-y-5 rounded-lg border p-5"
             >
                 {({ processing, errors }) => (
                     <>
+                        <TrackFormChanges
+                            dirty={
+                                profileMediaId !==
+                                (contributor?.profile_media_id ?? null)
+                            }
+                        />
                         <div className="grid gap-4 sm:grid-cols-2">
                             <TextField
                                 id="name"

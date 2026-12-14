@@ -136,8 +136,9 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                     </p>
                     {selectedArticle && (
                         <p className="rounded border bg-muted/40 p-3 text-sm">
-                            {t('breakingNews.message_1f7911ee45')}
-                            {selectedArticle.title}
+                            {t('breakingNews.message_1f7911ee45', {
+                                title: selectedArticle.title,
+                            })}
                         </p>
                     )}
                     <PublishedArticleSearch
@@ -261,8 +262,9 @@ export default function BreakingNewsIndex({
                         <div className="space-y-3 md:col-span-2">
                             {selectedArticle && (
                                 <p className="rounded border bg-muted/40 p-3 text-sm">
-                                    {t('breakingNews.message_1f7911ee45')}
-                                    {selectedArticle.title}
+                                    {t('breakingNews.message_1f7911ee45', {
+                                        title: selectedArticle.title,
+                                    })}
                                 </p>
                             )}
                             <PublishedArticleSearch

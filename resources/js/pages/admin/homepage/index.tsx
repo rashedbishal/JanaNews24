@@ -1,3 +1,6 @@
+import { sameInstant } from '@/lib/unsaved-changes';
+import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -76,6 +79,17 @@ type ItemFormData = {
     ends_at: string | null;
 };
 
+const EMPTY_SECTION: SectionFormData = {
+    name: '',
+    slug: '',
+    description: '',
+    layout_type: 'lead',
+    source_type: 'manual',
+    source_category_id: null,
+    max_items: 5,
+    is_active: true,
+};
+
 function homepageSource(value: string): SectionFormData['source_type'] {
     return value === 'category' || value === 'latest' ? value : 'manual';
 }
@@ -101,6 +115,12 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
         starts_at: item.starts_at,
         ends_at: item.ends_at,
     });
+    useTrackUnsavedChanges(
+        !form.processing &&
+            (form.data.is_featured !== item.is_featured ||
+                !sameInstant(form.data.starts_at, item.starts_at) ||
+                !sameInstant(form.data.ends_at, item.ends_at)),
+    );
 
     useEffect(() => {
         form.setData({
@@ -215,6 +235,11 @@ function SectionEditor({
     const { t } = useT();
     const [itemError, setItemError] = useState('');
     const form = useForm<SectionFormData>(toSectionForm(section));
+    useTrackUnsavedChanges(
+        !form.processing &&
+            serializeSnapshot(form.data) !==
+                serializeSnapshot(toSectionForm(section)),
+    );
     const categoryOptions = categories.map((category) => ({
         value: String(category.id),
         label: category.name,
@@ -451,8 +476,9 @@ function SectionEditor({
 
             <div className="space-y-3">
                 <h3 className="font-medium">
-                    {t('homepage.message_bec6b680c2')}
-                    {section.items.length})
+                    {t('homepage.message_bec6b680c2', {
+                        count: section.items.length,
+                    })}
                 </h3>
                 {section.items.length > 0 ? (
                     <SortableList
@@ -484,16 +510,11 @@ export default function HomepageIndex({
     sourceOptions: Choice[];
 }) {
     const { t } = useT();
-    const form = useForm<SectionFormData>({
-        name: '',
-        slug: '',
-        description: '',
-        layout_type: 'lead',
-        source_type: 'manual',
-        source_category_id: null,
-        max_items: 5,
-        is_active: true,
-    });
+    const form = useForm<SectionFormData>(EMPTY_SECTION);
+    useTrackUnsavedChanges(
+        !form.processing &&
+            serializeSnapshot(form.data) !== serializeSnapshot(EMPTY_SECTION),
+    );
 
     function createSection(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();

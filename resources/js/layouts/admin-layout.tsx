@@ -1,3 +1,4 @@
+import { UnsavedChangesProvider } from '@/components/admin/unsaved-changes';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
@@ -7,7 +8,9 @@ import {
     ClipboardList,
     FileText,
     FolderTree,
+    Globe,
     Image,
+    Images,
     LayoutDashboard,
     MessageSquare,
     Mail,
@@ -147,7 +150,7 @@ const moduleItems: ModuleItem[] = [
     },
     {
         title: 'nav.galleries',
-        icon: Image,
+        icon: Images,
         href: galleriesIndex().url,
     },
     {
@@ -283,7 +286,10 @@ export default function AdminLayout({ children }: Props) {
     const [notificationFeed, setNotificationFeed] = useState(
         initialNotificationFeed,
     );
-    const { isCurrentUrl } = useCurrentUrl();
+    const { currentUrl, isCurrentUrl } = useCurrentUrl();
+    /** A module stays highlighted on its create, edit and show pages. */
+    const isInModule = (href: string) =>
+        currentUrl === href || currentUrl.startsWith(`${href}/`);
     const { t } = useT();
 
     useEffect(() => {
@@ -397,7 +403,7 @@ export default function AdminLayout({ children }: Props) {
                                         <SidebarMenuItem key={title}>
                                             <SidebarMenuButton
                                                 asChild
-                                                isActive={isCurrentUrl(href)}
+                                                isActive={isInModule(href)}
                                                 tooltip={t(title)}
                                             >
                                                 <Link href={href} prefetch>
@@ -443,7 +449,7 @@ export default function AdminLayout({ children }: Props) {
                                             href={siteSettingsIndex()}
                                             prefetch
                                         >
-                                            <Settings />
+                                            <Globe />
                                             <span>{t('nav.siteSettings')}</span>
                                         </Link>
                                     </SidebarMenuButton>
@@ -451,8 +457,8 @@ export default function AdminLayout({ children }: Props) {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton
                                         asChild
-                                        isActive={isCurrentUrl(
-                                            auditLogsIndex(),
+                                        isActive={isInModule(
+                                            auditLogsIndex().url,
                                         )}
                                         tooltip={t('nav.auditLogs')}
                                     >
@@ -564,7 +570,7 @@ export default function AdminLayout({ children }: Props) {
                     tabIndex={-1}
                     className="flex-1 p-4 outline-none md:p-6"
                 >
-                    {children}
+                    <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
                 </main>
             </AppContent>
         </AppShell>
