@@ -53,11 +53,6 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.display.numerals' => ['required', 'in:bn,en'],
                 'settings.display.secondary_calendar' => ['required', 'boolean'],
             ],
-            'editorial' => [
-                'settings.editorial' => ['required', 'array'],
-                'settings.editorial.material_body_threshold' => ['required', 'numeric', 'between:0,1'],
-                'settings.editorial.default_review_hours' => ['required', 'integer', 'between:1,168'],
-            ],
             'pages' => [
                 'settings.pages' => ['required', 'array'],
                 'settings.pages.about' => ['required', 'array'],
@@ -87,7 +82,7 @@ class UpdateSiteSettingsRequest extends FormRequest
         };
 
         return [
-            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,editorial,pages'],
+            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,pages'],
             'settings' => ['required', 'array'],
             ...$groupRules,
         ];

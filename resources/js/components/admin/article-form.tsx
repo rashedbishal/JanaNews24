@@ -3,7 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import type { JSONContent } from '@tiptap/core';
 import { ExternalLink, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import ArticleController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/ArticleController';
+import DirectArticleController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/DirectArticleController';
 import SlugController from '@/actions/App/Domains/Editorial/Http/Controllers/Admin/SlugController';
 import { ArticleEditor } from '@/components/editor/article-editor';
 import { MediaImage } from '@/components/admin/media-image';
@@ -22,16 +22,8 @@ import {
     TextField,
 } from '@/components/admin/form-field';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { index } from '@/routes/admin/articles';
+import { index, show as showArticle } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
 import {
@@ -81,6 +73,9 @@ type DraftData = {
     sponsor_name: string;
     allow_comments: boolean;
     priority: number;
+    status: ArticleStatus;
+    published_at: string;
+    go_live_at: string;
 };
 
 type DraftPayload = Omit<
@@ -107,8 +102,9 @@ type DraftPayload = Omit<
     }[];
 };
 
-export type ArticleDraftFormProps = {
-    defaults: DraftData;
+export type ArticleFormProps = {
+    defaults: Omit<DraftData, 'status' | 'published_at' | 'go_live_at'> &
+        Partial<Pick<DraftData, 'status' | 'published_at' | 'go_live_at'>>;
     categories: { id: number; name: string; slug: string }[];
     tags: { id: number; name: string }[];
     contributors: { id: number; name: string; designation: string | null }[];
@@ -120,18 +116,9 @@ export type ArticleDraftFormProps = {
     status: ArticleStatus;
     isEditing: boolean;
     articleId?: number;
-    autosaveUrl?: string;
-    isPublishedEdit?: boolean;
-    classificationPreviewUrl?: string;
-    classificationUrl?: string;
 };
 
 type ErrorMap = Record<string, string>;
-type ChangeType = 'minor' | 'material';
-type ClassificationPreview = {
-    flags: Record<string, boolean>;
-    suggested_change_type: ChangeType;
-};
 
 function csrfToken(): string | undefined {
     const cookie = document.cookie
@@ -141,25 +128,6 @@ function csrfToken(): string | undefined {
     return cookie
         ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
         : undefined;
-}
-
-function parseErrors(value: unknown): ErrorMap {
-    if (typeof value !== 'object' || value === null) {
-        return {};
-    }
-
-    return Object.fromEntries(
-        Object.entries(value)
-            .map(([key, message]) => [
-                key,
-                typeof message === 'string'
-                    ? message
-                    : Array.isArray(message) && typeof message[0] === 'string'
-                      ? message[0]
-                      : null,
-            ])
-            .filter((entry): entry is [string, string] => entry[1] !== null),
-    );
 }
 
 function payloadFor(data: DraftData): DraftPayload {
@@ -192,7 +160,7 @@ function payloadFor(data: DraftData): DraftPayload {
     };
 }
 
-export function ArticleDraftForm({
+export function ArticleForm({
     defaults,
     categories,
     tags,
@@ -205,25 +173,32 @@ export function ArticleDraftForm({
     status,
     isEditing,
     articleId,
-    autosaveUrl,
-    isPublishedEdit = false,
-    classificationPreviewUrl,
-    classificationUrl,
-}: ArticleDraftFormProps) {
+}: ArticleFormProps) {
     const { t, formatDateTime } = useT();
-    const [draft, setDraft] = useState<DraftData>(() => ({
-        ...defaults,
-        attached_media: defaults.attached_media.map((attachment) => ({
-            ...attachment,
-            label:
-                attachment.label ??
-                attachedMedia.find(
-                    (item) =>
-                        item.media_id === attachment.media_id &&
-                        item.external_video_id === attachment.external_video_id,
-                )?.label,
-        })),
-    }));
+    const [draft, setDraft] = useState<DraftData>(() => {
+        const initialStatus =
+            defaults.status === 'archived'
+                ? 'published'
+                : (defaults.status ?? status);
+
+        return {
+            ...defaults,
+            status: initialStatus,
+            published_at: defaults.published_at ?? '',
+            go_live_at: defaults.go_live_at ?? '',
+            attached_media: defaults.attached_media.map((attachment) => ({
+                ...attachment,
+                label:
+                    attachment.label ??
+                    attachedMedia.find(
+                        (item) =>
+                            item.media_id === attachment.media_id &&
+                            item.external_video_id ===
+                                attachment.external_video_id,
+                    )?.label,
+            })),
+        };
+    });
     const draftRef = useRef(draft);
     draftRef.current = draft;
     const savedPayload = useRef(payloadFor(draft));
@@ -232,29 +207,20 @@ export function ArticleDraftForm({
     const [errors, setErrors] = useState<ErrorMap>({});
     const [processing, setProcessing] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
-    const isDirtyRef = useRef(false);
-    const [saveState, setSaveState] = useState<
-        'saved' | 'saving' | 'unsaved' | 'error'
-    >('saved');
+    const [saveState, setSaveState] = useState<'saved' | 'unsaved' | 'error'>(
+        'saved',
+    );
     const [savedAt, setSavedAt] = useState<string | null>(null);
-    const [autosaving, setAutosaving] = useState(false);
     const [featuredImage, setFeaturedImage] = useState<MediaPickerItem | null>(
         featuredMedia,
     );
     const [featuredPickerOpen, setFeaturedPickerOpen] = useState(false);
     const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
-    const [classificationOpen, setClassificationOpen] = useState(false);
-    const [classificationLoading, setClassificationLoading] = useState(false);
-    const [classificationPreview, setClassificationPreview] =
-        useState<ClassificationPreview | null>(null);
-    const [changeType, setChangeType] = useState<ChangeType>('minor');
-    const [classificationRemarks, setClassificationRemarks] = useState('');
-    const autosaveInFlight = useRef(false);
     const manuallyEditedSlug = useRef(false);
     const previousTitle = useRef(defaults.title);
     const slugRequest = useRef<AbortController | null>(null);
     const { isDialogOpen, handleOpenChange, leaveWithoutSaving } =
-        useUnsavedChangesGuard(isDirty, !processing && !autosaving);
+        useUnsavedChangesGuard(isDirty, !processing);
 
     function update<K extends keyof DraftData>(
         key: K,
@@ -268,7 +234,6 @@ export function ArticleDraftForm({
             serializeSnapshot(payloadFor(next)),
             savedSnapshot.current,
         );
-        isDirtyRef.current = isNextDirty;
         setIsDirty(isNextDirty);
         setSaveState(isNextDirty ? 'unsaved' : 'saved');
     }
@@ -290,7 +255,6 @@ export function ArticleDraftForm({
             serializeSnapshot(payloadFor(next)),
             savedSnapshot.current,
         );
-        isDirtyRef.current = isCurrentDraftDirty;
         setIsDirty(isCurrentDraftDirty);
         setSaveState(isCurrentDraftDirty ? 'unsaved' : 'saved');
     }
@@ -302,94 +266,10 @@ export function ArticleDraftForm({
             serializeSnapshot(payloadFor(draftRef.current)),
             savedSnapshot.current,
         );
-        isDirtyRef.current = isCurrentDraftDirty;
         setIsDirty(isCurrentDraftDirty);
         setSaveState(isCurrentDraftDirty ? 'unsaved' : 'saved');
         setSavedAt(timestamp);
     }
-
-    async function autosave(): Promise<void> {
-        if (
-            !isEditing ||
-            !autosaveUrl ||
-            !isDirtyRef.current ||
-            autosaveInFlight.current
-        ) {
-            return;
-        }
-
-        autosaveInFlight.current = true;
-        setAutosaving(true);
-        setSaveState('saving');
-        setErrors({});
-        const requestData = payloadFor(draftRef.current);
-        try {
-            const token = csrfToken();
-            const response = await fetch(autosaveUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json',
-                    ...(token ? { 'X-XSRF-TOKEN': token } : {}),
-                },
-                body: JSON.stringify(requestData),
-            });
-            let result: unknown;
-
-            try {
-                result = await response.json();
-            } catch {
-                throw new Error(t('articles.message_83edf07161'));
-            }
-
-            if (!response.ok) {
-                if (
-                    typeof result === 'object' &&
-                    result !== null &&
-                    'errors' in result
-                ) {
-                    setErrors(parseErrors(result.errors));
-                }
-
-                throw new Error(t('articles.message_fb6f3eaa7b'));
-            }
-
-            if (
-                typeof result !== 'object' ||
-                result === null ||
-                !('saved_at' in result) ||
-                typeof result.saved_at !== 'string'
-            ) {
-                throw new Error(t('articles.message_038506c9e7'));
-            }
-
-            markSaved(requestData, result.saved_at);
-        } catch (cause) {
-            const message =
-                cause instanceof Error
-                    ? cause.message
-                    : t('articles.message_5d6f9f3df5');
-
-            setSaveState('error');
-            toast.error(message);
-        } finally {
-            autosaveInFlight.current = false;
-            setAutosaving(false);
-        }
-    }
-
-    useEffect(() => {
-        if (!isEditing) {
-            return;
-        }
-
-        const interval = window.setInterval(() => {
-            void autosave();
-        }, 30_000);
-
-        return () => window.clearInterval(interval);
-    }, [isEditing, autosaveUrl]);
 
     useEffect(() => {
         if (draft.title === previousTitle.current) {
@@ -479,10 +359,11 @@ export function ArticleDraftForm({
             preserveScroll: true,
             onError: (nextErrors: Record<string, string>) => {
                 setErrors(nextErrors);
+                setSaveState('error');
             },
             onSuccess: () => {
                 markSaved(data, new Date().toISOString());
-                toast.success(t('articles.message_66cbbfe6d8'));
+                toast.success(t('articles.direct.saved'));
             },
             onFinish: () => {
                 setProcessing(false);
@@ -490,130 +371,22 @@ export function ArticleDraftForm({
         };
 
         if (isEditing && articleId !== undefined) {
-            router.put(
-                ArticleController.update.url({ article: articleId }),
-                data,
-                options,
-            );
+            if (status === 'archived') {
+                router.post(
+                    DirectArticleController.repost.url({ article: articleId }),
+                    data,
+                    options,
+                );
+            } else {
+                router.put(
+                    DirectArticleController.update.url({ article: articleId }),
+                    data,
+                    options,
+                );
+            }
         } else {
-            router.post(ArticleController.store.url(), data, options);
+            router.post(DirectArticleController.store.url(), data, options);
         }
-    }
-
-    async function loadClassificationPreview(): Promise<void> {
-        if (!classificationPreviewUrl) {
-            return;
-        }
-
-        setClassificationLoading(true);
-        try {
-            const response = await fetch(classificationPreviewUrl, {
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json' },
-            });
-            const result: unknown = await response.json();
-
-            if (
-                !response.ok ||
-                typeof result !== 'object' ||
-                result === null ||
-                !('flags' in result) ||
-                typeof result.flags !== 'object' ||
-                result.flags === null ||
-                !('suggested_change_type' in result) ||
-                (result.suggested_change_type !== 'minor' &&
-                    result.suggested_change_type !== 'material')
-            ) {
-                throw new Error(t('articles.message_7d68dc1655'));
-            }
-
-            const flags = Object.fromEntries(
-                Object.entries(result.flags).filter(
-                    (entry): entry is [string, boolean] =>
-                        typeof entry[1] === 'boolean',
-                ),
-            );
-            if (
-                Object.keys(flags).length !== Object.keys(result.flags).length
-            ) {
-                throw new Error(t('articles.message_d0ebc03341'));
-            }
-
-            const preview: ClassificationPreview = {
-                flags,
-                suggested_change_type: result.suggested_change_type,
-            };
-            setClassificationPreview(preview);
-            setChangeType(preview.suggested_change_type);
-            setClassificationOpen(true);
-        } catch (cause) {
-            toast.error(
-                cause instanceof Error
-                    ? cause.message
-                    : t('articles.message_7d68dc1655'),
-            );
-        } finally {
-            setClassificationLoading(false);
-        }
-    }
-
-    function finishPublishedEdit(): void {
-        if (
-            !articleId ||
-            !classificationPreviewUrl ||
-            !classificationUrl ||
-            processing ||
-            classificationLoading
-        ) {
-            return;
-        }
-
-        if (!isDirtyRef.current) {
-            void loadClassificationPreview();
-
-            return;
-        }
-
-        setProcessing(true);
-        setErrors({});
-        const requestData = payloadFor(draftRef.current);
-        router.put(
-            ArticleController.update.url({ article: articleId }),
-            requestData,
-            {
-                preserveScroll: true,
-                onError: setErrors,
-                onSuccess: () => {
-                    markSaved(requestData, new Date().toISOString());
-                    void loadClassificationPreview();
-                },
-                onFinish: () => setProcessing(false),
-            },
-        );
-    }
-
-    function submitClassification(): void {
-        if (
-            !articleId ||
-            !classificationUrl ||
-            classificationRemarks.trim() === ''
-        ) {
-            return;
-        }
-
-        setProcessing(true);
-        setErrors({});
-        router.post(
-            classificationUrl,
-            { change_type: changeType, remarks: classificationRemarks },
-            {
-                preserveScroll: true,
-                onError: setErrors,
-                onSuccess: () =>
-                    toast.success(t('articles.message_4898619b5b')),
-                onFinish: () => setProcessing(false),
-            },
-        );
     }
 
     function handleTitleChange(value: string): void {
@@ -729,7 +502,7 @@ export function ArticleDraftForm({
                         {isEditing && articleId !== undefined && (
                             <Button variant="outline" asChild>
                                 <Link
-                                    href={ArticleController.show.url({
+                                    href={showArticle.url({
                                         article: articleId,
                                     })}
                                 >
@@ -744,11 +517,6 @@ export function ArticleDraftForm({
 
             <form
                 onSubmit={handleSubmit}
-                onBlurCapture={() => {
-                    if (isEditing) {
-                        window.setTimeout(() => void autosave(), 0);
-                    }
-                }}
                 className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
             >
                 <main className="space-y-5">
@@ -796,7 +564,7 @@ export function ArticleDraftForm({
                                 {t('articles.message_67202d8bcd')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {t('articles.message_dbc6d6c710')}
+                                {t('articles.direct.manualSaveHelp')}
                             </p>
                         </div>
                         <ArticleEditor
@@ -873,9 +641,81 @@ export function ArticleDraftForm({
 
                 <aside className="space-y-5">
                     <section className="space-y-4 rounded-lg border p-5">
+                        <h2 className="font-semibold">
+                            {t('articles.direct.publication')}
+                        </h2>
+                        {!isEditing || status === 'archived' ? (
+                            <SelectField
+                                id="status"
+                                name="status"
+                                label={t('articles.direct.status')}
+                                value={draft.status}
+                                options={[
+                                    {
+                                        value: 'published',
+                                        label: t('status.article.published'),
+                                    },
+                                    {
+                                        value: 'scheduled',
+                                        label: t('status.article.scheduled'),
+                                    },
+                                ]}
+                                onChange={(event) => {
+                                    const nextStatus =
+                                        event.currentTarget.value;
+                                    if (
+                                        nextStatus === 'published' ||
+                                        nextStatus === 'scheduled'
+                                    ) {
+                                        update('status', nextStatus);
+                                    }
+                                }}
+                                error={errorFor('status')}
+                            />
+                        ) : (
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm text-muted-foreground">
+                                    {t('articles.direct.status')}
+                                </span>
+                                <StatusBadge kind="article" status={status} />
+                            </div>
+                        )}
+                        <TextField
+                            id="published_at"
+                            name="published_at"
+                            label={t('articles.direct.publicDate')}
+                            type="datetime-local"
+                            value={draft.published_at}
+                            onChange={(event) =>
+                                update(
+                                    'published_at',
+                                    event.currentTarget.value,
+                                )
+                            }
+                            error={errorFor('published_at')}
+                        />
+                        {draft.status === 'scheduled' && (
+                            <TextField
+                                id="go_live_at"
+                                name="go_live_at"
+                                label={t('articles.direct.goLiveAt')}
+                                type="datetime-local"
+                                required
+                                value={draft.go_live_at}
+                                onChange={(event) =>
+                                    update(
+                                        'go_live_at',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                error={errorFor('go_live_at')}
+                            />
+                        )}
+                    </section>
+                    <section className="space-y-4 rounded-lg border p-5">
                         <div className="flex items-center justify-between gap-2">
                             <h2 className="font-semibold">
-                                {t('articles.message_36cd44a161')}
+                                {t('articles.direct.status')}
                             </h2>
                             <StatusBadge kind="article" status={status} />
                         </div>
@@ -883,15 +723,13 @@ export function ArticleDraftForm({
                             aria-live="polite"
                             className="text-sm text-muted-foreground"
                         >
-                            {saveState === 'saving' &&
-                                t('articles.message_aad59490b0')}
                             {saveState === 'unsaved' &&
                                 t('articles.message_ec9223c9f4')}
                             {saveState === 'error' &&
                                 t('articles.message_6101faa8d8')}
                             {saveState === 'saved' &&
                                 (savedAt
-                                    ? t('articles.message_62409cd0d9', {
+                                    ? t('articles.direct.savedAt', {
                                           p0: formatDateTime(savedAt),
                                       })
                                     : t('articles.message_f0d2eceb40'))}
@@ -911,23 +749,10 @@ export function ArticleDraftForm({
                         >
                             {processing
                                 ? t('articles.message_aad59490b0')
-                                : isEditing
-                                  ? t('articles.message_19bc210bbb')
-                                  : t('articles.message_5f7448ee38')}
+                                : isEditing && status === 'archived'
+                                  ? t('articles.direct.repost')
+                                  : t('articles.direct.save')}
                         </Button>
-                        {isPublishedEdit && (
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                className="w-full"
-                                disabled={processing || classificationLoading}
-                                onClick={finishPublishedEdit}
-                            >
-                                {classificationLoading
-                                    ? t('articles.message_f8ab42b395')
-                                    : t('articles.message_6d6a80a0be')}
-                            </Button>
-                        )}
                         <SwitchField
                             id="allow_comments"
                             name="allow_comments"
@@ -1429,112 +1254,6 @@ export function ArticleDraftForm({
                 confirmLabel={t('articles.leaveWithoutSaving')}
                 onConfirm={leaveWithoutSaving}
             />
-            <Dialog
-                open={classificationOpen}
-                onOpenChange={setClassificationOpen}
-            >
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {t('articles.message_0bb2e846a5')}
-                        </DialogTitle>
-                        <DialogDescription>
-                            {t('articles.message_3fb6f2b734')}
-                        </DialogDescription>
-                    </DialogHeader>
-                    {classificationPreview && (
-                        <div className="space-y-3">
-                            <ul className="list-disc space-y-1 pl-5 text-sm">
-                                {Object.entries(
-                                    classificationPreview.flags,
-                                ).map(([key, flagged]) => (
-                                    <li key={key}>
-                                        {key === 'headline_changed'
-                                            ? t('articles.message_c0525dfe49')
-                                            : key === 'primary_category_changed'
-                                              ? t('articles.message_c86ddd45c6')
-                                              : t(
-                                                    'articles.message_0c53c4e3d6',
-                                                )}
-                                        :{' '}
-                                        {flagged
-                                            ? t('articles.message_1430591de8')
-                                            : t('articles.message_a5211d609d')}
-                                    </li>
-                                ))}
-                            </ul>
-                            <SelectField
-                                id="change_type"
-                                name="change_type"
-                                label={t('articles.message_d8cb64c16c')}
-                                value={changeType}
-                                onChange={(event) =>
-                                    setChangeType(
-                                        event.currentTarget.value as ChangeType,
-                                    )
-                                }
-                                options={[
-                                    {
-                                        value: 'minor',
-                                        label: t('articles.message_08ac238742'),
-                                    },
-                                    {
-                                        value: 'material',
-                                        label: t('articles.message_65241a09d7'),
-                                    },
-                                ]}
-                                error={errors.change_type}
-                                required
-                            />
-                            <TextareaField
-                                id="classification_remarks"
-                                name="remarks"
-                                label={t('articles.message_d0b5b0453f')}
-                                value={classificationRemarks}
-                                onChange={(event) =>
-                                    setClassificationRemarks(
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                error={errors.remarks}
-                                maxLength={2000}
-                                rows={3}
-                                required
-                            />
-                            {errors.article && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {errors.article}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setClassificationOpen(false)}
-                            disabled={processing}
-                        >
-                            {t('articles.message_b48d34b6e2')}
-                        </Button>
-                        <Button
-                            type="button"
-                            onClick={submitClassification}
-                            disabled={
-                                processing ||
-                                classificationRemarks.trim() === ''
-                            }
-                        >
-                            {processing
-                                ? t('articles.message_10ac6ae9b4')
-                                : t('articles.message_c83a2a50d0')}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }

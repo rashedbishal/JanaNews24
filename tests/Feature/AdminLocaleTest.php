@@ -59,8 +59,8 @@ it('uses the guest cookie on staff login and ignores it on the public site', fun
 
 it('returns enum labels in the active application locale', function (): void {
     app()->setLocale('bn');
-    expect(ArticleStatus::Draft->label())->toBe('খসড়া');
+    expect(ArticleStatus::Archived->label())->toBe('আর্কাইভ করা');
 
     app()->setLocale('en');
-    expect(ArticleStatus::Draft->label())->toBe('Draft');
+    expect(ArticleStatus::Archived->label())->toBe('Archived');
 });

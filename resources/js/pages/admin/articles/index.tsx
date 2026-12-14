@@ -20,17 +20,23 @@ type ArticleRow = {
     status: ArticleStatus;
     author_name: string | null;
     category_name: string | null;
-    version_number: number | null;
-    updated_at: string | null;
+    published_at: string | null;
+    go_live_at: string | null;
+    content_updated_at: string | null;
     edit_url: string;
     show_url: string;
 };
+
+type DirectArticleStatus = Extract<
+    ArticleStatus,
+    'scheduled' | 'published' | 'archived'
+>;
 
 type Props = {
     articles: Paginated<ArticleRow>;
     filters: Record<string, string>;
     canSeeAll: boolean;
-    statusOptions: { value: ArticleStatus; label: string }[];
+    statusOptions: { value: DirectArticleStatus; label: string }[];
     categoryOptions: { id: number; name: string }[];
     authorOptions: { id: number; name: string }[];
 };
@@ -44,16 +50,17 @@ export default function ArticlesIndex({
     authorOptions,
 }: Props) {
     const { t, formatDateTime } = useT();
+    const statusLabels: Record<DirectArticleStatus, string> = {
+        scheduled: t('status.article.scheduled'),
+        published: t('status.article.published'),
+        archived: t('status.article.archived'),
+    };
     const filterDefinitions: FilterDefinition[] = [
         {
             key: 'scope',
             label: t('articles.message_98f742c382'),
             type: 'select',
             options: [
-                {
-                    value: 'mine_drafts',
-                    label: t('articles.message_ef67fb3ca0'),
-                },
                 { value: 'mine', label: t('articles.message_5ed5816e47') },
                 ...(canSeeAll
                     ? [
@@ -69,9 +76,9 @@ export default function ArticlesIndex({
             key: 'status',
             label: t('articles.message_e2669a159f'),
             type: 'select',
-            options: statusOptions.map(({ value, label }) => ({
+            options: statusOptions.map(({ value }) => ({
                 value,
-                label,
+                label: statusLabels[value],
             })),
         },
         {
@@ -156,10 +163,7 @@ export default function ArticlesIndex({
                                         {t('articles.message_e2669a159f')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_eae38f44f4')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('articles.message_74d05e497d')}
+                                        {t('articles.direct.publicDate')}
                                     </th>
                                 </tr>
                             </thead>
@@ -191,15 +195,18 @@ export default function ArticlesIndex({
                                                 status={article.status}
                                             />
                                         </td>
-                                        <td className="px-4 py-3">
-                                            {article.version_number ?? '—'}
-                                        </td>
                                         <td className="px-4 py-3 text-muted-foreground">
-                                            {article.updated_at
-                                                ? formatDateTime(
-                                                      article.updated_at,
-                                                  )
-                                                : '—'}
+                                            {article.status === 'scheduled'
+                                                ? article.go_live_at
+                                                    ? formatDateTime(
+                                                          article.go_live_at,
+                                                      )
+                                                    : '—'
+                                                : article.published_at
+                                                  ? formatDateTime(
+                                                        article.published_at,
+                                                    )
+                                                  : '—'}
                                         </td>
                                     </tr>
                                 ))}

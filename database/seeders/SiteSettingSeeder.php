@@ -44,8 +44,6 @@ class SiteSettingSeeder extends Seeder
             ['label' => 'সন্ধ্যা', 'start' => '18:00', 'end' => '19:59'],
             ['label' => 'রাত', 'start' => '20:00', 'end' => '03:59'],
         ],
-        'editorial.material_body_threshold' => 0.15,
-        'editorial.default_review_hours' => 4,
         'pages.about' => ['title' => '', 'body' => ''],
         'pages.privacy_policy' => ['title' => '', 'body' => ''],
         'pages.editorial_policy' => ['title' => '', 'body' => ''],

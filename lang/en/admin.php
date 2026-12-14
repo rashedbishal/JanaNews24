@@ -6,28 +6,9 @@ return [
     ],
     'enums' => [
         'article_status' => [
-            'draft' => 'Draft',
-            'pending_review' => 'Awaiting review',
-            'in_review' => 'In review',
-            'revision_requested' => 'Revision requested',
-            'approved' => 'Approved',
             'scheduled' => 'Scheduled',
             'published' => 'Published',
-            'rejected' => 'Rejected',
             'archived' => 'Archived',
-        ],
-        'revision_status' => [
-            'draft' => 'Draft',
-            'pending_review' => 'Awaiting review',
-            'approved' => 'Approved',
-            'published' => 'Published',
-            'rejected' => 'Rejected',
-            'superseded' => 'Superseded',
-        ],
-        'change_type' => [
-            'initial' => 'Initial',
-            'minor' => 'Minor',
-            'material' => 'Material',
         ],
         'contributor_type' => [
             'staff_reporter' => 'Staff reporter',

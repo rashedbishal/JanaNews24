@@ -4,7 +4,6 @@ import {
     BarChart3,
     BellRing,
     ChevronDown,
-    ClipboardCheck,
     ClipboardList,
     FileText,
     FolderTree,
@@ -62,7 +61,6 @@ import { index as contributorsIndex } from '@/routes/admin/contributors';
 import { index as mediaIndex } from '@/routes/admin/media';
 import { index as galleriesIndex } from '@/routes/admin/galleries';
 import { index as externalVideosIndex } from '@/routes/admin/external-videos';
-import { index as reviewIndex } from '@/routes/admin/review';
 import { index as homepageIndex } from '@/routes/admin/homepage';
 import { index as breakingNewsIndex } from '@/routes/admin/breaking-news';
 import { index as noticeStripsIndex } from '@/routes/admin/notice-strips';
@@ -385,18 +383,6 @@ export default function AdminLayout({ children }: Props) {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={isCurrentUrl(reviewIndex())}
-                                    tooltip={t('nav.review')}
-                                >
-                                    <Link href={reviewIndex()} prefetch>
-                                        <ClipboardCheck />
-                                        <span>{t('nav.review')}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
                         </SidebarMenu>
                     </SidebarGroup>
                     <SidebarGroup>

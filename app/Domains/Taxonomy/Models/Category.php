@@ -3,7 +3,6 @@
 namespace App\Domains\Taxonomy\Models;
 
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Services\PublicSeoCache;
 use App\Domains\Taxonomy\Enums\CategoryKind;
@@ -113,8 +112,7 @@ class Category extends Model
     public function hasArticleUsage(): bool
     {
         return $this->articles()->exists()
-            || Article::query()->where('category_id', $this->getKey())->exists()
-            || ArticleRevision::query()->where('category_id', $this->getKey())->exists();
+            || Article::query()->where('category_id', $this->getKey())->exists();
     }
 
     public static function assertAssignableToArticles(int|string|null $categoryId, string $field = 'category_id'): void

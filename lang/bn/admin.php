@@ -6,28 +6,9 @@ return [
     ],
     'enums' => [
         'article_status' => [
-            'draft' => 'খসড়া',
-            'pending_review' => 'পর্যালোচনার অপেক্ষায়',
-            'in_review' => 'পর্যালোচনাধীন',
-            'revision_requested' => 'সংশোধন প্রয়োজন',
-            'approved' => 'অনুমোদিত',
             'scheduled' => 'নির্ধারিত',
             'published' => 'প্রকাশিত',
-            'rejected' => 'প্রত্যাখ্যাত',
             'archived' => 'আর্কাইভ করা',
-        ],
-        'revision_status' => [
-            'draft' => 'খসড়া',
-            'pending_review' => 'পর্যালোচনার অপেক্ষায়',
-            'approved' => 'অনুমোদিত',
-            'published' => 'প্রকাশিত',
-            'rejected' => 'প্রত্যাখ্যাত',
-            'superseded' => 'প্রতিস্থাপিত',
-        ],
-        'change_type' => [
-            'initial' => 'প্রাথমিক',
-            'minor' => 'সামান্য',
-            'material' => 'গুরুত্বপূর্ণ',
         ],
         'contributor_type' => [
             'staff_reporter' => 'স্টাফ রিপোর্টার',

@@ -3,7 +3,6 @@
 namespace App\Domains\Taxonomy\Http\Controllers\Admin;
 
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Actions\CreateCategory;
@@ -31,12 +30,6 @@ class CategoryController
             ->whereNotNull('category_id')
             ->distinct()
             ->pluck('category_id')
-            ->merge(
-                ArticleRevision::query()
-                    ->whereNotNull('category_id')
-                    ->distinct()
-                    ->pluck('category_id'),
-            )
             ->map(static fn (int|string $id): int => (int) $id)
             ->unique()
             ->all();

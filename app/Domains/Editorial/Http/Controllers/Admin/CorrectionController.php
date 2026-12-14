@@ -23,7 +23,6 @@ class CorrectionController
             'previous_text' => $data['previous_text'] ?? null,
             'corrected_text' => $data['corrected_text'] ?? null,
             'is_public' => (bool) $data['is_public'],
-            'revision_id' => isset($data['revision_id']) ? (int) $data['revision_id'] : null,
         ]);
 
         return back()->with('success', 'সংশোধনী নথিভুক্ত হয়েছে।');

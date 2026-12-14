@@ -4,7 +4,7 @@
 A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel application with two interfaces:
 1. Public news portal (readers): homepage, latest, breaking ticker, categories, article pages, search,
    contributor profiles, photo galleries, video news, reader accounts, bookmarks, moderated comments, ads.
-2. Admin & editorial CMS under /admin (staff): articles, editorial review, approval, publishing, categories,
+2. Admin & editorial CMS under /admin (staff): direct article posting, scheduling and archiving, categories,
    tags, contributors, media, homepage curation, breaking news, ads, comment moderation, analytics, users,
    notifications, audit logs, site settings, scheduled public notice strips.
 Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
@@ -29,10 +29,11 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
   no PostgreSQL, no microservices, no separate REST API for normal page interactions.
 - JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
 - This project has no RBAC, roles, permissions, or permission-gated access. Every active, verified staff
-  account has CMS access. Backend Policies still enforce article workflow state and transition constraints;
+  account has CMS access. Backend Policies still enforce direct article state and transition constraints;
   hiding buttons in React is never an authorization boundary.
 - Every editorial state change goes through an Action class inside DB::transaction().
-- Revisions, article_workflows, corrections, article_slug_history and audit_logs are append-only.
+- There is no article revision or editorial review workflow. Articles store live content directly and use only
+  `scheduled`, `published`, and `archived` states. Corrections, article_slug_history and audit_logs are append-only.
 - All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
 - Staff (users table, guard "web", Fortify, routes under /admin) and readers (readers table, guard "reader",
   our own controllers, routes under /account) are separate. Fortify is used for staff only.
@@ -69,14 +70,12 @@ Shared Inertia props: auth.user, flash, site settings subset.
   response or redirect with flash.
 - Form Request messages in Bangla for public forms; English is fine for CMS validation messages.
 - TypeScript: no `any`. Shared types in resources/js/types.
-- Tests (Pest 4): every Action, Policy and workflow transition gets a feature test.
+- Tests (Pest 4): every Action, Policy and article state transition gets a feature test.
 - Before finishing any chunk run: `composer lint`, `composer types:check`, `php artisan test`,
   `npm run check`, `npm run types:check`.
 
 ## Key enums
-ArticleStatus: draft, pending_review, in_review, revision_requested, approved, scheduled, published, rejected, archived
-RevisionStatus: draft, pending_review, approved, published, rejected, superseded
-ChangeType: initial, minor, material
+ArticleStatus: scheduled, published, archived
 CommentStatus: pending, approved, rejected, spam, hidden
 ContributorType: staff_reporter, district_correspondent, guest_writer, columnist, agency, photographer
 MediaType: image, video, document

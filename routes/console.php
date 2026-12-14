@@ -3,7 +3,6 @@
 use App\Domains\Analytics\Actions\AggregateArticleViews;
 use App\Domains\Editorial\Actions\PublishDueArticles;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
-use App\Domains\Notifications\Actions\NotifyOverdueReviews;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -16,16 +15,9 @@ Artisan::command('inspire', function () {
 Artisan::command('articles:publish-due', function (PublishDueArticles $publisher): void {
     $count = $publisher->handle();
     $this->info("Published {$count} scheduled article(s).");
-})->purpose('Publish approved articles whose scheduled time has arrived');
+})->purpose('Publish scheduled articles whose go-live time has arrived');
 
 Schedule::command('articles:publish-due')->everyMinute()->withoutOverlapping();
-
-Artisan::command('reviews:notify-overdue', function (NotifyOverdueReviews $notifier): void {
-    $count = $notifier->handle();
-    $this->info("Notified editors about {$count} overdue review(s).");
-})->purpose('Notify senior editors about overdue article reviews');
-
-Schedule::command('reviews:notify-overdue')->hourly()->withoutOverlapping();
 
 Artisan::command('comments:notify-moderators', function (NotifyCommentModerators $notifier): void {
     $count = $notifier->handle();

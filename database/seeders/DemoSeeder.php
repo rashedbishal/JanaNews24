@@ -63,7 +63,7 @@ class DemoSeeder extends Seeder
                 Article::factory()->create([
                     'author_id' => $admin->getKey(),
                     'category_id' => $category->getKey(),
-                    'title' => "নমুনা খসড়া সংবাদ {$index}",
+                    'title' => "নমুনা আর্কাইভ সংবাদ {$index}",
                     'slug' => $slug,
                 ]);
             }

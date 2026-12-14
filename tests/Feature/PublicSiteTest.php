@@ -114,7 +114,7 @@ it('hides unpublished and archived articles from public pages', function (): voi
     Cache::flush();
     $draft = Article::factory()->create([
         'slug' => 'unpublished-item',
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
     $archived = Article::factory()->create([
         'slug' => 'archived-item',
@@ -155,7 +155,7 @@ it('lists published articles from descendant and secondary categories only', fun
     $secondaryArticle->categories()->attach($parent->getKey(), ['is_primary' => false]);
     Article::factory()->create([
         'category_id' => $parent->getKey(),
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
         'title' => 'Unpublished category news',
     ]);
 

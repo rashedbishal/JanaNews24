@@ -1,14 +1,12 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
-use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Models\ArticleSlugHistory;
-use App\Domains\Editorial\Models\ArticleWorkflow;
 use App\Domains\Editorial\Models\Correction;
 use Illuminate\Database\Eloquent\Model;
 
-test('article factory creates a first revision and all article relationships load', function () {
+test('article relations load from direct content and live pivots', function () {
     $article = Article::factory()->create();
 
     $relations = [
@@ -20,17 +18,11 @@ test('article factory creates a first revision and all article relationships loa
         'media',
         'externalVideos',
         'locations',
-        'revisions',
-        'currentVersion',
-        'publishedVersion',
-        'pendingRevision',
-        'workflows',
         'corrections',
+        'publicCorrections',
         'slugHistory',
         'comments',
         'approvedComments',
-        'assignedEditor',
-        'approver',
         'featuredMedia',
         'homepageItems',
         'breakingNews',
@@ -43,31 +35,14 @@ test('article factory creates a first revision and all article relationships loa
         expect($article->relationLoaded($relation))->toBeTrue();
     }
 
-    expect($article->currentVersion)->not->toBeNull()
-        ->and($article->currentVersion->version_number)->toBe(1);
+    expect($article->title)->not->toBeEmpty();
 });
 
-test('non-draft revision content cannot be changed', function () {
-    $revision = Article::factory()->create()->currentVersion;
-
-    $revision->status = RevisionStatus::PendingReview;
-    $revision->save();
-    $revision->title .= ' updated';
-
-    expect(fn () => $revision->save())->toThrow(LogicException::class);
-});
-
-test('append-only editorial and audit records reject updates and deletes', function () {
+test('append-only correction, slug history, and audit records reject updates and deletes', function () {
     $article = Article::factory()->create();
     $userId = $article->author_id;
 
     $records = [
-        [ArticleWorkflow::query()->create([
-            'article_id' => $article->getKey(),
-            'actor_id' => $userId,
-            'to_status' => 'draft',
-            'action' => 'save',
-        ]), 'remarks'],
         [ArticleSlugHistory::query()->create([
             'article_id' => $article->getKey(),
             'old_slug' => 'old-slug',

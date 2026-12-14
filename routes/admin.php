@@ -6,15 +6,11 @@ use App\Domains\Audit\Http\Controllers\Admin\AuditLogController;
 use App\Domains\BreakingNews\Http\Controllers\Admin\BreakingNewsController as AdminBreakingNewsController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorController;
 use App\Domains\Contributors\Http\Controllers\Admin\ContributorSearchController;
-use App\Domains\Editorial\Http\Controllers\Admin\ArticleAutosaveController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticlePublishController;
-use App\Domains\Editorial\Http\Controllers\Admin\ArticleRevisionController;
-use App\Domains\Editorial\Http\Controllers\Admin\ArticleWorkflowController;
 use App\Domains\Editorial\Http\Controllers\Admin\CorrectionController;
 use App\Domains\Editorial\Http\Controllers\Admin\DashboardController;
-use App\Domains\Editorial\Http\Controllers\Admin\PublishedEditController;
-use App\Domains\Editorial\Http\Controllers\Admin\ReviewQueueController;
+use App\Domains\Editorial\Http\Controllers\Admin\DirectArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Engagement\Http\Controllers\Admin\CommentModerationController;
 use App\Domains\Engagement\Http\Controllers\Admin\NewsletterSubscriberController;
@@ -160,7 +156,6 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
             Route::put('/{externalVideo}', [ExternalVideoController::class, 'update'])->name('update');
             Route::delete('/{externalVideo}', [ExternalVideoController::class, 'destroy'])->name('destroy');
         });
-    Route::get('/review', [ReviewQueueController::class, 'index'])->name('review.index');
     Route::get('/articles/search-published', PublishedArticleSearchController::class)
         ->name('articles.search-published');
 
@@ -218,49 +213,21 @@ Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerifie
         ->name('media.destroy');
 
     Route::prefix('articles')->name('articles.')->group(function (): void {
+        Route::post('/direct', [DirectArticleController::class, 'store'])->name('direct.store');
+        Route::put('/{article}/direct', [DirectArticleController::class, 'update'])->name('direct.update');
+        Route::post('/{article}/repost', [DirectArticleController::class, 'repost'])->name('repost');
+        Route::post('/{article}/publish-now', [DirectArticleController::class, 'publishNow'])
+            ->name('publish-now');
         Route::get('/', [ArticleController::class, 'index'])->name('index');
         Route::get('/create', [ArticleController::class, 'create'])
             ->name('create');
-        Route::post('/', [ArticleController::class, 'store'])->name('store');
         Route::get('/{article}/edit', [ArticleController::class, 'edit'])
             ->name('edit');
-        Route::put('/{article}', [ArticleController::class, 'update'])
-            ->name('update');
-        Route::post('/{article}/autosave', ArticleAutosaveController::class)
-            ->name('autosave');
-        Route::post('/{article}/start-edit', [PublishedEditController::class, 'start'])
-            ->name('start-edit');
-        Route::get('/{article}/classification-preview', [PublishedEditController::class, 'preview'])
-            ->name('classification-preview');
-        Route::post('/{article}/classify', [PublishedEditController::class, 'classify'])
-            ->name('classify');
-        Route::get('/{article}/revisions', [ArticleRevisionController::class, 'index'])
-            ->name('revisions.index');
-        Route::get('/{article}/revisions/compare', [ArticleRevisionController::class, 'compare'])
-            ->name('revisions.compare');
-        Route::get('/{article}/revisions/{revision}', [ArticleRevisionController::class, 'show'])
-            ->name('revisions.show');
         Route::post('/{article}/corrections', [CorrectionController::class, 'store'])
             ->name('corrections.store');
         Route::get('/{article}', [ArticleController::class, 'show'])
             ->name('show');
-        Route::post('/{article}/submit', [ArticleWorkflowController::class, 'submit'])->name('submit');
-        Route::post('/{article}/withdraw', [ArticleWorkflowController::class, 'withdraw'])->name('withdraw');
-        Route::post('/{article}/claim', [ArticleWorkflowController::class, 'claim'])->name('claim');
-        Route::post('/{article}/release', [ArticleWorkflowController::class, 'release'])->name('release');
-        Route::post('/{article}/reassign', [ArticleWorkflowController::class, 'reassign'])->name('reassign');
-        Route::post('/{article}/request-revision', [ArticleWorkflowController::class, 'requestRevision'])
-            ->name('request-revision');
-        Route::post('/{article}/approve', [ArticleWorkflowController::class, 'approve'])->name('approve');
-        Route::post('/{article}/reject', [ArticleWorkflowController::class, 'reject'])->name('reject');
-        Route::post('/{article}/reopen', [ArticleWorkflowController::class, 'reopen'])->name('reopen');
-        Route::post('/{article}/publish', [ArticlePublishController::class, 'publish'])->name('publish');
-        Route::post('/{article}/schedule', [ArticlePublishController::class, 'schedule'])->name('schedule');
-        Route::post('/{article}/unschedule', [ArticlePublishController::class, 'unschedule'])->name('unschedule');
         Route::post('/{article}/archive', [ArticlePublishController::class, 'archive'])->name('archive');
-        Route::post('/{article}/restore', [ArticlePublishController::class, 'restore'])->name('restore');
-        Route::post('/{article}/invalidate-approval', [ArticlePublishController::class, 'invalidateApproval'])
-            ->name('invalidate-approval');
     });
 
     Route::prefix('contributors')

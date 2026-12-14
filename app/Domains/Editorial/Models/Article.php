@@ -30,10 +30,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $category_id
  * @property array<string, mixed>|null $body
  * @property string|null $body_plain_text
- * @property CarbonImmutable|null $claimed_at
- * @property CarbonImmutable|null $review_deadline_at
- * @property CarbonImmutable|null $scheduled_at
  * @property CarbonImmutable|null $published_at
+ * @property CarbonImmutable|null $go_live_at
  * @property CarbonImmutable|null $content_updated_at
  */
 #[UseFactory(ArticleFactory::class)]
@@ -48,14 +46,6 @@ class Article extends Model
     protected $fillable = [
         'author_id',
         'category_id',
-        'assigned_editor_id',
-        'claimed_at',
-        'review_deadline_at',
-        'current_version_id',
-        'published_version_id',
-        'pending_revision_id',
-        'approved_by',
-        'approved_at',
         'title',
         'slug',
         'subtitle',
@@ -75,8 +65,8 @@ class Article extends Model
         'is_featured',
         'allow_comments',
         'published_at',
+        'go_live_at',
         'content_updated_at',
-        'scheduled_at',
     ];
 
     /**
@@ -160,46 +150,6 @@ class Article extends Model
     }
 
     /**
-     * @return HasMany<ArticleRevision, $this>
-     */
-    public function revisions(): HasMany
-    {
-        return $this->hasMany(ArticleRevision::class);
-    }
-
-    /**
-     * @return BelongsTo<ArticleRevision, $this>
-     */
-    public function currentVersion(): BelongsTo
-    {
-        return $this->belongsTo(ArticleRevision::class, 'current_version_id');
-    }
-
-    /**
-     * @return BelongsTo<ArticleRevision, $this>
-     */
-    public function publishedVersion(): BelongsTo
-    {
-        return $this->belongsTo(ArticleRevision::class, 'published_version_id');
-    }
-
-    /**
-     * @return BelongsTo<ArticleRevision, $this>
-     */
-    public function pendingRevision(): BelongsTo
-    {
-        return $this->belongsTo(ArticleRevision::class, 'pending_revision_id');
-    }
-
-    /**
-     * @return HasMany<ArticleWorkflow, $this>
-     */
-    public function workflows(): HasMany
-    {
-        return $this->hasMany(ArticleWorkflow::class);
-    }
-
-    /**
      * @return HasMany<Correction, $this>
      */
     public function corrections(): HasMany
@@ -237,22 +187,6 @@ class Article extends Model
     public function approvedComments(): HasMany
     {
         return $this->comments()->where('status', 'approved');
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function assignedEditor(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assigned_editor_id');
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function approver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'approved_by');
     }
 
     /**
@@ -306,6 +240,18 @@ class Article extends Model
     }
 
     /**
+     * @param  Builder<Article>  $query
+     * @return Builder<Article>
+     */
+    public function scopeDueForPublication(Builder $query): Builder
+    {
+        return $query
+            ->where('status', ArticleStatus::Scheduled->value)
+            ->whereNotNull('go_live_at')
+            ->where('go_live_at', '<=', now());
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -317,12 +263,9 @@ class Article extends Model
             'is_sponsored' => 'boolean',
             'is_featured' => 'boolean',
             'allow_comments' => 'boolean',
-            'claimed_at' => 'datetime',
-            'review_deadline_at' => 'datetime',
-            'approved_at' => 'datetime',
             'published_at' => 'datetime',
+            'go_live_at' => 'datetime',
             'content_updated_at' => 'datetime',
-            'scheduled_at' => 'datetime',
         ];
     }
 

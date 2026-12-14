@@ -4,7 +4,6 @@ namespace App\Domains\Editorial\Http\Controllers\Admin;
 
 use App\Domains\Analytics\Services\AnalyticsReport;
 use App\Domains\Editorial\Enums\ArticleStatus;
-use App\Domains\Editorial\Enums\RevisionStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Enums\CommentStatus;
 use App\Domains\Engagement\Models\Comment;
@@ -22,52 +21,6 @@ class DashboardController
         abort_unless($user instanceof User, 403);
 
         $widgets = [];
-
-        $ownedArticles = Article::query()->where('author_id', $user->getKey());
-        $widgets['my_articles'] = [
-            'drafts' => (clone $ownedArticles)->where('status', ArticleStatus::Draft->value)->count(),
-            'returned' => (clone $ownedArticles)->where('status', ArticleStatus::RevisionRequested->value)->count(),
-        ];
-
-        $widgets['review'] = [
-            'waiting' => Article::query()
-                ->whereNotNull('pending_revision_id')
-                ->whereNull('assigned_editor_id')
-                ->whereHas('pendingRevision', static fn ($query) => $query
-                    ->where('status', RevisionStatus::PendingReview->value))
-                ->count(),
-            'claimed_by_me' => Article::query()->where('assigned_editor_id', $user->getKey())->count(),
-            'overdue' => Article::query()
-                ->whereNotNull('assigned_editor_id')
-                ->where('review_deadline_at', '<', now())
-                ->whereNotNull('pending_revision_id')
-                ->count(),
-        ];
-
-        $widgets['publishing'] = [
-            'approved' => Article::query()
-                ->whereIn('status', [ArticleStatus::Approved->value, ArticleStatus::Published->value])
-                ->whereHas('pendingRevision', static fn ($query) => $query
-                    ->where('status', RevisionStatus::Approved->value)
-                    ->whereNull('scheduled_at'))
-                ->count(),
-            'scheduled' => Article::query()
-                ->whereIn('status', [ArticleStatus::Scheduled->value, ArticleStatus::Published->value])
-                ->whereHas('pendingRevision', static fn ($query) => $query
-                    ->where('status', RevisionStatus::Approved->value)
-                    ->whereNotNull('scheduled_at'))
-                ->with('pendingRevision:id,title,scheduled_at')
-                ->orderBy('scheduled_at')
-                ->limit(5)
-                ->get(['id', 'pending_revision_id', 'scheduled_at'])
-                ->map(static fn (Article $article): array => [
-                    'id' => (int) $article->getKey(),
-                    'title' => $article->pendingRevision->title,
-                    'scheduled_at' => $article->pendingRevision->scheduled_at?->toIso8601String(),
-                ])
-                ->all(),
-        ];
-
         $dhakaToday = CarbonImmutable::now('Asia/Dhaka');
         $widgets['published_today'] = Article::query()
             ->where('status', ArticleStatus::Published->value)
@@ -80,6 +33,71 @@ class DashboardController
             ->count();
         $widgets['top_articles'] = [
             'articles' => $analyticsReport->topArticles(now('UTC')->subHours(24), 5),
+        ];
+
+        $directStatuses = [
+            ArticleStatus::Scheduled->value,
+            ArticleStatus::Published->value,
+            ArticleStatus::Archived->value,
+        ];
+        $directArticles = Article::query()
+            ->whereIn('status', $directStatuses)
+            ->with(['author:id,name', 'category:id,name'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+
+        $widgets['direct_posting'] = [
+            'counts' => [
+                'scheduled' => Article::query()->where('status', ArticleStatus::Scheduled->value)->count(),
+                'published' => Article::query()->where('status', ArticleStatus::Published->value)->count(),
+                'archived' => Article::query()->where('status', ArticleStatus::Archived->value)->count(),
+                'posted_today' => $widgets['published_today'],
+            ],
+            'recent_articles' => (clone $directArticles)
+                ->limit(5)
+                ->get()
+                ->map(static fn (Article $article): array => [
+                    'id' => (int) $article->getKey(),
+                    'title' => $article->title,
+                    'status' => $article->status->value,
+                    'author_name' => $article->author?->name,
+                    'category_name' => $article->category?->name,
+                    'published_at' => $article->published_at?->toIso8601String(),
+                    'go_live_at' => $article->go_live_at?->toIso8601String(),
+                ])
+                ->all(),
+            'scheduled_articles' => Article::query()
+                ->where('status', ArticleStatus::Scheduled->value)
+                ->whereNotNull('go_live_at')
+                ->with('author:id,name')
+                ->orderBy('go_live_at')
+                ->orderBy('id')
+                ->limit(5)
+                ->get(['id', 'author_id', 'title', 'go_live_at'])
+                ->map(static fn (Article $article): array => [
+                    'id' => (int) $article->getKey(),
+                    'title' => $article->title,
+                    'status' => ArticleStatus::Scheduled->value,
+                    'author_name' => $article->author?->name,
+                    'go_live_at' => $article->go_live_at?->toIso8601String(),
+                ])
+                ->all(),
+            'latest_live' => Article::query()
+                ->publicVisible()
+                ->with(['author:id,name', 'category:id,name'])
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(['id', 'author_id', 'category_id', 'title', 'published_at'])
+                ->map(static fn (Article $article): array => [
+                    'id' => (int) $article->getKey(),
+                    'title' => $article->title,
+                    'status' => ArticleStatus::Published->value,
+                    'author_name' => $article->author?->name,
+                    'category_name' => $article->category?->name,
+                    'published_at' => $article->published_at?->toIso8601String(),
+                ])
+                ->all(),
         ];
 
         return Inertia::render('admin/dashboard', ['widgets' => $widgets]);

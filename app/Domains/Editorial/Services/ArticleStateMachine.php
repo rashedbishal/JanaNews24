@@ -3,39 +3,42 @@
 namespace App\Domains\Editorial\Services;
 
 use App\Domains\Editorial\Enums\ArticleStatus;
-use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
+use App\Domains\Editorial\Exceptions\ArticleStateException;
 use App\Domains\Editorial\Models\Article;
 
 class ArticleStateMachine
 {
-    /**
-     * @var array<string, list<ArticleStatus>>
-     */
-    private const ALLOWED_FROM = [
-        'submit' => [ArticleStatus::Draft, ArticleStatus::RevisionRequested, ArticleStatus::Published],
-        'withdraw' => [ArticleStatus::PendingReview, ArticleStatus::Published],
-        'claim' => [ArticleStatus::PendingReview, ArticleStatus::Published],
-        'release' => [ArticleStatus::InReview, ArticleStatus::Published],
-        'reassign' => [ArticleStatus::InReview, ArticleStatus::Published],
-        'request_revision' => [ArticleStatus::InReview, ArticleStatus::Published],
-        'approve' => [ArticleStatus::InReview, ArticleStatus::Published],
-        'reject' => [ArticleStatus::InReview, ArticleStatus::Published],
-        'reopen' => [ArticleStatus::Rejected],
-    ];
-
-    public function assertCan(Article $article, string $action): void
+    public function assertCanUpdateDirectly(Article $article): void
     {
-        $allowedStatuses = self::ALLOWED_FROM[$action] ?? [];
-
-        if (! in_array($article->status, $allowedStatuses, true)) {
-            throw ArticleWorkflowException::invalidTransition($action, $article->status->value);
+        if (! in_array($article->status, [
+            ArticleStatus::Scheduled,
+            ArticleStatus::Published,
+        ], true)) {
+            throw ArticleStateException::invalidTransition('update', $article->status->value);
         }
+    }
 
+    public function assertCanPostArchived(Article $article, ArticleStatus $target): void
+    {
         if (
-            $article->status === ArticleStatus::Published
-            && $article->published_version_id === null
+            $article->status !== ArticleStatus::Archived
+            || ! in_array($target, [ArticleStatus::Published, ArticleStatus::Scheduled], true)
         ) {
-            throw ArticleWorkflowException::invalidTransition($action, $article->status->value);
+            throw ArticleStateException::invalidTransition('post', $article->status->value);
+        }
+    }
+
+    public function assertCanPublishNow(Article $article): void
+    {
+        if ($article->status !== ArticleStatus::Scheduled) {
+            throw ArticleStateException::invalidTransition('publish', $article->status->value);
+        }
+    }
+
+    public function assertCanArchive(Article $article): void
+    {
+        if (! in_array($article->status, [ArticleStatus::Published, ArticleStatus::Scheduled], true)) {
+            throw ArticleStateException::invalidTransition('archive', $article->status->value);
         }
     }
 }

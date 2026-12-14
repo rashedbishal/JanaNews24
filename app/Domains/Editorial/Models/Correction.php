@@ -20,7 +20,6 @@ class Correction extends Model
      */
     protected $fillable = [
         'article_id',
-        'revision_id',
         'corrected_by',
         'correction_note',
         'previous_text',
@@ -35,14 +34,6 @@ class Correction extends Model
     public function article(): BelongsTo
     {
         return $this->belongsTo(Article::class);
-    }
-
-    /**
-     * @return BelongsTo<ArticleRevision, $this>
-     */
-    public function revision(): BelongsTo
-    {
-        return $this->belongsTo(ArticleRevision::class);
     }
 
     /**

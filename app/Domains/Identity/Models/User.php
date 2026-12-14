@@ -4,7 +4,6 @@ namespace App\Domains\Identity\Models;
 
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Editorial\Models\ArticleRevision;
 use App\Domains\Media\Models\Media;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -101,21 +100,5 @@ class User extends Authenticatable implements MustVerifyEmail
     public function avatar(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'avatar_media_id');
-    }
-
-    /**
-     * @return HasMany<Article, $this>
-     */
-    public function assignedArticles(): HasMany
-    {
-        return $this->hasMany(Article::class, 'assigned_editor_id');
-    }
-
-    /**
-     * @return HasMany<ArticleRevision, $this>
-     */
-    public function editedRevisions(): HasMany
-    {
-        return $this->hasMany(ArticleRevision::class, 'edited_by');
     }
 }

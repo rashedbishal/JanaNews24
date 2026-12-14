@@ -29,7 +29,7 @@ type DemoArticle = {
     id: number;
     title: string;
     section: string;
-    status: 'draft' | 'pending_review' | 'published';
+    status: 'scheduled' | 'published' | 'archived';
 };
 
 const demoArticles: DemoArticle[] = [
@@ -41,11 +41,11 @@ const demoArticles: DemoArticle[] = [
     },
     {
         id: 2,
-        title: 'Editorial review',
+        title: 'Scheduled article',
         section: 'Bangladesh',
-        status: 'pending_review',
+        status: 'scheduled',
     },
-    { id: 3, title: 'New report', section: 'Sports', status: 'draft' },
+    { id: 3, title: 'Archived report', section: 'Sports', status: 'archived' },
 ];
 
 const articlePaginator: Paginated<DemoArticle> = {
@@ -314,8 +314,8 @@ export default function AdminKitDemo({
                                     status="published"
                                 />
                                 <StatusBadge
-                                    kind="revision"
-                                    status="pending_review"
+                                    kind="article"
+                                    status="scheduled"
                                 />
                                 <StatusBadge kind="comment" status="spam" />
                             </div>

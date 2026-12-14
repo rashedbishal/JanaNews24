@@ -57,14 +57,14 @@ class SitemapBuilder
                 ->publicVisible()
                 ->whereYear('published_at', $year)
                 ->whereMonth('published_at', $month)
-                ->orderBy('published_at')
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
                 ->get([
                     'id',
                     'slug',
                     'canonical_url',
                     'published_at',
                     'content_updated_at',
-                    'updated_at',
                 ]);
             $urls = [];
 
@@ -73,7 +73,7 @@ class SitemapBuilder
                     'id' => $article->getKey(),
                     'slug' => $article->slug,
                 ]);
-                $lastModified = $article->content_updated_at ?? $article->published_at ?? $article->updated_at;
+                $lastModified = $article->content_updated_at ?? $article->published_at;
                 $urls[] = '<url><loc>'.XmlResponse::escape($location).'</loc>'
                     .($lastModified === null ? '' : '<lastmod>'.$lastModified->toIso8601String().'</lastmod>')
                     .'</url>';
@@ -133,6 +133,7 @@ class SitemapBuilder
                 ->where('published_at', '>=', $now->copy()->subHours(48))
                 ->where('published_at', '<=', $now)
                 ->orderByDesc('published_at')
+                ->orderByDesc('id')
                 ->get(['id', 'title', 'slug', 'canonical_url', 'published_at']);
             $site = $this->siteSettings->get();
             $entries = [];

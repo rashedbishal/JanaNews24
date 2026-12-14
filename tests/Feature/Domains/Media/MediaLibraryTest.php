@@ -58,26 +58,16 @@ it('returns JSON for media picker uploads that request JSON', function (): void 
         ->assertJsonPath('duplicates', 0);
 });
 
-it('refuses deletion when a revision media snapshot references the file', function (): void {
-    $user = User::query()->firstOrFail();
+it('refuses deletion when a live article media pivot references the file', function (): void {
     $media = Media::factory()->create();
     $article = Article::factory()->create();
 
-    DB::table('article_revisions')->insert([
+    DB::table('article_media')->insert([
         'article_id' => $article->getKey(),
-        'version_number' => 2,
-        'edited_by' => $user->getKey(),
-        'title' => 'Revision media reference',
-        'media_snapshot' => json_encode([
-            [
-                'media_id' => $media->getKey(),
-                'external_video_id' => null,
-                'order' => 0,
-                'caption_override' => null,
-            ],
-        ], JSON_THROW_ON_ERROR),
+        'media_id' => $media->getKey(),
+        'external_video_id' => null,
+        'display_order' => 0,
         'created_at' => now(),
-        'updated_at' => now(),
     ]);
 
     $this->delete(route('admin.media.destroy', $media))

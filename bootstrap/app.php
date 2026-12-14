@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Editorial\Exceptions\ArticleWorkflowException;
+use App\Domains\Editorial\Exceptions\ArticleStateException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PublicCacheHeaders;
@@ -62,7 +62,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (ArticleWorkflowException $exception, Request $request) {
+        $exceptions->render(function (ArticleStateException $exception, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $exception->getMessage()], 409);
             }

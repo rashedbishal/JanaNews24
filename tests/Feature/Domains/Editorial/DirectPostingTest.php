@@ -1,0 +1,203 @@
+<?php
+
+use App\Domains\Contributors\Models\Contributor;
+use App\Domains\Editorial\Actions\PostArchivedArticle;
+use App\Domains\Editorial\Actions\PostArticle;
+use App\Domains\Editorial\Actions\PublishDueArticles;
+use App\Domains\Editorial\Actions\UpdateArticle;
+use App\Domains\Editorial\Enums\ArticleStatus;
+use App\Domains\Editorial\Events\ArticlePublished;
+use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Models\User;
+use App\Domains\Taxonomy\Models\Category;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * @return array<string, mixed>
+ */
+function directArticleData(Category $category, Contributor $contributor, string $status = 'published'): array
+{
+    return [
+        'title' => 'প্রত্যক্ষ প্রকাশের সংবাদ',
+        'slug' => 'protyokkho-prokash-songbad',
+        'body' => [
+            'type' => 'doc',
+            'content' => [[
+                'type' => 'paragraph',
+                'content' => [['type' => 'text', 'text' => 'সংবাদের মূল লেখা']],
+            ]],
+        ],
+        'primary_category_id' => (int) $category->getKey(),
+        'secondary_category_ids' => [],
+        'tag_ids' => [],
+        'authors' => [[
+            'contributor_id' => (int) $contributor->getKey(),
+            'contribution' => null,
+        ]],
+        'locations' => [],
+        'is_sponsored' => false,
+        'allow_comments' => true,
+        'priority' => 0,
+        'status' => $status,
+    ];
+}
+
+it('posts article content and live relations without creating revisions', function (): void {
+    Event::fake([ArticlePublished::class]);
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+
+    $article = app(PostArticle::class)->handle(
+        $actor,
+        directArticleData($category, $contributor),
+    );
+
+    expect($article->status)->toBe(ArticleStatus::Published)
+        ->and($article->title)->toBe('প্রত্যক্ষ প্রকাশের সংবাদ')
+        ->and($article->published_at)->not->toBeNull()
+        ->and($article->go_live_at)->not->toBeNull()
+        ->and($article->categories()->whereKey($category->getKey())->exists())->toBeTrue()
+        ->and($article->authors()->whereKey($contributor->getKey())->exists())->toBeTrue()
+        ->and(Schema::hasTable('article_revisions'))->toBeFalse();
+
+    Event::assertDispatched(ArticlePublished::class);
+});
+
+it('routes validated direct posts through the direct-posting action', function (): void {
+    Event::fake([ArticlePublished::class]);
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+
+    $this->actingAs($actor)
+        ->post(route('admin.articles.direct.store'), directArticleData($category, $contributor))
+        ->assertRedirect(route('admin.articles.index'))
+        ->assertSessionHas('success', 'সংবাদটি প্রকাশিত হয়েছে।');
+
+    expect(Article::query()->where('status', ArticleStatus::Published->value)->count())->toBe(1)
+        ->and(Schema::hasTable('article_workflows'))->toBeFalse();
+});
+
+it('serves direct article edit and show pages from live content without revisions', function (): void {
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $article = app(PostArticle::class)->handle(
+        $actor,
+        directArticleData($category, $contributor),
+    );
+
+    $this->get(route('admin.articles.edit', $article))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/articles/edit')
+            ->where('defaults.title', $article->title)
+            ->where('defaults.primary_category_id', (string) $category->getKey()));
+
+    $this->get(route('admin.articles.show', $article))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/articles/show')
+            ->where('article.status', ArticleStatus::Published->value)
+            ->where('content.title', $article->title)
+            ->where('content.categories_snapshot.0.id', $category->getKey()));
+});
+
+it('schedules in Dhaka time and publishes due articles without replacing the public date', function (): void {
+    Event::fake([ArticlePublished::class]);
+    $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
+    Carbon::setTestNow($now);
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $data = directArticleData($category, $contributor, ArticleStatus::Scheduled->value);
+    $data['published_at'] = $now->setTimezone('Asia/Dhaka')->subDay()->format('Y-m-d\TH:i');
+    $data['go_live_at'] = $now->setTimezone('Asia/Dhaka')->addHour()->format('Y-m-d\TH:i');
+
+    $article = app(PostArticle::class)->handle($actor, $data);
+    $scheduledGoLiveAt = $article->go_live_at;
+
+    expect($article->status)->toBe(ArticleStatus::Scheduled)
+        ->and(Article::query()->publicVisible()->whereKey($article->getKey())->exists())->toBeFalse()
+        ->and($article->published_at?->toDateTimeString())->toBe($now->subDay()->toDateTimeString());
+
+    Carbon::setTestNow($now->addHours(2));
+    expect(app(PublishDueArticles::class)->handle())->toBe(1);
+
+    $published = $article->refresh();
+    expect($published->status)->toBe(ArticleStatus::Published)
+        ->and($published->published_at?->toDateTimeString())->toBe($now->subDay()->toDateTimeString())
+        ->and($published->go_live_at?->toDateTimeString())->toBe($scheduledGoLiveAt?->toDateTimeString())
+        ->and(Article::query()->publicVisible()->whereKey($article->getKey())->exists())->toBeTrue();
+
+    Event::assertDispatched(ArticlePublished::class);
+});
+
+it('updates live content directly and changes content_updated_at only for real changes', function (): void {
+    Event::fake([ArticlePublished::class]);
+    $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
+    Carbon::setTestNow($now);
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $data = directArticleData($category, $contributor);
+    $article = app(PostArticle::class)->handle($actor, $data);
+
+    Carbon::setTestNow($now->addMinute());
+    $data['title'] = 'সংবাদটি সরাসরি হালনাগাদ';
+    $updated = app(UpdateArticle::class)->handle($article, $actor, $data);
+    $contentUpdatedAt = $updated->content_updated_at;
+
+    expect($updated->title)->toBe('সংবাদটি সরাসরি হালনাগাদ')
+        ->and($contentUpdatedAt?->toDateTimeString())->toBe($now->addMinute()->toDateTimeString())
+        ->and($updated->body_plain_text)->toBe('সংবাদের মূল লেখা');
+
+    Carbon::setTestNow($now->addHour());
+    $unchanged = app(UpdateArticle::class)->handle($updated, $actor, $data);
+
+    expect($unchanged->content_updated_at?->toDateTimeString())->toBe($contentUpdatedAt?->toDateTimeString());
+});
+
+it('reposts an archived article directly into a target status', function (): void {
+    Event::fake([ArticlePublished::class]);
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $data = directArticleData($category, $contributor);
+    $article = app(PostArticle::class)->handle($actor, $data);
+    $originalPublicDate = $article->published_at;
+    $article->forceFill(['status' => ArticleStatus::Archived])->save();
+    $data['title'] = 'সংবাদটি পুনরায় পোস্ট';
+
+    $reposted = app(PostArchivedArticle::class)->handle($article, $actor, $data);
+
+    expect($reposted->status)->toBe(ArticleStatus::Published)
+        ->and($reposted->title)->toBe('সংবাদটি পুনরায় পোস্ট')
+        ->and($reposted->published_at?->toDateTimeString())->toBe($originalPublicDate?->toDateTimeString());
+});
+
+it('rejects scheduling at or before the current time', function (): void {
+    $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
+    Carbon::setTestNow($now);
+    $actor = User::factory()->create();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $data = directArticleData($category, $contributor, ArticleStatus::Scheduled->value);
+    $data['go_live_at'] = $now->setTimezone('Asia/Dhaka')->format('Y-m-d\TH:i');
+
+    expect(fn () => app(PostArticle::class)->handle($actor, $data))
+        ->toThrow(ValidationException::class);
+
+    expect(Article::query()->count())->toBe(0);
+});

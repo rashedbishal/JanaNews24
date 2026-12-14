@@ -20,7 +20,6 @@ type GroupKey =
     | 'uploads'
     | 'comments'
     | 'display'
-    | 'editorial'
     | 'pages';
 
 type SettingsData = {
@@ -35,10 +34,6 @@ type SettingsData = {
     };
     comments: { enabled: boolean };
     display: { numerals: 'bn' | 'en'; secondary_calendar: boolean };
-    editorial: {
-        material_body_threshold: number | string;
-        default_review_hours: number | string;
-    };
     pages: Record<PageKey, { title: string; body: JSONContent }>;
 };
 
@@ -56,7 +51,6 @@ export default function SiteSettingsIndex({ settings }: Props) {
         { key: 'uploads', label: t('settings.group.uploads') },
         { key: 'comments', label: t('settings.group.comments') },
         { key: 'display', label: t('settings.group.display') },
-        { key: 'editorial', label: t('settings.group.editorial') },
         { key: 'pages', label: t('settings.group.pages') },
     ];
     const pageOptions: { key: PageKey; label: string }[] = [
@@ -122,13 +116,6 @@ export default function SiteSettingsIndex({ settings }: Props) {
         form.setData('settings', {
             ...activeSettings,
             display: { ...activeSettings.display, ...patch },
-        });
-    }
-
-    function updateEditorial(patch: Partial<SettingsData['editorial']>): void {
-        form.setData('settings', {
-            ...activeSettings,
-            editorial: { ...activeSettings.editorial, ...patch },
         });
     }
 
@@ -502,66 +489,6 @@ export default function SiteSettingsIndex({ settings }: Props) {
                                     {t('settings.message_67a52b8609')}
                                 </span>
                             </label>
-                        </section>
-                    )}
-
-                    {activeGroup === 'editorial' && (
-                        <section className="grid gap-5 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="editorial-threshold">
-                                    {t('settings.message_c47edcb05a')}
-                                </Label>
-                                <Input
-                                    id="editorial-threshold"
-                                    type="number"
-                                    min={0}
-                                    max={1}
-                                    step="0.01"
-                                    value={
-                                        activeSettings.editorial
-                                            .material_body_threshold
-                                    }
-                                    onChange={(event) =>
-                                        updateEditorial({
-                                            material_body_threshold:
-                                                event.target.value,
-                                        })
-                                    }
-                                    required
-                                />
-                                <InputError
-                                    message={error(
-                                        'settings.editorial.material_body_threshold',
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="editorial-review-hours">
-                                    {t('settings.message_7abb4d6805')}
-                                </Label>
-                                <Input
-                                    id="editorial-review-hours"
-                                    type="number"
-                                    min={1}
-                                    max={168}
-                                    value={
-                                        activeSettings.editorial
-                                            .default_review_hours
-                                    }
-                                    onChange={(event) =>
-                                        updateEditorial({
-                                            default_review_hours:
-                                                event.target.value,
-                                        })
-                                    }
-                                    required
-                                />
-                                <InputError
-                                    message={error(
-                                        'settings.editorial.default_review_hours',
-                                    )}
-                                />
-                            </div>
                         </section>
                     )}
 

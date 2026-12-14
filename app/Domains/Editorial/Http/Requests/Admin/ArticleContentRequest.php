@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
 
-class SaveArticleDraftRequest extends FormRequest
+class ArticleContentRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
@@ -46,7 +46,6 @@ class SaveArticleDraftRequest extends FormRequest
      */
     public function rules(): array
     {
-        $article = $this->route('article');
         $activeEditorialCategory = Rule::exists('categories', 'id')
             ->where('kind', 'editorial')
             ->where('is_active', true);

@@ -1,18 +1,10 @@
 <?php
 
 use App\Domains\Analytics\Models\ArticleView;
-use App\Domains\Contributors\Models\Contributor;
-use App\Domains\Editorial\Actions\ApproveRevision;
-use App\Domains\Editorial\Actions\ClaimArticle;
-use App\Domains\Editorial\Actions\RejectRevision;
-use App\Domains\Editorial\Actions\ReleaseClaim;
-use App\Domains\Editorial\Actions\RequestRevision;
-use App\Domains\Editorial\Actions\SubmitRevision;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Models\Comment;
 use App\Domains\Identity\Models\User;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
-use App\Domains\Notifications\Actions\NotifyOverdueReviews;
 use App\Domains\Notifications\ArticleSubmitted;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\DB;
@@ -26,105 +18,6 @@ function notificationDashboardUser(): User
     return User::factory()->create();
 }
 
-function notificationWorkflowArticle(User $author): Article
-{
-    $article = Article::factory()->create(['author_id' => $author->getKey()]);
-    $contributor = Contributor::factory()->create();
-    $category = $article->category;
-    $revision = $article->currentVersion;
-    $revision->fill([
-        'slug' => $article->slug,
-        'categories_snapshot' => [[
-            'id' => (int) $category->getKey(),
-            'name' => $category->name,
-            'slug' => $category->slug,
-            'is_primary' => true,
-        ]],
-        'authors_snapshot' => [[
-            'contributor_id' => (int) $contributor->getKey(),
-            'name' => $contributor->name,
-            'slug' => $contributor->slug,
-            'order' => 1,
-            'contribution' => null,
-        ]],
-    ])->save();
-
-    return $article->refresh();
-}
-
-test('workflow notifications go to the relevant reporters, editors, and publishers', function (): void {
-    $author = notificationDashboardUser();
-    $firstEditor = notificationDashboardUser();
-    $reviewer = notificationDashboardUser();
-    $publisher = notificationDashboardUser();
-    $article = notificationWorkflowArticle($author);
-
-    $submitted = app(SubmitRevision::class)->handle($article, $author);
-
-    expect(DB::table('notifications')
-        ->where('notifiable_id', $firstEditor->getKey())
-        ->where('data->action', 'article_submitted')
-        ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $author->getKey())
-            ->where('data->action', 'article_submitted')
-            ->exists())->toBeFalse();
-
-    $claimed = app(ClaimArticle::class)->handle($submitted, $firstEditor);
-    expect(DB::table('notifications')
-        ->where('notifiable_id', $author->getKey())
-        ->where('data->action', 'article_claimed')
-        ->exists())->toBeTrue();
-
-    $released = app(ReleaseClaim::class)->handle($claimed, $firstEditor);
-    $reviewClaimed = app(ClaimArticle::class)->handle($released, $reviewer);
-    $returned = app(RequestRevision::class)->handle($reviewClaimed, $reviewer, 'আরও তথ্য যোগ করুন');
-
-    $revisionNotice = DB::table('notifications')
-        ->where('notifiable_id', $author->getKey())
-        ->where('data->action', 'revision_requested')
-        ->first();
-
-    expect($revisionNotice)->not->toBeNull()
-        ->and(json_decode($revisionNotice->data, true)['remarks'])->toBe('আরও তথ্য যোগ করুন');
-
-    $resubmitted = app(SubmitRevision::class)->handle($returned, $author);
-    $claimedAgain = app(ClaimArticle::class)->handle($resubmitted, $reviewer);
-    app(ApproveRevision::class)->handle($claimedAgain, $reviewer);
-
-    expect(DB::table('notifications')
-        ->where('notifiable_id', $author->getKey())
-        ->where('data->action', 'article_approved')
-        ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $publisher->getKey())
-            ->where('data->action', 'article_approved')
-            ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $reviewer->getKey())
-            ->where('data->action', 'article_approved')
-            ->exists())->toBeFalse();
-});
-
-test('rejections notify the author but not the rejecting editor', function (): void {
-    $author = notificationDashboardUser();
-    $reviewer = notificationDashboardUser();
-    $article = notificationWorkflowArticle($author);
-    $submitted = app(SubmitRevision::class)->handle($article, $author);
-    $claimed = app(ClaimArticle::class)->handle($submitted, $reviewer);
-
-    app(RejectRevision::class)->handle($claimed, $reviewer, 'তথ্য যাচাই করা যায়নি');
-
-    expect(DB::table('notifications')
-        ->where('notifiable_id', $author->getKey())
-        ->where('data->action', 'article_rejected')
-        ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $reviewer->getKey())
-            ->where('data->action', 'article_rejected')
-            ->exists())->toBeFalse();
-});
-
 test('dashboard includes the shared staff widgets for every active staff user', function (): void {
     $reporter = notificationDashboardUser();
     Article::factory()->create(['author_id' => $reporter->getKey()]);
@@ -134,10 +27,8 @@ test('dashboard includes the shared staff widgets for every active staff user', 
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('admin/dashboard')
-            ->where('widgets.my_articles.drafts', 1)
-            ->where('widgets.my_articles.returned', 0)
-            ->has('widgets.review')
-            ->has('widgets.publishing')
+            ->where('widgets.direct_posting.counts.archived', 1)
+            ->has('widgets.direct_posting.recent_articles')
             ->has('widgets.top_articles'));
 
     $analyst = notificationDashboardUser();
@@ -217,31 +108,6 @@ test('notification summary endpoint returns the current bell data as JSON', func
         ->assertOk()
         ->assertJsonPath('unread_count', 1)
         ->assertJsonPath('latest.0.id', (string) $notification->getKey());
-});
-
-test('hourly overdue review notices go to all active staff', function (): void {
-    $author = notificationDashboardUser();
-    $editor = notificationDashboardUser();
-    $seniorEditor = notificationDashboardUser();
-    $article = notificationWorkflowArticle($author);
-    $submitted = app(SubmitRevision::class)->handle($article, $author);
-    $claimed = app(ClaimArticle::class)->handle($submitted, $editor);
-    $this->travel(5)->hours();
-
-    expect(app(NotifyOverdueReviews::class)->handle())->toBe(1)
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $seniorEditor->getKey())
-            ->where('data->action', 'review_overdue')
-            ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $editor->getKey())
-            ->where('data->action', 'review_overdue')
-            ->exists())->toBeTrue()
-        ->and(DB::table('notifications')
-            ->where('notifiable_id', $author->getKey())
-            ->where('data->action', 'review_overdue')
-            ->exists())->toBeTrue()
-        ->and($claimed->refresh()->assigned_editor_id)->toBe($editor->getKey());
 });
 
 test('comment moderation notices batch new pending comments to moderators', function (): void {

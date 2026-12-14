@@ -41,7 +41,7 @@ it('finds the expected hits across thirty Bangla fixture sentences and strips bo
     Article::factory()->create([
         'title' => 'অপ্রকাশিত সংবাদ',
         'body_plain_text' => $fixtures[0]['sentences'][0],
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
 
     expect($index)->toBe(30);
@@ -101,6 +101,29 @@ it('falls back to title matching for one-character Bangla queries', function ():
             ->where('articles.data.0.title', 'ঢাকায় নতুন সড়ক পরিকল্পনা'));
 });
 
+it('ranks a backdated highly relevant result above a newer weakly relevant result', function (): void {
+    $highlyRelevant = Article::factory()->create([
+        'title' => 'ঢাকা সেতু ঢাকা সেতু প্রকল্প',
+        'summary' => 'ঢাকা সেতু নির্মাণে অগ্রগতি।',
+        'body_plain_text' => 'ঢাকা সেতু প্রকল্পে ঢাকা সেতুর কাজ চলছে।',
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subDays(30),
+    ]);
+    $newerWeaklyRelevant = Article::factory()->create([
+        'title' => 'ঢাকা সেতু',
+        'summary' => 'নতুন অবকাঠামো প্রকল্প।',
+        'body_plain_text' => 'নতুন প্রকল্পের কাজ শুরু হয়েছে।',
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+    ]);
+
+    $this->get(route('public.search', ['q' => 'ঢাকা সেতু']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('articles.data.0.id', $highlyRelevant->getKey())
+            ->where('articles.data.1.id', $newerWeaklyRelevant->getKey()));
+});
+
 it('applies editorial category and Dhaka-local date filters to search results', function (): void {
     $category = Category::factory()->create([
         'name' => 'নগর',
@@ -157,7 +180,7 @@ it('pins published related-link targets first and excludes unpublished and unrel
         'published_at' => now()->subDays(45),
     ]);
     $unpublishedPinned = Article::factory()->create([
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
     $source = Article::factory()->create([
         'category_id' => $primaryCategory->getKey(),
@@ -241,7 +264,7 @@ it('limits related articles to six public stories', function (): void {
     ]);
     Article::factory()->create([
         'category_id' => $category->getKey(),
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
 
     $related = app(RelatedArticles::class)->for($source);

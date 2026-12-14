@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { searchPublished } from '@/routes/admin/articles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,8 +48,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
     const [error, setError] = useState('');
     const [processing, setProcessing] = useState(false);
 
-    async function search(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    async function search() {
         const searchTerm = query.trim();
 
         if (searchTerm === '') {
@@ -96,20 +95,31 @@ export function PublishedArticleSearch({ onSelect }: Props) {
 
     return (
         <div className="space-y-3">
-            <form onSubmit={search} className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
                 <Input
                     value={query}
                     onChange={(event) => setQuery(event.currentTarget.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                            event.preventDefault();
+                            void search();
+                        }
+                    }}
                     aria-label={t('articles.message_c1406148d6')}
                     placeholder={t('articles.message_5548b8389f')}
                     maxLength={100}
                 />
-                <Button type="submit" variant="outline" disabled={processing}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={processing}
+                    onClick={() => void search()}
+                >
                     {processing
                         ? t('articles.message_54ee6f0629')
                         : t('articles.message_ea80adbeff')}
                 </Button>
-            </form>
+            </div>
             {error && (
                 <p role="alert" className="text-sm text-destructive">
                     {error}

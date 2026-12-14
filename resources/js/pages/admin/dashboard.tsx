@@ -1,29 +1,38 @@
 import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatusBadge } from '@/components/admin/status-badge';
+import {
+    index as articlesIndex,
+    edit as editArticle,
+} from '@/routes/admin/articles';
 import { index as analyticsIndex } from '@/routes/admin/analytics';
+import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
 
+type DashboardArticle = {
+    id: number;
+    title: string;
+    status?: ArticleStatus;
+    author_name: string | null;
+    category_name?: string | null;
+    published_at?: string | null;
+    go_live_at?: string | null;
+};
+
 type DashboardWidgets = {
-    my_articles?: {
-        drafts: number;
-        returned: number;
+    direct_posting: {
+        counts: {
+            scheduled: number;
+            published: number;
+            archived: number;
+            posted_today: number;
+        };
+        recent_articles: DashboardArticle[];
+        scheduled_articles: DashboardArticle[];
+        latest_live: DashboardArticle[];
     };
-    review?: {
-        waiting: number;
-        claimed_by_me: number;
-        overdue: number;
-    };
-    publishing?: {
-        approved: number;
-        scheduled: {
-            id: number;
-            title: string;
-            scheduled_at: string | null;
-        }[];
-    };
-    published_today?: number;
-    comments_pending?: number;
-    top_articles?: {
+    comments_pending: number;
+    top_articles: {
         articles: {
             id: number;
             title: string;
@@ -48,130 +57,131 @@ function Metric({ label, value }: { label: string; value: number }) {
     );
 }
 
+function ArticleList({
+    title,
+    articles,
+}: {
+    title: string;
+    articles: DashboardArticle[];
+}) {
+    const { t, formatDateTime } = useT();
+    return (
+        <section className="space-y-3">
+            <h2 className="font-medium">{title}</h2>
+            {articles.length > 0 ? (
+                <ul className="space-y-2">
+                    {articles.map((article) => {
+                        const date =
+                            article.status === 'scheduled'
+                                ? article.go_live_at
+                                : article.published_at;
+
+                        return (
+                            <li
+                                key={article.id}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                            >
+                                <Link
+                                    href={
+                                        editArticle({
+                                            article: article.id,
+                                        }).url
+                                    }
+                                    className="min-w-0 flex-1 truncate font-medium hover:underline"
+                                >
+                                    {article.title}
+                                </Link>
+                                {article.status && (
+                                    <StatusBadge
+                                        kind="article"
+                                        status={article.status}
+                                    />
+                                )}
+                                {date && (
+                                    <time className="text-muted-foreground">
+                                        {formatDateTime(date)}
+                                    </time>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <p className="text-sm text-muted-foreground">
+                    {t('articles.direct.noArticles')}
+                </p>
+            )}
+        </section>
+    );
+}
+
 export default function Dashboard({ widgets }: Props) {
-    const { t, formatDateTime, formatNumber } = useT();
+    const { t, formatNumber } = useT();
+    const direct = widgets.direct_posting;
+
     return (
         <>
             <Head title={t('common.message_08f615a91e')} />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-semibold">
-                        {t('common.message_7770861f44')}
-                    </h1>
-                    <p className="mt-1 text-muted-foreground">
-                        {t('common.message_2cb0fc67bd')}
-                    </p>
+                <header className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h1 className="text-2xl font-semibold">
+                            {t('common.message_7770861f44')}
+                        </h1>
+                        <p className="mt-1 text-muted-foreground">
+                            {t('articles.direct.dashboardDescription')}
+                        </p>
+                    </div>
+                    <Link
+                        href={articlesIndex().url}
+                        className="text-sm text-primary hover:underline"
+                    >
+                        {t('articles.direct.allArticles')}
+                    </Link>
+                </header>
+
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Metric
+                        label={t('status.article.published')}
+                        value={direct.counts.published}
+                    />
+                    <Metric
+                        label={t('status.article.scheduled')}
+                        value={direct.counts.scheduled}
+                    />
+                    <Metric
+                        label={t('articles.direct.postedToday')}
+                        value={direct.counts.posted_today}
+                    />
+                    <Metric
+                        label={t('status.article.archived')}
+                        value={direct.counts.archived}
+                    />
                 </div>
 
-                {widgets.my_articles && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_3593417e55')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-3 sm:grid-cols-2">
-                            <Metric
-                                label={t('common.message_8a03f14e38')}
-                                value={widgets.my_articles.drafts}
-                            />
-                            <Metric
-                                label={t('common.message_9f98f07217')}
-                                value={widgets.my_articles.returned}
-                            />
-                        </CardContent>
-                    </Card>
-                )}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>
+                            {t('articles.direct.recentArticles')}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <ArticleList
+                            title={t('articles.direct.scheduledArticles')}
+                            articles={direct.scheduled_articles}
+                        />
+                        <ArticleList
+                            title={t('articles.direct.latestLive')}
+                            articles={direct.latest_live}
+                        />
+                        <ArticleList
+                            title={t('articles.direct.recentArticles')}
+                            articles={direct.recent_articles}
+                        />
+                    </CardContent>
+                </Card>
 
-                {widgets.review && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_11fe28882d')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-3 sm:grid-cols-3">
-                            <Metric
-                                label={t('common.message_987d5c583f')}
-                                value={widgets.review.waiting}
-                            />
-                            <Metric
-                                label={t('common.message_83157dc11a')}
-                                value={widgets.review.claimed_by_me}
-                            />
-                            <Metric
-                                label={t('common.message_15c7fa7189')}
-                                value={widgets.review.overdue}
-                            />
-                        </CardContent>
-                    </Card>
-                )}
-
-                {widgets.publishing && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_71de4930c9')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <Metric
-                                label={t('common.message_9e9b26ab3b')}
-                                value={widgets.publishing.approved}
-                            />
-                            <div>
-                                <h2 className="mb-2 text-sm font-medium">
-                                    {t('common.message_15ca28a098')}
-                                </h2>
-                                {widgets.publishing.scheduled.length ? (
-                                    <ul className="space-y-2">
-                                        {widgets.publishing.scheduled.map(
-                                            (article) => (
-                                                <li
-                                                    key={article.id}
-                                                    className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm"
-                                                >
-                                                    <span>{article.title}</span>
-                                                    <time className="text-muted-foreground">
-                                                        {article.scheduled_at
-                                                            ? formatDateTime(
-                                                                  article.scheduled_at,
-                                                              )
-                                                            : t(
-                                                                  'common.message_3eb00e3009',
-                                                              )}
-                                                    </time>
-                                                </li>
-                                            ),
-                                        )}
-                                    </ul>
-                                ) : (
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('common.message_e26f25d94a')}
-                                    </p>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {widgets.published_today !== undefined && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_d575c2215d')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <Metric
-                                label={t('common.message_f45988123a')}
-                                value={widgets.published_today}
-                            />
-                        </CardContent>
-                    </Card>
-                )}
-
-                {widgets.comments_pending !== undefined && (
+                <div className="grid gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>
@@ -185,9 +195,6 @@ export default function Dashboard({ widgets }: Props) {
                             />
                         </CardContent>
                     </Card>
-                )}
-
-                {widgets.top_articles && (
                     <Card>
                         <CardHeader>
                             <CardTitle>
@@ -221,27 +228,14 @@ export default function Dashboard({ widgets }: Props) {
                                 </p>
                             )}
                             <Link
-                                href={analyticsIndex()}
+                                href={analyticsIndex().url}
                                 className="inline-block text-primary hover:underline"
                             >
                                 {t('common.message_38a5778c69')}
                             </Link>
                         </CardContent>
                     </Card>
-                )}
-
-                {Object.keys(widgets).length === 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_4abaa4c1af')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-muted-foreground">
-                            {t('common.message_966612d0b0')}
-                        </CardContent>
-                    </Card>
-                )}
+                </div>
             </div>
         </>
     );

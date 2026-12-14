@@ -9,6 +9,7 @@ use App\Domains\Geography\Models\Upazila;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
+use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
 use App\Support\TipTap\TipTapPlainText;
@@ -17,7 +18,7 @@ use App\Support\TipTap\TipTapSchema;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
-class ArticleDraftDataBuilder
+class ArticleDataBuilder
 {
     /**
      * @param  array<string, mixed>  $data
@@ -48,7 +49,10 @@ class ArticleDraftDataBuilder
         $locations = $data['locations'] ?? [];
         $references = TipTapReferences::extract($body);
 
-        $primaryCategory = Category::query()->findOrFail($primaryCategoryId);
+        $primaryCategory = Category::query()
+            ->where('kind', CategoryKind::Editorial->value)
+            ->where('is_active', true)
+            ->findOrFail($primaryCategoryId);
         $categoriesSnapshot = [[
             'id' => $primaryCategoryId,
             'name' => $primaryCategory->name,
@@ -57,7 +61,10 @@ class ArticleDraftDataBuilder
         ]];
 
         foreach ($secondaryCategoryIds as $categoryId) {
-            $category = Category::query()->findOrFail($categoryId);
+            $category = Category::query()
+                ->where('kind', CategoryKind::Editorial->value)
+                ->where('is_active', true)
+                ->findOrFail($categoryId);
             $categoriesSnapshot[] = [
                 'id' => $categoryId,
                 'name' => $category->name,
@@ -81,7 +88,10 @@ class ArticleDraftDataBuilder
 
         foreach ($authors as $index => $author) {
             $contributorId = (int) $author['contributor_id'];
-            $contributor = Contributor::query()->findOrFail($contributorId);
+            $contributor = Contributor::query()
+                ->where('is_active', true)
+                ->whereNull('deleted_at')
+                ->findOrFail($contributorId);
             $contribution = $author['contribution'] ?? null;
 
             $authorsSnapshot[] = [

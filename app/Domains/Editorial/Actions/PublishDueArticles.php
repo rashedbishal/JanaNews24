@@ -2,10 +2,11 @@
 
 namespace App\Domains\Editorial\Actions;
 
+use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Editorial\Enums\ArticleStatus;
-use App\Domains\Editorial\Enums\RevisionStatus;
+use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Models\Article;
-use App\Domains\Identity\Models\User;
+use App\Domains\Editorial\Services\ArticleStateMachine;
 use App\Domains\Notifications\ScheduledPublishFailed;
 use App\Domains\Notifications\Services\NotificationRecipientResolver;
 use Illuminate\Support\Facades\DB;
@@ -16,73 +17,89 @@ use Throwable;
 class PublishDueArticles
 {
     public function __construct(
-        private readonly PublishRevision $publishRevision,
+        private readonly ArticleStateMachine $stateMachine,
+        private readonly AuditLogger $auditLogger,
         private readonly NotificationRecipientResolver $recipients,
     ) {}
 
     public function handle(): int
     {
-        return DB::transaction(function (): int {
-            $articles = Article::query()
-                ->whereIn('status', [ArticleStatus::Scheduled->value, ArticleStatus::Published->value])
-                ->whereHas('pendingRevision', static fn ($query) => $query
-                    ->where('status', RevisionStatus::Approved->value)
-                    ->whereNotNull('scheduled_at')
-                    ->where('scheduled_at', '<=', now()))
-                ->orderBy('scheduled_at')
-                ->limit(50)
-                ->lock('for update skip locked')
-                ->get();
-            $publishedCount = 0;
+        $articleIds = DB::transaction(static fn (): array => Article::query()
+            ->dueForPublication()
+            ->orderBy('go_live_at')
+            ->orderBy('id')
+            ->limit(50)
+            ->lock('for update skip locked')
+            ->pluck('id')
+            ->map(static fn (int|string $id): int => (int) $id)
+            ->all());
+        $publishedCount = 0;
+        $failures = [];
 
-            foreach ($articles as $article) {
-                $revision = $article->pendingRevision;
-                try {
-                    $this->publishRevision->handle($article, (int) $article->pending_revision_id);
-                    $publishedCount++;
-                } catch (Throwable $exception) {
-                    Log::error('Scheduled article publication failed.', [
-                        'article_id' => $article->getKey(),
-                        'revision_id' => $article->pending_revision_id,
-                        'exception' => $exception,
+        foreach ($articleIds as $articleId) {
+            try {
+                $published = DB::transaction(function () use ($articleId): bool {
+                    $article = Article::query()
+                        ->whereKey($articleId)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+
+                    if ($article->go_live_at === null || $article->go_live_at->isFuture()) {
+                        return false;
+                    }
+
+                    $this->stateMachine->assertCanPublishNow($article);
+                    $scheduledAt = $article->go_live_at;
+                    $article->status = ArticleStatus::Published;
+                    $article->published_at ??= $scheduledAt;
+                    $article->save();
+                    $this->auditLogger->log('article.scheduled_published', $article, [
+                        'status' => ArticleStatus::Scheduled->value,
+                    ], [
+                        'status' => ArticleStatus::Published->value,
+                        'published_at' => $article->published_at?->toIso8601String(),
+                        'go_live_at' => $article->go_live_at?->toIso8601String(),
                     ]);
 
-                    try {
-                        $schedulerId = DB::table('article_workflows')
-                            ->where('article_id', $article->getKey())
-                            ->where('revision_id', $article->pending_revision_id)
-                            ->where('action', 'schedule')
-                            ->latest('created_at')
-                            ->value('actor_id');
-                        $userIds = [
-                            ...$this->recipients->activeStaff()->modelKeys(),
-                            ...($schedulerId !== null
-                                ? [(int) $schedulerId]
-                                : ($revision?->editor instanceof User && $revision->editor->is_active
-                                    ? [(int) $revision->editor->getKey()]
-                                    : [])),
-                        ];
-                        $users = User::query()
-                            ->where('is_active', true)
-                            ->whereIn('id', array_unique($userIds))
-                            ->get();
+                    DB::afterCommit(static function () use ($article): void {
+                        ArticlePublished::dispatch((int) $article->getKey(), null);
+                    });
 
-                        Notification::send($users, new ScheduledPublishFailed([
-                            'article_id' => (int) $article->getKey(),
-                            'revision_id' => (int) $article->pending_revision_id,
-                            'article_title' => $article->title,
-                        ]));
-                    } catch (Throwable $notificationException) {
-                        Log::error('Could not notify staff about a failed scheduled publish.', [
-                            'article_id' => $article->getKey(),
-                            'revision_id' => $article->pending_revision_id,
-                            'exception' => $notificationException,
-                        ]);
-                    }
+                    return true;
+                });
+
+                if ($published) {
+                    $publishedCount++;
                 }
+            } catch (Throwable $exception) {
+                $article = Article::query()->find($articleId);
+                $failures[] = [
+                    'article_id' => $articleId,
+                    'article_title' => $article?->title,
+                    'exception' => $exception,
+                ];
             }
+        }
 
-            return $publishedCount;
-        });
+        foreach ($failures as $failure) {
+            Log::error('Scheduled article publication failed.', [
+                'article_id' => $failure['article_id'],
+                'exception' => $failure['exception'],
+            ]);
+
+            try {
+                Notification::send($this->recipients->activeStaff(), new ScheduledPublishFailed([
+                    'article_id' => $failure['article_id'],
+                    'article_title' => $failure['article_title'],
+                ]));
+            } catch (Throwable $notificationException) {
+                Log::error('Could not notify staff about a failed scheduled publish.', [
+                    'article_id' => $failure['article_id'],
+                    'exception' => $notificationException,
+                ]);
+            }
+        }
+
+        return $publishedCount;
     }
 }

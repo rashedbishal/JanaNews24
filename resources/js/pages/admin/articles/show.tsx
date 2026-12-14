@@ -1,19 +1,14 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { PageHeader } from '@/components/admin/page-header';
 import { StatusBadge } from '@/components/admin/status-badge';
-import {
-    ArticleWorkflowPanel,
-    type ArticleWorkflowData,
-} from '@/components/admin/article-workflow-panel';
 import { ArticlePublicationPanel } from '@/components/admin/article-publication-panel';
 import { Button } from '@/components/ui/button';
 import { ArticleCorrectionForm } from '@/components/admin/article-correction-form';
-import { edit, index, startEdit } from '@/routes/admin/articles';
-import { index as revisionsIndex } from '@/routes/admin/articles/revisions';
+import { edit, index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
 
@@ -29,10 +24,10 @@ type Props = {
         id: number;
         status: ArticleStatus;
         author_name: string | null;
-        updated_at: string | null;
+        published_at?: string | null;
+        content_updated_at?: string | null;
     };
-    revision: {
-        version_number: number;
+    content: {
         title: string;
         slug: string | null;
         subtitle: string | null;
@@ -62,7 +57,6 @@ type Props = {
         sponsor_name: string | null;
     };
     canEdit: boolean;
-    canStartPublishedEdit: boolean;
     canCorrect: boolean;
     corrections: {
         id: number;
@@ -73,34 +67,27 @@ type Props = {
         corrected_by: string | null;
         created_at: string | null;
     }[];
-    workflow: ArticleWorkflowData;
     publication: {
-        scheduled_at: string | null;
+        go_live_at?: string | null;
         can: {
             publish: boolean;
-            schedule: boolean;
-            unschedule: boolean;
             archive: boolean;
-            restore: boolean;
-            invalidateApproval: boolean;
         };
     };
 };
 
 export default function ShowArticle({
     article,
-    revision,
+    content,
     canEdit,
-    canStartPublishedEdit,
     canCorrect,
     corrections,
-    workflow,
     publication,
 }: Props) {
-    const { t } = useT();
+    const { t, formatDateTime } = useT();
     return (
         <>
-            <Head title={revision.title} />
+            <Head title={content.title} />
             <div className="mx-auto max-w-5xl space-y-6">
                 <PageHeader
                     title={t('articles.message_9d0b93b8ee')}
@@ -109,7 +96,7 @@ export default function ShowArticle({
                             title: t('articles.message_37452fe790'),
                             href: index().url,
                         },
-                        { title: revision.title },
+                        { title: content.title },
                     ]}
                     actions={
                         <div className="flex items-center gap-2">
@@ -122,30 +109,6 @@ export default function ShowArticle({
                                     </Link>
                                 </Button>
                             )}
-                            {canStartPublishedEdit && (
-                                <Button
-                                    onClick={() =>
-                                        router.post(
-                                            startEdit.url({
-                                                article: article.id,
-                                            }),
-                                        )
-                                    }
-                                >
-                                    {t('articles.message_10f7757d54')}
-                                </Button>
-                            )}
-                            <Button variant="outline" asChild>
-                                <Link
-                                    href={
-                                        revisionsIndex({
-                                            article: article.id,
-                                        }).url
-                                    }
-                                >
-                                    {t('articles.message_2eb342579e')}
-                                </Link>
-                            </Button>
                             {canCorrect && (
                                 <ArticleCorrectionForm articleId={article.id} />
                             )}
@@ -157,14 +120,10 @@ export default function ShowArticle({
                     }
                 />
 
-                <ArticleWorkflowPanel
-                    articleId={article.id}
-                    workflow={workflow}
-                />
                 <ArticlePublicationPanel
                     articleId={article.id}
                     status={article.status}
-                    scheduledAt={publication.scheduled_at}
+                    scheduledAt={publication.go_live_at ?? null}
                     can={publication.can}
                 />
 
@@ -172,32 +131,46 @@ export default function ShowArticle({
                     <header className="space-y-3 border-b pb-5">
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                             <span>
-                                {t('articles.message_eae38f44f4')}
-                                {revision.version_number}
-                            </span>
-                            <span>·</span>
-                            <span>
                                 {t('articles.message_f95a458e2b')}
                                 {article.author_name ?? '—'}
                             </span>
                             <span>·</span>
                             <span>
-                                {revision.category_name ??
+                                {content.category_name ??
                                     t('articles.message_8bb8e658ce')}
                             </span>
                         </div>
-                        <h1 className="text-3xl font-bold">{revision.title}</h1>
-                        {revision.subtitle && (
-                            <p className="text-xl text-muted-foreground">
-                                {revision.subtitle}
+                        <h1 className="text-3xl font-bold">{content.title}</h1>
+                        {article.published_at && (
+                            <p className="text-sm text-muted-foreground">
+                                {t('articles.direct.publicDate')} ·{' '}
+                                {formatDateTime(article.published_at)}
+                                {article.content_updated_at &&
+                                    article.content_updated_at >
+                                        article.published_at && (
+                                        <>
+                                            {' · '}
+                                            {t(
+                                                'articles.direct.updatedAt',
+                                            )} ·{' '}
+                                            {formatDateTime(
+                                                article.content_updated_at,
+                                            )}
+                                        </>
+                                    )}
                             </p>
                         )}
-                        {revision.summary && (
-                            <p className="text-lg">{revision.summary}</p>
+                        {content.subtitle && (
+                            <p className="text-xl text-muted-foreground">
+                                {content.subtitle}
+                            </p>
+                        )}
+                        {content.summary && (
+                            <p className="text-lg">{content.summary}</p>
                         )}
                     </header>
 
-                    <ArticleBody content={revision.body} />
+                    <ArticleBody content={content.body} />
 
                     <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
                         <div>
@@ -205,7 +178,7 @@ export default function ShowArticle({
                                 {t('articles.message_bd5f1e7928')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {revision.categories_snapshot
+                                {content.categories_snapshot
                                     .map((category) => category.name)
                                     .join(' · ') || '—'}
                             </p>
@@ -215,7 +188,7 @@ export default function ShowArticle({
                                 {t('articles.message_ec68846ba3')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {revision.tags_snapshot
+                                {content.tags_snapshot
                                     .map((tag) => tag.name)
                                     .join(' · ') || '—'}
                             </p>
@@ -225,7 +198,7 @@ export default function ShowArticle({
                                 {t('articles.message_b854d1f8f4')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {revision.authors_snapshot
+                                {content.authors_snapshot
                                     .map((author) => author.name)
                                     .join(' · ') || '—'}
                             </p>
@@ -235,7 +208,7 @@ export default function ShowArticle({
                                 {t('articles.message_3aca3dabe4')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {revision.locations_snapshot
+                                {content.locations_snapshot
                                     .map((location) =>
                                         Object.values(location.names).join(
                                             ', ',
@@ -246,10 +219,10 @@ export default function ShowArticle({
                         </div>
                     </section>
 
-                    {revision.is_sponsored && (
+                    {content.is_sponsored && (
                         <p className="rounded-md bg-muted p-3 text-sm">
                             {t('articles.message_d550b41ee8')}
-                            {revision.sponsor_name}
+                            {content.sponsor_name}
                         </p>
                     )}
                 </article>

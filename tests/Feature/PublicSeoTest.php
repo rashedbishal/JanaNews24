@@ -56,7 +56,7 @@ it('serves sitemap index and XML sitemaps containing only public destination URL
     ]);
     Article::factory()->create([
         'slug' => 'draft-seo-story',
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
 
     $index = parseSeoXml($this->get(route('public.sitemap.index'))
@@ -109,6 +109,39 @@ it('serves sitemap index and XML sitemaps containing only public destination URL
     );
 });
 
+it('orders article sitemap URLs by public date and excludes internal updated_at from lastmod', function (): void {
+    $olderDate = now()->subDays(2);
+    $newerDate = now()->subDay();
+    $older = Article::factory()->create([
+        'slug' => 'older-public-date',
+        'status' => ArticleStatus::Published,
+        'published_at' => $olderDate,
+        'content_updated_at' => null,
+        'updated_at' => now(),
+    ]);
+    $newer = Article::factory()->create([
+        'slug' => 'newer-public-date',
+        'status' => ArticleStatus::Published,
+        'published_at' => $newerDate,
+        'content_updated_at' => $newerDate->copy()->addHours(2),
+    ]);
+
+    $xml = parseSeoXml($this->get(route('public.sitemap.articles', [
+        'year' => $olderDate->year,
+        'month' => $olderDate->format('m'),
+    ]))->assertOk()->getContent());
+    $xml->registerXPathNamespace('sm', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    $entries = $xml->xpath('/sm:urlset/sm:url') ?: [];
+    $locations = array_map(static fn (SimpleXMLElement $entry): string => (string) $entry->loc, $entries);
+    $lastModified = array_map(static fn (SimpleXMLElement $entry): string => (string) $entry->lastmod, $entries);
+
+    expect($locations)->toBe([
+        route('public.articles.show', ['id' => $newer->getKey(), 'slug' => $newer->slug]),
+        route('public.articles.show', ['id' => $older->getKey(), 'slug' => $older->slug]),
+    ])->and($lastModified[0])->toBe($newer->content_updated_at?->toIso8601String())
+        ->and($lastModified[1])->toBe($older->published_at?->toIso8601String());
+});
+
 it('limits the Google News sitemap to articles published in the last 48 hours', function (): void {
     $recent = Article::factory()->create([
         'title' => 'নতুন প্রকাশিত সংবাদ',
@@ -131,7 +164,7 @@ it('limits the Google News sitemap to articles published in the last 48 hours', 
     Article::factory()->create([
         'title' => 'খসড়া সংবাদ',
         'slug' => 'draft-news-sitemap',
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
         'published_at' => now()->subHour(),
     ]);
 

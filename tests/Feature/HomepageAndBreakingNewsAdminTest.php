@@ -19,7 +19,7 @@ it('restricts each CMS area by permission and permits breaking managers to searc
     ]);
     Article::factory()->create([
         'title' => 'Draft search result',
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
 
     $this->actingAs($user)
@@ -52,7 +52,7 @@ it('adds and reorders breaking entries with published-only validation, auditing,
         'status' => ArticleStatus::Published,
         'published_at' => now(),
     ]);
-    $draft = Article::factory()->create(['status' => ArticleStatus::Draft]);
+    $draft = Article::factory()->create(['status' => ArticleStatus::Archived]);
 
     Cache::put('breaking:live:v1', ['stale']);
     $this->post(route('admin.breaking-news.store'), [
@@ -162,7 +162,7 @@ it('manages homepage sections and placements with published-only selection, orde
         'status' => ArticleStatus::Published,
         'published_at' => now(),
     ]);
-    $draft = Article::factory()->create(['status' => ArticleStatus::Draft]);
+    $draft = Article::factory()->create(['status' => ArticleStatus::Archived]);
 
     Cache::put('home:v1', ['stale']);
     $this->post(route('admin.homepage-sections.items.store', $firstSection), [

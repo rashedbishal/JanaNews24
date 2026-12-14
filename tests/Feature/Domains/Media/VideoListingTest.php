@@ -28,7 +28,7 @@ it('lists only public video stories and renders attached self-hosted media safel
     ]);
     $draft = Article::factory()->create([
         'category_id' => $category->getKey(),
-        'status' => ArticleStatus::Draft,
+        'status' => ArticleStatus::Archived,
     ]);
     $externalVideo = ExternalVideo::query()->create([
         'provider' => 'youtube',

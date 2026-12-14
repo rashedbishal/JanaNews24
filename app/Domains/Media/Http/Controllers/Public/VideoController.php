@@ -70,7 +70,7 @@ class VideoController
                 'featuredMedia:id,storage_path,disk,variants,alt_text',
             ])
             ->orderByDesc('published_at')
-            ->orderByDesc('id')
+            ->orderByDesc('articles.id')
             ->paginate(20)
             ->through(static fn (Article $article): array => [
                 'id' => (int) $article->getKey(),

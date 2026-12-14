@@ -83,10 +83,6 @@ class UpdateSiteSettings
                 'display.numerals' => $settings['display']['numerals'],
                 'display.secondary_calendar' => (bool) $settings['display']['secondary_calendar'],
             ],
-            'editorial' => [
-                'editorial.material_body_threshold' => (float) $settings['editorial']['material_body_threshold'],
-                'editorial.default_review_hours' => (int) $settings['editorial']['default_review_hours'],
-            ],
             'pages' => [
                 'pages.about' => $settings['pages']['about'],
                 'pages.contact' => $settings['pages']['contact'],

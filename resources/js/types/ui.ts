@@ -54,24 +54,7 @@ export type Paginated<T> = {
     links: { url: string | null; label: string; active: boolean }[];
 };
 
-export type ArticleStatus =
-    | 'draft'
-    | 'pending_review'
-    | 'in_review'
-    | 'revision_requested'
-    | 'approved'
-    | 'scheduled'
-    | 'published'
-    | 'rejected'
-    | 'archived';
-
-export type RevisionStatus =
-    | 'draft'
-    | 'pending_review'
-    | 'approved'
-    | 'published'
-    | 'rejected'
-    | 'superseded';
+export type ArticleStatus = 'scheduled' | 'published' | 'archived';
 
 export type CommentStatus =
     | 'pending'

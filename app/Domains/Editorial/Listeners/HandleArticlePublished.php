@@ -8,7 +8,6 @@ use App\Domains\Editorial\Jobs\RefreshArticleSitemap;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Homepage\Services\HomepageBuilder;
-use App\Domains\Notifications\ArticlePublished as ArticlePublishedNotification;
 
 class HandleArticlePublished
 {
@@ -30,13 +29,6 @@ class HandleArticlePublished
         foreach ($article->categories as $category) {
             cache()->forget("category:{$category->getKey()}");
         }
-
-        $article->author?->notify(new ArticlePublishedNotification([
-            'article_id' => $event->articleId,
-            'revision_id' => $event->revisionId,
-            'actor_id' => $event->actorId,
-            'article_title' => $article->title,
-        ]));
 
         RefreshArticleSitemap::dispatch($event->articleId);
     }

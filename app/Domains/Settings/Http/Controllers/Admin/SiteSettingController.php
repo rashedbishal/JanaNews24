@@ -63,10 +63,6 @@ class SiteSettingController
                         FILTER_VALIDATE_BOOLEAN,
                     ),
                 ],
-                'editorial' => [
-                    'material_body_threshold' => $settings['editorial.material_body_threshold'] ?? 0.15,
-                    'default_review_hours' => $settings['editorial.default_review_hours'] ?? 4,
-                ],
                 'pages' => [
                     'about' => $this->pageValue($settings['pages.about'] ?? null),
                     'contact' => $this->pageValue($settings['pages.contact'] ?? null),
