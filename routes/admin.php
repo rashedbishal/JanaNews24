@@ -37,13 +37,19 @@ use App\Domains\Taxonomy\Http\Controllers\Admin\TagSearchController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureStaffEmailIsVerified;
+use App\Http\Middleware\EnsureStaffHasTwoFactor;
 use App\Http\Middleware\EnsureStaffIsActive;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::middleware([EnsureStaffIsActive::class, 'auth', EnsureStaffEmailIsVerified::class])->group(function (): void {
+Route::middleware([
+    EnsureStaffIsActive::class,
+    'auth',
+    EnsureStaffEmailIsVerified::class,
+    EnsureStaffHasTwoFactor::class,
+])->group(function (): void {
     Route::patch('/locale', LocaleController::class)->name('locale.update');
 
     Route::get('/', DashboardController::class)->name('dashboard');

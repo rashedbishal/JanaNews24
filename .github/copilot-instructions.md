@@ -37,6 +37,7 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
 - Staff (users table, guard "web", Fortify, routes under /admin) and readers (readers table, guard "reader",
   our own controllers, routes under /account) are separate. Fortify is used for staff only.
+- 2FA is controlled by site_settings security.*; reader codes live in reader_verification_codes.
 - Public article reads come ONLY from articles with status = published and their live pivot tables. The public
   notice strip is a separate scheduled content feature and is exposed only through its live-list service.
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Settings\Support\SecuritySettings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
@@ -26,9 +27,12 @@ class SecurityController extends Controller
         abort_unless($user instanceof User, 403);
 
         $canManageTwoFactor = Features::enabled(Features::twoFactorAuthentication());
+        $staffLoginMode = SecuritySettings::staffLoginMode();
+        $canManageTwoFactor = $canManageTwoFactor && $staffLoginMode !== 'off';
         $props = [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
             'canManageTwoFactor' => $canManageTwoFactor,
+            'staffLoginMode' => $staffLoginMode,
         ];
 
         if ($canManageTwoFactor) {

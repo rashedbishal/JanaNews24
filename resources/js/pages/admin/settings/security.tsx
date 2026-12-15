@@ -25,6 +25,7 @@ type Props = {
     twoFactorSecretKey?: string | null;
     recoveryCodes?: string[];
     status?: string;
+    staffLoginMode: 'off' | 'optional' | 'required';
 };
 
 export default function Security(props: Props) {
@@ -36,6 +37,19 @@ export default function Security(props: Props) {
         <>
             <Head title={t('settings.message_889e2c59b4')} />
             <div className="space-y-10">
+                {props.staffLoginMode === 'off' && (
+                    <p className="rounded-md border p-3 text-sm text-muted-foreground">
+                        {t('settings.security.staffDisabledNote')}
+                    </p>
+                )}
+                {props.staffLoginMode === 'required' && (
+                    <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+                        {t('settings.security.requiredWarning')}
+                    </p>
+                )}
+                <p className="text-sm text-muted-foreground">
+                    {t('settings.security.recoveryReminder')}
+                </p>
                 <section className="space-y-6">
                     <Heading
                         as="h1"

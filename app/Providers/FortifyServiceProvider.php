@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\RedirectStaffForTwoFactorAuthentication;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Domains\Identity\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -46,6 +47,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::confirmPasswordsUsing(
             static fn (User $user, ?string $password): bool => Hash::check((string) $password, $user->password),
+        );
+        Fortify::redirectUserForTwoFactorAuthenticationUsing(
+            RedirectStaffForTwoFactorAuthentication::class,
         );
         Fortify::authenticateUsing(static function (Request $request): ?User {
             $login = $request->input('login');

@@ -1,6 +1,16 @@
 import type { TranslationKey } from './en';
 
 export const bn = {
+    'reader.codeTitle': 'যাচাই কোড',
+    'reader.registrationCodeDescription':
+        'পাঠক অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।',
+    'reader.loginCodeDescription':
+        'লগইন সম্পন্ন করতে ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।',
+    'reader.codeLabel': '৬ সংখ্যার যাচাই কোড',
+    'reader.codeVerify': 'কোড যাচাই করুন',
+    'reader.codeResend': 'কোড আবার পাঠান',
+    'reader.codeResendCountdown': '{seconds} সেকেন্ড পর আবার পাঠান',
+    'reader.codeCancel': 'বাতিল করুন',
     'common.actions': 'কাজ',
     'common.cancel': 'বাতিল',
     'common.close': 'বন্ধ করুন',
@@ -89,6 +99,34 @@ export const bn = {
     'settings.group.comments': 'মন্তব্য',
     'settings.group.display': 'প্রদর্শন',
     'settings.group.pages': 'স্থির পৃষ্ঠা',
+    'settings.group.security': 'নিরাপত্তা',
+    'settings.security.staffLogin': 'কর্মী লগইন 2FA',
+    'settings.security.staffLogin.off': 'বন্ধ',
+    'settings.security.staffLogin.optional': 'ঐচ্ছিক',
+    'settings.security.staffLogin.required': 'বাধ্যতামূলক',
+    'settings.security.staffLogin.offDescription':
+        'সংরক্ষিত TOTP থাকলেও কর্মী লগইনে কোড চাইবে না।',
+    'settings.security.staffLogin.optionalDescription':
+        'শুধু authenticator চালু করা কর্মীদের লগইনে কোড চাইবে।',
+    'settings.security.staffLogin.requiredDescription':
+        'প্রতিটি কর্মীকে authenticator সেটআপ ও ব্যবহার করতে হবে।',
+    'settings.security.requiredWarning':
+        'Authenticator না থাকা কর্মীকে পরের লগইনে সেটআপ করতে বাধ্য করা হবে।',
+    'settings.security.mailWarning':
+        'Mail log বা array মোডে আছে, অথবা মেইল কনফিগার নেই; পাঠক যাচাই কোড পৌঁছাবে না।',
+    'settings.security.readerRegistration': 'পাঠক নিবন্ধন কোড',
+    'settings.security.readerRegistrationDescription':
+        'নতুন পাঠক অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।',
+    'settings.security.readerLogin': 'পাঠক লগইন কোড',
+    'settings.security.readerLoginDescription':
+        'সঠিক পাসওয়ার্ডের পর পাঠককে ইমেইলে পাঠানো ৬ সংখ্যার কোড দিতে হবে।',
+    'settings.security.otpExpiry': 'কোডের মেয়াদ (মিনিট)',
+    'settings.security.otpMaxAttempts': 'কোড চেষ্টা সর্বোচ্চ',
+    'settings.security.otpResend': 'পুনরায় পাঠানোর অপেক্ষা (সেকেন্ড)',
+    'settings.security.recoveryReminder':
+        'পুনরুদ্ধার: কর্মী authenticator হারালে php artisan jananews:reset-2fa {email|phone} চালান।',
+    'settings.security.staffDisabledNote':
+        'প্রশাসক কর্মী লগইনের 2FA বন্ধ রেখেছেন। সংরক্ষিত authenticator তথ্য রাখা হবে।',
     'settings.page.about': 'আমাদের সম্পর্কে',
     'settings.page.contact': 'যোগাযোগ',
     'settings.page.editorial_policy': 'সম্পাদকীয় নীতিমালা',

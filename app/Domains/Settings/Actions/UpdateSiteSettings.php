@@ -45,6 +45,7 @@ class UpdateSiteSettings
 
             app(AuditLogger::class)->log('settings.updated', 'site_settings', $oldValues, $newValues);
             Cache::forget('nav:main');
+            Cache::forget('security:staff-login-mode');
 
             return true;
         });
@@ -106,6 +107,32 @@ class UpdateSiteSettings
                 'display.secondary_calendar' => SiteSettingValues::normalize(
                     'display.secondary_calendar',
                     $settings['display']['secondary_calendar'] ?? null,
+                ),
+            ],
+            'security' => [
+                'security.staff_login_2fa' => SiteSettingValues::normalize(
+                    'security.staff_login_2fa',
+                    $settings['security']['staff_login_2fa'] ?? null,
+                ),
+                'security.reader_registration_2fa' => SiteSettingValues::normalize(
+                    'security.reader_registration_2fa',
+                    $settings['security']['reader_registration_2fa'] ?? null,
+                ),
+                'security.reader_login_2fa' => SiteSettingValues::normalize(
+                    'security.reader_login_2fa',
+                    $settings['security']['reader_login_2fa'] ?? null,
+                ),
+                'security.otp_expiry_minutes' => SiteSettingValues::normalize(
+                    'security.otp_expiry_minutes',
+                    $settings['security']['otp_expiry_minutes'] ?? null,
+                ),
+                'security.otp_max_attempts' => SiteSettingValues::normalize(
+                    'security.otp_max_attempts',
+                    $settings['security']['otp_max_attempts'] ?? null,
+                ),
+                'security.otp_resend_seconds' => SiteSettingValues::normalize(
+                    'security.otp_resend_seconds',
+                    $settings['security']['otp_resend_seconds'] ?? null,
                 ),
             ],
             'pages' => [

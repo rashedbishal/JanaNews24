@@ -1,4 +1,14 @@
 export const en = {
+    'reader.codeTitle': 'Verify code',
+    'reader.registrationCodeDescription':
+        'Enter the six-digit code sent to your email to activate the reader account.',
+    'reader.loginCodeDescription':
+        'Enter the six-digit code sent to your email to complete login.',
+    'reader.codeLabel': 'Six-digit verification code',
+    'reader.codeVerify': 'Verify code',
+    'reader.codeResend': 'Resend code',
+    'reader.codeResendCountdown': 'Resend in {seconds} seconds',
+    'reader.codeCancel': 'Cancel',
     'common.actions': 'Actions',
     'common.cancel': 'Cancel',
     'common.close': 'Close',
@@ -89,6 +99,34 @@ export const en = {
     'settings.group.comments': 'Comments',
     'settings.group.display': 'Display',
     'settings.group.pages': 'Static pages',
+    'settings.group.security': 'Security',
+    'settings.security.staffLogin': 'Staff login 2FA',
+    'settings.security.staffLogin.off': 'Off',
+    'settings.security.staffLogin.optional': 'Optional',
+    'settings.security.staffLogin.required': 'Required',
+    'settings.security.staffLogin.offDescription':
+        'Do not challenge staff at login, even if saved TOTP exists.',
+    'settings.security.staffLogin.optionalDescription':
+        'Challenge staff only if they enabled an authenticator.',
+    'settings.security.staffLogin.requiredDescription':
+        'Every staff user must set up and use an authenticator.',
+    'settings.security.requiredWarning':
+        'Staff without an authenticator will be forced to set one up at their next login.',
+    'settings.security.mailWarning':
+        'Reader verification codes cannot be delivered while mail is set to log or array, or mail is not configured.',
+    'settings.security.readerRegistration': 'Reader registration code',
+    'settings.security.readerRegistrationDescription':
+        'Require a six-digit emailed code before activating a new reader account.',
+    'settings.security.readerLogin': 'Reader login code',
+    'settings.security.readerLoginDescription':
+        'Require a six-digit emailed code after a reader enters the correct password.',
+    'settings.security.otpExpiry': 'Code expiry (minutes)',
+    'settings.security.otpMaxAttempts': 'Maximum code attempts',
+    'settings.security.otpResend': 'Resend delay (seconds)',
+    'settings.security.recoveryReminder':
+        'Recovery reminder: run php artisan jananews:reset-2fa {email|phone} if a staff user loses their authenticator.',
+    'settings.security.staffDisabledNote':
+        'Two-factor authentication is disabled for staff login by the administrator. Saved authenticator secrets are retained.',
     'settings.page.about': 'About us',
     'settings.page.contact': 'Contact',
     'settings.page.editorial_policy': 'Editorial policy',

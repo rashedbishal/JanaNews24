@@ -6,10 +6,42 @@ use App\Domains\Media\Enums\MediaType;
 use App\Support\TipTap\TipTapSchema;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 use InvalidArgumentException;
 
 class UpdateSiteSettingsRequest extends FormRequest
 {
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->input('group') !== 'security') {
+                return;
+            }
+
+            $mailer = (string) config('mail.default', 'log');
+            $mailUnconfigured = in_array(strtolower($mailer), ['log', 'array'], true);
+            if (strtolower($mailer) === 'smtp') {
+                $host = trim((string) config('mail.mailers.smtp.host', ''));
+                $from = trim((string) config('mail.from.address', ''));
+                $mailUnconfigured = $mailUnconfigured
+                    || $host === ''
+                    || $from === ''
+                    || str_contains(strtolower($from), 'example');
+            }
+
+            $security = $this->input('settings.security');
+            if ($mailUnconfigured
+                && is_array($security)
+                && (filter_var($security['reader_registration_2fa'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                    || filter_var($security['reader_login_2fa'] ?? false, FILTER_VALIDATE_BOOLEAN))) {
+                $validator->errors()->add(
+                    'settings.security.reader_registration_2fa',
+                    'রিডার যাচাই কোড চালু করতে একটি বাস্তব মেইল ড্রাইভার কনফিগার করুন।',
+                );
+            }
+        });
+    }
+
     /**
      * @return array<string, list<string|\Closure>>
      */
@@ -61,6 +93,15 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.display.numerals' => ['required', 'in:bn,en'],
                 'settings.display.secondary_calendar' => ['required', 'boolean'],
             ],
+            'security' => [
+                'settings.security' => ['required', 'array'],
+                'settings.security.staff_login_2fa' => ['required', 'in:off,optional,required'],
+                'settings.security.reader_registration_2fa' => ['required', 'boolean'],
+                'settings.security.reader_login_2fa' => ['required', 'boolean'],
+                'settings.security.otp_expiry_minutes' => ['required', 'integer', 'between:3,30'],
+                'settings.security.otp_max_attempts' => ['required', 'integer', 'between:3,10'],
+                'settings.security.otp_resend_seconds' => ['required', 'integer', 'between:30,300'],
+            ],
             'pages' => [
                 'settings.pages' => ['required', 'array'],
                 'settings.pages.about' => ['required', 'array'],
@@ -94,7 +135,7 @@ class UpdateSiteSettingsRequest extends FormRequest
         };
 
         return [
-            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,pages'],
+            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,pages,security'],
             'settings' => ['required', 'array'],
             ...$groupRules,
         ];
