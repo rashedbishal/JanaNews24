@@ -112,7 +112,10 @@ class FakeDataSeeder extends Seeder
         $this->command->call('cache:clear');
     }
 
-    /** @return array<string, array{id: int, ids: list<int>}> */
+    /**
+     * @param  list<Media>  $photos
+     * @return array<string, array{id: int, ids: list<int>}>
+     */
     private function categories(array $photos): array
     {
         $children = [
@@ -242,7 +245,14 @@ class FakeDataSeeder extends Seeder
         }, $names, array_keys($names));
     }
 
-    /** @return list<Article> published articles, newest first */
+    /**
+     * @param  array<string, array{id: int, ids: list<int>}>  $categories
+     * @param  list<Contributor>  $contributors
+     * @param  list<int>  $tags
+     * @param  list<Media>  $photos
+     * @param  list<ExternalVideo>  $videos
+     * @return list<Article> published articles, newest first
+     */
     private function articles(array $categories, array $contributors, array $tags, array $photos, array $videos): array
     {
         $plan = [];
@@ -467,6 +477,7 @@ class FakeDataSeeder extends Seeder
         }
     }
 
+    /** @param  list<Media>  $photos */
     private function galleries(array $photos): void
     {
         $titles = ['নদীপাড়ের জীবন', 'শীতের সকাল', 'গ্রামীণ মেলার রং', 'শহরের রাত', 'সবুজ পাহাড়', 'বিজয়ের উৎসব'];
@@ -664,7 +675,16 @@ class FakeDataSeeder extends Seeder
     private function image(string $kind, int $width, int $height): Media
     {
         $number = ++$this->imageCounter;
+        if ($width < 1 || $height < 1) {
+            throw new LogicException('Picture sizes must be positive.');
+        }
+
         $canvas = imagecreatetruecolor($width, $height);
+
+        if ($canvas === false) {
+            throw new LogicException('Could not create a picture canvas.');
+        }
+
         $hue = ($number * 47) % 360;
 
         for ($y = 0; $y < $height; $y++) {
@@ -692,9 +712,14 @@ class FakeDataSeeder extends Seeder
             $label = $kind === 'ad' ? "SAMPLE AD {$width}x{$height}" : "SAMPLE {$number}";
             $size = max(10, min($height * ($kind === 'ad' ? 0.22 : 0.05), $width * 0.05));
             $box = imagettfbbox($size, 0, self::FONT, $label);
+
+            if ($box === false) {
+                throw new LogicException('Could not measure the picture label.');
+            }
+
             $x = $kind === 'ad' ? (int) (($width - $box[2]) / 2) : 30;
             $y = $kind === 'ad' ? (int) (($height + $size) / 2) : $height - 30;
-            imagettftext($canvas, $size, 0, $x, $y, imagecolorallocate($canvas, 255, 255, 255), self::FONT, $label);
+            imagettftext($canvas, $size, 0, $x, $y, $this->color($canvas, 0, 0.0, 1.0), self::FONT, $label);
         }
 
         ob_start();
@@ -735,7 +760,7 @@ class FakeDataSeeder extends Seeder
             $k = fmod($n + $hue / 30, 12);
             $a = $saturation * min($lightness, 1 - $lightness);
 
-            return (int) round(255 * ($lightness - $a * max(-1, min($k - 3, 9 - $k, 1))));
+            return max(0, min(255, (int) round(255 * ($lightness - $a * max(-1, min($k - 3, 9 - $k, 1))))));
         };
 
         return (int) imagecolorallocate($image, $channel(0), $channel(8), $channel(4));

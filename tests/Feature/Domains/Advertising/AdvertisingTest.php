@@ -34,7 +34,7 @@ it('allows every active staff member to manage advertising', function (): void {
 });
 
 it('resolves only active ads and placements within their placement and campaign windows', function (): void {
-    Cache::forget('ads:placements:v1:home');
+    Cache::forget('ads:placements:v2:home');
     $activeCampaign = AdCampaign::query()->create([
         'name' => 'Active campaign',
         'advertiser_name' => 'Advertiser',
@@ -188,3 +188,63 @@ function advertisingTestManager(): User
 {
     return User::factory()->create();
 }
+
+it('serves a separate phone picture for an image banner and ignores it for other types', function (): void {
+    $user = User::factory()->create();
+    $desktop = Media::factory()->create(['media_type' => MediaType::Image]);
+    $phone = Media::factory()->create(['media_type' => MediaType::Image, 'width' => 640, 'height' => 200]);
+
+    $this->actingAs($user)
+        ->post(route('admin.advertisements.store'), [
+            'title' => 'Banner with phone picture',
+            'ad_type' => AdType::ImageBanner->value,
+            'media_id' => $desktop->getKey(),
+            'mobile_media_id' => $phone->getKey(),
+            'target_url' => 'https://sponsor.example/',
+            'status' => 'active',
+        ])
+        ->assertRedirect();
+
+    $banner = Advertisement::query()->where('title', 'Banner with phone picture')->firstOrFail();
+    expect($banner->mobile_media_id)->toBe($phone->getKey());
+
+    AdPlacement::query()->create([
+        'advertisement_id' => $banner->getKey(),
+        'placement_key' => 'home_top',
+        'page_type' => 'home',
+        'is_active' => true,
+    ]);
+
+    $resolved = app(AdResolver::class)->for('home');
+    expect($resolved['home_top'][0]['mobile_image_url'])->toBe($phone->url)
+        ->and($resolved['home_top'][0]['mobile_width'])->toBe(640)
+        ->and($resolved['home_top'][0]['mobile_height'])->toBe(200);
+
+    $this->actingAs($user)
+        ->post(route('admin.advertisements.store'), [
+            'title' => 'HTML with stray phone picture',
+            'ad_type' => AdType::HtmlCode->value,
+            'html_code' => '<b>Ad</b>',
+            'mobile_media_id' => $phone->getKey(),
+            'status' => 'active',
+        ])
+        ->assertRedirect();
+
+    expect(Advertisement::query()->where('title', 'HTML with stray phone picture')->value('mobile_media_id'))->toBeNull();
+});
+
+it('rejects a phone picture that is not an active image', function (): void {
+    $user = User::factory()->create();
+    $desktop = Media::factory()->create(['media_type' => MediaType::Image]);
+
+    $this->actingAs($user)
+        ->post(route('admin.advertisements.store'), [
+            'title' => 'Bad phone picture',
+            'ad_type' => AdType::ImageBanner->value,
+            'media_id' => $desktop->getKey(),
+            'mobile_media_id' => 999999,
+            'target_url' => 'https://sponsor.example/',
+            'status' => 'active',
+        ])
+        ->assertSessionHasErrors('mobile_media_id');
+});

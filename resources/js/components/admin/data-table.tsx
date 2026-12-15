@@ -63,8 +63,84 @@ export function DataTable<Row>({
 
     return (
         <div className="space-y-4">
+            <div className="space-y-3 md:hidden">
+                {sort && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="text-muted-foreground">
+                            {t('table.sortBy')}
+                        </span>
+                        {columns
+                            .filter((column) => column.sortKey)
+                            .map((column) => {
+                                const sortKey = column.sortKey as string;
+                                const activeSort = sort.sort === sortKey;
+
+                                return (
+                                    <button
+                                        key={column.id}
+                                        type="button"
+                                        onClick={() => sortBy(sortKey)}
+                                        aria-pressed={activeSort}
+                                        className="inline-flex min-h-8 items-center gap-1 rounded-md border px-2 aria-pressed:bg-muted aria-pressed:font-medium"
+                                    >
+                                        {column.header}
+                                        {activeSort &&
+                                            (sort.direction === 'desc' ? (
+                                                <ArrowDown className="size-3.5" />
+                                            ) : (
+                                                <ArrowUp className="size-3.5" />
+                                            ))}
+                                    </button>
+                                );
+                            })}
+                    </div>
+                )}
+                <ul className="space-y-3" aria-busy={loading}>
+                    {paginator.data.map((row) => {
+                        const [first, ...rest] = columns;
+
+                        return (
+                            <li
+                                key={rowKey(row)}
+                                className="space-y-3 rounded-lg border p-4"
+                            >
+                                <div className="min-w-0 break-words">
+                                    {first?.cell(row)}
+                                </div>
+                                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+                                    {rest.map((column) => (
+                                        <div
+                                            key={column.id}
+                                            className="contents"
+                                        >
+                                            <dt className="text-muted-foreground">
+                                                {column.header}
+                                            </dt>
+                                            <dd className="min-w-0 break-words">
+                                                {column.cell(row)}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                {rowActions && (
+                                    <div className="flex flex-wrap justify-end gap-2 border-t pt-3">
+                                        {rowActions(row)}
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
+                    {paginator.data.length === 0 && (
+                        <li className="rounded-lg border p-4">
+                            {emptyState ?? (
+                                <EmptyState title={t('table.empty')} />
+                            )}
+                        </li>
+                    )}
+                </ul>
+            </div>
             <div
-                className="relative overflow-x-auto rounded-lg border"
+                className="relative hidden overflow-x-auto rounded-lg border md:block"
                 aria-busy={loading}
             >
                 <table className="w-full text-left text-sm">

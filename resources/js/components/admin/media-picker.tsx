@@ -1,3 +1,4 @@
+import { requestErrorMessage } from '@/lib/request-error';
 import { csrfToken } from '@/lib/csrf';
 import { useEffect, useState } from 'react';
 import { Check, Image, Upload, Video } from 'lucide-react';
@@ -198,6 +199,7 @@ export function MediaPicker({
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         if (!open || tab !== 'library') {
@@ -242,9 +244,11 @@ export function MediaPicker({
                     }
 
                     setError(
-                        cause instanceof Error
-                            ? cause.message
-                            : t('media.message_f69141ca95'),
+                        requestErrorMessage(
+                            cause,
+                            t('media.message_f69141ca95'),
+                            t('common.error.offline'),
+                        ),
                     );
                 })
                 .finally(() => setLoading(false));
@@ -254,7 +258,7 @@ export function MediaPicker({
             clearTimeout(timer);
             controller.abort();
         };
-    }, [open, page, search, tab, type]);
+    }, [open, page, search, tab, type, reloadKey]);
 
     function toggleSelection(item: MediaPickerItem): void {
         if (!multiple) {
@@ -341,10 +345,11 @@ export function MediaPicker({
             setPage(1);
             setSearch('');
         } catch (cause) {
-            const message =
-                cause instanceof Error
-                    ? cause.message
-                    : t('media.message_cb95e21af7');
+            const message = requestErrorMessage(
+                cause,
+                t('media.message_cb95e21af7'),
+                t('common.error.offline'),
+            );
 
             setError(message);
             toast.error(message);
@@ -438,12 +443,24 @@ export function MediaPicker({
                             }}
                         />
                         {error && (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
-                            >
-                                {error}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <p
+                                    role="alert"
+                                    className="text-sm text-destructive"
+                                >
+                                    {error}
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setReloadKey((key) => key + 1)
+                                    }
+                                >
+                                    {t('common.retry')}
+                                </Button>
+                            </div>
                         )}
                         {loading ? (
                             <p className="py-8 text-center text-sm text-muted-foreground">

@@ -1,6 +1,7 @@
 import { PublicPagination } from '@/components/public/pagination';
 import { useDateTime } from '@/hooks/use-date-time';
 import { Link } from '@inertiajs/react';
+import { responsiveImageProps } from '@/lib/responsive-image';
 import { Fragment, type ReactNode } from 'react';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
@@ -50,7 +51,10 @@ export function ArticleList({ articles, afterFirstRow }: Props) {
                                     })}
                                 >
                                     <img
-                                        src={article.featured_image.url}
+                                        {...responsiveImageProps(
+                                            article.featured_image,
+                                            '(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 100vw',
+                                        )}
                                         alt={article.featured_image.alt ?? ''}
                                         className="aspect-3/2 w-full rounded-md object-cover"
                                         loading="lazy"

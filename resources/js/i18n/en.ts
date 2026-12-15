@@ -145,6 +145,9 @@ export const en = {
     'media.error.invalidFileType':
         'Choose files matching the selected media type and file extension.',
     'media.upload.image': 'Image upload',
+    'media.upload.choose': 'Choose files',
+    'media.upload.noneChosen': 'No file chosen',
+    'media.upload.chosenCount': '{count} files chosen',
     'media.upload.video': 'Video upload',
     'categories.kind.editorial': 'Editorial category',
     'categories.kind.systemView': 'System view',
@@ -156,6 +159,7 @@ export const en = {
     'table.title': 'Title',
     'table.category': 'Category',
     'table.status': 'Status',
+    'table.sortBy': 'Sort by',
     'table.actions': 'Actions',
     'table.empty': 'No data found',
     'table.loading': 'Loading…',
@@ -263,6 +267,41 @@ export const en = {
     'advertising.message_029df9b493': 'Delete ad?',
     'advertising.message_102ae03796':
         'This placement will be removed from the site.',
+    'advertising.guide.title': 'How to add an ad',
+    'advertising.guide.step1':
+        'First upload the banner picture under Photos and media.',
+    'advertising.guide.step2':
+        'Fill in the form below, choose the ad type (picture, HTML code or ad network) and save.',
+    'advertising.guide.step3':
+        'Then open the Placement section further down and choose where and on which pages it appears. An ad that is not placed anywhere is not shown.',
+    'advertising.guide.sizes':
+        'Recommended picture sizes (width × height in pixels)',
+    'advertising.guide.phone':
+        'Wide banners shrink on phones and their text becomes unreadable. For those, also choose a Phone picture of about 640 × 200 pixels (or 300 × 250).',
+    'advertising.hint.type.image_banner':
+        'A picture that opens the advertiser’s page when clicked. Choose the main picture, and optionally a separate picture for phones.',
+    'advertising.hint.type.html_code':
+        'Ready-made HTML from the advertiser. It is shown in a sealed frame, so scripts in it do not run.',
+    'advertising.hint.type.network_unit':
+        'An ad that an ad network such as Google AdSense fills in. You need an active network and the slot code from that network.',
+    'advertising.hint.title':
+        'Only you see this name. Use something you will recognise later.',
+    'advertising.hint.status': 'Only active ads are shown to visitors.',
+    'advertising.hint.campaign':
+        'Optional. Ties the ad to a campaign so it follows the campaign dates and status.',
+    'advertising.image.desktop': 'Main picture',
+    'advertising.image.mobile': 'Phone picture (optional)',
+    'advertising.hint.image.desktop':
+        'Required. Shown on tablets and computers. Upload it under Photos and media first.',
+    'advertising.hint.image.mobile':
+        'Shown instead of the main picture on screens narrower than 640 px. Use about 640 × 200 px (or 300 × 250 px) with large, simple text. If you leave it empty, the main picture is shrunk.',
+    'advertising.hint.target': 'Where a click goes. Must start with https://.',
+    'advertising.hint.network':
+        'Choose an active Google AdSense network. Add networks in the section above.',
+    'advertising.hint.slot':
+        'The ad unit ID from the network account. Letters, digits, hyphen and underscore only.',
+    'advertising.hint.html':
+        'Paste the HTML the advertiser gave you. Do not rely on scripts; they are blocked for visitors’ safety.',
     'advertising.message_187da5c2f5': 'Network slot code',
     'advertising.message_1c6cd02b4f': 'Network name',
     'advertising.message_2a84162160':
@@ -298,7 +337,7 @@ export const en = {
     'advertising.message_9a406132ee': 'Delete campaign?',
     'advertising.message_9a62252512': 'Placement',
     'advertising.message_a10965484c':
-        'Each placement takes its size from config/ads.php.',
+        'Choose where the ad appears and on which pages. The size of each spot is already fixed.',
     'advertising.message_a23d367f1c': 'Type',
     'advertising.message_a278fc63b1': 'No campaign',
     'advertising.message_a8231c4496': 'Delete',
@@ -708,8 +747,10 @@ export const en = {
     'common.message_506957726f': 'Status',
     'common.message_56a3acbb53': 'Empty state demo',
     'common.message_56e2d33e1f': 'Filters and tables',
-    'common.message_5b8e76d7a1':
-        'Date and time are displayed in Asia/Dhaka time.',
+    'common.error.offline':
+        'Could not reach the server. Check your connection and try again.',
+    'common.retry': 'Try again',
+    'common.message_5b8e76d7a1': 'Date and time are shown in Dhaka time.',
     'common.message_6189183889': 'Delete the demo item?',
     'common.message_62333e6205': 'Category',
     'common.message_67d5b186ec': 'Tag',

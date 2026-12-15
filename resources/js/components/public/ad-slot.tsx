@@ -111,14 +111,24 @@ function AdCreativeView({ ad }: { ad: AdCreative }) {
                 target="_blank"
                 className="block"
             >
-                <img
-                    src={ad.image_url}
-                    alt={ad.title}
-                    width={ad.width}
-                    height={ad.height}
-                    className="mx-auto h-auto max-w-full object-contain"
-                    loading="lazy"
-                />
+                <picture>
+                    {ad.mobile_image_url && (
+                        <source
+                            media="(max-width: 639px)"
+                            srcSet={ad.mobile_image_url}
+                            width={ad.mobile_width ?? undefined}
+                            height={ad.mobile_height ?? undefined}
+                        />
+                    )}
+                    <img
+                        src={ad.image_url}
+                        alt={ad.title}
+                        width={ad.width}
+                        height={ad.height}
+                        className="mx-auto h-auto max-w-full object-contain"
+                        loading="lazy"
+                    />
+                </picture>
             </a>
         );
     }

@@ -24,6 +24,7 @@ import type { PageProps } from '@/types/ui';
 import type { Paginated } from '@/types';
 import type { ReaderSummary } from '@/types/public';
 import { usePage } from '@inertiajs/react';
+import { responsiveImageProps } from '@/lib/responsive-image';
 
 type Breadcrumb = {
     label: string;
@@ -50,6 +51,9 @@ type Props = {
         featured_image: {
             url: string;
             alt: string | null;
+            srcset?: string | null;
+            width?: number | null;
+            height?: number | null;
             caption: string | null;
             credit: string | null;
         } | null;
@@ -350,10 +354,14 @@ export default function PublicArticle({
                             {article.featured_image && (
                                 <figure>
                                     <img
-                                        src={article.featured_image.url}
+                                        {...responsiveImageProps(
+                                            article.featured_image,
+                                            '(min-width: 1280px) 760px, (min-width: 1024px) 66vw, 100vw',
+                                        )}
                                         alt={article.featured_image.alt ?? ''}
                                         className="h-auto w-full rounded-md"
                                         loading="eager"
+                                        fetchPriority="high"
                                     />
                                     {(article.featured_image.caption ||
                                         article.featured_image.credit) && (

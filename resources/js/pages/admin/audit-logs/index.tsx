@@ -175,7 +175,9 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                                                 {log.action}
                                             </td>
                                             <td className="p-3">
-                                                {log.entity_type}
+                                                {log.entity_type
+                                                    .split('\\')
+                                                    .pop()}
                                             </td>
                                             <td className="p-3">
                                                 {log.entity_id ?? '—'}

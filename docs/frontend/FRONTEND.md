@@ -6,7 +6,9 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger). Batch 9 (reader experience, reported by the owner) is committed and pushed. Batch 10 (visual audit of every page) is committed and pushed.
+- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger). Batch 9 (reader experience, reported by the owner) is committed and pushed. Batch 10 (visual audit of every page) is committed and pushed. Batch 11 (below) is in the working tree.
+- **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 (below) was implemented but **not yet committed**. Checks on the working tree: `tsc` pass, `vp check` pass, 55 Vitest tests, PHP 213 tests, PHPStan 0 errors, Pint pass.
+- **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page. The fixes are confirmed by the PHP tests (209 pass), **not yet in a browser**. The Chrome extension was not connected on this date, so no browser check was done.
 
 ## Session start checklist
 
@@ -125,7 +127,7 @@ resources/js/
 
 `PageHeader`, `DataTable` (sorting, pagination, empty, loading), `FilterBar`, `FormField` and its variants in `form-field.tsx`, `ConfirmDialog`, `Pagination`, `EmptyState`, `StatusBadge`, `SortableList`, `MediaPicker`, `MediaImage`. Native selects and textareas take their classes from `lib/control-styles.ts`.
 
-Public pages share `components/public/pagination.tsx`, `hooks/use-date-time.ts` (one date style, from `lib/bangla.ts`) and `lib/csrf.ts` for `fetch` requests.
+Public pages share `lib/responsive-image.ts` (`srcSet`, `sizes`, width and height from `Media::responsiveImage()`), `lib/request-error.ts` (never show a browser's English network error), `components/public/pagination.tsx`, `hooks/use-date-time.ts` (one date style, from `lib/bangla.ts`) and `lib/csrf.ts` for `fetch` requests.
 
 ## 6. Responsive standards
 
@@ -163,15 +165,17 @@ Target WCAG 2.2 AA.
 - Load heavy CMS modules (TipTap, dnd-kit) only on pages that use them (already true for TipTap).
 - Before finishing: `npm run check`, `npm run types:check`, `npm run test`, `npm run i18n:check`.
 
-### Baseline measured 2026-12-14 (after batch 7)
+### Baseline (checks re-run 2026-12-15; page weights from 2026-12-14)
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (206 formatted, 196 linted) |
-| `vp test` | 16 files, 47 tests pass |
+| `vp check` | pass (213 formatted, 203 linted; 2026-12-15, working tree) |
+| `vp test` | 19 files, 55 tests pass (2026-12-15, working tree) |
 | `i18n:check` | pass |
-| PHP tests | 189 pass (after the merge; not re-run since, no PHP changes) |
+| PHP tests | 213 pass (2026-12-15, working tree, private database) |
+| PHPStan | 0 errors (the seeder's 14 type errors were fixed) |
+| Pint | pass |
 
 Page weights below were measured after batch 5.
 
@@ -186,7 +190,16 @@ Page weights below were measured after batch 5.
 
 CMS pages now load more, smaller files (dashboard 26 to 49), and the CMS layout is not preloaded by the Blade template, so the first CMS load makes one later request.
 
-Core Web Vitals (LCP, CLS, INP) were **not measured**.
+### Core Web Vitals (measured 2026-12-15)
+
+Read from the browser (`PerformanceObserver`) on a production build served by PHP's built-in server on the same machine, no SSR, no throttling. They show layout stability and relative cost, **not** what a visitor on a mobile network would see.
+
+| Page | LCP | CLS | TTFB | JavaScript transferred | Images transferred |
+|---|---|---|---|---|---|
+| Home | 588 ms (the top banner ad) | 0.005 | 112 ms | 612 KB (uncompressed here) | 75 KB |
+| Article | 552 ms (the headline) | 0.006 | 200 ms | 628 KB (uncompressed here) | 75 KB |
+
+INP was **not measured**: it needs real clicks and keys, which this browser session could not send. For real numbers use PageSpeed Insights or Lighthouse on the deployed site, with the throttled mobile preset.
 
 ---
 
@@ -211,17 +224,22 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | RX-10 | Fixed, batch 10 | Icon arrows in the menu; Bangla digits in gallery and comment counts |
 | RX-11 | Fixed, batch 10 | Image ads reserved their desktop height on phones, leaving blank gaps |
 | RX-12 | Fixed, batch 10 | Sticky ad covered reader sign-in and account forms |
-| RX-13 | Fixed, batch 10 | Reader profile asked for a media ID. Field removed, stored value kept (upload still needs backend, Q5) |
+| RX-13 | Fixed, batch 10 and 11 | Reader profile asked for a media ID. Batch 10 hid the field; batch 11 removed the avatar picture and field from the page altogether (owner decision: avatars are not needed). The backend still sends `avatar_*` props and accepts `avatar_media_id`; both are now unused |
 | RX-14 | Fixed, batch 10 | Article breadcrumb repeated the headline; the 404 page offered only the home page |
 | CX-01 | Fixed, batch 10 | Solid red delete button on every CMS row. Rows use an outline; the confirming button stays solid |
 | CX-02 | Fixed, batch 10 | CMS filters filled a phone screen. All but search fold behind a button below `md` |
 | CX-03 | Fixed, batch 10 | Bangla CMS messages showed English digits |
 | CX-04 | Fixed, batch 10 | Article editor cover image broke (frontend guard; cause is BE-04) |
 | CX-05 | Fixed, batch 10 | Truncated CMS title on phones; two `h1`s on the article view |
-| BE-04 | Open, backend | The admin article form receives image variants as storage paths, not URLs (`ArticleController`, `$media->variants`) |
-| BE-05 | Question, backend | The CMS offers Delete on the system categories (home, latest, breaking). Should that be allowed? Not tried |
-| RX-15 | Open | CMS article table still scrolls sideways on phones |
-| RX-16 | Open, content | Wide banner creatives are unreadable on phones; needs phone-sized ad images |
+| BE-04 | Open, backend | The admin article form receives image variants as storage paths, not URLs (`ArticleController`, `$media->variants`). Confirmed in code on 2026-12-15 |
+| BE-05 | Open, backend | The CMS offers Delete on the system categories (home, latest, breaking). Confirmed in code that it works. Needs an owner decision (suggestion in the summary table) |
+| RX-15 | Fixed, batch 11 | `DataTable` shows each row as a card below `md` (title, label and value pairs, actions underneath, a sort bar when sorting is on). Tables from `md` up are unchanged. Checked at 390px: 20 article cards, no sideways scroll |
+| RX-16 | Fixed, batch 11 | Image ads take an optional phone picture (`advertisements.mobile_media_id`). `AdSlot` renders a `<picture>` that switches below 640px; with none set, the main picture is shrunk as before. The CMS ad form shows only the fields of the chosen type, each with a plain-language hint, plus a "How to add an ad" box with the size of every spot. Checked in a 390px frame: phone shows the 300x250 picture, desktop keeps the wide one |
+| CX-06 | Fixed, batch 11 | Media upload showed the browser's English "Choose Files / No file chosen" in the Bangla CMS, and kept a stale file name after switching image/video or after uploading. Now a translated button and status text; the file list is cleared properly |
+| CX-07 | Fixed, batch 11 | Audit log showed raw PHP class paths (`App\Domains\Media\Models\Gallery`). Now the class name only |
+| CX-08 | Fixed, batch 11 | Bangla wording mixed English jargon: 2FA, TOTP, authenticator, `config/ads.php`, "sandbox iframe", "Asia/Dhaka". Rewritten in plain Bangla (the English hint is now "Dhaka time") |
+| CX-09 | Fixed, batch 11 | When the network failed, the media picker, the picker's upload and the article search showed the browser's English "Failed to fetch". Now a translated message (`lib/request-error.ts`), and the picker has a Try again button |
+| PERF-02 | Fixed, batch 11 | Article cards asked for a 400px picture size that is never generated (sizes are 320, 640, 1024, 1600), so every card downloaded the full original. `Media::responsiveImage()` now gives a `srcset`, real width and height; cards, home sections, the breaking page and the article lead picture use it, and the lead picture has `fetchpriority=high` |
 
 **Testing note:** `jananews_test` is on a shared server and is reset by test runs. For browser checks, run a private `mysqld` in a temporary folder.
 
@@ -230,11 +248,9 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
 | A11Y-04 | Fixed 2026-12-14 | Darker CMS focus ring; notice and article editors now show focus; invalid fields and destructive buttons keep the standard ring | Browser (test copy) |
-| BE-01 | High | Backend: galleries | Creating a gallery always fails with a server error | Browser |
-| UX-04 | Low | Reader profile | Profile picture is chosen by typing a numeric media ID (CMS logo fixed) | Code |
-| BE-02 | High | Backend: staff auth | Password confirmation always returns a server error, blocking Security settings | Browser |
-| BE-03 | Medium | Backend: settings | An empty slogan, logo or meta description cannot be saved (server error) | Browser and test database |
-| UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner) | Browser |
+| UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner). Still visible on the staff login, password confirmation and Security pages | Browser |
+| BE-04 | Low | Backend: articles | `ArticleController::featuredMediaData()` sends `variants` as storage paths, not URLs. The frontend guards against it, so nothing breaks, but the editor cannot use the sized pictures. Suggested fix: map each path through `$media->urlForPath()` | Code |
+| BE-05 | Low | Backend: categories | The system categories (home, latest, breaking) can be deleted, because `DeleteCategory` only blocks categories with children or articles. Deleting one removes its menu entry; it can be recreated by hand. Suggested fix: refuse to delete `system_view` categories (deactivate instead) | Code |
 
 ### Resolved or closed
 
@@ -276,6 +292,10 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | CQ-01 | Fixed 2026-12-14 | Article list uses `DataTable`; dashboard and analytics use `PageHeader`; native controls share focus styles. Analytics charts and the audit and newsletter tables stay custom | Test copy |
 | IM-01 to 06 | Done 2026-12-14 | "আরও" menu on one navigation row; ticker fade; shared helpers; article form split into `components/admin/article-sections/`; hidden breadcrumb slashes; four unused starter-kit files removed | Test copy at 1024 to 1440px; article create, save and reload |
 | F-08 | Fixed 2026-12-14 | Saved byline IDs are converted to numbers when the article form loads | Unit test; test copy: ticked on open, save and remove |
+| BE-01 | Fixed upstream (`1f0841c`) | `SaveGallery` now sets the draft status when it creates the gallery. `GalleryTest` covers creation | PHP tests only; not re-tried in a browser |
+| BE-02 | Fixed upstream (`066eeee`) | `FortifyServiceProvider` sets its own password confirmation check (`Hash::check`). `PasswordConfirmationTest` added | PHP tests only; not re-tried in a browser |
+| BE-03 | Fixed upstream (`1f0841c`) | Site settings are written through `SiteSettingValues` and `SiteSetting::setJsonValue`. `SiteSettingsAndAuditTest` added | PHP tests only; the Remove logo button is still not offered |
+| 2FA | Added upstream (`fbc475e`) | Two-step verification can be turned on and off from Settings > Security. `TwoFactorControlTest` added | PHP tests only; the new screen was not looked at in a browser |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
@@ -286,17 +306,11 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 - **Checked:** fields, buttons, sidebar, invalid field, both editors, one dark mode field. Destructive buttons, checkboxes, switches and dialog close buttons were not checked one by one.
 - **Also found:** the public green ring at 50% is about 2.5:1 (calculated, not changed). Menu items show focus only as a pale background (not changed).
 
-#### BE-01 Gallery creation fails (High, backend)
-`app/Domains/Media/Actions/SaveGallery.php` builds the audit snapshot from a new model whose `status` is still unset (the default comes from the database), so `$gallery->status->value` throws and the transaction rolls back. Reproduced on the test database; the code is unchanged by the frontend batches. **Not fixed: PHP, needs approval.** Setting the status when the model is created would fix it.
+#### BE-01, BE-02, BE-03 (Fixed upstream)
+All three were fixed by the colleague (see the resolved table). Checked on 2026-12-15 by reading the commits and running the full PHP suite (209 pass, including new tests for each). Still to do in a browser: create a gallery, confirm a password, save an empty slogan, switch two-step verification on and off.
 
-#### BE-02 Password confirmation fails (High, backend)
-Fortify's username field is `login`, which is not a column, so confirming a password runs `where login is null` and errors. Change password and two-step verification cannot be reached once confirmation is required. **Needs a backend fix.**
-
-#### BE-03 Empty site settings cannot be saved (Medium, backend)
-An empty slogan, logo or default meta description reaches the database as `null`, and `site_settings.setting_value` does not allow it, so the Site and SEO tabs can fail. Making the column nullable fixed both cases on the test database. The Remove logo button was left out for this reason.
-
-#### UX-04 Reader profile picture (Low)
-`reader/profile.tsx` asks readers for a media ID. Decide between an upload and removing the field (Q5); both need backend work.
+#### UX-04 Reader profile picture (Closed 2026-12-15)
+Owner decision: avatars are not needed. The profile page no longer shows or asks for a picture. The backend still sends `avatar_media_id` and `avatar_url` and accepts `avatar_media_id`; remove those later if nobody wants them back.
 
 ---
 
@@ -308,12 +322,12 @@ An empty slogan, logo or default meta description reaches the database as `null`
 |---|---|---|
 | RK-01 | Hydration warning on `/account/login`, seen in the dev server only | A production build with SSR showed no warning |
 | RK-02 | Closed: the double `createRoot()` is a dev-server effect only (see the note under change history) | Production build showed no warning |
-| RK-03 | Layout shift from images without `width`/`height` | 18 of 22 on `/latest`; most have aspect-ratio classes; CLS not measured. Article lead image has neither |
-| RK-04 | Heavy images on small screens | Single URL per image, no `srcset`, although variants are generated; lead image has no `fetchpriority` |
-| RK-05 | Repeated identical CMS flash shows no toast | `FlashToaster` effect depends only on the message strings |
-| RK-06 | `FilterBar` may reset typing or cancel its debounce | Effect depends on `filters` and `initialValues`, recreated by callers on render |
-| RK-07 | Media picker "Loading" and pagination races | No focus handling after page change; upload input is `sr-only` with no visible focus |
-| RK-08 | Analytics bar chart is inaccessible | `role="img"` hides values; tooltips are `title` only |
+| RK-03 | Closed 2026-12-15 | Cards and the article lead picture now carry real `width` and `height`. Measured CLS on the production build: 0.005 (home) and 0.006 (article) |
+| RK-04 | Closed 2026-12-15 | `srcset` and `sizes` added; at a 390px frame the browser picked the 640px file for the home lead and the 1024px file for the article lead, which has `fetchpriority=high` |
+| RK-05 | Closed 2026-12-15 | `FlashToaster` now depends on the flash object. Browser: two galleries created in one session toasted the same message twice |
+| RK-06 | Not reproduced 2026-12-15 | Simulated typing of 10 characters at 90 ms intervals: the whole word stayed in the box and the list filtered once. Real keyboard typing could not be tried (see testing note) |
+| RK-07 | Open | Media picker: no focus handling after a page change; the picker's upload input is `sr-only` with no visible focus. Not tested with a keyboard |
+| RK-08 | Open, low | Analytics bar chart is inaccessible: `role="img"` hides values; tooltips are `title` only. Suggested fix: a visually hidden table with the same numbers, which screen readers read and sighted users never see |
 
 ### Improvements
 
@@ -332,10 +346,11 @@ Each batch is small and separately approvable.
 | 3 | F-02, F-03, A11Y-02, A11Y-06, A11Y-07 | **Done** | — |
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | **Done** | — |
-| — | BE-01, BE-02, BE-03 | Backend fixes | Small |
+| — | BE-01, BE-02, BE-03 | Backend fixes | **Done upstream** |
 | 6 | A11Y-04 (done), UX-05 | UX-05 needs files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
 | 8 | UX-04 (CMS), UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | **Done** | — |
+| 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done, not committed** | — |
 
 ## 12. Testing and regression strategy
 
@@ -361,13 +376,24 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 
 Build a copy of the project outside the repository, point its `.env` at `jananews_test` with file cache and sessions, and serve it on another port. The full seeder needs geography files that are not in the repository; `CategorySeeder`, `HomepageSectionSeeder` and `SiteSettingSeeder` run on their own.
 
+### Verified in a browser on 2026-12-15
+
+Local test copy, production build, Bangla CMS locale.
+
+- **Staff:** gallery creation (BE-01), password confirmation to Security settings (BE-02), the Security tab with the staff 2FA mode and reader code options, delete with confirmation (gallery), drag and drop (notice strip order saved), image upload, media picking in the article form, editor bold, heading and link dialog, failed-request handling in the media picker.
+- **Reader:** login with an emailed code (wrong code shows an error and keeps focus; the right code logs in). Reader code login was switched on in the test database only.
+- **Bangla CMS:** every CMS list, form and settings page was scanned for English text; only brand names and data remain.
+- **Phone width (390px, 27 CMS pages and 19 public and reader pages) and 768px (16 pages):** no sideways scroll, one `h1` per page.
+
 ### Not yet verified
 
-- Deleting, drag and drop, uploads and media picking in the CMS; most of the Bangla CMS locale.
-- Screen reader behaviour, Firefox and Safari, real devices, touch gestures.
-- Slow network, failed requests, production build and production SSR.
+- Staff 2FA with a real authenticator app (setup, login code, "required" mode, recovery command).
+- Registration by emailed code; the resend timer; code expiry.
+- Screen reader behaviour, Firefox and Safari, real devices, touch gestures. The Chrome extension drives only Chrome.
+- Real keyboard typing and hover states: in the 2026-12-15 session the extension's mouse clicks and keystrokes did not register on the page (drag worked), so interactions were driven through the page. Hover menus and sticky behaviour were last checked in batch 9.
+- Slow networks (only a forced failed request was tried), production SSR.
 - Very long names, emails and large numbers (seed data is mostly moderate).
-- Core Web Vitals.
+- INP, and Core Web Vitals on a real network.
 
 ## 13. Decisions and approval ledger
 
@@ -396,13 +422,20 @@ Build a copy of the project outside the repository, point its `.env` at `jananew
 | 2026-12-14 | Batch 6, focus ring only (A11Y-04) | **Approved**, done, committed and pushed | Owner |
 | 2026-12-14 | Batch 9: public focus ring, RX-01 to RX-04 | **Approved**, done, committed and pushed | Owner |
 | 2026-12-14 | Batch 10: headline, phone and video fixes, then a full visual audit with fixes | **Approved**, done, committed and pushed | Owner |
-| — | UX-05, Q5 | Not approved or undecided | — |
+| 2026-12-15 | Q6: keep `FakeDataSeeder.php` and commit it | **Approved** | Owner |
+| 2026-12-15 | UX-04, RX-13, Q5: remove the reader avatar | **Approved**, done (batch 11) | Owner |
+| 2026-12-15 | RX-15: card layout for CMS tables on phones | **Approved**, done (batch 11) | Owner |
+| 2026-12-15 | RX-16: phone picture for ads, with instructions in the CMS | **Approved**, done (batch 11) | Owner |
+| 2026-12-15 | RK-03, RK-04, RK-05 ("worth doing") | **Approved**, done (batch 11) | Owner |
+| 2026-12-15 | Q1: colleague will add the missing docs | Noted | Owner |
+| 2026-12-15 | Audit everything in the frontend, not only the new commits | **Approved**, partly done (see change history) | Owner |
+| — | UX-05, BE-04, BE-05 | Not approved or undecided | — |
 
 ### Open questions
 
-- **Q1** Where are `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md`?
-- **Q5** Should readers upload avatars, or should the field be removed?
-- **Q6** `database/seeders/FakeDataSeeder.php` is untracked: keep or commit?
+- **Q1** Answered 2026-12-15: the colleague has both files (they were git-ignored) and will add them. They should arrive with the next pull. Read them then and update this file if they change a rule.
+- **Q5** Closed 2026-12-15: the field is removed. Avatars are not needed.
+- **Q6** Closed 2026-12-15: keep and commit `database/seeders/FakeDataSeeder.php`.
 
 ## 14. Change history
 
@@ -416,14 +449,16 @@ Build a copy of the project outside the repository, point its `.env` at `jananew
 | 2026-12-14 | Batch 3 implemented. |
 | 2026-12-14 | Merged `main` (WebP media conversion, editor toolbar rewrite). One conflict in `article-editor.tsx`, resolved. |
 | 2026-12-14 | Batch 4 implemented. |
-
-### Dev server note
-
-After `app.tsx` is edited, the running Vite dev server can load it twice (`app.tsx` and `app.tsx?t=...`), which starts two copies of the app: duplicate toasts and stuck navigation. Restart `composer dev` before judging behaviour; a production build does not do this (this explains RK-02).
-
-2026-12-14: batch 4 committed, work consolidated on `main`, batch 5 implemented.
+| 2026-12-14 | Batch 5 implemented (PERF-01). Batch 4 committed and work consolidated on `main`. |
 | 2026-12-14 | Batch 7 implemented. Browser Back protection fixed; BE-01 and UX-06 found. |
 | 2026-12-14 | Batch 8 implemented. Fixed a batch 7 wording slip (the article list's category column read "Division"). F-08, BE-02 and BE-03 found. |
 | 2026-12-14 | A11Y-04 fixed. Corrected the cover image button, which read "Election" in English, and a test file that failed the translation check. |
 | 2026-12-14 | Batch 9 implemented. RX-06 to RX-10 recorded from a visual pass with sample content. |
 | 2026-12-14 | Batch 10 implemented after a sweep of public, reader and CMS pages at desktop and phone size, public pages also in dark mode. |
+| 2026-12-15 | Batch 11 implemented after a browser audit with the extension: see RX-13, RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-06. New migration `2026_12_15_000002_add_mobile_media_to_advertisements_table`, ad cache key bumped to `v2`, four new PHP tests, three new Vitest tests. The "198 files changed since the audit commit" are mostly this audit's own batches; the colleague's own frontend work (editor toolbar, media validation, site settings and 2FA, reader code login, galleries and contributors) was checked page by page. |
+| 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
+
+### Dev server note
+
+After `app.tsx` is edited, the running Vite dev server can load it twice (`app.tsx` and `app.tsx?t=...`), which starts two copies of the app: duplicate toasts and stuck navigation. Restart `composer dev` before judging behaviour; a production build does not do this (this explains RK-02).
+

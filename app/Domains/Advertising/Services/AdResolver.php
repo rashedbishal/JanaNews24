@@ -25,7 +25,7 @@ class AdResolver
         abort_unless(in_array($pageType, ['home', 'article', 'listing'], true), 404);
 
         return Cache::remember(
-            "ads:placements:v1:{$pageType}",
+            "ads:placements:v2:{$pageType}",
             now()->addMinutes(5),
             function () use ($pageType): array {
                 $placements = AdPlacement::query()
@@ -53,8 +53,9 @@ class AdResolver
                             ->whereNull('ad_network_id')
                             ->orWhereHas('network', static fn ($network) => $network->where('is_active', true))))
                     ->with([
-                        'advertisement:id,ad_network_id,title,ad_type,media_id,target_url,html_code,network_slot_code',
+                        'advertisement:id,ad_network_id,title,ad_type,media_id,mobile_media_id,target_url,html_code,network_slot_code',
                         'advertisement.media:id,disk,storage_path',
+                        'advertisement.mobileMedia:id,disk,storage_path,width,height',
                         'advertisement.network:id,provider,publisher_id',
                     ])
                     ->orderBy('placement_key')
@@ -79,6 +80,9 @@ class AdResolver
                         'width' => (int) $size['width'],
                         'height' => (int) $size['height'],
                         'image_url' => $ad->media?->url,
+                        'mobile_image_url' => $ad->mobileMedia?->url,
+                        'mobile_width' => $ad->mobileMedia?->width,
+                        'mobile_height' => $ad->mobileMedia?->height,
                         'target_url' => $ad->target_url,
                         'html_code' => $ad->html_code,
                         'network' => $ad->network === null ? null : [
@@ -97,7 +101,7 @@ class AdResolver
     public function clearCache(): void
     {
         foreach (['home', 'article', 'listing'] as $pageType) {
-            Cache::forget("ads:placements:v1:{$pageType}");
+            Cache::forget("ads:placements:v2:{$pageType}");
         }
     }
 }

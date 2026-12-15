@@ -13,8 +13,6 @@ type Props = {
         name: string;
         email: string;
         phone: string | null;
-        avatar_media_id: number | null;
-        avatar_url: string | null;
         email_verified: boolean;
     };
     status?: string;
@@ -24,7 +22,6 @@ export default function ReaderProfile({ reader, status }: Props) {
     const profile = useForm({
         name: reader.name,
         phone: reader.phone ?? '',
-        avatar_media_id: reader.avatar_media_id,
     });
     const password = useForm({
         current_password: '',
@@ -58,13 +55,6 @@ export default function ReaderProfile({ reader, status }: Props) {
                 )}
                 <ReaderForm>
                     <h2 className="mb-5 text-xl font-semibold">প্রোফাইল</h2>
-                    {reader.avatar_url && (
-                        <img
-                            src={reader.avatar_url}
-                            alt=""
-                            className="mb-5 size-20 rounded-full object-cover"
-                        />
-                    )}
                     <form onSubmit={updateProfileForm} className="grid gap-5">
                         <div className="grid gap-2">
                             <Label htmlFor="name">নাম</Label>
@@ -110,7 +100,6 @@ export default function ReaderProfile({ reader, status }: Props) {
                             />
                             <InputError message={profile.errors.phone} />
                         </div>
-                        <InputError message={profile.errors.avatar_media_id} />
                         <Button type="submit" disabled={profile.processing}>
                             প্রোফাইল সংরক্ষণ
                         </Button>

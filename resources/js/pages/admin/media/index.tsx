@@ -1,6 +1,6 @@
 import { textareaClass } from '@/lib/control-styles';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { FileText, Image, Pencil, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
@@ -100,6 +100,9 @@ export default function MediaIndex({
         ],
         [mediaTypes],
     );
+    // The browser keeps its own file list; a new key empties it again.
+    const [fileInputKey, setFileInputKey] = useState(0);
+    const fileInput = useRef<HTMLInputElement>(null);
     const uploadForm = useForm<{
         type: UploadableMediaType;
         files: File[];
@@ -151,7 +154,10 @@ export default function MediaIndex({
         uploadForm.post(store.url(), {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => uploadForm.reset(),
+            onSuccess: () => {
+                uploadForm.reset();
+                setFileInputKey((key) => key + 1);
+            },
         });
     }
 
@@ -218,6 +224,7 @@ export default function MediaIndex({
                                     onClick={() => {
                                         uploadForm.setData('type', 'image');
                                         uploadForm.setData('files', []);
+                                        setFileInputKey((key) => key + 1);
                                         setClientUploadError(null);
                                     }}
                                 >
@@ -237,6 +244,7 @@ export default function MediaIndex({
                                     onClick={() => {
                                         uploadForm.setData('type', 'video');
                                         uploadForm.setData('files', []);
+                                        setFileInputKey((key) => key + 1);
                                         setClientUploadError(null);
                                     }}
                                 >
@@ -244,8 +252,34 @@ export default function MediaIndex({
                                     {t('media.upload.video')}
                                 </Button>
                             </div>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => fileInput.current?.click()}
+                                >
+                                    <Upload />
+                                    {t('media.upload.choose')}
+                                </Button>
+                                <span
+                                    className="text-sm text-muted-foreground"
+                                    aria-live="polite"
+                                >
+                                    {uploadForm.data.files.length === 0
+                                        ? t('media.upload.noneChosen')
+                                        : uploadForm.data.files.length === 1
+                                          ? uploadForm.data.files[0].name
+                                          : t('media.upload.chosenCount', {
+                                                count: uploadForm.data.files
+                                                    .length,
+                                            })}
+                                </span>
+                            </div>
                             <Input
+                                key={fileInputKey}
+                                ref={fileInput}
                                 id="media-files"
+                                className="sr-only"
                                 type="file"
                                 multiple
                                 accept={mediaUploadAccept(uploadForm.data.type)}

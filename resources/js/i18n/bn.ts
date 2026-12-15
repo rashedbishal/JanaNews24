@@ -100,16 +100,16 @@ export const bn = {
     'settings.group.display': 'প্রদর্শন',
     'settings.group.pages': 'স্থির পৃষ্ঠা',
     'settings.group.security': 'নিরাপত্তা',
-    'settings.security.staffLogin': 'কর্মী লগইন 2FA',
+    'settings.security.staffLogin': 'কর্মী লগইনে দুই ধাপ যাচাই',
     'settings.security.staffLogin.off': 'বন্ধ',
     'settings.security.staffLogin.optional': 'ঐচ্ছিক',
     'settings.security.staffLogin.required': 'বাধ্যতামূলক',
     'settings.security.staffLogin.offDescription':
-        'সংরক্ষিত TOTP থাকলেও কর্মী লগইনে কোড চাইবে না।',
+        'অথেনটিকেটর অ্যাপ সেট করা থাকলেও কর্মী লগইনে কোড চাইবে না।',
     'settings.security.staffLogin.optionalDescription':
-        'শুধু authenticator চালু করা কর্মীদের লগইনে কোড চাইবে।',
+        'শুধু অথেনটিকেটর অ্যাপ চালু করা কর্মীদের লগইনে কোড চাইবে।',
     'settings.security.staffLogin.requiredDescription':
-        'প্রতিটি কর্মীকে authenticator সেটআপ ও ব্যবহার করতে হবে।',
+        'প্রতিটি কর্মীকে অথেনটিকেটর অ্যাপ সেট করে ব্যবহার করতে হবে।',
     'settings.security.requiredWarning':
         'Authenticator না থাকা কর্মীকে পরের লগইনে সেটআপ করতে বাধ্য করা হবে।',
     'settings.security.mailWarning':
@@ -124,9 +124,9 @@ export const bn = {
     'settings.security.otpMaxAttempts': 'কোড চেষ্টা সর্বোচ্চ',
     'settings.security.otpResend': 'পুনরায় পাঠানোর অপেক্ষা (সেকেন্ড)',
     'settings.security.recoveryReminder':
-        'পুনরুদ্ধার: কর্মী authenticator হারালে php artisan jananews:reset-2fa {email|phone} চালান।',
+        'পুনরুদ্ধার: কোনো কর্মী অথেনটিকেটর অ্যাপ হারিয়ে ফেললে সার্ভারে এই কমান্ড চালান: php artisan jananews:reset-2fa {email|phone}',
     'settings.security.staffDisabledNote':
-        'প্রশাসক কর্মী লগইনের 2FA বন্ধ রেখেছেন। সংরক্ষিত authenticator তথ্য রাখা হবে।',
+        'প্রশাসক কর্মী লগইনে দুই ধাপ যাচাই বন্ধ রেখেছেন। সেট করা অথেনটিকেটর তথ্য রাখা হবে।',
     'settings.page.about': 'আমাদের সম্পর্কে',
     'settings.page.contact': 'যোগাযোগ',
     'settings.page.editorial_policy': 'সম্পাদকীয় নীতিমালা',
@@ -145,6 +145,9 @@ export const bn = {
     'media.error.invalidFileType':
         'নির্বাচিত মিডিয়ার ধরন ও ফাইলের এক্সটেনশন মিলিয়ে ফাইল নির্বাচন করুন।',
     'media.upload.image': 'ছবি আপলোড',
+    'media.upload.choose': 'ফাইল বেছে নিন',
+    'media.upload.noneChosen': 'কোনো ফাইল বেছে নেওয়া হয়নি',
+    'media.upload.chosenCount': '{count}টি ফাইল বেছে নেওয়া হয়েছে',
     'media.upload.video': 'ভিডিও আপলোড',
     'categories.kind.editorial': 'সম্পাদকীয় বিভাগ',
     'categories.kind.systemView': 'সিস্টেম ভিউ',
@@ -156,6 +159,7 @@ export const bn = {
     'table.title': 'শিরোনাম',
     'table.category': 'বিভাগ',
     'table.status': 'অবস্থা',
+    'table.sortBy': 'সাজান:',
     'table.actions': 'কাজ',
     'table.empty': 'কোনো তথ্য পাওয়া যায়নি',
     'table.loading': 'লোড হচ্ছে…',
@@ -258,6 +262,40 @@ export const bn = {
     'enums.no': 'না',
     'advertising.message_029df9b493': 'বিজ্ঞাপন মুছবেন?',
     'advertising.message_102ae03796': 'এই প্লেসমেন্ট সাইট থেকে সরিয়ে দেওয়া হবে।',
+    'advertising.guide.title': 'বিজ্ঞাপন যোগ করবেন যেভাবে',
+    'advertising.guide.step1': 'প্রথমে “ছবি ও মিডিয়া” পাতায় ব্যানারের ছবি আপলোড করুন।',
+    'advertising.guide.step2':
+        'নিচের ফর্ম পূরণ করুন, বিজ্ঞাপনের ধরন (ছবি, HTML কোড বা বিজ্ঞাপন নেটওয়ার্ক) বেছে সংরক্ষণ করুন।',
+    'advertising.guide.step3':
+        'তারপর নিচের “প্লেসমেন্ট” অংশে গিয়ে ঠিক করুন বিজ্ঞাপনটি কোথায় ও কোন পৃষ্ঠায় দেখাবে। কোথাও বসানো না হলে বিজ্ঞাপন দেখা যাবে না।',
+    'advertising.guide.sizes': 'ছবির প্রস্তাবিত মাপ (প্রস্থ × উচ্চতা, পিক্সেলে)',
+    'advertising.guide.phone':
+        'চওড়া ব্যানার ফোনে ছোট হয়ে যায় এবং লেখা পড়া যায় না। তাই এগুলোর জন্য প্রায় ৬৪০ × ২০০ (বা ৩০০ × ২৫০) পিক্সেলের একটি “ফোনের ছবি”-ও বেছে নিন।',
+    'advertising.hint.type.image_banner':
+        'এমন একটি ছবি, যাতে ক্লিক করলে বিজ্ঞাপনদাতার পাতা খোলে। মূল ছবি বেছে নিন, চাইলে ফোনের জন্য আলাদা ছবিও দিন।',
+    'advertising.hint.type.html_code':
+        'বিজ্ঞাপনদাতার দেওয়া তৈরি HTML। এটি আলাদা বন্ধ ফ্রেমে দেখানো হয়, তাই ভেতরের স্ক্রিপ্ট চলে না।',
+    'advertising.hint.type.network_unit':
+        'Google AdSense-এর মতো বিজ্ঞাপন নেটওয়ার্ক যে বিজ্ঞাপন বসায়। এর জন্য একটি সক্রিয় নেটওয়ার্ক এবং সেখানকার স্লট কোড লাগবে।',
+    'advertising.hint.title':
+        'শুধু আপনারা এই নাম দেখবেন। পরে চিনতে পারেন এমন নাম দিন।',
+    'advertising.hint.status': 'শুধু “সক্রিয়” বিজ্ঞাপন পাঠকদের দেখানো হয়।',
+    'advertising.hint.campaign':
+        'ঐচ্ছিক। ক্যাম্পেইনের সঙ্গে যুক্ত করলে বিজ্ঞাপন ক্যাম্পেইনের তারিখ ও অবস্থা মেনে চলে।',
+    'advertising.image.desktop': 'মূল ছবি',
+    'advertising.image.mobile': 'ফোনের ছবি (ঐচ্ছিক)',
+    'advertising.hint.image.desktop':
+        'আবশ্যক। ট্যাবলেট ও কম্পিউটারে দেখানো হয়। আগে “ছবি ও মিডিয়া” পাতায় আপলোড করুন।',
+    'advertising.hint.image.mobile':
+        '৬৪০ পিক্সেলের চেয়ে সরু পর্দায় মূল ছবির বদলে এটি দেখানো হয়। প্রায় ৬৪০ × ২০০ (বা ৩০০ × ২৫০) পিক্সেল আর বড়, সহজ লেখা ব্যবহার করুন। খালি রাখলে মূল ছবিই ছোট করে দেখানো হবে।',
+    'advertising.hint.target':
+        'ক্লিক করলে যে পাতায় যাবে। অবশ্যই https:// দিয়ে শুরু হতে হবে।',
+    'advertising.hint.network':
+        'একটি সক্রিয় Google AdSense নেটওয়ার্ক বেছে নিন। নেটওয়ার্ক যোগ করতে ওপরের অংশ দেখুন।',
+    'advertising.hint.slot':
+        'নেটওয়ার্কের অ্যাকাউন্ট থেকে পাওয়া বিজ্ঞাপন ইউনিট আইডি। শুধু অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর।',
+    'advertising.hint.html':
+        'বিজ্ঞাপনদাতার দেওয়া HTML এখানে বসান। স্ক্রিপ্টের ওপর ভরসা করবেন না; পাঠকের নিরাপত্তায় সেগুলো বন্ধ থাকে।',
     'advertising.message_187da5c2f5': 'নেটওয়ার্ক স্লট কোড',
     'advertising.message_1c6cd02b4f': 'নেটওয়ার্কের নাম',
     'advertising.message_2a84162160':
@@ -278,7 +316,7 @@ export const bn = {
     'advertising.message_6b2e5d06ac':
         'ক্যাম্পেইন, বিজ্ঞাপন নেটওয়ার্ক, ক্রিয়েটিভ এবং সাইটের বিজ্ঞাপন স্থান পরিচালনা করুন।',
     'advertising.message_7066ee555b':
-        'এখন Google AdSense ইউনিট সমর্থিত; স্ক্রিপ্ট কেবল নেটওয়ার্ক বিজ্ঞাপন থাকলে লোড হয়।',
+        'এখন শুধু Google AdSense সমর্থিত। নেটওয়ার্ক বিজ্ঞাপন থাকলেই কেবল তার কোড লোড হয়।',
     'advertising.message_7ae4f70473': 'ক্যাম্পেইন',
     'advertising.message_7da05a78dd': 'কোনোটিই নয়',
     'advertising.message_7da48b3b81': 'গন্তব্য URL (HTTPS)',
@@ -292,7 +330,7 @@ export const bn = {
     'advertising.message_9a406132ee': 'ক্যাম্পেইন মুছবেন?',
     'advertising.message_9a62252512': 'প্লেসমেন্ট',
     'advertising.message_a10965484c':
-        'প্রতিটি প্লেসমেন্টের নির্ধারিত মাপ config/ads.php থেকে নেওয়া হয়।',
+        'বিজ্ঞাপনটি কোন জায়গায় ও কোন কোন পৃষ্ঠায় দেখাবে তা ঠিক করুন। প্রতিটি জায়গার মাপ আগে থেকেই নির্ধারিত।',
     'advertising.message_a23d367f1c': 'ধরন',
     'advertising.message_a278fc63b1': 'ক্যাম্পেইন নেই',
     'advertising.message_a8231c4496': 'মুছে ফেলুন',
@@ -306,7 +344,7 @@ export const bn = {
     'advertising.message_d327cd04e5':
         'ক্যাম্পেইন মুছলে এর বিজ্ঞাপনগুলো ক্যাম্পেইনবিহীন থাকবে।',
     'advertising.message_d956d1d902':
-        'HTML বিজ্ঞাপন sandbox iframe-এ চলে; এতে script ও parent-page access অনুমোদিত নয়।',
+        'HTML বিজ্ঞাপন আলাদা বন্ধ ফ্রেমে চলে। এতে স্ক্রিপ্ট চলে না এবং ফ্রেম থেকে সাইটের কিছু দেখা যায় না।',
     'advertising.message_de49d1b532': 'বিজ্ঞাপনদাতা',
     'advertising.message_e1dd031d7e': 'HTML কোড',
     'advertising.message_ee85286c22': 'প্লেসমেন্ট মুছবেন?',
@@ -684,7 +722,10 @@ export const bn = {
     'common.message_506957726f': 'অবস্থা',
     'common.message_56a3acbb53': 'খালি অবস্থার ডেমো',
     'common.message_56e2d33e1f': 'ফিল্টার ও টেবিল',
-    'common.message_5b8e76d7a1': 'তারিখ ও সময় Asia/Dhaka সময়ে দেখানো হয়।',
+    'common.error.offline':
+        'সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+    'common.retry': 'আবার চেষ্টা করুন',
+    'common.message_5b8e76d7a1': 'তারিখ ও সময় ঢাকার সময় অনুযায়ী দেখানো হয়।',
     'common.message_6189183889': 'ডেমো আইটেম মুছবেন?',
     'common.message_62333e6205': 'বিভাগ',
     'common.message_67d5b186ec': 'ট্যাগ',

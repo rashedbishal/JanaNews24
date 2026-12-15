@@ -39,7 +39,13 @@ export type PublicArticleCard = {
     is_sponsored: boolean;
     category: { name: string; slug: string | null } | null;
     author: { name: string; slug: string | null } | null;
-    featured_image: { url: string | null; alt: string | null } | null;
+    featured_image: {
+        url: string | null;
+        alt: string | null;
+        srcset?: string | null;
+        width?: number | null;
+        height?: number | null;
+    } | null;
 };
 
 export type HomepageSection = {
@@ -104,6 +110,10 @@ export type AdCreative = {
     width: number;
     height: number;
     image_url: string | null;
+    /** Optional picture for screens narrower than 640px. */
+    mobile_image_url?: string | null;
+    mobile_width?: number | null;
+    mobile_height?: number | null;
     target_url: string | null;
     html_code: string | null;
     network: {

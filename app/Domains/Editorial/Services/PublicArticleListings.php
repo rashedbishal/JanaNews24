@@ -73,7 +73,7 @@ class PublicArticleListings
             ])
             ->with([
                 'category:id,name,slug,is_active',
-                'featuredMedia:id,storage_path,disk,variants,alt_text',
+                'featuredMedia:id,storage_path,disk,variants,alt_text,width,height',
                 'firstAuthor:id,name,slug,is_active',
             ]);
     }
@@ -119,13 +119,6 @@ class PublicArticleListings
     {
         $author = $article->firstAuthor->first();
         $media = $article->featuredMedia;
-        $imageUrl = null;
-
-        if ($media !== null) {
-            $imageUrl = $media->hasVariant(400)
-                ? $media->variantUrl(400)
-                : $media->url;
-        }
 
         return [
             'id' => (int) $article->getKey(),
@@ -143,7 +136,7 @@ class PublicArticleListings
                 'slug' => $author->is_active ? $author->slug : null,
             ],
             'featured_image' => $media === null ? null : [
-                'url' => $imageUrl,
+                ...$media->responsiveImage(640),
                 'alt' => $media->alt_text,
             ],
         ];

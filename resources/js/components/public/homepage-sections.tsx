@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { AdSlot } from '@/components/public/ad-slot';
 import { NewsTimeline } from '@/components/public/news-timeline';
 import { toBanglaDigits } from '@/lib/bangla';
+import { responsiveImageProps } from '@/lib/responsive-image';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
 import type {
@@ -51,7 +52,10 @@ function ArticleImage({
     return (
         <Link href={articleHref(article)} className="block overflow-hidden">
             <img
-                src={article.featured_image.url}
+                {...responsiveImageProps(
+                    article.featured_image,
+                    '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw',
+                )}
                 alt={article.featured_image.alt ?? ''}
                 className={className}
                 loading="lazy"
@@ -103,7 +107,10 @@ function FeatureArticle({ article, isFeatured }: CardProps) {
                 {article.featured_image?.url && (
                     <Link href={articleHref(article)} className="block">
                         <img
-                            src={article.featured_image.url}
+                            {...responsiveImageProps(
+                                article.featured_image,
+                                '(min-width: 1024px) 50vw, 100vw',
+                            )}
                             alt={article.featured_image.alt ?? ''}
                             className="aspect-video w-full rounded-md object-cover"
                             fetchPriority="high"

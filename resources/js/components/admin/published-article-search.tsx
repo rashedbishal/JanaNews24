@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { requestErrorMessage } from '@/lib/request-error';
 import { searchPublished } from '@/routes/admin/articles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,9 +85,11 @@ export function PublishedArticleSearch({ onSelect }: Props) {
         } catch (caught) {
             setArticles([]);
             setError(
-                caught instanceof Error
-                    ? caught.message
-                    : t('articles.message_b4e3228f60'),
+                requestErrorMessage(
+                    caught,
+                    t('articles.message_b4e3228f60'),
+                    t('common.error.offline'),
+                ),
             );
         } finally {
             setProcessing(false);

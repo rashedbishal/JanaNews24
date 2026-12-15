@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property AdType $ad_type
  * @property int|null $media_id
+ * @property int|null $mobile_media_id
  * @property string|null $target_url
  * @property string|null $html_code
  * @property string|null $network_slot_code
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read AdCampaign|null $campaign
  * @property-read AdNetwork|null $network
  * @property-read Media|null $media
+ * @property-read Media|null $mobileMedia
  */
 class Advertisement extends Model
 {
@@ -33,6 +35,7 @@ class Advertisement extends Model
         'title',
         'ad_type',
         'media_id',
+        'mobile_media_id',
         'target_url',
         'html_code',
         'network_slot_code',
@@ -69,6 +72,16 @@ class Advertisement extends Model
     public function media(): BelongsTo
     {
         return $this->belongsTo(Media::class);
+    }
+
+    /**
+     * Optional picture shown instead of the main one on narrow (phone) screens.
+     *
+     * @return BelongsTo<Media, $this>
+     */
+    public function mobileMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'mobile_media_id');
     }
 
     /**

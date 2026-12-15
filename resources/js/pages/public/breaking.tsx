@@ -1,5 +1,6 @@
 import { useDateTime } from '@/hooks/use-date-time';
 import { Link } from '@inertiajs/react';
+import { responsiveImageProps } from '@/lib/responsive-image';
 import { SeoHead } from '@/components/public/seo-head';
 import type { BreakingPageItem, SeoMetadata } from '@/types/public';
 
@@ -29,9 +30,10 @@ export default function Breaking({ seo, items }: Props) {
                                 <Link href={item.href}>
                                     {item.article.featured_image?.url && (
                                         <img
-                                            src={
-                                                item.article.featured_image.url
-                                            }
+                                            {...responsiveImageProps(
+                                                item.article.featured_image,
+                                                '(min-width: 768px) 50vw, 100vw',
+                                            )}
                                             alt={
                                                 item.article.featured_image
                                                     .alt ?? ''

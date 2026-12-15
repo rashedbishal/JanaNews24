@@ -41,7 +41,7 @@ class AdvertisingController
                     'advertisements_count' => $campaign->advertisements_count,
                 ]),
             'advertisements' => Advertisement::query()
-                ->with(['campaign:id,name', 'network:id,name,provider', 'media:id,original_name,media_type'])
+                ->with(['campaign:id,name', 'network:id,name,provider', 'media:id,original_name,media_type', 'mobileMedia:id,original_name'])
                 ->withCount('placements')
                 ->latest('id')
                 ->paginate(20)
@@ -55,6 +55,8 @@ class AdvertisingController
                     'network_name' => $advertisement->network?->name,
                     'media_id' => $advertisement->media_id,
                     'media_name' => $advertisement->media?->original_name,
+                    'mobile_media_id' => $advertisement->mobile_media_id,
+                    'mobile_media_name' => $advertisement->mobileMedia?->original_name,
                     'target_url' => $advertisement->target_url,
                     'html_code' => $advertisement->html_code,
                     'network_slot_code' => $advertisement->network_slot_code,
@@ -269,6 +271,13 @@ class AdvertisingController
                     ->where('media_type', MediaType::Image->value)
                     ->whereNull('deleted_at'),
             ],
+            'mobile_media_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('media', 'id')
+                    ->where('media_type', MediaType::Image->value)
+                    ->whereNull('deleted_at'),
+            ],
             'target_url' => ['required_if:ad_type,image_banner', 'nullable', 'url', 'max:500', 'regex:/^https:\\/\\//i'],
             'html_code' => ['nullable', 'string', 'max:50000'],
             'network_slot_code' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
@@ -307,6 +316,7 @@ class AdvertisingController
             'title' => $validated['title'],
             'ad_type' => $type,
             'media_id' => $type === AdType::ImageBanner ? $validated['media_id'] : null,
+            'mobile_media_id' => $type === AdType::ImageBanner ? ($validated['mobile_media_id'] ?? null) : null,
             'target_url' => $type === AdType::ImageBanner ? ($validated['target_url'] ?? null) : null,
             'html_code' => $type === AdType::HtmlCode ? $validated['html_code'] : null,
             'network_slot_code' => $type === AdType::NetworkUnit ? $validated['network_slot_code'] : null,

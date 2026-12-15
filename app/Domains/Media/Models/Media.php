@@ -137,6 +137,33 @@ class Media extends Model
         return $this->urlForPath($path);
     }
 
+    /**
+     * What a page needs to show this picture without downloading more than it
+     * must: a default address, a list of sizes for the browser to choose from,
+     * and the real dimensions so the page can reserve the space.
+     *
+     * @return array{url: string, srcset: string|null, width: int|null, height: int|null}
+     */
+    public function responsiveImage(int $preferredWidth): array
+    {
+        $sources = [];
+
+        foreach ([320, 640, 1024, 1600] as $width) {
+            if ($this->hasVariant($width)) {
+                $sources[] = $this->variantUrl($width)." {$width}w";
+            }
+        }
+
+        return [
+            'url' => $this->hasVariant($preferredWidth)
+                ? $this->variantUrl($preferredWidth)
+                : $this->url,
+            'srcset' => $sources === [] ? null : implode(', ', $sources),
+            'width' => $this->width,
+            'height' => $this->height,
+        ];
+    }
+
     public function hasVariant(int $width): bool
     {
         $variants = $this->getAttribute('variants');

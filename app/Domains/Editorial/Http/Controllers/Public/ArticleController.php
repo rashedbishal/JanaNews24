@@ -41,7 +41,7 @@ class ArticleController
             ->publicVisible()
             ->with([
                 'category:id,name,slug,parent_id,is_active',
-                'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit',
+                'featuredMedia:id,storage_path,disk,variants,alt_text,caption,credit,width,height',
                 'externalVideos.thumbnail:id,storage_path,disk,variants,alt_text',
                 'media' => static fn (BelongsToMany $media) => $media
                     ->select([
@@ -200,7 +200,7 @@ class ArticleController
                         'slug' => $contributor->is_active ? $contributor->slug : null,
                     ])->all(),
                 'featured_image' => $featuredMedia instanceof Media ? [
-                    'url' => $featuredMedia->url,
+                    ...$featuredMedia->responsiveImage(1024),
                     'alt' => $featuredMedia->alt_text,
                     'caption' => $article->featured_image_caption ?: $featuredMedia->caption,
                     'credit' => $article->featured_image_credit ?: $featuredMedia->credit,

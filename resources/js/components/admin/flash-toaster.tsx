@@ -11,7 +11,7 @@ export function FlashToaster({ flash }: { flash: Flash }) {
         if (flash.error) {
             toast.error(flash.error);
         }
-    }, [flash.error, flash.success]);
+    }, [flash]);
 
     return null;
 }

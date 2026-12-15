@@ -1,7 +1,7 @@
 import { selectClass } from '@/lib/control-styles';
 import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router, useFormContext } from '@inertiajs/react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { PageHeader } from '@/components/admin/page-header';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
@@ -41,6 +41,8 @@ type Advertisement = {
     network_name: string | null;
     media_id: number | null;
     media_name: string | null;
+    mobile_media_id: number | null;
+    mobile_media_name: string | null;
     target_url: string | null;
     html_code: string | null;
     network_slot_code: string | null;
@@ -94,6 +96,8 @@ function Field({
     maxLength,
     min,
     step,
+    help,
+    placeholder,
 }: {
     label: string;
     name: string;
@@ -103,8 +107,11 @@ function Field({
     maxLength?: number;
     min?: string | number;
     step?: string | number;
+    help?: string;
+    placeholder?: string;
 }) {
     const id = useId();
+    const helpId = `${id}-help`;
 
     return (
         <div className="grid min-w-0 gap-1.5">
@@ -118,7 +125,14 @@ function Field({
                 maxLength={maxLength}
                 min={min}
                 step={step}
+                placeholder={placeholder}
+                aria-describedby={help ? helpId : undefined}
             />
+            {help && (
+                <p id={helpId} className="text-xs text-muted-foreground">
+                    {help}
+                </p>
+            )}
             <FieldError name={name} />
         </div>
     );
@@ -130,15 +144,20 @@ function SelectField({
     value,
     options,
     required = true,
+    help,
+    onChange,
 }: {
     label: string;
     name: string;
     value?: string | number | null;
     options: { value: string | number; label: string }[];
     required?: boolean;
+    help?: string;
+    onChange?: (value: string) => void;
 }) {
     const { t } = useT();
     const id = useId();
+    const helpId = `${id}-help`;
 
     return (
         <div className="grid min-w-0 gap-1.5">
@@ -148,6 +167,8 @@ function SelectField({
                 name={name}
                 defaultValue={value ?? ''}
                 required={required}
+                onChange={(event) => onChange?.(event.currentTarget.value)}
+                aria-describedby={help ? helpId : undefined}
                 className={`${selectClass} w-full`}
             >
                 {!required && (
@@ -161,6 +182,11 @@ function SelectField({
                     </option>
                 ))}
             </select>
+            {help && (
+                <p id={helpId} className="text-xs text-muted-foreground">
+                    {help}
+                </p>
+            )}
             <FieldError name={name} />
         </div>
     );
@@ -169,6 +195,154 @@ function SelectField({
 /** The enclosing <Form>'s error for one field. */
 function FieldError({ name }: { name: string }) {
     return <InputError message={useFormContext()?.errors[name]} />;
+}
+
+type Choice = { value: string | number; label: string };
+
+/**
+ * The fields of one advertisement, shared by the "new" and "edit" forms. Only
+ * the fields that matter for the chosen type are shown, each with a short
+ * instruction, so nobody has to guess what to fill in.
+ */
+function AdvertisementFields({
+    advertisement,
+    idPrefix,
+    campaignChoices,
+    networkChoices,
+    mediaChoices,
+    adTypes,
+    adStatuses,
+}: {
+    advertisement?: Advertisement;
+    idPrefix: string;
+    campaignChoices: Choice[];
+    networkChoices: Choice[];
+    mediaChoices: Choice[];
+    adTypes: Choice[];
+    adStatuses: Choice[];
+}) {
+    const { t } = useT();
+    const [adType, setAdType] = useState(
+        advertisement?.ad_type ?? 'image_banner',
+    );
+    const typeHints: Record<string, string> = {
+        image_banner: t('advertising.hint.type.image_banner'),
+        html_code: t('advertising.hint.type.html_code'),
+        network_unit: t('advertising.hint.type.network_unit'),
+    };
+
+    return (
+        <>
+            <Field
+                label={t('advertising.message_65789d7a47')}
+                name="title"
+                value={advertisement?.title}
+                required
+                maxLength={255}
+                help={t('advertising.hint.title')}
+            />
+            <SelectField
+                label={t('advertising.message_a23d367f1c')}
+                name="ad_type"
+                options={adTypes}
+                value={advertisement?.ad_type ?? 'image_banner'}
+                onChange={setAdType}
+            />
+            <SelectField
+                label={t('advertising.message_b14925f716')}
+                name="status"
+                options={adStatuses}
+                value={advertisement?.status ?? 'active'}
+                help={t('advertising.hint.status')}
+            />
+            <SelectField
+                label={t('advertising.message_7ae4f70473')}
+                name="campaign_id"
+                options={campaignChoices}
+                value={advertisement?.campaign_id}
+                required={false}
+                help={t('advertising.hint.campaign')}
+            />
+            {typeHints[adType] && (
+                <p
+                    role="note"
+                    className="rounded-md border bg-background p-3 text-sm md:col-span-3"
+                >
+                    {typeHints[adType]}
+                </p>
+            )}
+            {adType === 'image_banner' && (
+                <>
+                    <SelectField
+                        label={t('advertising.image.desktop')}
+                        name="media_id"
+                        options={mediaChoices}
+                        value={advertisement?.media_id}
+                        required={false}
+                        help={t('advertising.hint.image.desktop')}
+                    />
+                    <SelectField
+                        label={t('advertising.image.mobile')}
+                        name="mobile_media_id"
+                        options={mediaChoices}
+                        value={advertisement?.mobile_media_id}
+                        required={false}
+                        help={t('advertising.hint.image.mobile')}
+                    />
+                    <Field
+                        label={t('advertising.message_7da48b3b81')}
+                        name="target_url"
+                        value={advertisement?.target_url}
+                        maxLength={500}
+                        placeholder="https://"
+                        help={t('advertising.hint.target')}
+                    />
+                </>
+            )}
+            {adType === 'network_unit' && (
+                <>
+                    <SelectField
+                        label={t('advertising.message_8f16da38fd')}
+                        name="ad_network_id"
+                        options={networkChoices}
+                        value={advertisement?.network_id}
+                        required={false}
+                        help={t('advertising.hint.network')}
+                    />
+                    <Field
+                        label={t('advertising.message_187da5c2f5')}
+                        name="network_slot_code"
+                        value={advertisement?.network_slot_code}
+                        maxLength={255}
+                        help={t('advertising.hint.slot')}
+                    />
+                </>
+            )}
+            {adType === 'html_code' && (
+                <div className="grid gap-1.5 md:col-span-3">
+                    <Label htmlFor={`${idPrefix}-html`}>
+                        {t('advertising.message_e1dd031d7e')}
+                    </Label>
+                    <textarea
+                        id={`${idPrefix}-html`}
+                        name="html_code"
+                        defaultValue={advertisement?.html_code ?? ''}
+                        rows={4}
+                        maxLength={50000}
+                        aria-describedby={`${idPrefix}-html-help`}
+                        className="rounded-md border bg-background p-3 font-mono text-xs"
+                    />
+                    <p
+                        id={`${idPrefix}-html-help`}
+                        className="text-xs text-muted-foreground"
+                    >
+                        {t('advertising.hint.html')}
+                    </p>
+                    <FieldError name="html_code" />
+                </div>
+            )}
+        </>
+    );
 }
 
 function DeleteAction({
@@ -538,6 +712,37 @@ export default function AdvertisingIndex({
                     title={t('advertising.message_b780ca5304')}
                     description={t('advertising.message_d956d1d902')}
                 >
+                    <div
+                        role="note"
+                        className="space-y-3 rounded-md border bg-muted/40 p-4 text-sm"
+                    >
+                        <h3 className="font-semibold">
+                            {t('advertising.guide.title')}
+                        </h3>
+                        <ol className="list-decimal space-y-1 pl-5">
+                            <li>{t('advertising.guide.step1')}</li>
+                            <li>{t('advertising.guide.step2')}</li>
+                            <li>{t('advertising.guide.step3')}</li>
+                        </ol>
+                        <div>
+                            <p className="font-medium">
+                                {t('advertising.guide.sizes')}
+                            </p>
+                            <ul className="mt-1 grid gap-x-6 gap-y-0.5 text-muted-foreground sm:grid-cols-2">
+                                {Object.entries(placementRegistry).map(
+                                    ([key, size]) => (
+                                        <li key={key}>
+                                            {size.label}: {size.width}×
+                                            {size.height}
+                                        </li>
+                                    ),
+                                )}
+                            </ul>
+                            <p className="mt-2 text-muted-foreground">
+                                {t('advertising.guide.phone')}
+                            </p>
+                        </div>
+                    </div>
                     <Form
                         {...AdvertisingController.storeAdvertisement.form()}
                         options={{ preserveScroll: true }}
@@ -545,65 +750,14 @@ export default function AdvertisingIndex({
                         setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
-                        <Field
-                            label={t('advertising.message_65789d7a47')}
-                            name="title"
-                            required
-                            maxLength={255}
+                        <AdvertisementFields
+                            idPrefix="ad-new"
+                            campaignChoices={campaignChoices}
+                            networkChoices={networkChoices}
+                            mediaChoices={mediaChoices}
+                            adTypes={adTypes}
+                            adStatuses={adStatuses}
                         />
-                        <SelectField
-                            label={t('advertising.message_a23d367f1c')}
-                            name="ad_type"
-                            options={adTypes}
-                            value="image_banner"
-                        />
-                        <SelectField
-                            label={t('advertising.message_7ae4f70473')}
-                            name="campaign_id"
-                            options={campaignChoices}
-                            required={false}
-                        />
-                        <SelectField
-                            label={t('advertising.message_d24e407c13')}
-                            name="media_id"
-                            options={mediaChoices}
-                            required={false}
-                        />
-                        <Field
-                            label={t('advertising.message_7da48b3b81')}
-                            name="target_url"
-                            maxLength={500}
-                        />
-                        <SelectField
-                            label={t('advertising.message_8f16da38fd')}
-                            name="ad_network_id"
-                            options={networkChoices}
-                            required={false}
-                        />
-                        <Field
-                            label={t('advertising.message_187da5c2f5')}
-                            name="network_slot_code"
-                            maxLength={255}
-                        />
-                        <SelectField
-                            label={t('advertising.message_b14925f716')}
-                            name="status"
-                            options={adStatuses}
-                            value="active"
-                        />
-                        <div className="grid gap-1.5 md:col-span-3">
-                            <Label htmlFor="html-code-new">
-                                {t('advertising.message_e1dd031d7e')}
-                            </Label>
-                            <textarea
-                                id="html-code-new"
-                                name="html_code"
-                                rows={4}
-                                maxLength={50000}
-                                className="rounded-md border bg-background p-3 font-mono text-xs"
-                            />
-                            <FieldError name="html_code" />
-                        </div>
                         <div className="md:col-span-3">
                             <Button type="submit">
                                 {t('advertising.message_666c3ef43d')}
@@ -623,76 +777,15 @@ export default function AdvertisingIndex({
                                 setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
-                                <Field
-                                    label={t('advertising.message_65789d7a47')}
-                                    name="title"
-                                    value={advertisement.title}
-                                    required
-                                    maxLength={255}
+                                <AdvertisementFields
+                                    advertisement={advertisement}
+                                    idPrefix={`ad-${advertisement.id}`}
+                                    campaignChoices={campaignChoices}
+                                    networkChoices={networkChoices}
+                                    mediaChoices={mediaChoices}
+                                    adTypes={adTypes}
+                                    adStatuses={adStatuses}
                                 />
-                                <SelectField
-                                    label={t('advertising.message_a23d367f1c')}
-                                    name="ad_type"
-                                    options={adTypes}
-                                    value={advertisement.ad_type}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_b14925f716')}
-                                    name="status"
-                                    options={adStatuses}
-                                    value={advertisement.status}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_7ae4f70473')}
-                                    name="campaign_id"
-                                    options={campaignChoices}
-                                    value={advertisement.campaign_id}
-                                    required={false}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_d24e407c13')}
-                                    name="media_id"
-                                    options={mediaChoices}
-                                    value={advertisement.media_id}
-                                    required={false}
-                                />
-                                <Field
-                                    label={t('advertising.message_7da48b3b81')}
-                                    name="target_url"
-                                    value={advertisement.target_url}
-                                    maxLength={500}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_8f16da38fd')}
-                                    name="ad_network_id"
-                                    options={networkChoices}
-                                    value={advertisement.network_id}
-                                    required={false}
-                                />
-                                <Field
-                                    label={t('advertising.message_187da5c2f5')}
-                                    name="network_slot_code"
-                                    value={advertisement.network_slot_code}
-                                    maxLength={255}
-                                />
-                                <div className="grid gap-1.5 md:col-span-3">
-                                    <Label
-                                        htmlFor={`html-code-${advertisement.id}`}
-                                    >
-                                        {t('advertising.message_e1dd031d7e')}
-                                    </Label>
-                                    <textarea
-                                        id={`html-code-${advertisement.id}`}
-                                        name="html_code"
-                                        defaultValue={
-                                            advertisement.html_code ?? ''
-                                        }
-                                        rows={4}
-                                        maxLength={50000}
-                                        className="rounded-md border bg-background p-3 font-mono text-xs"
-                                    />
-                                    <FieldError name="html_code" />
-                                </div>
                                 <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
                                     <span className="text-sm text-muted-foreground">
                                         {t('advertising.message_8224c00dbb', {
