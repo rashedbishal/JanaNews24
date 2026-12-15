@@ -16,7 +16,6 @@ class ContributorIndexRequest extends FormRequest
         return [
             'type' => ['nullable', Rule::enum(ContributorType::class)],
             'active' => ['nullable', 'in:active,inactive'],
-            'linked' => ['nullable', 'in:linked,unlinked'],
         ];
     }
 }

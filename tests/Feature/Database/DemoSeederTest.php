@@ -22,6 +22,13 @@ it('seeds one verified local administrator and demo articles', function (): void
         ->and(Article::query()->where('author_id', $user->getKey())->count())->toBe(10)
         ->and(User::query()->count())->toBe(1);
 
+    $user->forceFill(['password' => 'operator-password'])->save();
+    $this->seed(DemoSeeder::class);
+
+    expect(Hash::check('operator-password', $user->fresh()->password))->toBeTrue()
+        ->and(User::query()->count())->toBe(1)
+        ->and(Article::query()->where('author_id', $user->getKey())->count())->toBe(10);
+
     $this->actingAs($user)
         ->get(route('admin.dashboard'))
         ->assertOk();

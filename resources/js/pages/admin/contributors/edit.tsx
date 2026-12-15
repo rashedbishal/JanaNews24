@@ -15,14 +15,12 @@ type Contributor = {
     profile_media_id: number | null;
     profile_image_name: string | null;
     contributor_type: string;
-    user_id: number | null;
     is_active: boolean;
 };
 
 type Props = {
     contributor: Contributor;
     contributorTypes: { value: string; label: string }[];
-    userOptions: { id: number; label: string }[];
     profileImageName: string | null;
 };
 

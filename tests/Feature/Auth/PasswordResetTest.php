@@ -25,6 +25,16 @@ test('reset password link can be requested', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+test('a phone-only staff account cannot request a password reset without an email address', function () {
+    User::factory()->create([
+        'email' => null,
+        'phone' => '+8801700000002',
+    ]);
+
+    $this->post(route('password.email'), [])
+        ->assertSessionHasErrors('email');
+});
+
 test('reset password screen can be rendered', function () {
     Notification::fake();
 

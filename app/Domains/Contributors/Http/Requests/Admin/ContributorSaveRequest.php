@@ -20,11 +20,9 @@ class ContributorSaveRequest extends FormRequest
             $this->merge(['slug' => Str::slug($nameEn)]);
         }
 
-        $userId = $this->input('user_id');
         $profileMediaId = $this->input('profile_media_id');
 
         $normalized = [
-            'user_id' => is_numeric($userId) ? (int) $userId : $userId,
             'is_active' => $this->boolean('is_active'),
         ];
 
@@ -44,11 +42,9 @@ class ContributorSaveRequest extends FormRequest
     {
         $contributor = $this->route('contributor');
         $slug = Rule::unique('contributors', 'slug');
-        $userId = Rule::unique('contributors', 'user_id');
 
         if ($contributor instanceof Contributor) {
             $slug->ignore($contributor);
-            $userId->ignore($contributor);
         }
 
         return [
@@ -65,12 +61,6 @@ class ContributorSaveRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'contributor_type' => ['required', Rule::enum(ContributorType::class)],
-            'user_id' => [
-                'nullable',
-                'integer',
-                'exists:users,id',
-                $userId,
-            ],
             'is_active' => ['required', 'boolean'],
         ];
     }

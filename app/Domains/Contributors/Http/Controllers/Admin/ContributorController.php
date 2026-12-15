@@ -9,7 +9,6 @@ use App\Domains\Contributors\Http\Requests\Admin\ContributorIndexRequest;
 use App\Domains\Contributors\Http\Requests\Admin\ContributorSaveRequest;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Enums\ArticleStatus;
-use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +22,7 @@ class ContributorController
     {
         $filters = $request->validated();
         $contributors = Contributor::query()
-            ->with(['user:id,name', 'profileMedia:id,original_name'])
+            ->with('profileMedia:id,original_name')
             ->withCount([
                 'articles as published_articles_count' => static fn (Builder $query) => $query
                     ->where('articles.status', ArticleStatus::Published->value),
@@ -35,14 +34,6 @@ class ContributorController
             ->when(
                 filled($filters['active'] ?? null),
                 static fn (Builder $query) => $query->where('is_active', $filters['active'] === 'active'),
-            )
-            ->when(
-                ($filters['linked'] ?? null) === 'linked',
-                static fn (Builder $query) => $query->whereNotNull('user_id'),
-            )
-            ->when(
-                ($filters['linked'] ?? null) === 'unlinked',
-                static fn (Builder $query) => $query->whereNull('user_id'),
             )
             ->orderBy('name')
             ->paginate(20)
@@ -60,7 +51,6 @@ class ContributorController
                     'contributor_type' => $type->value,
                     'type_label' => $type->label(),
                     'is_active' => $contributor->is_active,
-                    'user_name' => $contributor->user?->name,
                     'profile_image_name' => $contributor->profileMedia?->original_name,
                     'can_delete' => $publishedArticlesCount === 0,
                 ];
@@ -71,7 +61,6 @@ class ContributorController
             'filters' => [
                 'type' => $filters['type'] ?? '',
                 'active' => $filters['active'] ?? '',
-                'linked' => $filters['linked'] ?? '',
             ],
             'contributorTypes' => $this->contributorTypes(),
         ]);
@@ -95,7 +84,7 @@ class ContributorController
 
     public function edit(Contributor $contributor): Response
     {
-        $contributor->load(['user:id,name', 'profileMedia:id,original_name']);
+        $contributor->load('profileMedia:id,original_name');
 
         return Inertia::render('admin/contributors/edit', [
             ...$this->formData($contributor),
@@ -113,7 +102,6 @@ class ContributorController
                 'contributor_type' => ContributorType::from(
                     (string) $contributor->getRawOriginal('contributor_type'),
                 )->value,
-                'user_id' => $contributor->user_id === null ? null : (int) $contributor->user_id,
                 'is_active' => $contributor->is_active,
             ],
             'contributorTypes' => $this->contributorTypes(),
@@ -139,34 +127,10 @@ class ContributorController
     }
 
     /**
-     * @return array{
-     *   userOptions: list<array{id: int, label: string}>,
-     *   profileImageName: string|null
-     * }
+     * @return array{profileImageName: string|null}
      */
     private function formData(?Contributor $contributor = null): array
     {
-        $linkedUserIds = Contributor::withTrashed()
-            ->whereNotNull('user_id')
-            ->when(
-                $contributor !== null,
-                static fn (Builder $query) => $query->where('id', '!=', $contributor->getKey()),
-            )
-            ->pluck('user_id')
-            ->all();
-
-        $userOptions = User::query()
-            ->whereNotIn('id', $linkedUserIds)
-            ->orderBy('name')
-            ->get(['id', 'name', 'designation'])
-            ->map(static fn (User $user): array => [
-                'id' => (int) $user->getKey(),
-                'label' => $user->designation
-                    ? "{$user->name} · {$user->designation}"
-                    : $user->name,
-            ])
-            ->all();
-
         $profileImageName = null;
 
         if ($contributor?->profile_media_id !== null) {
@@ -177,7 +141,6 @@ class ContributorController
         }
 
         return [
-            'userOptions' => array_values($userOptions),
             'profileImageName' => is_string($profileImageName) ? $profileImageName : null,
         ];
     }

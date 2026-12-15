@@ -22,14 +22,13 @@ type Contributor = {
     contributor_type: string;
     type_label: string;
     is_active: boolean;
-    user_name: string | null;
     profile_image_name: string | null;
     can_delete: boolean;
 };
 
 type Props = {
     contributors: Paginated<Contributor>;
-    filters: { type: string; active: string; linked: string };
+    filters: { type: string; active: string };
     contributorTypes: { value: string; label: string }[];
 };
 
@@ -62,21 +61,6 @@ export default function ContributorsIndex({
                     },
                 ],
             },
-            {
-                key: 'linked',
-                label: t('contributors.message_617340a1a7'),
-                type: 'select',
-                options: [
-                    {
-                        value: 'linked',
-                        label: t('contributors.message_131bff49a4'),
-                    },
-                    {
-                        value: 'unlinked',
-                        label: t('contributors.message_2a96bbb8ec'),
-                    },
-                ],
-            },
         ],
         [contributorTypes],
     );
@@ -103,13 +87,6 @@ export default function ContributorsIndex({
                 id: 'type',
                 header: t('contributors.message_d60fbfee0f'),
                 cell: (contributor) => contributor.type_label,
-            },
-            {
-                id: 'user',
-                header: t('contributors.message_8ba3c0fea8'),
-                cell: (contributor) =>
-                    contributor.user_name ??
-                    t('contributors.message_2a96bbb8ec'),
             },
             {
                 id: 'status',

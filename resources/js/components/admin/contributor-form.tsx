@@ -27,21 +27,18 @@ type Contributor = {
     profile_media_id: number | null;
     profile_image_name: string | null;
     contributor_type: string;
-    user_id: number | null;
     is_active: boolean;
 };
 
 type Props = {
     contributor?: Contributor;
     contributorTypes: { value: string; label: string }[];
-    userOptions: { id: number; label: string }[];
     profileImageName: string | null;
 };
 
 export function ContributorForm({
     contributor,
     contributorTypes,
-    userOptions,
     profileImageName,
 }: Props) {
     const { t } = useT();
@@ -132,34 +129,14 @@ export function ContributorForm({
                             />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <TextField
-                                id="designation"
-                                name="designation"
-                                label={t('contributors.message_fef05f9a46')}
-                                maxLength={150}
-                                defaultValue={contributor?.designation ?? ''}
-                                error={errors.designation}
-                            />
-                            <SelectField
-                                id="user_id"
-                                name="user_id"
-                                label={t('contributors.message_8ba3c0fea8')}
-                                defaultValue={
-                                    contributor?.user_id
-                                        ? String(contributor.user_id)
-                                        : ''
-                                }
-                                options={userOptions.map((user) => ({
-                                    value: String(user.id),
-                                    label: user.label,
-                                }))}
-                                placeholder={t(
-                                    'contributors.message_df6ac50821',
-                                )}
-                                error={errors.user_id}
-                            />
-                        </div>
+                        <TextField
+                            id="designation"
+                            name="designation"
+                            label={t('contributors.message_fef05f9a46')}
+                            maxLength={150}
+                            defaultValue={contributor?.designation ?? ''}
+                            error={errors.designation}
+                        />
 
                         <TextareaField
                             id="bio"

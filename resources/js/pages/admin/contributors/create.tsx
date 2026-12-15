@@ -7,7 +7,6 @@ import { useT } from '@/i18n';
 
 type Props = {
     contributorTypes: { value: string; label: string }[];
-    userOptions: { id: number; label: string }[];
     profileImageName: string | null;
 };
 

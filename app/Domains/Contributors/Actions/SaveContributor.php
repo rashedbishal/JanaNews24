@@ -50,7 +50,6 @@ class SaveContributor
     public static function auditedFields(): array
     {
         return [
-            'user_id',
             'name',
             'name_en',
             'slug',

@@ -7,6 +7,7 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $user = User::factory()->create();
@@ -22,7 +23,6 @@ function contributorPayloadForTest(array $overrides = []): array
         'designation' => 'প্রতিবেদক',
         'bio' => 'সংবাদকর্মী',
         'contributor_type' => ContributorType::StaffReporter->value,
-        'user_id' => null,
         'is_active' => true,
         ...$overrides,
     ];
@@ -48,8 +48,9 @@ it('generates a slug from the English name and rejects duplicate slugs', functio
     expect(Contributor::query()->where('slug', 'photo-reporter')->exists())->toBeTrue();
 });
 
-it('rejects duplicate user links and preserves an existing profile image when omitted', function (): void {
+it('does not create or change contributor staff-account links and preserves profile images', function (): void {
     $user = User::factory()->create();
+    $otherUser = User::factory()->create();
     $image = Media::factory()->create([
         'media_type' => MediaType::Image->value,
     ]);
@@ -58,23 +59,30 @@ it('rejects duplicate user links and preserves an existing profile image when om
         'profile_media_id' => $image->id,
     ]);
 
+    $this->get(route('admin.contributors.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('userOptions'));
+
     $this->post(
         route('admin.contributors.store'),
         contributorPayloadForTest([
             'slug' => 'another-byline',
             'user_id' => $user->id,
         ]),
-    )->assertSessionHasErrors('user_id');
+    )->assertRedirect();
 
     $this->put(
         route('admin.contributors.update', $contributor),
         contributorPayloadForTest([
             'slug' => $contributor->slug,
-            'user_id' => $user->id,
+            'user_id' => $otherUser->id,
         ]),
     )->assertRedirect();
 
-    expect($contributor->fresh()->profile_media_id)->toBe($image->id);
+    expect(Contributor::query()->where('slug', 'another-byline')->value('user_id'))->toBeNull()
+        ->and($contributor->fresh()->profile_media_id)->toBe($image->id)
+        ->and($contributor->fresh()->user_id)->toBe($user->id);
 });
 
 it('rejects soft-deleted profile images', function (): void {
