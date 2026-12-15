@@ -171,9 +171,9 @@ Target WCAG 2.2 AA.
 |---|---|
 | `tsc --noEmit` | pass |
 | `vp check` | pass (213 formatted, 203 linted; 2026-12-15, working tree) |
-| `vp test` | 19 files, 55 tests pass (2026-12-15, working tree) |
+| `vp test` | 20 files, 57 tests pass (2026-12-15, working tree) |
 | `i18n:check` | pass |
-| PHP tests | 213 pass (2026-12-15, working tree, private database) |
+| PHP tests | 215 pass (2026-12-15, working tree, private database) |
 | PHPStan | 0 errors (the seeder's 14 type errors were fixed) |
 | Pint | pass |
 
@@ -235,6 +235,9 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | BE-05 | Open, backend | The CMS offers Delete on the system categories (home, latest, breaking). Confirmed in code that it works. Needs an owner decision (suggestion in the summary table) |
 | RX-15 | Fixed, batch 11 | `DataTable` shows each row as a card below `md` (title, label and value pairs, actions underneath, a sort bar when sorting is on). Tables from `md` up are unchanged. Checked at 390px: 20 article cards, no sideways scroll |
 | RX-16 | Fixed, batch 11 | Image ads take an optional phone picture (`advertisements.mobile_media_id`). `AdSlot` renders a `<picture>` that switches below 640px; with none set, the main picture is shrunk as before. The CMS ad form shows only the fields of the chosen type, each with a plain-language hint, plus a "How to add an ad" box with the size of every spot. Checked in a 390px frame: phone shows the 300x250 picture, desktop keeps the wide one |
+| RX-17 | Fixed, batch 12 | Breaking bar: pause button removed, bar is red (`bg-flag`) with white text and runs the full width of the screen. The "ব্রেকিং" label is now white on red. It still stops while the pointer or keyboard focus is on it, and stays still with reduced motion. Removing the pause button was the owner's request; WCAG 2.2.2 (pause, stop, hide) is therefore knowingly only partly met, as with A11Y-03 |
+| CX-10 | Added, batch 12 | CMS header has a light/dark toggle next to the language toggle (`components/admin/admin-theme-toggle.tsx`, same storage as the public toggle). Text label from `sm` up, icon only on phones, both with an accessible name |
+| NX-01 | Fixed, batch 12 | Clicking a notification in the bell only marked it read and made it vanish. Cause (backend): notifications stored `route()` full addresses and both presenters accepted only paths starting with `/admin/`, so the link was dropped. Also the bell read raw `title` and `message`, which these notifications do not have, so it showed a generic title and no text. Now one `NotificationPresenter` serves the bell and the notifications page, stores relative paths, and reduces old full addresses to their path (anything outside `/admin/` is refused). Browser: the bell shows the translated title and message, clicking opens the article page and clears the badge |
 | CX-06 | Fixed, batch 11 | Media upload showed the browser's English "Choose Files / No file chosen" in the Bangla CMS, and kept a stale file name after switching image/video or after uploading. Now a translated button and status text; the file list is cleared properly |
 | CX-07 | Fixed, batch 11 | Audit log showed raw PHP class paths (`App\Domains\Media\Models\Gallery`). Now the class name only |
 | CX-08 | Fixed, batch 11 | Bangla wording mixed English jargon: 2FA, TOTP, authenticator, `config/ads.php`, "sandbox iframe", "Asia/Dhaka". Rewritten in plain Bangla (the English hint is now "Dhaka time") |
@@ -429,7 +432,8 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-15 | RK-03, RK-04, RK-05 ("worth doing") | **Approved**, done (batch 11) | Owner |
 | 2026-12-15 | Q1: colleague will add the missing docs | Noted | Owner |
 | 2026-12-15 | Audit everything in the frontend, not only the new commits | **Approved**, partly done (see change history) | Owner |
-| — | UX-05, BE-04, BE-05 | Not approved or undecided | — |
+| 2026-12-15 | Batch 12: breaking bar (no pause button, red, full width), CMS theme toggle, notification links | Requested and done | Owner |
+| — | UX-05, BE-04, BE-05 | Not approved or undecided (BE-04 and BE-05 are with the colleague) | — |
 
 ### Open questions
 
@@ -456,6 +460,7 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-14 | Batch 9 implemented. RX-06 to RX-10 recorded from a visual pass with sample content. |
 | 2026-12-14 | Batch 10 implemented after a sweep of public, reader and CMS pages at desktop and phone size, public pages also in dark mode. |
 | 2026-12-15 | Batch 11 implemented after a browser audit with the extension: see RX-13, RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-06. New migration `2026_12_15_000002_add_mobile_media_to_advertisements_table`, ad cache key bumped to `v2`, four new PHP tests, three new Vitest tests. The "198 files changed since the audit commit" are mostly this audit's own batches; the colleague's own frontend work (editor toolbar, media validation, site settings and 2FA, reader code login, galleries and contributors) was checked page by page. |
+| 2026-12-15 | Batch 12 implemented: RX-17, CX-10, NX-01. `vp check` now also lists the colleague's `docs/backend` files and this file as unformatted, because `/docs` is no longer git-ignored; code files pass. |
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
 
 ### Dev server note

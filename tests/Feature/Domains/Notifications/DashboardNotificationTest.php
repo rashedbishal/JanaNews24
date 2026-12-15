@@ -125,3 +125,37 @@ test('comment moderation notices batch new pending comments to moderators', func
             ->where('data->action', 'comments_awaiting_moderation')
             ->exists())->toBeTrue();
 });
+
+test('a notification leads to its page, in the bell and on the notifications page', function (): void {
+    $user = User::factory()->create(['ui_locale' => 'en']);
+    $user->notify(new ArticleSubmitted([
+        'article_id' => 12,
+        'article_title' => 'Test headline',
+    ]));
+
+    $this->actingAs($user)
+        ->get(route('admin.notifications.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('notificationFeed.latest.0.url', '/admin/articles/12')
+            ->where('notificationFeed.latest.0.title', 'A new article was submitted for review')
+            ->where('notificationFeed.latest.0.message', '“Test headline” is awaiting review.')
+            ->where('notifications.data.0.url', '/admin/articles/12'));
+});
+
+test('notifications saved with a full address still lead to the staff page and nowhere else', function (): void {
+    $user = User::factory()->create();
+    $user->notify(new ArticleSubmitted(['article_id' => 12, 'article_title' => 'Old one']));
+    $user->notify(new ArticleSubmitted(['article_id' => 13, 'article_title' => 'Elsewhere']));
+
+    $notifications = $user->notifications()->orderBy('created_at')->orderBy('id')->get();
+    $ids = $notifications->pluck('id')->all();
+    DB::table('notifications')->where('id', $ids[0])->update(['data->url' => 'http://localhost/admin/articles/12']);
+    DB::table('notifications')->where('id', $ids[1])->update(['data->url' => 'https://evil.example/phish']);
+
+    $urls = collect($this->actingAs($user)->getJson(route('admin.notifications.summary'))->json('latest'))
+        ->pluck('url', 'id');
+
+    expect($urls[$ids[0]])->toBe('/admin/articles/12')
+        ->and($urls[$ids[1]])->toBeNull();
+});

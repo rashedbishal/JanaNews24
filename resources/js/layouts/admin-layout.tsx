@@ -28,6 +28,7 @@ import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
 import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
+import { AdminThemeToggle } from '@/components/admin/admin-theme-toggle';
 import { FlashToaster } from '@/components/admin/flash-toaster';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -498,6 +499,7 @@ export default function AdminLayout({ children }: Props) {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         <AdminLocaleToggle />
+                        <AdminThemeToggle />
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button

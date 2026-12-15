@@ -7,6 +7,8 @@ use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationBellSummary
 {
+    public function __construct(private readonly NotificationPresenter $presenter) {}
+
     /**
      * @return array{
      *     unread_count: int,
@@ -22,16 +24,14 @@ class NotificationBellSummary
                     ->latest()
                     ->limit(5)
                     ->get()
-                    ->map(static function (DatabaseNotification $notification): array {
-                        $title = $notification->data['title'] ?? null;
-                        $message = $notification->data['message'] ?? null;
-                        $url = $notification->data['url'] ?? null;
+                    ->map(function (DatabaseNotification $notification): array {
+                        $item = $this->presenter->present($notification);
 
                         return [
-                            'id' => (string) $notification->getKey(),
-                            'title' => is_string($title) ? $title : 'নতুন বিজ্ঞপ্তি',
-                            'message' => is_string($message) ? $message : '',
-                            'url' => is_string($url) && str_starts_with($url, '/admin/') ? $url : null,
+                            'id' => $item['id'],
+                            'title' => $item['title'],
+                            'message' => $item['message'],
+                            'url' => $item['url'],
                         ];
                     })
                     ->all(),

@@ -29,6 +29,8 @@ export const en = {
     'common.reorder': 'Change order',
     'common.location': 'Breadcrumb',
     'common.showHideSidebar': 'Show or hide sidebar',
+    'common.theme.toDark': 'Dark mode',
+    'common.theme.toLight': 'Light mode',
     'common.staff': 'Newsroom',
     'common.skipToContent': 'Skip to main content',
     'common.profileSettings': 'Profile and settings',

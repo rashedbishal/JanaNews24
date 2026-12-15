@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Pause, Play } from 'lucide-react';
-import { useState, type Ref } from 'react';
+import type { Ref } from 'react';
 import { useNoticeMarquee } from '@/hooks/use-notice-marquee';
 import { breaking as breakingRoute } from '@/routes/public';
 import type { BreakingTickerItem } from '@/types/public';
@@ -33,13 +32,13 @@ function TickerCopy({
                         <Link
                             href={item.href}
                             tabIndex={duplicate ? -1 : undefined}
-                            className="py-2.5 hover:text-primary"
+                            className="py-2.5 hover:underline"
                         >
                             {item.headline}
                         </Link>
                         <span
                             aria-hidden="true"
-                            className="mx-4 size-1.5 rounded-full bg-flag"
+                            className="mx-4 size-1.5 rounded-full bg-white/70"
                         />
                     </li>
                 ))}
@@ -49,16 +48,14 @@ function TickerCopy({
 }
 
 function TickerMarquee({ items }: Props) {
-    const [stopped, setStopped] = useState(false);
-    const marquee = useNoticeMarquee(stopped ? 0 : PIXELS_PER_SECOND);
-    const toggleLabel = stopped ? 'ব্রেকিং নিউজ চালু করুন' : 'ব্রেকিং নিউজ থামান';
+    const marquee = useNoticeMarquee(PIXELS_PER_SECOND);
 
     return (
-        <nav aria-label="ব্রেকিং নিউজ" className="border-b bg-card">
-            <div className="mx-auto flex max-w-7xl items-center gap-3 px-4">
+        <nav aria-label="ব্রেকিং নিউজ" className="bg-flag text-white">
+            <div className="flex w-full items-center gap-3 px-4">
                 <Link
                     href={breakingRoute()}
-                    className="shrink-0 rounded bg-flag px-3 py-0.5 text-sm font-bold text-white"
+                    className="shrink-0 rounded bg-white px-3 py-0.5 text-sm font-bold text-flag"
                 >
                     ব্রেকিং
                 </Link>
@@ -104,21 +101,6 @@ function TickerMarquee({ items }: Props) {
                         )}
                     </div>
                 </div>
-                {!marquee.reducedMotion && (
-                    <button
-                        type="button"
-                        aria-label={toggleLabel}
-                        title={toggleLabel}
-                        onClick={() => setStopped(!stopped)}
-                        className="grid size-8 shrink-0 place-items-center rounded text-muted-foreground hover:text-primary"
-                    >
-                        {stopped ? (
-                            <Play aria-hidden="true" className="size-4" />
-                        ) : (
-                            <Pause aria-hidden="true" className="size-4" />
-                        )}
-                    </button>
-                )}
             </div>
         </nav>
     );

@@ -55,6 +55,6 @@ abstract class NewsroomNotification extends Notification
             return null;
         }
 
-        return route('admin.articles.show', ['article' => $articleId]);
+        return route('admin.articles.show', ['article' => $articleId], absolute: false);
     }
 }

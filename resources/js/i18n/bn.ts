@@ -31,6 +31,8 @@ export const bn = {
     'common.reorder': 'ক্রম পরিবর্তন করুন',
     'common.location': 'অবস্থান',
     'common.showHideSidebar': 'সাইডবার দেখান বা লুকান',
+    'common.theme.toDark': 'রাতের পাঠ',
+    'common.theme.toLight': 'দিনের আলো',
     'common.staff': 'নিউজরুম',
     'common.skipToContent': 'মূল অংশে যান',
     'common.profileSettings': 'প্রোফাইল ও সেটিংস',
