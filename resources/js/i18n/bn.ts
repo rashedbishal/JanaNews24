@@ -348,6 +348,8 @@ export const bn = {
     'advertising.message_de49d1b532': 'বিজ্ঞাপনদাতা',
     'advertising.message_e1dd031d7e': 'HTML কোড',
     'advertising.message_ee85286c22': 'প্লেসমেন্ট মুছবেন?',
+    'analytics.table.date': 'তারিখ',
+    'analytics.table.views': 'দেখা হয়েছে',
     'analytics.message_1c7a5f9b17': 'অ্যানালিটিক্স',
     'analytics.message_3c84b4d0ac': 'শীর্ষ সংবাদ · ৭ দিন',
     'analytics.message_47b172be3e': 'এই সময়ে কোনো ভিউ নেই।',

@@ -327,7 +327,7 @@ Owner decision: avatars are not needed. The profile page no longer shows or asks
 | RK-05 | Closed 2026-12-15 | `FlashToaster` now depends on the flash object. Browser: two galleries created in one session toasted the same message twice |
 | RK-06 | Not reproduced 2026-12-15 | Simulated typing of 10 characters at 90 ms intervals: the whole word stayed in the box and the list filtered once. Real keyboard typing could not be tried (see testing note) |
 | RK-07 | Open | Media picker: no focus handling after a page change; the picker's upload input is `sr-only` with no visible focus. Not tested with a keyboard |
-| RK-08 | Open, low | Analytics bar chart is inaccessible: `role="img"` hides values; tooltips are `title` only. Suggested fix: a visually hidden table with the same numbers, which screen readers read and sighted users never see |
+| RK-08 | Fixed 2026-12-15 (not yet looked at in a browser) | `analytics/index.tsx` has a visually hidden table (`sr-only`, with caption, date and views per day) after the bars, so screen readers get the numbers. The bars keep `role="img"` |
 
 ### Improvements
 

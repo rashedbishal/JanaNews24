@@ -164,6 +164,32 @@ export default function AnalyticsIndex({
                                 </div>
                             ))}
                         </div>
+                        {/* The bars above are a picture; this table gives screen readers the numbers. */}
+                        <table className="sr-only">
+                            <caption>
+                                {t('analytics.message_ba4cad789a')}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        {t('analytics.table.date')}
+                                    </th>
+                                    <th scope="col">
+                                        {t('analytics.table.views')}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {views_by_day.map((day) => (
+                                    <tr key={day.date}>
+                                        <th scope="row">
+                                            {formatDate(day.date)}
+                                        </th>
+                                        <td>{formatNumber(day.views)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                         <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                             <span>
                                 {views_by_day[0]

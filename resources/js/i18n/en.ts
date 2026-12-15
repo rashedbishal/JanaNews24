@@ -355,6 +355,8 @@ export const en = {
     'advertising.message_de49d1b532': 'Advertiser',
     'advertising.message_e1dd031d7e': 'HTML code',
     'advertising.message_ee85286c22': 'Delete placement?',
+    'analytics.table.date': 'Date',
+    'analytics.table.views': 'Views',
     'analytics.message_1c7a5f9b17': 'Analytics',
     'analytics.message_3c84b4d0ac': 'Top articles · 7 days',
     'analytics.message_47b172be3e': 'No views yet.',
