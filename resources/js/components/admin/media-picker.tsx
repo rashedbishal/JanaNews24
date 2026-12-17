@@ -1,6 +1,6 @@
 import { requestErrorMessage } from '@/lib/request-error';
 import { csrfToken } from '@/lib/csrf';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -200,6 +200,28 @@ export function MediaPicker({
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const previousPageRef = useRef<HTMLButtonElement>(null);
+    const nextPageRef = useRef<HTMLButtonElement>(null);
+
+    const focusAfterPageChange = useRef<HTMLButtonElement | null>(null);
+
+    // A disabled button cannot hold focus. When a page change reaches the
+    // first or last page, hand focus to the other page button once it has
+    // re-rendered as enabled.
+    const goToPage = (target: number) => {
+        if (target <= 1) {
+            focusAfterPageChange.current = nextPageRef.current;
+        } else if (target >= lastPage) {
+            focusAfterPageChange.current = previousPageRef.current;
+        }
+
+        setPage(target);
+    };
+
+    useEffect(() => {
+        focusAfterPageChange.current?.focus();
+        focusAfterPageChange.current = null;
+    }, [page]);
 
     useEffect(() => {
         if (!open || tab !== 'library') {
@@ -233,6 +255,10 @@ export function MediaPicker({
                 .then((response) => {
                     setItems(response.data);
                     setLastPage(response.last_page);
+
+                    if (page > response.last_page) {
+                        setPage(Math.max(1, response.last_page));
+                    }
                     setCanUpload(response.can_upload);
                 })
                 .catch((cause: unknown) => {
@@ -399,7 +425,7 @@ export function MediaPicker({
                 </div>
                 {tab === 'upload' ? (
                     <>
-                        <label className="grid min-h-48 cursor-pointer place-items-center rounded-lg border border-dashed p-6 text-center">
+                        <label className="grid min-h-48 cursor-pointer place-items-center rounded-lg border border-dashed p-6 text-center transition-[color,box-shadow] has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50">
                             <span className="space-y-2">
                                 <Upload className="mx-auto size-8 text-muted-foreground" />
                                 <span className="block font-medium">
@@ -462,12 +488,22 @@ export function MediaPicker({
                                 </Button>
                             </div>
                         )}
-                        {loading ? (
+                        {loading && items.length === 0 ? (
                             <p className="py-8 text-center text-sm text-muted-foreground">
                                 {t('media.message_9cd4ae314f')}
                             </p>
                         ) : (
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                            // Keep the current page on screen while the next
+                            // one loads, so the dialog does not jump and the
+                            // focused Next or Previous button keeps its focus.
+                            <div
+                                aria-busy={loading}
+                                className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 md:grid-cols-4 ${
+                                    loading
+                                        ? 'pointer-events-none opacity-50'
+                                        : ''
+                                }`}
+                            >
                                 {items.map((item) => {
                                     const isSelected = selected.some(
                                         (entry) => entry.id === item.id,
@@ -481,7 +517,7 @@ export function MediaPicker({
                                             onClick={() =>
                                                 toggleSelection(item)
                                             }
-                                            className={`overflow-hidden rounded-md border text-left ${
+                                            className={`overflow-hidden rounded-md border text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
                                                 isSelected
                                                     ? 'border-primary ring-2 ring-primary'
                                                     : 'hover:border-muted-foreground'
@@ -521,14 +557,16 @@ export function MediaPicker({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={page <= 1 || loading}
-                                onClick={() =>
-                                    setPage((current) => current - 1)
-                                }
+                                ref={previousPageRef}
+                                disabled={page <= 1}
+                                onClick={() => goToPage(page - 1)}
                             >
                                 {t('media.message_d82d03a996')}
                             </Button>
-                            <span className="text-sm text-muted-foreground">
+                            <span
+                                role="status"
+                                className="text-sm text-muted-foreground"
+                            >
                                 {t('media.message_af08a86351', {
                                     page,
                                     lastPage,
@@ -537,10 +575,9 @@ export function MediaPicker({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={page >= lastPage || loading}
-                                onClick={() =>
-                                    setPage((current) => current + 1)
-                                }
+                                ref={nextPageRef}
+                                disabled={page >= lastPage}
+                                onClick={() => goToPage(page + 1)}
                             >
                                 {t('media.message_d10b6abf02')}
                             </Button>

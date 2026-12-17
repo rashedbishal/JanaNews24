@@ -2,13 +2,13 @@
 
 The central reference for frontend work on this project. Read it before changing any UI, then re-check the code it cites: an audit goes stale.
 
-> **Git:** `.gitignore` line 47 ignores `/docs`; this file was force-added and is tracked. Other new files under `/docs` are still ignored.
+> **Git:** `/docs` is no longer git-ignored. This file and everything under `docs/backend/` are tracked.
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
-- **Status:** Audit complete for public, reader and CMS areas. The CMS was checked in a browser with a local test account in the English locale.
-- **Implementation:** Batches 1 to 5, 7 and 8 and the F-08 fix are committed on `main` and pushed. The focus ring part of batch 6 is also committed and pushed; the logo part waits for files, and the reader half of UX-04 awaits a decision (Q5). See the [approval ledger](#13-decisions-and-approval-ledger). Batch 9 (reader experience, reported by the owner) is committed and pushed. Batch 10 (visual audit of every page) is committed and pushed. Batch 11 (below) is in the working tree.
-- **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 (below) was implemented but **not yet committed**. Checks on the working tree: `tsc` pass, `vp check` pass, 55 Vitest tests, PHP 213 tests, PHPStan 0 errors, Pint pass.
-- **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page. The fixes are confirmed by the PHP tests (209 pass), **not yet in a browser**. The Chrome extension was not connected on this date, so no browser check was done.
+- **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
+- **Implementation (as of 2026-12-17):** batches 1 to 5 and 7 to 12, the F-08 fix and RK-08 are committed on `main` and pushed (batch 11 `86051b7`, RK-08 `1e4faee`, batch 12 `1c9cbcb`). Batch 6 is half done: the focus ring is in, the logo (UX-05) waits for files. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
+- **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
 
 ## Session start checklist
 
@@ -36,7 +36,9 @@ Bangla digital newspaper for Bangladesh: one Laravel app with a public portal an
 
 Project rules that limit frontend work (from `.github/copilot-instructions.md`): no package upgrades or swaps; no ESLint, Prettier, Ziggy or second build tool; URLs come from Wayfinder; no `any`; kebab-case file names; reuse `components/ui`.
 
-That file refers to `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md` as authoritative. **Neither exists in the repository** (open question Q1).
+That file refers to `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md` as authoritative. Both now exist, but at `docs/backend/ARCHITECTURE.md` and `docs/backend/BUILD_PLAYBOOK.md`; the paths in `.github/copilot-instructions.md` were not updated. They have not yet been read for frontend rules (see Q1).
+
+Local development can run on SQLite (`README.md`, "Temporary local SQLite"; commit `49a40e3`). SQLite skips the MySQL ngram search index and check constraints, so check search and those rules on MySQL.
 
 ## 2. Route and page inventory
 
@@ -86,7 +88,7 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 
 - **Anonymous reader:** all public pages, comment as guest (moderated), newsletter, contact.
 - **Reader** (guard `reader`): account, bookmarks; email verification required to comment or bookmark.
-- **Staff** (guard `web`): full CMS. There is **no RBAC**; every active, verified staff account can do everything.
+- **Staff** (guard `web`): full CMS. There is **no RBAC**; every active, verified staff account can do everything. The staff management screens (`/admin/users`) were removed in the colleague's chunk 42B (`docs/backend/staff-management-audit.md`); staff accounts are no longer managed in the CMS, and each account keeps its own profile, security and appearance settings.
 
 ## 4. Architecture and component structure
 
@@ -295,10 +297,10 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | CQ-01 | Fixed 2026-12-14 | Article list uses `DataTable`; dashboard and analytics use `PageHeader`; native controls share focus styles. Analytics charts and the audit and newsletter tables stay custom | Test copy |
 | IM-01 to 06 | Done 2026-12-14 | "আরও" menu on one navigation row; ticker fade; shared helpers; article form split into `components/admin/article-sections/`; hidden breadcrumb slashes; four unused starter-kit files removed | Test copy at 1024 to 1440px; article create, save and reload |
 | F-08 | Fixed 2026-12-14 | Saved byline IDs are converted to numbers when the article form loads | Unit test; test copy: ticked on open, save and remove |
-| BE-01 | Fixed upstream (`1f0841c`) | `SaveGallery` now sets the draft status when it creates the gallery. `GalleryTest` covers creation | PHP tests only; not re-tried in a browser |
-| BE-02 | Fixed upstream (`066eeee`) | `FortifyServiceProvider` sets its own password confirmation check (`Hash::check`). `PasswordConfirmationTest` added | PHP tests only; not re-tried in a browser |
+| BE-01 | Fixed upstream (`1f0841c`) | `SaveGallery` now sets the draft status when it creates the gallery. `GalleryTest` covers creation | PHP tests; browser 2026-12-15 |
+| BE-02 | Fixed upstream (`066eeee`) | `FortifyServiceProvider` sets its own password confirmation check (`Hash::check`). `PasswordConfirmationTest` added | PHP tests; browser 2026-12-15 |
 | BE-03 | Fixed upstream (`1f0841c`) | Site settings are written through `SiteSettingValues` and `SiteSetting::setJsonValue`. `SiteSettingsAndAuditTest` added | PHP tests only; the Remove logo button is still not offered |
-| 2FA | Added upstream (`fbc475e`) | Two-step verification can be turned on and off from Settings > Security. `TwoFactorControlTest` added | PHP tests only; the new screen was not looked at in a browser |
+| 2FA | Added upstream (`fbc475e`) | Two-step verification can be turned on and off from Settings > Security. `TwoFactorControlTest` added | PHP tests; screen checked in a browser 2026-12-15 (not with a real authenticator app) |
 | A11Y-03 | **Declined by owner** | No notice strip pause button. WCAG 2.2.2 is knowingly not met | — |
 
 ### Details
@@ -310,7 +312,7 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 - **Also found:** the public green ring at 50% is about 2.5:1 (calculated, not changed). Menu items show focus only as a pale background (not changed).
 
 #### BE-01, BE-02, BE-03 (Fixed upstream)
-All three were fixed by the colleague (see the resolved table). Checked on 2026-12-15 by reading the commits and running the full PHP suite (209 pass, including new tests for each). Still to do in a browser: create a gallery, confirm a password, save an empty slogan, switch two-step verification on and off.
+All three were fixed by the colleague (see the resolved table). Checked on 2026-12-15 by reading the commits and running the full PHP suite (209 pass, including new tests for each). Gallery creation, password confirmation and the two-step verification screen were confirmed in a browser later on 2026-12-15. Still to do in a browser: save an empty slogan (BE-03).
 
 #### UX-04 Reader profile picture (Closed 2026-12-15)
 Owner decision: avatars are not needed. The profile page no longer shows or asks for a picture. The backend still sends `avatar_media_id` and `avatar_url` and accepts `avatar_media_id`; remove those later if nobody wants them back.
@@ -329,8 +331,8 @@ Owner decision: avatars are not needed. The profile page no longer shows or asks
 | RK-04 | Closed 2026-12-15 | `srcset` and `sizes` added; at a 390px frame the browser picked the 640px file for the home lead and the 1024px file for the article lead, which has `fetchpriority=high` |
 | RK-05 | Closed 2026-12-15 | `FlashToaster` now depends on the flash object. Browser: two galleries created in one session toasted the same message twice |
 | RK-06 | Not reproduced 2026-12-15 | Simulated typing of 10 characters at 90 ms intervals: the whole word stayed in the box and the list filtered once. Real keyboard typing could not be tried (see testing note) |
-| RK-07 | Open | Media picker: no focus handling after a page change; the picker's upload input is `sr-only` with no visible focus. Not tested with a keyboard |
-| RK-08 | Fixed 2026-12-15 (not yet looked at in a browser) | `analytics/index.tsx` has a visually hidden table (`sr-only`, with caption, date and views per day) after the bars, so screen readers get the numbers. The bars keep `role="img"` |
+| RK-07 | **Confirmed** 2026-12-17 (owner, keyboard test) | Media picker. (1) Next and Previous are `disabled` while a page loads, so the focused button loses focus: no ring, `document.activeElement` falls to the body, and the grid is swapped for a loading line so the dialog jumps to the top. Chrome remembers the position, so Tab still reaches Cancel, but a screen reader loses its place. (2) The upload area (`label` around an `sr-only` file input) shows no focus at all; Enter and Space still open the file chooser. **Fixed 2026-12-17**, re-tested by the owner with a keyboard and checked in headless Chrome: page buttons stay enabled while loading; the current images stay on screen, dimmed and `aria-busy`, until the next page arrives; on reaching the first or last page focus moves to the other page button; the page count is a `role="status"` region; the upload area and each image tile show a focus ring |
+| RK-08 | Fixed 2026-12-15, commit `1e4faee` (not yet looked at in a browser) | `analytics/index.tsx` has a visually hidden table (`sr-only`, with caption, date and views per day) after the bars, so screen readers get the numbers. The bars keep `role="img"` |
 
 ### Improvements
 
@@ -353,7 +355,11 @@ Each batch is small and separately approvable.
 | 6 | A11Y-04 (done), UX-05 | UX-05 needs files | Small |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
 | 8 | UX-04 (CMS), UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | **Done** | — |
-| 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done, not committed** | — |
+| 9 | RX-01 to RX-05 | **Done** | — |
+| 10 | RX-06 to RX-14, CX-01 to CX-05 | **Done** | — |
+| 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done** (`86051b7`) | — |
+| 12 | RX-17, CX-10, NX-01 | **Done** (`1c9cbcb`) | — |
+| — | UX-05 (logo), BE-04, BE-05, RK-07 | Open | Small |
 
 ## 12. Testing and regression strategy
 
@@ -437,7 +443,7 @@ Local test copy, production build, Bangla CMS locale.
 
 ### Open questions
 
-- **Q1** Answered 2026-12-15: the colleague has both files (they were git-ignored) and will add them. They should arrive with the next pull. Read them then and update this file if they change a rule.
+- **Q1** Partly done 2026-12-17: both files arrived, at `docs/backend/ARCHITECTURE.md` and `docs/backend/BUILD_PLAYBOOK.md` (not the `docs/` paths that `.github/copilot-instructions.md` names). Still to do: read them for frontend rules and update this file if they change one; decide whether to fix the paths in the instructions file.
 - **Q5** Closed 2026-12-15: the field is removed. Avatars are not needed.
 - **Q6** Closed 2026-12-15: keep and commit `database/seeders/FakeDataSeeder.php`.
 
@@ -460,6 +466,8 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-14 | Batch 9 implemented. RX-06 to RX-10 recorded from a visual pass with sample content. |
 | 2026-12-14 | Batch 10 implemented after a sweep of public, reader and CMS pages at desktop and phone size, public pages also in dark mode. |
 | 2026-12-15 | Batch 11 implemented after a browser audit with the extension: see RX-13, RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-06. New migration `2026_12_15_000002_add_mobile_media_to_advertisements_table`, ad cache key bumped to `v2`, four new PHP tests, three new Vitest tests. The "198 files changed since the audit commit" are mostly this audit's own batches; the colleague's own frontend work (editor toolbar, media validation, site settings and 2FA, reader code login, galleries and contributors) was checked page by page. |
+| 2026-12-17 | RK-07 confirmed by the owner's keyboard test and fixed in `media-picker.tsx`; the owner re-tested the fix. (Tailwind 4 note: `outline-none` plus `outline-2` draws nothing; add `outline-solid`.) UX-05 stays deferred until the owner supplies the files. `tsc`, `vp check` on the file, 57 Vitest tests and `i18n:check` pass. |
+| 2026-12-17 | Stale status corrected: batches 11 and 12 and RK-08 are committed and pushed; `/docs` is tracked; the two spec files are under `docs/backend/`; staff management screens were removed upstream. Colleague's commits `49a40e3` (temporary SQLite for local development; migrations guard MySQL-only indexes and constraints) and `ae48b5c` (`FakeDataSeeder` uses a Windows font for fake images) noted; neither touches frontend code. Checks not re-run. |
 | 2026-12-15 | Batch 12 implemented: RX-17, CX-10, NX-01. `vp check` now also lists the colleague's `docs/backend` files and this file as unformatted, because `/docs` is no longer git-ignored; code files pass. |
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
 
