@@ -29,7 +29,9 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        DB::statement('ALTER TABLE users ADD CONSTRAINT users_contact_required_check CHECK (email IS NOT NULL OR phone IS NOT NULL)');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE users ADD CONSTRAINT users_contact_required_check CHECK (email IS NOT NULL OR phone IS NOT NULL)');
+        }
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();

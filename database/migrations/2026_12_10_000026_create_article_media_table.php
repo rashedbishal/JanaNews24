@@ -21,7 +21,9 @@ return new class extends Migration
             $table->index(['article_id', 'display_order']);
         });
 
-        DB::statement('ALTER TABLE article_media ADD CONSTRAINT article_media_exactly_one_source_check CHECK ((media_id IS NOT NULL) + (external_video_id IS NOT NULL) = 1)');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE article_media ADD CONSTRAINT article_media_exactly_one_source_check CHECK ((media_id IS NOT NULL) + (external_video_id IS NOT NULL) = 1)');
+        }
     }
 
     public function down(): void

@@ -29,7 +29,9 @@ return new class extends Migration
             $table->index(['status', 'created_at']);
         });
 
-        DB::statement('ALTER TABLE comments ADD CONSTRAINT comments_author_type_check CHECK ((reader_id IS NOT NULL AND guest_name IS NULL AND guest_email IS NULL) OR (reader_id IS NULL AND guest_name IS NOT NULL AND guest_email IS NOT NULL))');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE comments ADD CONSTRAINT comments_author_type_check CHECK ((reader_id IS NOT NULL AND guest_name IS NULL AND guest_email IS NULL) OR (reader_id IS NULL AND guest_name IS NOT NULL AND guest_email IS NOT NULL))');
+        }
     }
 
     public function down(): void

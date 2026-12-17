@@ -25,6 +25,14 @@ change package versions.
 Sessions, queues, and cache use the MySQL-backed `sessions`, `jobs`, and `cache`
 tables by default. No Redis server or PHP Redis extension is required.
 
+### Temporary local SQLite
+
+For short-lived local development, set `DB_CONNECTION=sqlite` and set
+`DB_DATABASE` to the absolute path of `database/database.sqlite`, then run
+`php artisan migrate`. SQLite skips the MySQL-only ngram search index and
+post-creation check constraints; use MySQL to verify those behaviors and for
+production.
+
 Article-view tracking queues privacy-safe view records and requires the
 application queue worker and Laravel scheduler to be running. Raw view records
 are retained for 90 days by default; set `ANALYTICS_RAW_RETENTION_DAYS` to

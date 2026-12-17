@@ -53,7 +53,9 @@ return new class extends Migration
             $table->index('slug');
         });
 
-        DB::statement('ALTER TABLE articles ADD FULLTEXT ft_articles_search (title, summary, body_plain_text) WITH PARSER ngram');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE articles ADD FULLTEXT ft_articles_search (title, summary, body_plain_text) WITH PARSER ngram');
+        }
     }
 
     public function down(): void
