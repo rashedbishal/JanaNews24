@@ -32,7 +32,10 @@ use LogicException;
  */
 class FakeDataSeeder extends Seeder
 {
-    private const FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
+    private const FONTS = [
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+        'C:\\Windows\\Fonts\\arial.ttf',
+    ];
 
     private const PLACES = ['নদীপুর', 'শ্যামলগঞ্জ', 'কাশবনহাট', 'রূপনগর', 'মেঘনাতলা', 'সবুজবাগ', 'পলাশডাঙ্গা', 'হিজলতলী'];
 
@@ -711,7 +714,8 @@ class FakeDataSeeder extends Seeder
         if ($kind !== 'portrait') {
             $label = $kind === 'ad' ? "SAMPLE AD {$width}x{$height}" : "SAMPLE {$number}";
             $size = max(10, min($height * ($kind === 'ad' ? 0.22 : 0.05), $width * 0.05));
-            $box = imagettfbbox($size, 0, self::FONT, $label);
+            $font = $this->fontPath();
+            $box = imagettfbbox($size, 0, $font, $label);
 
             if ($box === false) {
                 throw new LogicException('Could not measure the picture label.');
@@ -719,7 +723,7 @@ class FakeDataSeeder extends Seeder
 
             $x = $kind === 'ad' ? (int) (($width - $box[2]) / 2) : 30;
             $y = $kind === 'ad' ? (int) (($height + $size) / 2) : $height - 30;
-            imagettftext($canvas, $size, 0, $x, $y, $this->color($canvas, 0, 0.0, 1.0), self::FONT, $label);
+            imagettftext($canvas, $size, 0, $x, $y, $this->color($canvas, 0, 0.0, 1.0), $font, $label);
         }
 
         ob_start();
@@ -752,6 +756,17 @@ class FakeDataSeeder extends Seeder
         (new GenerateImageVariants((int) $media->getKey()))->handle();
 
         return $media->refresh();
+    }
+
+    private function fontPath(): string
+    {
+        foreach (self::FONTS as $font) {
+            if (is_file($font)) {
+                return $font;
+            }
+        }
+
+        throw new LogicException('Fake image seeding requires a supported TrueType font.');
     }
 
     private function color(GdImage $image, int $hue, float $saturation, float $lightness): int
