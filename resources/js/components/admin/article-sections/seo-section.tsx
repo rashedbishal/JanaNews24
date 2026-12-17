@@ -19,7 +19,7 @@ export function SeoSection({
                 id="meta_title"
                 name="meta_title"
                 label={t('articles.message_648abe003b')}
-                maxLength={255}
+                maxLength={70}
                 value={draft.meta_title}
                 onChange={(event) =>
                     update('meta_title', event.currentTarget.value)
@@ -31,7 +31,7 @@ export function SeoSection({
                 name="meta_description"
                 label={t('articles.message_3ef2bcd9f7')}
                 rows={2}
-                maxLength={500}
+                maxLength={160}
                 value={draft.meta_description}
                 onChange={(event) =>
                     update('meta_description', event.currentTarget.value)

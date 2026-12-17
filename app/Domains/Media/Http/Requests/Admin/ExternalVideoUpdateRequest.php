@@ -13,10 +13,10 @@ class ExternalVideoUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:500'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'caption' => ['nullable', 'string', 'max:10000'],
-            'credit' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'caption' => ['nullable', 'string', 'max:300'],
+            'credit' => ['nullable', 'string', 'max:100'],
             'thumbnail_media_id' => [
                 'nullable',
                 'integer',

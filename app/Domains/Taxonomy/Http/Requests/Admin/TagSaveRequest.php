@@ -21,7 +21,7 @@ class TagSaveRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:40'],
             'slug' => ['required', 'string', 'max:191', $slug],
         ];
     }

@@ -11,7 +11,7 @@ class SlugController
     public function transliterate(Request $request, BanglaTransliterator $transliterator): JsonResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:500'],
+            'title' => ['required', 'string', 'max:120'],
         ]);
 
         return response()->json([

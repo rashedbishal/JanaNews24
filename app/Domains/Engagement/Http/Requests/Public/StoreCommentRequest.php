@@ -16,7 +16,7 @@ class StoreCommentRequest extends FormRequest
         $isVerifiedReader = $reader instanceof Reader && $reader->hasVerifiedEmail();
 
         return [
-            'body' => ['required', 'string', 'min:1', 'max:5000'],
+            'body' => ['required', 'string', 'min:1', 'max:1500'],
             'parent_id' => ['nullable', 'integer', 'exists:comments,id'],
             'website' => ['nullable', 'prohibited'],
             'name' => $isVerifiedReader

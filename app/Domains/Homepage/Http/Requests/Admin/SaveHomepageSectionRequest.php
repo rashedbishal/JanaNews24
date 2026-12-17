@@ -23,9 +23,9 @@ class SaveHomepageSectionRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:60'],
             'slug' => ['required', 'string', 'max:191', $slug],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:200'],
             'layout_type' => [
                 'required',
                 Rule::in(['lead', 'grid-4', 'list', 'category-block', 'ticker-list']),

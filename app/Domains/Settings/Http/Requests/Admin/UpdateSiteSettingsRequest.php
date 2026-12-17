@@ -51,8 +51,8 @@ class UpdateSiteSettingsRequest extends FormRequest
         $groupRules = match ($group) {
             'site' => [
                 'settings.site' => ['required', 'array'],
-                'settings.site.name' => ['required', 'string', 'max:150'],
-                'settings.site.tagline' => ['present', 'nullable', 'string', 'max:255'],
+                'settings.site.name' => ['required', 'string', 'max:60'],
+                'settings.site.tagline' => ['present', 'nullable', 'string', 'max:120'],
                 'settings.site.logo_media_id' => [
                     'present',
                     'nullable',
@@ -64,8 +64,8 @@ class UpdateSiteSettingsRequest extends FormRequest
             ],
             'contact' => [
                 'settings.contact' => ['required', 'array'],
-                'settings.contact.address' => ['present', 'nullable', 'string', 'max:500'],
-                'settings.contact.phone' => ['present', 'nullable', 'string', 'max:50'],
+                'settings.contact.address' => ['present', 'nullable', 'string', 'max:250'],
+                'settings.contact.phone' => ['present', 'nullable', 'string', 'max:30'],
                 'settings.contact.email' => ['present', 'nullable', 'email:rfc', 'max:191'],
             ],
             'social' => [
@@ -76,7 +76,7 @@ class UpdateSiteSettingsRequest extends FormRequest
             ],
             'seo' => [
                 'settings.seo' => ['required', 'array'],
-                'settings.seo.default_meta_description' => ['present', 'nullable', 'string', 'max:320'],
+                'settings.seo.default_meta_description' => ['present', 'nullable', 'string', 'max:160'],
                 'settings.seo.robots_rules' => ['present', 'nullable', 'string', 'max:5000'],
             ],
             'uploads' => [
@@ -108,7 +108,7 @@ class UpdateSiteSettingsRequest extends FormRequest
                 'settings.pages.contact' => ['required', 'array'],
                 'settings.pages.editorial_policy' => ['required', 'array'],
                 'settings.pages.privacy_policy' => ['required', 'array'],
-                'settings.pages.*.title' => ['present', 'nullable', 'string', 'max:150'],
+                'settings.pages.*.title' => ['present', 'nullable', 'string', 'max:100'],
                 'settings.pages.*.body' => [
                     'present',
                     'nullable',

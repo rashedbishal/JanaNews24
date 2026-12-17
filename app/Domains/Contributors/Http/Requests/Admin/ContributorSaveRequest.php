@@ -48,11 +48,11 @@ class ContributorSaveRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:150'],
-            'name_en' => ['nullable', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:80'],
+            'name_en' => ['nullable', 'string', 'max:80'],
             'slug' => ['required', 'string', 'max:191', $slug],
-            'designation' => ['nullable', 'string', 'max:150'],
-            'bio' => ['nullable', 'string'],
+            'designation' => ['nullable', 'string', 'max:80'],
+            'bio' => ['nullable', 'string', 'max:600'],
             'profile_media_id' => [
                 'nullable',
                 'integer',

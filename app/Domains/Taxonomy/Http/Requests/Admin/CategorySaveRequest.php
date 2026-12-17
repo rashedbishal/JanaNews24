@@ -46,11 +46,11 @@ class CategorySaveRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:100'],
-            'name_en' => ['nullable', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:40'],
+            'name_en' => ['nullable', 'string', 'max:40'],
             'slug' => ['required', 'string', 'max:191', $slug],
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:300'],
             'image_media_id' => [
                 'nullable',
                 'integer',

@@ -17,9 +17,9 @@ class MediaUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'alt_text' => ['nullable', 'string', 'max:500'],
-            'caption' => ['nullable', 'string', 'max:16000'],
-            'credit' => ['nullable', 'string', 'max:255'],
+            'alt_text' => ['nullable', 'string', 'max:200'],
+            'caption' => ['nullable', 'string', 'max:500'],
+            'credit' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

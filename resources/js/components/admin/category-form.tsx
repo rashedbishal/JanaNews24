@@ -92,7 +92,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 name="name"
                                 label={t('categories.message_5c513e479e')}
                                 required
-                                maxLength={100}
+                                maxLength={40}
                                 defaultValue={category?.name ?? ''}
                                 error={errors.name}
                             />
@@ -100,7 +100,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 id="name_en"
                                 name="name_en"
                                 label={t('categories.message_ffd9e2869a')}
-                                maxLength={100}
+                                maxLength={40}
                                 defaultValue={category?.name_en ?? ''}
                                 error={errors.name_en}
                                 onChange={(event) => {
@@ -231,6 +231,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             name="description"
                             label={t('categories.message_3f880371b2')}
                             rows={4}
+                            maxLength={300}
                             defaultValue={category?.description ?? ''}
                             error={errors.description}
                         />

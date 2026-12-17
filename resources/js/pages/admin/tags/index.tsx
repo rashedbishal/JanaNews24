@@ -1,3 +1,4 @@
+import { CountedInput } from '@/components/admin/char-counter';
 import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router } from '@inertiajs/react';
 import { useMemo } from 'react';
@@ -64,14 +65,14 @@ export default function TagsIndex({ tags, filters }: Props) {
                                     >
                                         {t('tags.message_ecc6401d43')}
                                     </Label>
-                                    <Input
+                                    <CountedInput
                                         id={`tag-name-${tag.id}`}
                                         name="name"
                                         defaultValue={tag.name}
                                         aria-label={t(
                                             'tags.message_5abfd90335',
                                         )}
-                                        maxLength={100}
+                                        maxLength={40}
                                     />
                                     <InputError message={errors.name} />
                                 </div>
@@ -136,11 +137,11 @@ export default function TagsIndex({ tags, filters }: Props) {
                                 <Label htmlFor="new-tag-name">
                                     {t('tags.message_8e7bacf27f')}
                                 </Label>
-                                <Input
+                                <CountedInput
                                     id="new-tag-name"
                                     name="name"
                                     required
-                                    maxLength={100}
+                                    maxLength={40}
                                     placeholder={t('tags.message_5abfd90335')}
                                 />
                                 <InputError message={errors.name} />

@@ -1,7 +1,7 @@
 import { toBanglaDigits } from '@/lib/bangla';
 import { PublicPagination } from '@/components/public/pagination';
 import { useDateTime } from '@/hooks/use-date-time';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Form } from '@inertiajs/react';
 import CommentController from '@/actions/App/Domains/Engagement/Http/Controllers/Public/CommentController';
 import InputError from '@/components/input-error';
@@ -25,6 +25,48 @@ type Props = {
     enabled: boolean;
     reader: ReaderSummary | null;
 };
+
+const COMMENT_LIMIT = 1500;
+
+function CommentBodyField({ id }: { id: string }) {
+    const [count, setCount] = useState(0);
+    const ref = useRef<HTMLTextAreaElement>(null);
+
+    useEffect(() => {
+        const form = ref.current?.form;
+        const clear = () => window.setTimeout(() => setCount(0), 0);
+        form?.addEventListener('reset', clear);
+
+        return () => form?.removeEventListener('reset', clear);
+    }, []);
+
+    return (
+        <>
+            <textarea
+                ref={ref}
+                id={id}
+                name="body"
+                required
+                maxLength={COMMENT_LIMIT}
+                rows={4}
+                onInput={(event) =>
+                    setCount(Array.from(event.currentTarget.value).length)
+                }
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            />
+            <p
+                className={
+                    count >= COMMENT_LIMIT * 0.9
+                        ? 'text-right text-xs leading-4 text-amber-700 dark:text-amber-400'
+                        : 'text-right text-xs leading-4 text-muted-foreground'
+                }
+                aria-hidden="true"
+            >
+                {toBanglaDigits(count)}/{toBanglaDigits(COMMENT_LIMIT)}
+            </p>
+        </>
+    );
+}
 
 function CommentForm({
     articleId,
@@ -98,13 +140,8 @@ function CommentForm({
                         <Label htmlFor={`comment-body-${parentId ?? 'new'}`}>
                             মন্তব্য
                         </Label>
-                        <textarea
+                        <CommentBodyField
                             id={`comment-body-${parentId ?? 'new'}`}
-                            name="body"
-                            required
-                            maxLength={5000}
-                            rows={4}
-                            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                         />
                         <InputError message={errors.body} />
                         <InputError message={errors.parent_id} />

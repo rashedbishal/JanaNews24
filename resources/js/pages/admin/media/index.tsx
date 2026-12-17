@@ -1,3 +1,4 @@
+import { CharCounter, countCharacters } from '@/components/admin/char-counter';
 import { textareaClass } from '@/lib/control-styles';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
@@ -489,9 +490,16 @@ export default function MediaIndex({
                                         event.currentTarget.value,
                                     )
                                 }
+                                maxLength={200}
                                 aria-invalid={Boolean(
                                     metadataForm.errors.alt_text,
                                 )}
+                            />
+                            <CharCounter
+                                count={countCharacters(
+                                    metadataForm.data.alt_text,
+                                )}
+                                max={200}
                             />
                             {metadataForm.errors.alt_text && (
                                 <p className="text-sm text-destructive">
@@ -516,9 +524,16 @@ export default function MediaIndex({
                                     )
                                 }
                                 className={textareaClass}
+                                maxLength={500}
                                 aria-invalid={Boolean(
                                     metadataForm.errors.caption,
                                 )}
+                            />
+                            <CharCounter
+                                count={countCharacters(
+                                    metadataForm.data.caption,
+                                )}
+                                max={500}
                             />
                             {metadataForm.errors.caption && (
                                 <p className="text-sm text-destructive">
@@ -542,9 +557,16 @@ export default function MediaIndex({
                                         event.currentTarget.value,
                                     )
                                 }
+                                maxLength={100}
                                 aria-invalid={Boolean(
                                     metadataForm.errors.credit,
                                 )}
+                            />
+                            <CharCounter
+                                count={countCharacters(
+                                    metadataForm.data.credit,
+                                )}
+                                max={100}
                             />
                             {metadataForm.errors.credit && (
                                 <p className="text-sm text-destructive">

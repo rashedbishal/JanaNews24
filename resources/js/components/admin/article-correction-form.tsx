@@ -74,6 +74,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                             id="correction-note"
                             name="correction_note"
                             label={t('articles.message_e03a17f4c8')}
+                            maxLength={1000}
                             value={note}
                             onChange={(event) =>
                                 setNote(event.currentTarget.value)
@@ -86,6 +87,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                             id="previous-text"
                             name="previous_text"
                             label={t('articles.message_a97284c0da')}
+                            maxLength={2000}
                             value={previousText}
                             onChange={(event) =>
                                 setPreviousText(event.currentTarget.value)
@@ -97,6 +99,7 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                             id="corrected-text"
                             name="corrected_text"
                             label={t('articles.message_9a88ebac96')}
+                            maxLength={2000}
                             value={correctedText}
                             onChange={(event) =>
                                 setCorrectedText(event.currentTarget.value)

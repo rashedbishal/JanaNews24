@@ -1,3 +1,4 @@
+import { CharCounter, useCharCount } from '@/components/admin/char-counter';
 import { textareaClass } from '@/lib/control-styles';
 import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, Link } from '@inertiajs/react';
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export default function Profile({ profile, mustVerifyEmail, status }: Props) {
+    const bioCounter = useCharCount(undefined, profile.bio);
     const { t } = useT();
     return (
         <>
@@ -125,7 +127,13 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                     name="bio"
                                     defaultValue={profile.bio ?? ''}
                                     rows={5}
+                                    maxLength={500}
+                                    onInput={bioCounter.onInput}
                                     className={textareaClass}
+                                />
+                                <CharCounter
+                                    count={bioCounter.count}
+                                    max={500}
                                 />
                                 <InputError message={errors.bio} />
                             </div>

@@ -283,10 +283,12 @@ class FakeDataSeeder extends Seeder
                 $title .= ['', ': যা জানা গেল', ' — বিস্তারিত', ': অপেক্ষায় হাজারো মানুষ'][intdiv($i, count($templates)) % 4];
             }
 
-            // A few very long headlines to stress-test card layouts.
+            // A few headlines at the 120-character limit to stress-test card layouts.
             if ($number % 23 === 0) {
                 $title .= ', সংশ্লিষ্টরা বলছেন পরিকল্পনা অনুযায়ী কাজ শেষ হলে পুরো অঞ্চলের চিত্র বদলে যাবে';
             }
+
+            $title = rtrim(mb_substr($title, 0, 120), ' ,:—');
 
             $status = match (true) {
                 $number % 29 === 0 => 'scheduled',

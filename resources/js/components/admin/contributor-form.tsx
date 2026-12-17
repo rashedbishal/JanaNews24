@@ -79,7 +79,7 @@ export function ContributorForm({
                                 name="name"
                                 label={t('contributors.message_1efe6d9fa7')}
                                 required
-                                maxLength={150}
+                                maxLength={80}
                                 defaultValue={contributor?.name ?? ''}
                                 error={errors.name}
                             />
@@ -87,7 +87,7 @@ export function ContributorForm({
                                 id="name_en"
                                 name="name_en"
                                 label={t('contributors.message_47638f35c9')}
-                                maxLength={150}
+                                maxLength={80}
                                 defaultValue={contributor?.name_en ?? ''}
                                 error={errors.name_en}
                                 onChange={(event) => {
@@ -133,7 +133,7 @@ export function ContributorForm({
                             id="designation"
                             name="designation"
                             label={t('contributors.message_fef05f9a46')}
-                            maxLength={150}
+                            maxLength={80}
                             defaultValue={contributor?.designation ?? ''}
                             error={errors.designation}
                         />
@@ -143,6 +143,7 @@ export function ContributorForm({
                             name="bio"
                             label={t('contributors.message_be2be9b5e6')}
                             rows={5}
+                            maxLength={600}
                             defaultValue={contributor?.bio ?? ''}
                             error={errors.bio}
                         />

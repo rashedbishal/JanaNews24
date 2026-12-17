@@ -1,3 +1,4 @@
+import { CharCounter, countCharacters } from '@/components/admin/char-counter';
 import {
     MediaPicker,
     type MediaPickerItem,
@@ -229,8 +230,14 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                             name: event.target.value,
                                         })
                                     }
-                                    maxLength={150}
+                                    maxLength={60}
                                     required
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.site.name,
+                                    )}
+                                    max={60}
                                 />
                                 <InputError
                                     message={error('settings.site.name')}
@@ -248,7 +255,13 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                             tagline: event.target.value,
                                         })
                                     }
-                                    maxLength={255}
+                                    maxLength={120}
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.site.tagline,
+                                    )}
+                                    max={120}
                                 />
                             </div>
                             <div className="grid gap-2 sm:col-span-2">
@@ -326,7 +339,13 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                             phone: event.target.value,
                                         })
                                     }
-                                    maxLength={50}
+                                    maxLength={30}
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.contact.phone,
+                                    )}
+                                    max={30}
                                 />
                             </div>
                             <div className="grid gap-2">
@@ -341,9 +360,15 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                             address: event.target.value,
                                         })
                                     }
-                                    maxLength={500}
+                                    maxLength={250}
                                     rows={3}
                                     className="rounded-md border bg-background px-3 py-2 text-sm"
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.contact.address,
+                                    )}
+                                    max={250}
                                 />
                             </div>
                         </section>
@@ -402,9 +427,16 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                                 event.target.value,
                                         })
                                     }
-                                    maxLength={320}
+                                    maxLength={160}
                                     rows={3}
                                     className="rounded-md border bg-background px-3 py-2 text-sm"
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.seo
+                                            .default_meta_description,
+                                    )}
+                                    max={160}
                                 />
                                 <InputError
                                     message={error(
@@ -738,8 +770,14 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                             title: event.target.value,
                                         })
                                     }
-                                    maxLength={150}
+                                    maxLength={100}
                                     required
+                                />
+                                <CharCounter
+                                    count={countCharacters(
+                                        activeSettings.pages[activePage].title,
+                                    )}
+                                    max={100}
                                 />
                                 <InputError
                                     message={error(

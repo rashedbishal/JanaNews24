@@ -1,3 +1,4 @@
+import { CharCounter, countCharacters } from '@/components/admin/char-counter';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useState, type FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -68,7 +69,12 @@ export default function GalleryCreate() {
                             onChange={(event) =>
                                 form.setData('title', event.currentTarget.value)
                             }
+                            maxLength={120}
                             aria-invalid={Boolean(form.errors.title)}
+                        />
+                        <CharCounter
+                            count={countCharacters(form.data.title)}
+                            max={120}
                         />
                         {form.errors.title && (
                             <p className="text-sm text-destructive">
@@ -99,6 +105,7 @@ export default function GalleryCreate() {
                             id="gallery-description"
                             name="description"
                             label={t('galleries.message_e9a22eb8ea')}
+                            maxLength={1000}
                             value={form.data.description}
                             onChange={(event) =>
                                 form.setData(

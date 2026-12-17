@@ -180,7 +180,7 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                             event.currentTarget.value,
                         )
                     }
-                    maxLength={500}
+                    maxLength={120}
                 />
                 <SwitchField
                     id={`breaking-${item.id}-active`}
@@ -317,7 +317,7 @@ export default function BreakingNewsIndex({
                                     event.currentTarget.value,
                                 )
                             }
-                            maxLength={500}
+                            maxLength={120}
                         />
                         <SwitchField
                             id="new-breaking-active"

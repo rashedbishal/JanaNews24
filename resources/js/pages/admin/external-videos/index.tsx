@@ -1,3 +1,4 @@
+import { CharCounter, countCharacters } from '@/components/admin/char-counter';
 import { serializeSnapshot } from '@/hooks/use-unsaved-changes-guard';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -143,7 +144,12 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         onChange={(event) =>
                             form.setData('title', event.currentTarget.value)
                         }
+                        maxLength={120}
                         aria-invalid={Boolean(form.errors.title)}
+                    />
+                    <CharCounter
+                        count={countCharacters(form.data.title)}
+                        max={120}
                     />
                     {form.errors.title && (
                         <p className="text-sm text-destructive">
@@ -161,6 +167,11 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         onChange={(event) =>
                             form.setData('credit', event.currentTarget.value)
                         }
+                        maxLength={100}
+                    />
+                    <CharCounter
+                        count={countCharacters(form.data.credit)}
+                        max={100}
                     />
                 </div>
                 <div className="grid gap-2">
@@ -168,6 +179,7 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         id={`video-caption-${video.id}`}
                         name={`caption-${video.id}`}
                         label={t('media.message_4ec8ac8437')}
+                        maxLength={300}
                         value={form.data.caption}
                         onChange={(event) =>
                             form.setData('caption', event.currentTarget.value)
@@ -179,6 +191,7 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         id={`video-description-${video.id}`}
                         name={`description-${video.id}`}
                         label={t('media.message_7a8a660435')}
+                        maxLength={1000}
                         value={form.data.description}
                         onChange={(event) =>
                             form.setData(

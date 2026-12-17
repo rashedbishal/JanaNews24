@@ -55,10 +55,10 @@ class ArticleContentRequest extends FormRequest
             ->whereNull('deleted_at');
 
         return [
-            'title' => ['required', 'string', 'max:500'],
+            'title' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:191', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
-            'subtitle' => ['nullable', 'string', 'max:500'],
-            'summary' => ['nullable', 'string', 'max:1000'],
+            'subtitle' => ['nullable', 'string', 'max:160'],
+            'summary' => ['nullable', 'string', 'max:300'],
             'body' => ['required', 'array'],
             'primary_category_id' => ['required', 'integer', $activeEditorialCategory],
             'secondary_category_ids' => ['nullable', 'array'],
@@ -68,7 +68,7 @@ class ArticleContentRequest extends FormRequest
             'authors' => ['nullable', 'array'],
             'authors.*' => ['required', 'array:contributor_id,contribution'],
             'authors.*.contributor_id' => ['required', 'integer', 'distinct', $activeContributor],
-            'authors.*.contribution' => ['nullable', 'string', 'max:100'],
+            'authors.*.contribution' => ['nullable', 'string', 'max:60'],
             'featured_media_id' => [
                 'nullable',
                 'integer',
@@ -76,8 +76,8 @@ class ArticleContentRequest extends FormRequest
                     ->where('media_type', 'image')
                     ->whereNull('deleted_at'),
             ],
-            'featured_image_caption' => ['nullable', 'string', 'max:500'],
-            'featured_image_credit' => ['nullable', 'string', 'max:255'],
+            'featured_image_caption' => ['nullable', 'string', 'max:300'],
+            'featured_image_credit' => ['nullable', 'string', 'max:100'],
             'attached_media' => ['nullable', 'array'],
             'attached_media.*' => ['required', 'array:media_id,external_video_id,order,caption_override'],
             'attached_media.*.media_id' => [
@@ -97,8 +97,8 @@ class ArticleContentRequest extends FormRequest
             'locations.*.division_id' => ['required', 'integer', Rule::exists('divisions', 'id')],
             'locations.*.district_id' => ['nullable', 'integer', Rule::exists('districts', 'id')],
             'locations.*.upazila_id' => ['nullable', 'integer', Rule::exists('upazilas', 'id')],
-            'meta_title' => ['nullable', 'string', 'max:255'],
-            'meta_description' => ['nullable', 'string', 'max:500'],
+            'meta_title' => ['nullable', 'string', 'max:70'],
+            'meta_description' => ['nullable', 'string', 'max:160'],
             'canonical_url' => ['nullable', 'url', 'max:500'],
             'is_sponsored' => ['required', 'boolean'],
             'sponsor_name' => [

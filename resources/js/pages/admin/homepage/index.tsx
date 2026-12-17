@@ -319,6 +319,7 @@ function SectionEditor({
                     id={`section-${section.id}-name`}
                     name="name"
                     label={t('homepage.message_c65ed0c744')}
+                    maxLength={60}
                     value={form.data.name}
                     error={form.errors.name}
                     onChange={(event) =>
@@ -428,6 +429,7 @@ function SectionEditor({
                     id={`section-${section.id}-description`}
                     name="description"
                     label={t('homepage.message_9d7271cfe2')}
+                    maxLength={200}
                     value={form.data.description}
                     error={form.errors.description}
                     onChange={(event) =>
@@ -563,6 +565,7 @@ export default function HomepageIndex({
                             id="new-section-name"
                             name="name"
                             label={t('homepage.message_c65ed0c744')}
+                            maxLength={60}
                             value={form.data.name}
                             error={form.errors.name}
                             onChange={(event) =>
@@ -680,6 +683,7 @@ export default function HomepageIndex({
                             id="new-section-description"
                             name="description"
                             label={t('homepage.message_9d7271cfe2')}
+                            maxLength={200}
                             value={form.data.description}
                             error={form.errors.description}
                             onChange={(event) =>

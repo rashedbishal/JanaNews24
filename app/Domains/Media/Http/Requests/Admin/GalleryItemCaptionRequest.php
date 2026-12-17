@@ -12,7 +12,7 @@ class GalleryItemCaptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'caption' => ['nullable', 'string', 'max:1000'],
+            'caption' => ['nullable', 'string', 'max:300'],
         ];
     }
 }

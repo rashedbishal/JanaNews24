@@ -21,9 +21,9 @@ class GallerySaveRequest extends FormRequest
         }
 
         return [
-            'title' => ['required', 'string', 'max:500'],
+            'title' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:191', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug],
-            'description' => ['nullable', 'string', 'max:10000'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'cover_media_id' => [
                 'nullable',
                 'integer',

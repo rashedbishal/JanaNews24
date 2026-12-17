@@ -35,7 +35,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => ['nullable', 'string', 'email', 'max:191', Rule::unique(User::class)->ignore($userId)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique(User::class)->ignore($userId)],
             'designation' => ['nullable', 'string', 'max:150'],
-            'bio' => ['nullable', 'string'],
+            'bio' => ['nullable', 'string', 'max:500'],
         ];
     }
 

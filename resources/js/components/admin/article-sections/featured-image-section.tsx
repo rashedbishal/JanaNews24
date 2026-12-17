@@ -62,7 +62,7 @@ export function FeaturedImageSection({
                 id="featured_image_caption"
                 name="featured_image_caption"
                 label={t('articles.message_fce9270e32')}
-                maxLength={500}
+                maxLength={300}
                 value={draft.featured_image_caption}
                 onChange={(event) =>
                     update('featured_image_caption', event.currentTarget.value)
@@ -73,7 +73,7 @@ export function FeaturedImageSection({
                 id="featured_image_credit"
                 name="featured_image_credit"
                 label={t('articles.message_4b1f51bc1f')}
-                maxLength={255}
+                maxLength={100}
                 value={draft.featured_image_credit}
                 onChange={(event) =>
                     update('featured_image_credit', event.currentTarget.value)

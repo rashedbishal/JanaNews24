@@ -477,7 +477,7 @@ export function ArticleForm({
                                 name="title"
                                 label={t('articles.message_1e3475191c')}
                                 required
-                                maxLength={500}
+                                maxLength={120}
                                 value={draft.title}
                                 onChange={(event) =>
                                     handleTitleChange(event.currentTarget.value)
@@ -488,7 +488,7 @@ export function ArticleForm({
                                 id="subtitle"
                                 name="subtitle"
                                 label={t('articles.message_3b8b2eef1d')}
-                                maxLength={500}
+                                maxLength={160}
                                 value={draft.subtitle}
                                 onChange={(event) =>
                                     update(
@@ -503,7 +503,7 @@ export function ArticleForm({
                                 name="summary"
                                 label={t('articles.message_8f9e94e566')}
                                 rows={3}
-                                maxLength={1000}
+                                maxLength={300}
                                 value={draft.summary}
                                 onChange={(event) =>
                                     update('summary', event.currentTarget.value)

@@ -24,9 +24,9 @@ class CreateCorrectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'correction_note' => ['required', 'string', 'max:5000'],
-            'previous_text' => ['nullable', 'string', 'max:10000'],
-            'corrected_text' => ['nullable', 'string', 'max:10000'],
+            'correction_note' => ['required', 'string', 'max:1000'],
+            'previous_text' => ['nullable', 'string', 'max:2000'],
+            'corrected_text' => ['nullable', 'string', 'max:2000'],
             'is_public' => ['required', 'boolean'],
         ];
     }

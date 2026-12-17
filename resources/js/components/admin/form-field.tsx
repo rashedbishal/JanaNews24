@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { CharCounter, useCharCount } from '@/components/admin/char-counter';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,8 +55,12 @@ export function TextField({
     required,
     type = 'text',
     className,
+    maxLength,
+    onInput,
     ...props
 }: TextFieldProps) {
+    const counter = useCharCount(props.value, props.defaultValue);
+
     return (
         <FormField
             id={id}
@@ -65,15 +70,25 @@ export function TextField({
             hint={hint}
             required={required}
         >
-            <Input
-                {...props}
-                id={id}
-                name={name}
-                type={type}
-                required={required}
-                aria-invalid={Boolean(error)}
-                className={className}
-            />
+            <div className="grid gap-1">
+                <Input
+                    {...props}
+                    id={id}
+                    name={name}
+                    type={type}
+                    required={required}
+                    maxLength={maxLength}
+                    onInput={(event) => {
+                        counter.onInput(event);
+                        onInput?.(event);
+                    }}
+                    aria-invalid={Boolean(error)}
+                    className={className}
+                />
+                {maxLength !== undefined && (
+                    <CharCounter count={counter.count} max={maxLength} />
+                )}
+            </div>
         </FormField>
     );
 }
@@ -89,8 +104,12 @@ export function TextareaField({
     hint,
     required,
     className,
+    maxLength,
+    onInput,
     ...props
 }: TextareaFieldProps) {
+    const counter = useCharCount(props.value, props.defaultValue);
+
     return (
         <FormField
             id={id}
@@ -100,17 +119,27 @@ export function TextareaField({
             hint={hint}
             required={required}
         >
-            <textarea
-                {...props}
-                id={id}
-                name={name}
-                required={required}
-                aria-invalid={Boolean(error)}
-                className={cn(
-                    'min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive',
-                    className,
+            <div className="grid gap-1">
+                <textarea
+                    {...props}
+                    id={id}
+                    name={name}
+                    required={required}
+                    maxLength={maxLength}
+                    onInput={(event) => {
+                        counter.onInput(event);
+                        onInput?.(event);
+                    }}
+                    aria-invalid={Boolean(error)}
+                    className={cn(
+                        'min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive',
+                        className,
+                    )}
+                />
+                {maxLength !== undefined && (
+                    <CharCounter count={counter.count} max={maxLength} />
                 )}
-            />
+            </div>
         </FormField>
     );
 }

@@ -30,7 +30,7 @@ class SaveBreakingNewsRequest extends FormRequest
 
         return [
             'article_id' => ['required', 'integer', $articleRule, $uniqueArticle],
-            'headline_override' => ['nullable', 'string', 'max:500'],
+            'headline_override' => ['nullable', 'string', 'max:120'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
