@@ -1,9 +1,17 @@
 <?php
 
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 
 beforeEach(function (): void {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::CategoriesCreate,
+        AdminPermission::TagsCreate,
+        AdminPermission::ContributorsCreate,
+        AdminPermission::GalleriesCreate,
+        AdminPermission::HomepageSectionsCreate,
+    ));
 });
 
 // Each row: route, field, limit. Bangla letters check that limits count

@@ -4,6 +4,7 @@ import { FilterBar } from '@/components/admin/filter-bar';
 import { PageHeader } from '@/components/admin/page-header';
 import { Pagination } from '@/components/admin/pagination';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     create,
@@ -30,6 +31,7 @@ type Props = {
 
 export default function GalleryIndex({ galleries, filters }: Props) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const isFiltered = filters.search !== '';
     const galleryStatusKeys: Record<Gallery['status'], TranslationKey> = {
         draft: 'status.gallery.draft',
@@ -48,11 +50,13 @@ export default function GalleryIndex({ galleries, filters }: Props) {
                         { title: t('galleries.message_3ac23aff2d') },
                     ]}
                     actions={
-                        <Button asChild>
-                            <Link href={create()}>
-                                {t('galleries.message_bc08bab33c')}
-                            </Link>
-                        </Button>
+                        hasPermission('galleries.create') ? (
+                            <Button asChild>
+                                <Link href={create()}>
+                                    {t('galleries.message_bc08bab33c')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
                 <FilterBar
@@ -115,21 +119,23 @@ export default function GalleryIndex({ galleries, filters }: Props) {
                                                 )}
                                             </p>
                                         </div>
-                                        <Button
-                                            asChild
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            <Link
-                                                href={edit({
-                                                    gallery: gallery.id,
-                                                })}
+                                        {hasPermission('galleries.edit') && (
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                size="sm"
                                             >
-                                                {t(
-                                                    'galleries.message_ac5940b5dd',
-                                                )}
-                                            </Link>
-                                        </Button>
+                                                <Link
+                                                    href={edit({
+                                                        gallery: gallery.id,
+                                                    })}
+                                                >
+                                                    {t(
+                                                        'galleries.message_ac5940b5dd',
+                                                    )}
+                                                </Link>
+                                            </Button>
+                                        )}
                                     </div>
                                 </CardContent>
                             </Card>

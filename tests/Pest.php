@@ -1,6 +1,9 @@
 <?php
 
+use App\Domains\Identity\Enums\AdminPermission;
+use App\Domains\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -47,4 +50,29 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function grantAdminPermissions(User $user, AdminPermission|string ...$permissions): User
+{
+    $values = array_map(
+        static fn (AdminPermission|string $permission): string => $permission instanceof AdminPermission
+            ? $permission->value
+            : $permission,
+        $permissions,
+    );
+
+    if ($values !== []) {
+        DB::table('user_permissions')->insert(
+            array_map(
+                static fn (string $permission): array => [
+                    'user_id' => $user->getKey(),
+                    'permission' => $permission,
+                    'created_at' => now(),
+                ],
+                $values,
+            ),
+        );
+    }
+
+    return $user;
 }

@@ -9,6 +9,7 @@ import {
 } from '@/components/admin/filter-bar';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { create, destroy, index } from '@/routes/admin/contributors';
 import type { Paginated } from '@/types';
 import { useT } from '@/i18n';
@@ -38,6 +39,7 @@ export default function ContributorsIndex({
     contributorTypes,
 }: Props) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const definitions = useMemo<FilterDefinition[]>(
         () => [
             {
@@ -108,11 +110,13 @@ export default function ContributorsIndex({
                     title={t('contributors.message_319e30161e')}
                     description={t('contributors.message_a7bd4a17d1')}
                     actions={
-                        <Button asChild>
-                            <Link href={create()}>
-                                {t('contributors.message_7cccf163b9')}
-                            </Link>
-                        </Button>
+                        hasPermission('contributors.create') ? (
+                            <Button asChild>
+                                <Link href={create()}>
+                                    {t('contributors.message_7cccf163b9')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
 
@@ -128,16 +132,19 @@ export default function ContributorsIndex({
                     rowKey={(contributor) => contributor.id}
                     rowActions={(contributor) => (
                         <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" asChild>
-                                <Link
-                                    href={ContributorController.edit({
-                                        contributor: contributor.id,
-                                    })}
-                                >
-                                    {t('contributors.message_7e03d38e99')}
-                                </Link>
-                            </Button>
-                            {contributor.can_delete ? (
+                            {hasPermission('contributors.edit') && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link
+                                        href={ContributorController.edit({
+                                            contributor: contributor.id,
+                                        })}
+                                    >
+                                        {t('contributors.message_7e03d38e99')}
+                                    </Link>
+                                </Button>
+                            )}
+                            {hasPermission('contributors.delete') &&
+                            contributor.can_delete ? (
                                 <ConfirmDialog
                                     trigger={
                                         <Button
@@ -165,7 +172,7 @@ export default function ContributorsIndex({
                                         )
                                     }
                                 />
-                            ) : (
+                            ) : hasPermission('contributors.delete') ? (
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -174,7 +181,7 @@ export default function ContributorsIndex({
                                 >
                                     {t('contributors.message_bf14c1327f')}
                                 </Button>
-                            )}
+                            ) : null}
                         </div>
                     )}
                 />

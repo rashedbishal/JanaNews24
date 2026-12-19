@@ -57,9 +57,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { useT, type TranslationKey } from '@/i18n';
 import { dashboard } from '@/routes/admin';
 import { index as articlesIndex } from '@/routes/admin/articles';
+import { create as articleCreate } from '@/routes/admin/articles';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as tagsIndex } from '@/routes/admin/tags';
 import { index as contributorsIndex } from '@/routes/admin/contributors';
@@ -74,6 +76,7 @@ import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as newsletterIndex } from '@/routes/admin/newsletter';
 import { index as analyticsIndex } from '@/routes/admin/analytics';
 import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
+import { index as adminUsersIndex } from '@/routes/admin/admin-users';
 import {
     index as notificationsIndex,
     read as readNotification,
@@ -83,7 +86,13 @@ import { edit as profileSettings } from '@/routes/admin/settings/profile';
 import { edit as passwordSettings } from '@/routes/admin/settings/password';
 import { index as siteSettingsIndex } from '@/routes/admin/settings';
 import { logout } from '@/routes';
-import type { Auth, Flash, NotificationSummary, User } from '@/types';
+import type {
+    AdminPermissionName,
+    Auth,
+    Flash,
+    NotificationSummary,
+    User,
+} from '@/types';
 
 type Props = {
     children: ReactNode;
@@ -101,6 +110,7 @@ type ModuleItem = {
     title: TranslationKey;
     icon: LucideIcon;
     href: string;
+    permissions: AdminPermissionName[];
 };
 
 function isNotificationSummary(value: unknown): value is NotificationSummary {
@@ -135,71 +145,151 @@ const moduleItems: ModuleItem[] = [
         title: 'nav.articles',
         icon: FileText,
         href: articlesIndex().url,
+        permissions: [
+            'articles.view',
+            'articles.create',
+            'articles.edit',
+            'articles.archive',
+            'articles.correct',
+        ],
     },
     {
         title: 'nav.categories',
         icon: FolderTree,
         href: categoriesIndex().url,
+        permissions: [
+            'categories.view',
+            'categories.create',
+            'categories.edit',
+            'categories.delete',
+            'categories.reorder',
+        ],
     },
     {
         title: 'nav.tags',
         icon: Tags,
         href: tagsIndex().url,
+        permissions: ['tags.view', 'tags.create', 'tags.edit', 'tags.delete'],
     },
     {
         title: 'nav.media',
         icon: Image,
         href: mediaIndex().url,
+        permissions: [
+            'media.view',
+            'media.upload',
+            'media.edit',
+            'media.delete',
+        ],
     },
     {
         title: 'nav.galleries',
         icon: Images,
         href: galleriesIndex().url,
+        permissions: [
+            'galleries.view',
+            'galleries.create',
+            'galleries.edit',
+            'galleries.delete',
+            'galleries.publish',
+            'galleries.archive',
+            'galleries.items.add',
+            'galleries.items.edit',
+            'galleries.items.remove',
+            'galleries.items.reorder',
+        ],
     },
     {
         title: 'nav.videos',
         icon: Video,
         href: externalVideosIndex().url,
+        permissions: [
+            'videos.view',
+            'videos.create',
+            'videos.edit',
+            'videos.delete',
+        ],
     },
     {
         title: 'nav.contributors',
         icon: Users,
         href: contributorsIndex().url,
+        permissions: [
+            'contributors.view',
+            'contributors.create',
+            'contributors.edit',
+            'contributors.delete',
+        ],
     },
     {
         title: 'nav.homepage',
         icon: Home,
         href: homepageIndex().url,
+        permissions: [
+            'homepage.view',
+            'homepage.sections.create',
+            'homepage.sections.edit',
+            'homepage.sections.delete',
+            'homepage.sections.reorder',
+            'homepage.items.add',
+            'homepage.items.edit',
+            'homepage.items.remove',
+            'homepage.items.reorder',
+        ],
     },
     {
         title: 'nav.breakingNews',
         icon: Radio,
         href: breakingNewsIndex().url,
+        permissions: [
+            'breaking_news.view',
+            'breaking_news.create',
+            'breaking_news.edit',
+            'breaking_news.delete',
+            'breaking_news.reorder',
+        ],
     },
     {
         title: 'nav.noticeStrips',
         icon: BellRing,
         href: noticeStripsIndex().url,
+        permissions: [
+            'notice_strips.view',
+            'notice_strips.create',
+            'notice_strips.edit',
+            'notice_strips.delete',
+            'notice_strips.toggle',
+            'notice_strips.reorder',
+        ],
     },
     {
         title: 'nav.comments',
         icon: MessageSquare,
         href: commentsIndex().url,
+        permissions: ['comments.view', 'comments.moderate'],
     },
     {
         title: 'nav.newsletter',
         icon: Mail,
         href: newsletterIndex().url,
+        permissions: ['newsletter.view', 'newsletter.export'],
     },
     {
         title: 'nav.analytics',
         icon: BarChart3,
         href: analyticsIndex().url,
+        permissions: ['analytics.view'],
     },
     {
         title: 'nav.advertising',
         icon: Megaphone,
         href: advertisingIndex().url,
+        permissions: [
+            'advertising.view',
+            'advertising.create',
+            'advertising.edit',
+            'advertising.delete',
+        ],
     },
 ];
 
@@ -294,6 +384,20 @@ export default function AdminLayout({ children }: Props) {
     const isInModule = (href: string) =>
         currentUrl === href || currentUrl.startsWith(`${href}/`);
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
+    const visibleModuleItems = moduleItems
+        .filter(({ permissions }) => permissions.some(hasPermission))
+        .map((item) =>
+            item.title === 'nav.articles' &&
+            !hasPermission('articles.view') &&
+            hasPermission('articles.create')
+                ? {
+                      ...item,
+                      title: 'nav.createArticle' as TranslationKey,
+                      href: articleCreate().url,
+                  }
+                : item,
+        );
 
     useEffect(() => {
         setNotificationFeed(initialNotificationFeed);
@@ -401,7 +505,7 @@ export default function AdminLayout({ children }: Props) {
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                                {moduleItems.map(
+                                {visibleModuleItems.map(
                                     ({ title, icon: Icon, href }) => (
                                         <SidebarMenuItem key={title}>
                                             <SidebarMenuButton
@@ -440,23 +544,28 @@ export default function AdminLayout({ children }: Props) {
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(
-                                            siteSettingsIndex(),
-                                        )}
-                                        tooltip={t('nav.siteSettings')}
-                                    >
-                                        <Link
-                                            href={siteSettingsIndex()}
-                                            prefetch
+                                {(hasPermission('settings.view') ||
+                                    hasPermission('settings.edit')) && (
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={isCurrentUrl(
+                                                siteSettingsIndex(),
+                                            )}
+                                            tooltip={t('nav.siteSettings')}
                                         >
-                                            <Globe />
-                                            <span>{t('nav.siteSettings')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
+                                            <Link
+                                                href={siteSettingsIndex()}
+                                                prefetch
+                                            >
+                                                <Globe />
+                                                <span>
+                                                    {t('nav.siteSettings')}
+                                                </span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                )}
                                 <SidebarMenuItem>
                                     <SidebarMenuButton
                                         asChild
@@ -474,20 +583,48 @@ export default function AdminLayout({ children }: Props) {
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isInModule(
-                                            auditLogsIndex().url,
-                                        )}
-                                        tooltip={t('nav.auditLogs')}
-                                    >
-                                        <Link href={auditLogsIndex()} prefetch>
-                                            <ClipboardList />
-                                            <span>{t('nav.auditLogs')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
+                                {auth.role === 'super_admin' && (
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={isInModule(
+                                                adminUsersIndex().url,
+                                            )}
+                                            tooltip={t('nav.adminUsers')}
+                                        >
+                                            <Link
+                                                href={adminUsersIndex()}
+                                                prefetch
+                                            >
+                                                <Users />
+                                                <span>
+                                                    {t('nav.adminUsers')}
+                                                </span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                )}
+                                {hasPermission('audit_logs.view') && (
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={isInModule(
+                                                auditLogsIndex().url,
+                                            )}
+                                            tooltip={t('nav.auditLogs')}
+                                        >
+                                            <Link
+                                                href={auditLogsIndex()}
+                                                prefetch
+                                            >
+                                                <ClipboardList />
+                                                <span>
+                                                    {t('nav.auditLogs')}
+                                                </span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                )}
                             </SidebarMenu>
                         </SidebarGroup>
                     </SidebarContent>

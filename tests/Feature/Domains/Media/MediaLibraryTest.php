@@ -2,6 +2,7 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Jobs\GenerateImageVariants;
 use App\Domains\Media\Models\Media;
@@ -16,6 +17,10 @@ beforeEach(function (): void {
     $this->seed(SiteSettingSeeder::class);
 
     $user = User::factory()->create();
+    DB::table('user_permissions')->insert([
+        ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaUpload->value, 'created_at' => now()],
+        ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaDelete->value, 'created_at' => now()],
+    ]);
     $this->actingAs($user);
     Storage::fake('media');
 });
@@ -243,6 +248,11 @@ it('stores WebP sizes and the 1024 pixel JPEG fallback when processing an image'
 
 it('allows active staff to update media metadata and audits the change', function (): void {
     $reporter = User::factory()->create();
+    DB::table('user_permissions')->insert([
+        'user_id' => $reporter->getKey(),
+        'permission' => AdminPermission::MediaEdit->value,
+        'created_at' => now(),
+    ]);
     $media = Media::factory()->create(['uploaded_by' => $reporter->getKey()]);
 
     $this->actingAs($reporter)
@@ -257,6 +267,24 @@ it('allows active staff to update media metadata and audits the change', functio
         ->and(AuditLog::query()->where('action', 'media.metadata_updated')->exists())->toBeTrue();
 });
 
+it('shows only media actions allowed by the current admin permissions', function (): void {
+    $deleteOnly = User::factory()->create();
+    DB::table('user_permissions')->insert([
+        'user_id' => $deleteOnly->getKey(),
+        'permission' => AdminPermission::MediaDelete->value,
+        'created_at' => now(),
+    ]);
+    Media::factory()->create();
+
+    $this->actingAs($deleteOnly)
+        ->get(route('admin.media.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('canUpload', false)
+            ->where('canDelete', true)
+            ->where('media.data.0.can_edit', false));
+});
+
 it('returns paginated media-picker results to authenticated staff', function (): void {
     $media = Media::factory()->create();
 
@@ -267,6 +295,18 @@ it('returns paginated media-picker results to authenticated staff', function ():
         ->assertOk()
         ->assertJsonPath('data.0.id', $media->getKey())
         ->assertJsonPath('can_upload', true);
+});
+
+it('allows article creators to pick media without exposing the upload action', function (): void {
+    $articleCreator = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::ArticlesCreate,
+    );
+
+    $this->actingAs($articleCreator)
+        ->getJson(route('admin.media.picker', ['type' => 'image']))
+        ->assertOk()
+        ->assertJsonPath('can_upload', false);
 });
 
 it('returns media picker variants using the media variant URL helper', function (): void {

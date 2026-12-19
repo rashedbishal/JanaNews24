@@ -2,6 +2,7 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
@@ -12,7 +13,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::CategoriesView,
+        AdminPermission::CategoriesCreate,
+        AdminPermission::CategoriesEdit,
+        AdminPermission::CategoriesDelete,
+        AdminPermission::CategoriesReorder,
+        AdminPermission::TagsView,
+        AdminPermission::TagsCreate,
+        AdminPermission::TagsEdit,
+        AdminPermission::TagsDelete,
+    );
     $this->actingAs($user);
 });
 

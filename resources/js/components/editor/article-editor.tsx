@@ -65,6 +65,7 @@ type Props = {
     placeholder?: string;
     error?: string;
     className?: string;
+    editable?: boolean;
 };
 
 type EditorNodeAttributes = {
@@ -422,6 +423,7 @@ export function ArticleEditor({
     placeholder,
     error,
     className,
+    editable = true,
 }: Props) {
     const { t, formatNumber } = useT();
     const placeholderText = placeholder ?? t('editor.placeholder');
@@ -464,6 +466,7 @@ export function ArticleEditor({
         {
             extensions,
             content: emptyDocument,
+            editable,
             immediatelyRender: false,
             editorProps: {
                 attributes: {
@@ -512,6 +515,10 @@ export function ArticleEditor({
         },
         [extensions],
     );
+
+    useEffect(() => {
+        editor?.setEditable(editable);
+    }, [editable, editor]);
 
     useEffect(() => {
         if (!editor) {

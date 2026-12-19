@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { create, index } from '@/routes/admin/articles';
 import type { ArticleStatus, Paginated } from '@/types';
 import { useT } from '@/i18n';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type ArticleRow = {
     id: number;
@@ -51,6 +52,7 @@ export default function ArticlesIndex({
     authorOptions,
 }: Props) {
     const { t, formatDateTime } = useT();
+    const { hasPermission } = useAdminPermissions();
     const statusLabels: Record<DirectArticleStatus, string> = {
         scheduled: t('status.article.scheduled'),
         published: t('status.article.published'),
@@ -125,7 +127,11 @@ export default function ArticlesIndex({
             cell: (article) => (
                 <div className="max-w-md">
                     <Link
-                        href={article.edit_url}
+                        href={
+                            hasPermission('articles.edit')
+                                ? article.edit_url
+                                : article.show_url
+                        }
                         className="font-medium hover:underline"
                     >
                         {article.title}
@@ -191,12 +197,14 @@ export default function ArticlesIndex({
                     title={t('articles.message_37452fe790')}
                     description={t('articles.message_ae16ebafca')}
                     actions={
-                        <Button asChild>
-                            <Link href={create().url}>
-                                <Plus className="mr-2 size-4" />
-                                {t('articles.message_fee0dbeabd')}
-                            </Link>
-                        </Button>
+                        hasPermission('articles.create') ? (
+                            <Button asChild>
+                                <Link href={create().url}>
+                                    <Plus className="mr-2 size-4" />
+                                    {t('articles.message_fee0dbeabd')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
                 <FilterBar

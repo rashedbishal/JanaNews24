@@ -18,6 +18,7 @@ use App\Domains\Homepage\Http\Controllers\Admin\HomepageController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageItemController;
 use App\Domains\Homepage\Http\Controllers\Admin\HomepageSectionController;
 use App\Domains\Homepage\Http\Controllers\Admin\PublishedArticleSearchController;
+use App\Domains\Identity\Http\Controllers\Admin\AdminAccountController;
 use App\Domains\Identity\Http\Controllers\Admin\LocaleController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoController;
 use App\Domains\Media\Http\Controllers\Admin\ExternalVideoResolveController;
@@ -51,8 +52,25 @@ Route::middleware([
 
     Route::get('/', DashboardController::class)->name('dashboard');
 
+    Route::prefix('admin-users')
+        ->name('admin-users.')
+        ->middleware('can:manage-admin-accounts')
+        ->controller(AdminAccountController::class)
+        ->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{user}/edit', 'edit')->name('edit');
+            Route::put('/{user}', 'update')->name('update');
+            Route::put('/{user}/password', 'resetPassword')->name('password.reset');
+            Route::patch('/{user}/activate', 'activate')->name('activate');
+            Route::patch('/{user}/deactivate', 'deactivate')->name('deactivate');
+            Route::delete('/{user}', 'destroy')->name('destroy');
+        });
+
     Route::prefix('audit-logs')
         ->name('audit-logs.')
+        ->middleware('permission:audit_logs.view')
         ->group(function (): void {
             Route::get('/', [AuditLogController::class, 'index'])->name('index');
             Route::get('/{log}', [AuditLogController::class, 'show'])->name('show');
@@ -61,8 +79,12 @@ Route::middleware([
     Route::prefix('settings')
         ->name('settings.')
         ->group(function (): void {
-            Route::get('/', [SiteSettingController::class, 'index'])->name('index');
-            Route::put('/', [SiteSettingController::class, 'update'])->name('update');
+            Route::get('/', [SiteSettingController::class, 'index'])
+                ->middleware('permission:settings.view,settings.edit')
+                ->name('index');
+            Route::put('/', [SiteSettingController::class, 'update'])
+                ->middleware('permission:settings.edit')
+                ->name('update');
         });
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -76,187 +98,284 @@ Route::middleware([
     Route::prefix('comments')
         ->name('comments.')
         ->group(function (): void {
-            Route::get('/', [CommentModerationController::class, 'index'])->name('index');
-            Route::patch('/{comment}', [CommentModerationController::class, 'update'])->name('update');
-            Route::post('/bulk', [CommentModerationController::class, 'bulk'])->name('bulk');
+            Route::get('/', [CommentModerationController::class, 'index'])
+                ->middleware('permission:comments.view,comments.moderate')
+                ->name('index');
+            Route::patch('/{comment}', [CommentModerationController::class, 'update'])
+                ->middleware('permission:comments.moderate')
+                ->name('update');
+            Route::post('/bulk', [CommentModerationController::class, 'bulk'])
+                ->middleware('permission:comments.moderate')
+                ->name('bulk');
         });
 
-    Route::prefix('newsletter')
-        ->name('newsletter.')
-        ->group(function (): void {
-            Route::get('/export', [NewsletterSubscriberController::class, 'download'])->name('export');
-            Route::get('/', [NewsletterSubscriberController::class, 'index'])->name('index');
-        });
-
-    Route::get('/analytics', AnalyticsController::class)
-        ->name('analytics.index');
-
-    Route::group([], function (): void {
-        Route::get('/advertising', [AdvertisingController::class, 'index'])->name('advertising.index');
-
-        Route::prefix('ad-campaigns')->name('ad-campaigns.')->group(function (): void {
-            Route::post('/', [AdvertisingController::class, 'storeCampaign'])->name('store');
-            Route::put('/{campaign}', [AdvertisingController::class, 'updateCampaign'])->name('update');
-            Route::delete('/{campaign}', [AdvertisingController::class, 'destroyCampaign'])->name('destroy');
-        });
-
-        Route::prefix('ad-networks')->name('ad-networks.')->group(function (): void {
-            Route::post('/', [AdvertisingController::class, 'storeNetwork'])->name('store');
-            Route::put('/{network}', [AdvertisingController::class, 'updateNetwork'])->name('update');
-            Route::delete('/{network}', [AdvertisingController::class, 'destroyNetwork'])->name('destroy');
-        });
-
-        Route::prefix('advertisements')->name('advertisements.')->group(function (): void {
-            Route::post('/', [AdvertisingController::class, 'storeAdvertisement'])->name('store');
-            Route::put('/{advertisement}', [AdvertisingController::class, 'updateAdvertisement'])->name('update');
-            Route::delete('/{advertisement}', [AdvertisingController::class, 'destroyAdvertisement'])->name('destroy');
-        });
-
-        Route::prefix('ad-placements')->name('ad-placements.')->group(function (): void {
-            Route::post('/', [AdvertisingController::class, 'storePlacement'])->name('store');
-            Route::put('/{placement}', [AdvertisingController::class, 'updatePlacement'])->name('update');
-            Route::delete('/{placement}', [AdvertisingController::class, 'destroyPlacement'])->name('destroy');
-        });
+    Route::prefix('newsletter')->name('newsletter.')->group(function (): void {
+        Route::get('/', [NewsletterSubscriberController::class, 'index'])
+            ->middleware('permission:newsletter.view,newsletter.export')
+            ->name('index');
+        Route::get('/export', [NewsletterSubscriberController::class, 'download'])
+            ->middleware('permission:newsletter.export')
+            ->name('export');
     });
 
-    Route::get('/categories/tree', CategoryTreeController::class)->name('categories.tree');
-    Route::get('/tags/search', TagSearchController::class)->name('tags.search');
+    Route::get('/analytics', AnalyticsController::class)
+        ->middleware('permission:analytics.view')
+        ->name('analytics.index');
+
+    Route::get('/advertising', [AdvertisingController::class, 'index'])
+        ->middleware('permission:advertising.view,advertising.create,advertising.edit,advertising.delete')
+        ->name('advertising.index');
+
+    Route::prefix('ad-campaigns')->name('ad-campaigns.')->group(function (): void {
+        Route::post('/', [AdvertisingController::class, 'storeCampaign'])
+            ->middleware('permission:advertising.create')->name('store');
+        Route::put('/{campaign}', [AdvertisingController::class, 'updateCampaign'])
+            ->middleware('permission:advertising.edit')->name('update');
+        Route::delete('/{campaign}', [AdvertisingController::class, 'destroyCampaign'])
+            ->middleware('permission:advertising.delete')->name('destroy');
+    });
+
+    Route::prefix('ad-networks')->name('ad-networks.')->group(function (): void {
+        Route::post('/', [AdvertisingController::class, 'storeNetwork'])
+            ->middleware('permission:advertising.create')->name('store');
+        Route::put('/{network}', [AdvertisingController::class, 'updateNetwork'])
+            ->middleware('permission:advertising.edit')->name('update');
+        Route::delete('/{network}', [AdvertisingController::class, 'destroyNetwork'])
+            ->middleware('permission:advertising.delete')->name('destroy');
+    });
+
+    Route::prefix('advertisements')->name('advertisements.')->group(function (): void {
+        Route::post('/', [AdvertisingController::class, 'storeAdvertisement'])
+            ->middleware('permission:advertising.create')->name('store');
+        Route::put('/{advertisement}', [AdvertisingController::class, 'updateAdvertisement'])
+            ->middleware('permission:advertising.edit')->name('update');
+        Route::delete('/{advertisement}', [AdvertisingController::class, 'destroyAdvertisement'])
+            ->middleware('permission:advertising.delete')->name('destroy');
+    });
+
+    Route::prefix('ad-placements')->name('ad-placements.')->group(function (): void {
+        Route::post('/', [AdvertisingController::class, 'storePlacement'])
+            ->middleware('permission:advertising.create')->name('store');
+        Route::put('/{placement}', [AdvertisingController::class, 'updatePlacement'])
+            ->middleware('permission:advertising.edit')->name('update');
+        Route::delete('/{placement}', [AdvertisingController::class, 'destroyPlacement'])
+            ->middleware('permission:advertising.delete')->name('destroy');
+    });
+
+    Route::get('/categories/tree', CategoryTreeController::class)
+        ->middleware('permission:articles.create,articles.edit,galleries.create,galleries.edit,categories.create,categories.edit')
+        ->name('categories.tree');
+    Route::get('/tags/search', TagSearchController::class)
+        ->middleware('permission:articles.create,articles.edit,tags.view')
+        ->name('tags.search');
     Route::get('/contributors/search', ContributorSearchController::class)
+        ->middleware('permission:articles.create,articles.edit,contributors.view')
         ->name('contributors.search');
-    Route::get('/media/picker', MediaPickerController::class)->name('media.picker');
+    Route::get('/media/picker', MediaPickerController::class)
+        ->middleware('permission:media.view,media.upload,articles.create,articles.edit,galleries.create,galleries.edit,contributors.create,contributors.edit,categories.create,categories.edit,settings.edit,advertising.create,advertising.edit,videos.create,videos.edit')
+        ->name('media.picker');
     Route::post('/slugs/transliterate', [SlugController::class, 'transliterate'])
+        ->middleware('permission:articles.create,articles.edit')
         ->name('slugs.transliterate');
     Route::post('/external-videos/resolve', ExternalVideoResolveController::class)
+        ->middleware('permission:articles.create,articles.edit,videos.create,videos.edit')
         ->name('external-videos.resolve');
 
     Route::prefix('galleries')
         ->name('galleries.')
         ->group(function (): void {
-            Route::get('/', [GalleryController::class, 'index'])->name('index');
-            Route::get('/create', [GalleryController::class, 'create'])->name('create');
-            Route::post('/', [GalleryController::class, 'store'])->name('store');
-            Route::get('/{gallery}/edit', [GalleryController::class, 'edit'])->name('edit');
-            Route::put('/{gallery}', [GalleryController::class, 'update'])->name('update');
-            Route::delete('/{gallery}', [GalleryController::class, 'destroy'])->name('destroy');
-            Route::post('/{gallery}/items', [GalleryItemsController::class, 'store'])->name('items.store');
+            Route::get('/', [GalleryController::class, 'index'])
+                ->middleware('permission:galleries.view,galleries.create,galleries.edit,galleries.delete,galleries.publish,galleries.archive,galleries.items.add,galleries.items.edit,galleries.items.remove,galleries.items.reorder')->name('index');
+            Route::get('/create', [GalleryController::class, 'create'])
+                ->middleware('permission:galleries.create')->name('create');
+            Route::post('/', [GalleryController::class, 'store'])
+                ->middleware('permission:galleries.create')->name('store');
+            Route::get('/{gallery}/edit', [GalleryController::class, 'edit'])
+                ->middleware('permission:galleries.edit')->name('edit');
+            Route::put('/{gallery}', [GalleryController::class, 'update'])
+                ->middleware('permission:galleries.edit')->name('update');
+            Route::delete('/{gallery}', [GalleryController::class, 'destroy'])
+                ->middleware('permission:galleries.delete')->name('destroy');
+            Route::post('/{gallery}/items', [GalleryItemsController::class, 'store'])
+                ->middleware('permission:galleries.items.add')->name('items.store');
             Route::post('/{gallery}/items/reorder', [GalleryItemsController::class, 'reorder'])
+                ->middleware('permission:galleries.items.reorder')
                 ->name('items.reorder');
             Route::patch('/{gallery}/items/{item}', [GalleryItemsController::class, 'update'])
+                ->middleware('permission:galleries.items.edit')
                 ->name('items.update');
             Route::delete('/{gallery}/items/{item}', [GalleryItemsController::class, 'destroy'])
+                ->middleware('permission:galleries.items.remove')
                 ->name('items.destroy');
-            Route::post('/{gallery}/publish', [GalleryStatusController::class, 'publish'])->name('publish');
-            Route::post('/{gallery}/archive', [GalleryStatusController::class, 'archive'])->name('archive');
+            Route::post('/{gallery}/publish', [GalleryStatusController::class, 'publish'])
+                ->middleware('permission:galleries.publish')->name('publish');
+            Route::post('/{gallery}/archive', [GalleryStatusController::class, 'archive'])
+                ->middleware('permission:galleries.archive')->name('archive');
         });
 
     Route::prefix('external-videos')
         ->name('external-videos.')
         ->group(function (): void {
-            Route::get('/', [ExternalVideoController::class, 'index'])->name('index');
-            Route::post('/', [ExternalVideoController::class, 'store'])->name('store');
-            Route::put('/{externalVideo}', [ExternalVideoController::class, 'update'])->name('update');
-            Route::delete('/{externalVideo}', [ExternalVideoController::class, 'destroy'])->name('destroy');
+            Route::get('/', [ExternalVideoController::class, 'index'])
+                ->middleware('permission:videos.view,videos.create,videos.edit,videos.delete')->name('index');
+            Route::post('/', [ExternalVideoController::class, 'store'])
+                ->middleware('permission:videos.create')->name('store');
+            Route::put('/{externalVideo}', [ExternalVideoController::class, 'update'])
+                ->middleware('permission:videos.edit')->name('update');
+            Route::delete('/{externalVideo}', [ExternalVideoController::class, 'destroy'])
+                ->middleware('permission:videos.delete')->name('destroy');
         });
     Route::get('/articles/search-published', PublishedArticleSearchController::class)
+        ->middleware('permission:homepage.items.add,homepage.items.edit,breaking_news.create,breaking_news.edit')
         ->name('articles.search-published');
 
-    Route::group([], function (): void {
-        Route::get('/homepage', [HomepageController::class, 'index'])->name('homepage.index');
-
-        Route::post('/homepage-sections/reorder', [HomepageSectionController::class, 'reorder'])
-            ->name('homepage-sections.reorder');
-        Route::post('/homepage-sections', [HomepageSectionController::class, 'store'])
-            ->name('homepage-sections.store');
-        Route::put('/homepage-sections/{section}', [HomepageSectionController::class, 'update'])
-            ->name('homepage-sections.update');
-        Route::delete('/homepage-sections/{section}', [HomepageSectionController::class, 'destroy'])
-            ->name('homepage-sections.destroy');
-
-        Route::post('/homepage-sections/{section}/items/reorder', [HomepageItemController::class, 'reorder'])
-            ->name('homepage-sections.items.reorder');
-        Route::post('/homepage-sections/{section}/items', [HomepageItemController::class, 'store'])
-            ->name('homepage-sections.items.store');
-        Route::patch('/homepage-items/{item}', [HomepageItemController::class, 'update'])
-            ->name('homepage-items.update');
-        Route::delete('/homepage-items/{item}', [HomepageItemController::class, 'destroy'])
-            ->name('homepage-items.destroy');
+    Route::prefix('homepage')->name('homepage.')->group(function (): void {
+        Route::get('/', [HomepageController::class, 'index'])
+            ->middleware('permission:homepage.view,homepage.sections.create,homepage.sections.edit,homepage.sections.delete,homepage.sections.reorder,homepage.items.add,homepage.items.edit,homepage.items.remove,homepage.items.reorder')->name('index');
+    });
+    Route::prefix('homepage-sections')->name('homepage-sections.')->group(function (): void {
+        Route::post('/reorder', [HomepageSectionController::class, 'reorder'])
+            ->middleware('permission:homepage.sections.reorder')
+            ->name('reorder');
+        Route::post('/', [HomepageSectionController::class, 'store'])
+            ->middleware('permission:homepage.sections.create')->name('store');
+        Route::put('/{section}', [HomepageSectionController::class, 'update'])
+            ->middleware('permission:homepage.sections.edit')->name('update');
+        Route::delete('/{section}', [HomepageSectionController::class, 'destroy'])
+            ->middleware('permission:homepage.sections.delete')->name('destroy');
+        Route::post('/{section}/items/reorder', [HomepageItemController::class, 'reorder'])
+            ->middleware('permission:homepage.items.reorder')->name('items.reorder');
+        Route::post('/{section}/items', [HomepageItemController::class, 'store'])
+            ->middleware('permission:homepage.items.add')->name('items.store');
+    });
+    Route::prefix('homepage-items')->name('homepage-items.')->group(function (): void {
+        Route::patch('/{item}', [HomepageItemController::class, 'update'])
+            ->middleware('permission:homepage.items.edit')->name('update');
+        Route::delete('/{item}', [HomepageItemController::class, 'destroy'])
+            ->middleware('permission:homepage.items.remove')->name('destroy');
     });
 
     Route::prefix('breaking-news')
         ->name('breaking-news.')
         ->group(function (): void {
-            Route::get('/', [AdminBreakingNewsController::class, 'index'])->name('index');
-            Route::post('/', [AdminBreakingNewsController::class, 'store'])->name('store');
-            Route::put('/{breakingNews}', [AdminBreakingNewsController::class, 'update'])->name('update');
-            Route::delete('/{breakingNews}', [AdminBreakingNewsController::class, 'destroy'])->name('destroy');
-            Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])->name('reorder');
+            Route::get('/', [AdminBreakingNewsController::class, 'index'])
+                ->middleware('permission:breaking_news.view,breaking_news.create,breaking_news.edit,breaking_news.delete,breaking_news.reorder')->name('index');
+            Route::post('/', [AdminBreakingNewsController::class, 'store'])
+                ->middleware('permission:breaking_news.create')->name('store');
+            Route::put('/{breakingNews}', [AdminBreakingNewsController::class, 'update'])
+                ->middleware('permission:breaking_news.edit')->name('update');
+            Route::delete('/{breakingNews}', [AdminBreakingNewsController::class, 'destroy'])
+                ->middleware('permission:breaking_news.delete')->name('destroy');
+            Route::post('/reorder', [AdminBreakingNewsController::class, 'reorder'])
+                ->middleware('permission:breaking_news.reorder')->name('reorder');
         });
 
     Route::prefix('notice-strips')
         ->name('notice-strips.')
         ->controller(NoticeStripController::class)
         ->group(function (): void {
-            Route::get('/', 'index')->name('index');
-            Route::get('/create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{noticeStrip}/edit', 'edit')->name('edit');
-            Route::put('/{noticeStrip}', 'update')->name('update');
-            Route::patch('/{noticeStrip}/toggle', 'toggle')->name('toggle');
-            Route::delete('/{noticeStrip}', 'destroy')->name('destroy');
-            Route::post('/reorder', 'reorder')->name('reorder');
+            Route::get('/', 'index')
+                ->middleware('permission:notice_strips.view,notice_strips.create,notice_strips.edit,notice_strips.delete,notice_strips.toggle,notice_strips.reorder')
+                ->name('index');
+            Route::get('/create', 'create')->middleware('permission:notice_strips.create')->name('create');
+            Route::post('/', 'store')->middleware('permission:notice_strips.create')->name('store');
+            Route::get('/{noticeStrip}/edit', 'edit')->middleware('permission:notice_strips.edit')->name('edit');
+            Route::put('/{noticeStrip}', 'update')->middleware('permission:notice_strips.edit')->name('update');
+            Route::patch('/{noticeStrip}/toggle', 'toggle')
+                ->middleware('permission:notice_strips.toggle')->name('toggle');
+            Route::delete('/{noticeStrip}', 'destroy')->middleware('permission:notice_strips.delete')->name('destroy');
+            Route::post('/reorder', 'reorder')->middleware('permission:notice_strips.reorder')->name('reorder');
         });
 
-    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::get('/media', [MediaController::class, 'index'])
+        ->middleware('permission:media.view,media.upload,media.edit,media.delete')
+        ->name('media.index');
     Route::post('/media', [MediaController::class, 'store'])
+        ->middleware('permission:media.upload')
         ->name('media.store');
-    Route::put('/media/{media}', [MediaController::class, 'update'])->name('media.update');
+    Route::put('/media/{media}', [MediaController::class, 'update'])
+        ->middleware('permission:media.edit')
+        ->name('media.update');
     Route::delete('/media/{media}', [MediaController::class, 'destroy'])
+        ->middleware('permission:media.delete')
         ->name('media.destroy');
 
     Route::prefix('articles')->name('articles.')->group(function (): void {
-        Route::post('/direct', [DirectArticleController::class, 'store'])->name('direct.store');
-        Route::put('/{article}/direct', [DirectArticleController::class, 'update'])->name('direct.update');
-        Route::post('/{article}/repost', [DirectArticleController::class, 'repost'])->name('repost');
+        Route::post('/direct', [DirectArticleController::class, 'store'])
+            ->middleware('permission:articles.create')
+            ->name('direct.store');
+        Route::put('/{article}/direct', [DirectArticleController::class, 'update'])
+            ->middleware('permission:articles.edit')
+            ->name('direct.update');
+        Route::post('/{article}/repost', [DirectArticleController::class, 'repost'])
+            ->middleware('permission:articles.archive')
+            ->name('repost');
         Route::post('/{article}/publish-now', [DirectArticleController::class, 'publishNow'])
+            ->middleware('permission:articles.edit')
             ->name('publish-now');
-        Route::get('/', [ArticleController::class, 'index'])->name('index');
+        Route::get('/', [ArticleController::class, 'index'])
+            ->middleware('permission:articles.view,articles.create,articles.edit,articles.archive,articles.correct')
+            ->name('index');
         Route::get('/create', [ArticleController::class, 'create'])
+            ->middleware('permission:articles.create')
             ->name('create');
         Route::get('/{article}/edit', [ArticleController::class, 'edit'])
+            ->middleware('permission:articles.edit')
             ->name('edit');
         Route::post('/{article}/corrections', [CorrectionController::class, 'store'])
+            ->middleware('permission:articles.correct')
             ->name('corrections.store');
         Route::get('/{article}', [ArticleController::class, 'show'])
+            ->middleware('permission:articles.view,articles.edit,articles.archive,articles.correct')
             ->name('show');
-        Route::post('/{article}/archive', [ArticlePublishController::class, 'archive'])->name('archive');
+        Route::post('/{article}/archive', [ArticlePublishController::class, 'archive'])
+            ->middleware('permission:articles.archive')
+            ->name('archive');
     });
 
     Route::prefix('contributors')
         ->name('contributors.')
         ->group(function (): void {
-            Route::get('/', [ContributorController::class, 'index'])->name('index');
-            Route::get('/create', [ContributorController::class, 'create'])->name('create');
-            Route::post('/', [ContributorController::class, 'store'])->name('store');
-            Route::get('/{contributor}/edit', [ContributorController::class, 'edit'])->name('edit');
-            Route::put('/{contributor}', [ContributorController::class, 'update'])->name('update');
-            Route::delete('/{contributor}', [ContributorController::class, 'destroy'])->name('destroy');
+            Route::get('/', [ContributorController::class, 'index'])
+                ->middleware('permission:contributors.view,contributors.create,contributors.edit,contributors.delete')->name('index');
+            Route::get('/create', [ContributorController::class, 'create'])
+                ->middleware('permission:contributors.create')->name('create');
+            Route::post('/', [ContributorController::class, 'store'])
+                ->middleware('permission:contributors.create')->name('store');
+            Route::get('/{contributor}/edit', [ContributorController::class, 'edit'])
+                ->middleware('permission:contributors.edit')->name('edit');
+            Route::put('/{contributor}', [ContributorController::class, 'update'])
+                ->middleware('permission:contributors.edit')->name('update');
+            Route::delete('/{contributor}', [ContributorController::class, 'destroy'])
+                ->middleware('permission:contributors.delete')->name('destroy');
         });
 
     Route::prefix('categories')->name('categories.')->group(function (): void {
-        Route::get('/', [CategoryController::class, 'index'])->name('index');
-        Route::get('/create', [CategoryController::class, 'create'])->name('create');
-        Route::post('/', [CategoryController::class, 'store'])->name('store');
-        Route::post('/reorder', [CategoryOrderController::class, 'store'])->name('reorder');
-        Route::get('/{category}/edit', [CategoryController::class, 'edit'])->name('edit');
-        Route::put('/{category}', [CategoryController::class, 'update'])->name('update');
-        Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+        Route::get('/', [CategoryController::class, 'index'])
+            ->middleware('permission:categories.view,categories.create,categories.edit,categories.delete,categories.reorder')->name('index');
+        Route::get('/create', [CategoryController::class, 'create'])
+            ->middleware('permission:categories.create')->name('create');
+        Route::post('/', [CategoryController::class, 'store'])
+            ->middleware('permission:categories.create')->name('store');
+        Route::post('/reorder', [CategoryOrderController::class, 'store'])
+            ->middleware('permission:categories.reorder')->name('reorder');
+        Route::get('/{category}/edit', [CategoryController::class, 'edit'])
+            ->middleware('permission:categories.edit')->name('edit');
+        Route::put('/{category}', [CategoryController::class, 'update'])
+            ->middleware('permission:categories.edit')->name('update');
+        Route::delete('/{category}', [CategoryController::class, 'destroy'])
+            ->middleware('permission:categories.delete')->name('destroy');
     });
 
     Route::prefix('tags')->name('tags.')->group(function (): void {
-        Route::get('/', [TagController::class, 'index'])->name('index');
-        Route::post('/', [TagController::class, 'store'])->name('store');
-        Route::put('/{tag}', [TagController::class, 'update'])->name('update');
-        Route::delete('/{tag}', [TagController::class, 'destroy'])->name('destroy');
+        Route::get('/', [TagController::class, 'index'])
+            ->middleware('permission:tags.view,tags.create,tags.edit,tags.delete')->name('index');
+        Route::post('/', [TagController::class, 'store'])
+            ->middleware('permission:tags.create')->name('store');
+        Route::put('/{tag}', [TagController::class, 'update'])
+            ->middleware('permission:tags.edit')->name('update');
+        Route::delete('/{tag}', [TagController::class, 'destroy'])
+            ->middleware('permission:tags.delete')->name('destroy');
     });
 
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');

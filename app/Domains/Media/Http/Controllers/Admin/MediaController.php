@@ -25,6 +25,13 @@ class MediaController
     public function index(MediaIndexRequest $request): Response
     {
         $filters = $request->validated();
+        $user = $request->user('web');
+
+        abort_unless($user instanceof User, 403);
+
+        $canUpload = $user->hasPermission('media.upload');
+        $canEdit = $user->hasPermission('media.edit');
+        $canDelete = $user->hasPermission('media.delete');
         $media = Media::query()
             ->with('uploader:id,name')
             ->when(
@@ -45,7 +52,7 @@ class MediaController
             ->latest('id')
             ->paginate(24)
             ->withQueryString()
-            ->through(fn (Media $item): array => $this->serializeMedia($item));
+            ->through(fn (Media $item): array => $this->serializeMedia($item, $canEdit));
 
         return Inertia::render('admin/media/index', [
             'media' => $media,
@@ -54,8 +61,8 @@ class MediaController
                 'search' => $filters['search'] ?? '',
             ],
             'mediaTypes' => $this->mediaTypes(),
-            'canUpload' => true,
-            'canDelete' => true,
+            'canUpload' => $canUpload,
+            'canDelete' => $canDelete,
         ]);
     }
 
@@ -159,7 +166,7 @@ class MediaController
     /**
      * @return array<string, mixed>
      */
-    private function serializeMedia(Media $media): array
+    private function serializeMedia(Media $media, bool $canEdit): array
     {
         $variants = [];
 
@@ -185,7 +192,7 @@ class MediaController
             'caption' => $media->caption,
             'credit' => $media->credit,
             'uploader_name' => $media->uploader?->name,
-            'can_edit' => true,
+            'can_edit' => $canEdit,
             'created_at' => $media->created_at?->toIso8601String(),
         ];
     }

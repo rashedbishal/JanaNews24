@@ -2,6 +2,7 @@
 
 use App\Domains\Engagement\Models\NewsletterSubscriber;
 use App\Domains\Engagement\Notifications\NewsletterConfirmation;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -116,11 +117,15 @@ it('allows every active staff member to view and export subscriber data', functi
     $unauthorized = User::factory()->create();
     $this->actingAs($unauthorized)
         ->get(route('admin.newsletter.index'))
-        ->assertOk();
+        ->assertForbidden();
     $this->get(route('admin.newsletter.export'))
-        ->assertOk();
+        ->assertForbidden();
 
-    $manager = User::factory()->create();
+    $manager = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::NewsletterView,
+        AdminPermission::NewsletterExport,
+    );
 
     $this->actingAs($manager)
         ->get(route('admin.newsletter.index', ['status' => 'active']))

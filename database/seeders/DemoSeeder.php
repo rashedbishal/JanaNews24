@@ -4,10 +4,12 @@ namespace Database\Seeders;
 
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 class DemoSeeder extends Seeder
@@ -31,6 +33,20 @@ class DemoSeeder extends Seeder
         if ($admin->email_verified_at === null) {
             $admin->forceFill(['email_verified_at' => now()])->save();
         }
+
+        $demoPermissions = array_values(array_filter(
+            AdminPermission::cases(),
+            static fn (AdminPermission $permission): bool => ! str_ends_with($permission->value, '.delete')
+                && ! str_ends_with($permission->value, '.remove'),
+        ));
+        DB::table('user_permissions')->insertOrIgnore(array_map(
+            static fn (AdminPermission $permission): array => [
+                'user_id' => $admin->getKey(),
+                'permission' => $permission->value,
+                'created_at' => now(),
+            ],
+            $demoPermissions,
+        ));
 
         for ($index = 1; $index <= 5; $index++) {
             $slug = "demo-contributor-{$index}";

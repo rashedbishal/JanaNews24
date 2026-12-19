@@ -47,9 +47,9 @@ type SettingsData = {
 
 type SettingsForm = { group: GroupKey; settings: SettingsData };
 type SettingsErrorKey = FormDataKeys<SettingsForm>;
-type Props = { settings: SettingsData };
+type Props = { settings: SettingsData; canEdit: boolean };
 
-export default function SiteSettingsIndex({ settings }: Props) {
+export default function SiteSettingsIndex({ settings, canEdit }: Props) {
     const { t } = useT();
     const groups: { key: GroupKey; label: string }[] = [
         { key: 'site', label: t('settings.group.site') },
@@ -199,442 +199,459 @@ export default function SiteSettingsIndex({ settings }: Props) {
                 </div>
 
                 <form onSubmit={submit} className="max-w-4xl space-y-6">
-                    {activeGroup === 'site' && (
-                        <section className="grid gap-5 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="site-name">
-                                    {t('settings.message_03b5f1150b')}
-                                </Label>
-                                <Input
-                                    id="site-name"
-                                    value={activeSettings.site.name}
-                                    onChange={(event) =>
-                                        updateSite({
-                                            name: event.target.value,
-                                        })
-                                    }
-                                    maxLength={60}
-                                    required
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.site.name,
-                                    )}
-                                    max={60}
-                                />
-                                <InputError
-                                    message={error('settings.site.name')}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="site-tagline">
-                                    {t('settings.message_3cda3f0a9d')}
-                                </Label>
-                                <Input
-                                    id="site-tagline"
-                                    value={activeSettings.site.tagline}
-                                    onChange={(event) =>
-                                        updateSite({
-                                            tagline: event.target.value,
-                                        })
-                                    }
-                                    maxLength={120}
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.site.tagline,
-                                    )}
-                                    max={120}
-                                />
-                            </div>
-                            <div className="grid gap-2 sm:col-span-2">
-                                <span className="text-sm font-medium">
-                                    {t('settings.logo')}
-                                </span>
-                                {logo ? (
-                                    <MediaImage
-                                        src={logo.url}
-                                        variants={logo.variants}
-                                        alt={logo.alt ?? logo.original_name}
-                                        className="max-h-32 w-fit rounded-md border object-contain"
-                                    />
-                                ) : (
-                                    <p className="text-sm text-muted-foreground">
-                                        {activeSettings.site.logo_media_id
-                                            ? t('settings.logoSelected', {
-                                                  id: activeSettings.site
-                                                      .logo_media_id,
-                                              })
-                                            : t('settings.logoNone')}
-                                    </p>
-                                )}
-                                <div className="flex flex-wrap gap-2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => setLogoPickerOpen(true)}
-                                    >
-                                        {t('settings.logoChoose')}
-                                    </Button>
-                                </div>
-                                <InputError
-                                    message={error(
-                                        'settings.site.logo_media_id',
-                                    )}
-                                />
-                            </div>
-                        </section>
-                    )}
-
-                    {activeGroup === 'contact' && (
-                        <section className="grid gap-5">
-                            <div className="grid gap-2">
-                                <Label htmlFor="contact-email">
-                                    {t('settings.message_8a121853ec')}
-                                </Label>
-                                <Input
-                                    id="contact-email"
-                                    type="email"
-                                    value={activeSettings.contact.email}
-                                    onChange={(event) =>
-                                        updateContact({
-                                            email: event.target.value,
-                                        })
-                                    }
-                                    maxLength={191}
-                                />
-                                <InputError
-                                    message={error('settings.contact.email')}
-                                />
-                                <p className="text-sm text-muted-foreground">
-                                    {t('settings.message_1ae6c1dde5')}
-                                </p>
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="contact-phone">
-                                    {t('settings.message_4c530870ea')}
-                                </Label>
-                                <Input
-                                    id="contact-phone"
-                                    value={activeSettings.contact.phone}
-                                    onChange={(event) =>
-                                        updateContact({
-                                            phone: event.target.value,
-                                        })
-                                    }
-                                    maxLength={30}
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.contact.phone,
-                                    )}
-                                    max={30}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="contact-address">
-                                    {t('settings.message_f89792b10a')}
-                                </Label>
-                                <textarea
-                                    id="contact-address"
-                                    value={activeSettings.contact.address}
-                                    onChange={(event) =>
-                                        updateContact({
-                                            address: event.target.value,
-                                        })
-                                    }
-                                    maxLength={250}
-                                    rows={3}
-                                    className="rounded-md border bg-background px-3 py-2 text-sm"
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.contact.address,
-                                    )}
-                                    max={250}
-                                />
-                            </div>
-                        </section>
-                    )}
-
-                    {activeGroup === 'social' && (
-                        <section className="grid gap-5">
-                            {(
-                                [
-                                    ['facebook', 'Facebook'],
-                                    ['youtube', 'YouTube'],
-                                    ['x', 'X'],
-                                ] as const
-                            ).map(([key, label]) => (
-                                <div key={key} className="grid gap-2">
-                                    <Label htmlFor={`social-${key}`}>
-                                        {label}
+                    <fieldset disabled={!canEdit} className="space-y-6">
+                        {activeGroup === 'site' && (
+                            <section className="grid gap-5 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="site-name">
+                                        {t('settings.message_03b5f1150b')}
                                     </Label>
                                     <Input
-                                        id={`social-${key}`}
-                                        type="url"
-                                        value={activeSettings.social[key]}
+                                        id="site-name"
+                                        value={activeSettings.site.name}
                                         onChange={(event) =>
-                                            updateSocial({
-                                                [key]: event.target.value,
+                                            updateSite({
+                                                name: event.target.value,
                                             })
                                         }
-                                        maxLength={255}
-                                        placeholder="https://"
-                                    />
-                                    <InputError
-                                        message={error(
-                                            `settings.social.${key}`,
-                                        )}
-                                    />
-                                </div>
-                            ))}
-                        </section>
-                    )}
-
-                    {activeGroup === 'seo' && (
-                        <section className="grid gap-5">
-                            <div className="grid gap-2">
-                                <Label htmlFor="seo-description">
-                                    {t('settings.message_8660110599')}
-                                </Label>
-                                <textarea
-                                    id="seo-description"
-                                    value={
-                                        activeSettings.seo
-                                            .default_meta_description
-                                    }
-                                    onChange={(event) =>
-                                        updateSeo({
-                                            default_meta_description:
-                                                event.target.value,
-                                        })
-                                    }
-                                    maxLength={160}
-                                    rows={3}
-                                    className="rounded-md border bg-background px-3 py-2 text-sm"
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.seo
-                                            .default_meta_description,
-                                    )}
-                                    max={160}
-                                />
-                                <InputError
-                                    message={error(
-                                        'settings.seo.default_meta_description',
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="robots-rules">
-                                    {t('settings.message_1e5ab6d32b')}
-                                </Label>
-                                <textarea
-                                    id="robots-rules"
-                                    value={activeSettings.seo.robots_rules}
-                                    onChange={(event) =>
-                                        updateSeo({
-                                            robots_rules: event.target.value,
-                                        })
-                                    }
-                                    rows={6}
-                                    className="rounded-md border bg-background px-3 py-2 font-mono text-sm"
-                                />
-                            </div>
-                        </section>
-                    )}
-
-                    {activeGroup === 'uploads' && (
-                        <section className="grid gap-5 sm:grid-cols-3">
-                            {(
-                                [
-                                    [
-                                        'max_image_mb',
-                                        t('settings.message_55248e6eb2'),
-                                    ],
-                                    [
-                                        'max_video_mb',
-                                        t('settings.message_c8a0c858d4'),
-                                    ],
-                                ] as const
-                            ).map(([key, label]) => (
-                                <div key={key} className="grid gap-2">
-                                    <Label htmlFor={`upload-${key}`}>
-                                        {label}
-                                    </Label>
-                                    <Input
-                                        id={`upload-${key}`}
-                                        type="number"
-                                        min={1}
-                                        value={activeSettings.uploads[key]}
-                                        onChange={(event) =>
-                                            updateUploads({
-                                                [key]: event.target.value,
-                                            })
-                                        }
+                                        maxLength={60}
                                         required
                                     />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.site.name,
+                                        )}
+                                        max={60}
+                                    />
+                                    <InputError
+                                        message={error('settings.site.name')}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="site-tagline">
+                                        {t('settings.message_3cda3f0a9d')}
+                                    </Label>
+                                    <Input
+                                        id="site-tagline"
+                                        value={activeSettings.site.tagline}
+                                        onChange={(event) =>
+                                            updateSite({
+                                                tagline: event.target.value,
+                                            })
+                                        }
+                                        maxLength={120}
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.site.tagline,
+                                        )}
+                                        max={120}
+                                    />
+                                </div>
+                                <div className="grid gap-2 sm:col-span-2">
+                                    <span className="text-sm font-medium">
+                                        {t('settings.logo')}
+                                    </span>
+                                    {logo ? (
+                                        <MediaImage
+                                            src={logo.url}
+                                            variants={logo.variants}
+                                            alt={logo.alt ?? logo.original_name}
+                                            className="max-h-32 w-fit rounded-md border object-contain"
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">
+                                            {activeSettings.site.logo_media_id
+                                                ? t('settings.logoSelected', {
+                                                      id: activeSettings.site
+                                                          .logo_media_id,
+                                                  })
+                                                : t('settings.logoNone')}
+                                        </p>
+                                    )}
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() =>
+                                                setLogoPickerOpen(true)
+                                            }
+                                        >
+                                            {t('settings.logoChoose')}
+                                        </Button>
+                                    </div>
                                     <InputError
                                         message={error(
-                                            `settings.uploads.${key}`,
+                                            'settings.site.logo_media_id',
                                         )}
                                     />
                                 </div>
-                            ))}
-                        </section>
-                    )}
+                            </section>
+                        )}
 
-                    {activeGroup === 'comments' && (
-                        <label className="flex items-center gap-3">
-                            <input
-                                type="checkbox"
-                                checked={activeSettings.comments.enabled}
-                                onChange={(event) =>
-                                    updateComments({
-                                        enabled: event.target.checked,
-                                    })
-                                }
-                                className="size-4 accent-primary"
-                            />
-                            <span className="text-sm">
-                                {t('settings.message_0a2e78a830')}
-                            </span>
-                        </label>
-                    )}
+                        {activeGroup === 'contact' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-email">
+                                        {t('settings.message_8a121853ec')}
+                                    </Label>
+                                    <Input
+                                        id="contact-email"
+                                        type="email"
+                                        value={activeSettings.contact.email}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                email: event.target.value,
+                                            })
+                                        }
+                                        maxLength={191}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            'settings.contact.email',
+                                        )}
+                                    />
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('settings.message_1ae6c1dde5')}
+                                    </p>
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-phone">
+                                        {t('settings.message_4c530870ea')}
+                                    </Label>
+                                    <Input
+                                        id="contact-phone"
+                                        value={activeSettings.contact.phone}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                phone: event.target.value,
+                                            })
+                                        }
+                                        maxLength={30}
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.contact.phone,
+                                        )}
+                                        max={30}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-address">
+                                        {t('settings.message_f89792b10a')}
+                                    </Label>
+                                    <textarea
+                                        id="contact-address"
+                                        value={activeSettings.contact.address}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                address: event.target.value,
+                                            })
+                                        }
+                                        maxLength={250}
+                                        rows={3}
+                                        className="rounded-md border bg-background px-3 py-2 text-sm"
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.contact.address,
+                                        )}
+                                        max={250}
+                                    />
+                                </div>
+                            </section>
+                        )}
 
-                    {activeGroup === 'display' && (
-                        <section className="grid gap-5">
-                            <div className="grid gap-2">
-                                <Label htmlFor="display-numerals">
-                                    {t('settings.message_94ca4a28a6')}
-                                </Label>
-                                <select
-                                    id="display-numerals"
-                                    value={activeSettings.display.numerals}
-                                    onChange={(event) =>
-                                        updateDisplay({
-                                            numerals:
-                                                event.target.value === 'en'
-                                                    ? 'en'
-                                                    : 'bn',
-                                        })
-                                    }
-                                    className={selectClass}
-                                >
-                                    <option value="bn">
-                                        {t('settings.message_d1df923bc3')}
-                                    </option>
-                                    <option value="en">
-                                        {t('settings.message_4982e2f333')}
-                                    </option>
-                                </select>
-                            </div>
+                        {activeGroup === 'social' && (
+                            <section className="grid gap-5">
+                                {(
+                                    [
+                                        ['facebook', 'Facebook'],
+                                        ['youtube', 'YouTube'],
+                                        ['x', 'X'],
+                                    ] as const
+                                ).map(([key, label]) => (
+                                    <div key={key} className="grid gap-2">
+                                        <Label htmlFor={`social-${key}`}>
+                                            {label}
+                                        </Label>
+                                        <Input
+                                            id={`social-${key}`}
+                                            type="url"
+                                            value={activeSettings.social[key]}
+                                            onChange={(event) =>
+                                                updateSocial({
+                                                    [key]: event.target.value,
+                                                })
+                                            }
+                                            maxLength={255}
+                                            placeholder="https://"
+                                        />
+                                        <InputError
+                                            message={error(
+                                                `settings.social.${key}`,
+                                            )}
+                                        />
+                                    </div>
+                                ))}
+                            </section>
+                        )}
+
+                        {activeGroup === 'seo' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="seo-description">
+                                        {t('settings.message_8660110599')}
+                                    </Label>
+                                    <textarea
+                                        id="seo-description"
+                                        value={
+                                            activeSettings.seo
+                                                .default_meta_description
+                                        }
+                                        onChange={(event) =>
+                                            updateSeo({
+                                                default_meta_description:
+                                                    event.target.value,
+                                            })
+                                        }
+                                        maxLength={160}
+                                        rows={3}
+                                        className="rounded-md border bg-background px-3 py-2 text-sm"
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.seo
+                                                .default_meta_description,
+                                        )}
+                                        max={160}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            'settings.seo.default_meta_description',
+                                        )}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="robots-rules">
+                                        {t('settings.message_1e5ab6d32b')}
+                                    </Label>
+                                    <textarea
+                                        id="robots-rules"
+                                        value={activeSettings.seo.robots_rules}
+                                        onChange={(event) =>
+                                            updateSeo({
+                                                robots_rules:
+                                                    event.target.value,
+                                            })
+                                        }
+                                        rows={6}
+                                        className="rounded-md border bg-background px-3 py-2 font-mono text-sm"
+                                    />
+                                </div>
+                            </section>
+                        )}
+
+                        {activeGroup === 'uploads' && (
+                            <section className="grid gap-5 sm:grid-cols-3">
+                                {(
+                                    [
+                                        [
+                                            'max_image_mb',
+                                            t('settings.message_55248e6eb2'),
+                                        ],
+                                        [
+                                            'max_video_mb',
+                                            t('settings.message_c8a0c858d4'),
+                                        ],
+                                    ] as const
+                                ).map(([key, label]) => (
+                                    <div key={key} className="grid gap-2">
+                                        <Label htmlFor={`upload-${key}`}>
+                                            {label}
+                                        </Label>
+                                        <Input
+                                            id={`upload-${key}`}
+                                            type="number"
+                                            min={1}
+                                            value={activeSettings.uploads[key]}
+                                            onChange={(event) =>
+                                                updateUploads({
+                                                    [key]: event.target.value,
+                                                })
+                                            }
+                                            required
+                                        />
+                                        <InputError
+                                            message={error(
+                                                `settings.uploads.${key}`,
+                                            )}
+                                        />
+                                    </div>
+                                ))}
+                            </section>
+                        )}
+
+                        {activeGroup === 'comments' && (
                             <label className="flex items-center gap-3">
                                 <input
                                     type="checkbox"
-                                    checked={
-                                        activeSettings.display
-                                            .secondary_calendar
-                                    }
+                                    checked={activeSettings.comments.enabled}
                                     onChange={(event) =>
-                                        updateDisplay({
-                                            secondary_calendar:
-                                                event.target.checked,
+                                        updateComments({
+                                            enabled: event.target.checked,
                                         })
                                     }
                                     className="size-4 accent-primary"
                                 />
                                 <span className="text-sm">
-                                    {t('settings.message_67a52b8609')}
+                                    {t('settings.message_0a2e78a830')}
                                 </span>
                             </label>
-                        </section>
-                    )}
-
-                    {activeGroup === 'pages' && (
-                        <section className="space-y-5">
-                            <div className="flex flex-wrap gap-2">
-                                {pageOptions.map((page) => (
-                                    <Button
-                                        key={page.key}
-                                        type="button"
-                                        variant={
-                                            activePage === page.key
-                                                ? 'default'
-                                                : 'outline'
-                                        }
-                                        onClick={() => setActivePage(page.key)}
-                                    >
-                                        {page.label}
-                                    </Button>
-                                ))}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="page-title">
-                                    {t('settings.message_ccab06b35d')}
-                                </Label>
-                                <Input
-                                    id="page-title"
-                                    value={
-                                        activeSettings.pages[activePage].title
-                                    }
-                                    onChange={(event) =>
-                                        updatePage({
-                                            title: event.target.value,
-                                        })
-                                    }
-                                    maxLength={100}
-                                    required
-                                />
-                                <CharCounter
-                                    count={countCharacters(
-                                        activeSettings.pages[activePage].title,
-                                    )}
-                                    max={100}
-                                />
-                                <InputError
-                                    message={error(
-                                        `settings.pages.${activePage}.title`,
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label>
-                                    {t('settings.message_d94c68764a')}
-                                </Label>
-                                <ArticleEditor
-                                    value={
-                                        activeSettings.pages[activePage].body
-                                    }
-                                    onChange={(body) => updatePage({ body })}
-                                    placeholder={t(
-                                        'settings.message_d1b3281204',
-                                    )}
-                                    error={error(
-                                        `settings.pages.${activePage}.body`,
-                                    )}
-                                />
-                            </div>
-                        </section>
-                    )}
-
-                    <div className="flex items-center gap-3 border-t pt-4">
-                        <Button disabled={form.processing}>
-                            {form.processing
-                                ? t('settings.message_5b795f76d2')
-                                : t('settings.message_0b7db6a6a2')}
-                        </Button>
-                        {form.errors.group && (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
-                            >
-                                {form.errors.group}
-                            </p>
                         )}
-                    </div>
+
+                        {activeGroup === 'display' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="display-numerals">
+                                        {t('settings.message_94ca4a28a6')}
+                                    </Label>
+                                    <select
+                                        id="display-numerals"
+                                        value={activeSettings.display.numerals}
+                                        onChange={(event) =>
+                                            updateDisplay({
+                                                numerals:
+                                                    event.target.value === 'en'
+                                                        ? 'en'
+                                                        : 'bn',
+                                            })
+                                        }
+                                        className={selectClass}
+                                    >
+                                        <option value="bn">
+                                            {t('settings.message_d1df923bc3')}
+                                        </option>
+                                        <option value="en">
+                                            {t('settings.message_4982e2f333')}
+                                        </option>
+                                    </select>
+                                </div>
+                                <label className="flex items-center gap-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={
+                                            activeSettings.display
+                                                .secondary_calendar
+                                        }
+                                        onChange={(event) =>
+                                            updateDisplay({
+                                                secondary_calendar:
+                                                    event.target.checked,
+                                            })
+                                        }
+                                        className="size-4 accent-primary"
+                                    />
+                                    <span className="text-sm">
+                                        {t('settings.message_67a52b8609')}
+                                    </span>
+                                </label>
+                            </section>
+                        )}
+
+                        {activeGroup === 'pages' && (
+                            <section className="space-y-5">
+                                <div className="flex flex-wrap gap-2">
+                                    {pageOptions.map((page) => (
+                                        <Button
+                                            key={page.key}
+                                            type="button"
+                                            variant={
+                                                activePage === page.key
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            onClick={() =>
+                                                setActivePage(page.key)
+                                            }
+                                        >
+                                            {page.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="page-title">
+                                        {t('settings.message_ccab06b35d')}
+                                    </Label>
+                                    <Input
+                                        id="page-title"
+                                        value={
+                                            activeSettings.pages[activePage]
+                                                .title
+                                        }
+                                        onChange={(event) =>
+                                            updatePage({
+                                                title: event.target.value,
+                                            })
+                                        }
+                                        maxLength={100}
+                                        required
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.pages[activePage]
+                                                .title,
+                                        )}
+                                        max={100}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            `settings.pages.${activePage}.title`,
+                                        )}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label>
+                                        {t('settings.message_d94c68764a')}
+                                    </Label>
+                                    <ArticleEditor
+                                        value={
+                                            activeSettings.pages[activePage]
+                                                .body
+                                        }
+                                        onChange={(body) =>
+                                            updatePage({ body })
+                                        }
+                                        editable={canEdit}
+                                        placeholder={t(
+                                            'settings.message_d1b3281204',
+                                        )}
+                                        error={error(
+                                            `settings.pages.${activePage}.body`,
+                                        )}
+                                    />
+                                </div>
+                            </section>
+                        )}
+
+                        {canEdit && (
+                            <div className="flex items-center gap-3 border-t pt-4">
+                                <Button disabled={form.processing}>
+                                    {form.processing
+                                        ? t('settings.message_5b795f76d2')
+                                        : t('settings.message_0b7db6a6a2')}
+                                </Button>
+                                {form.errors.group && (
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-destructive"
+                                    >
+                                        {form.errors.group}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </fieldset>
                 </form>
             </div>
             <MediaPicker

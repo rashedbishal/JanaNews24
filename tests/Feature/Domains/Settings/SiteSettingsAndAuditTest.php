@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -17,7 +18,12 @@ it('allows active staff to view audit and site settings and writes audited updat
         'setting_key' => 'site.name',
         'setting_value' => 'JanaNews24',
     ]);
-    $user = User::factory()->create(['email_verified_at' => now()]);
+    $user = grantAdminPermissions(
+        User::factory()->create(['email_verified_at' => now()]),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+        AdminPermission::AuditLogsView,
+    );
 
     $this->actingAs($user)
         ->get(route('admin.settings.index'))
@@ -56,7 +62,11 @@ it('allows active staff to view audit and site settings and writes audited updat
 });
 
 it('rejects a non-image or deleted media ID as the site logo', function (): void {
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
     $video = Media::factory()->create(['media_type' => MediaType::Video]);
     $image = Media::factory()->create();
     $image->delete();
@@ -79,7 +89,11 @@ it('rejects a non-image or deleted media ID as the site logo', function (): void
 
 it('saves every settings tab when optional values are empty', function (): void {
     $this->seed(SiteSettingSeeder::class);
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
 
     $groups = [
         [
@@ -166,7 +180,11 @@ it('saves every settings tab when optional values are empty', function (): void 
 
 it('clears the existing logo and default SEO description, audits the change, and renders the public home page', function (): void {
     $this->seed(SiteSettingSeeder::class);
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
     $logo = Media::factory()->create();
 
     foreach ([
@@ -239,7 +257,11 @@ it('clears the existing logo and default SEO description, audits the change, and
 });
 
 it('keeps the site name and upload limits required', function (): void {
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
 
     $this->actingAs($user)
         ->put(route('admin.settings.update'), [
@@ -259,7 +281,10 @@ it('keeps the site name and upload limits required', function (): void {
 });
 
 it('shows filtered append-only audit entries and their old and new values', function (): void {
-    $user = User::factory()->create(['email_verified_at' => now()]);
+    $user = grantAdminPermissions(
+        User::factory()->create(['email_verified_at' => now()]),
+        AdminPermission::AuditLogsView,
+    );
     $this->actingAs($user);
 
     $log = AuditLog::query()->create([
@@ -298,7 +323,10 @@ it('shows filtered append-only audit entries and their old and new values', func
 });
 
 it('keeps historical two-factor audit actions visible as raw action names', function (): void {
-    $user = User::factory()->create(['email_verified_at' => now()]);
+    $user = grantAdminPermissions(
+        User::factory()->create(['email_verified_at' => now()]),
+        AdminPermission::AuditLogsView,
+    );
     $this->actingAs($user);
 
     $log = AuditLog::query()->create([
@@ -319,7 +347,11 @@ it('keeps historical two-factor audit actions visible as raw action names', func
 });
 
 it('removes the 2FA security settings group while retaining other site settings', function (): void {
-    $user = User::factory()->create(['email_verified_at' => now()]);
+    $user = grantAdminPermissions(
+        User::factory()->create(['email_verified_at' => now()]),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
     $this->actingAs($user);
 
     $this->get(route('admin.settings.index'))

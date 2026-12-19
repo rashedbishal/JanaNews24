@@ -71,6 +71,9 @@ type Placement = {
 };
 
 type Props = {
+    canCreate: boolean;
+    canEdit: boolean;
+    canDelete: boolean;
     campaigns: Campaign[];
     advertisements: Paginated<Advertisement>;
     placements: Placement[];
@@ -393,6 +396,9 @@ function Section({
 }
 
 export default function AdvertisingIndex({
+    canCreate,
+    canEdit,
+    canDelete,
     campaigns,
     advertisements,
     placements,
@@ -450,46 +456,48 @@ export default function AdvertisingIndex({
                         setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
-                        <Field
-                            label={t('advertising.message_cf3bd8b20b')}
-                            name="name"
-                            required
-                            maxLength={150}
-                        />
-                        <Field
-                            label={t('advertising.message_de49d1b532')}
-                            name="advertiser_name"
-                            required
-                            maxLength={150}
-                        />
-                        <SelectField
-                            label={t('advertising.message_b14925f716')}
-                            name="status"
-                            options={campaignStatuses}
-                            value="draft"
-                        />
-                        <Field
-                            label={t('advertising.message_80922c5a7a')}
-                            name="start_at"
-                            type="datetime-local"
-                        />
-                        <Field
-                            label={t('advertising.message_636e04a27f')}
-                            name="end_at"
-                            type="datetime-local"
-                        />
-                        <Field
-                            label={t('advertising.message_551f148cdb')}
-                            name="budget_bdt"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                        />
-                        <div className="md:col-span-3">
-                            <Button type="submit">
-                                {t('advertising.message_86ead67830')}
-                            </Button>
-                        </div>
+                        <fieldset disabled={!canCreate} className="contents">
+                            <Field
+                                label={t('advertising.message_cf3bd8b20b')}
+                                name="name"
+                                required
+                                maxLength={150}
+                            />
+                            <Field
+                                label={t('advertising.message_de49d1b532')}
+                                name="advertiser_name"
+                                required
+                                maxLength={150}
+                            />
+                            <SelectField
+                                label={t('advertising.message_b14925f716')}
+                                name="status"
+                                options={campaignStatuses}
+                                value="draft"
+                            />
+                            <Field
+                                label={t('advertising.message_80922c5a7a')}
+                                name="start_at"
+                                type="datetime-local"
+                            />
+                            <Field
+                                label={t('advertising.message_636e04a27f')}
+                                name="end_at"
+                                type="datetime-local"
+                            />
+                            <Field
+                                label={t('advertising.message_551f148cdb')}
+                                name="budget_bdt"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                            />
+                            <div className="md:col-span-3">
+                                <Button type="submit">
+                                    {t('advertising.message_86ead67830')}
+                                </Button>
+                            </div>
+                        </fieldset>
                         <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
@@ -504,58 +512,87 @@ export default function AdvertisingIndex({
                                 setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
-                                <Field
-                                    label={t('advertising.message_cf3bd8b20b')}
-                                    name="name"
-                                    value={campaign.name}
-                                    required
-                                    maxLength={150}
-                                />
-                                <Field
-                                    label={t('advertising.message_de49d1b532')}
-                                    name="advertiser_name"
-                                    value={campaign.advertiser_name}
-                                    required
-                                    maxLength={150}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_b14925f716')}
-                                    name="status"
-                                    options={campaignStatuses}
-                                    value={campaign.status}
-                                />
-                                <Field
-                                    label={t('advertising.message_80922c5a7a')}
-                                    name="start_at"
-                                    type="datetime-local"
-                                    value={campaign.start_at}
-                                />
-                                <Field
-                                    label={t('advertising.message_636e04a27f')}
-                                    name="end_at"
-                                    type="datetime-local"
-                                    value={campaign.end_at}
-                                />
-                                <Field
-                                    label={t('advertising.message_551f148cdb')}
-                                    name="budget_bdt"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value={campaign.budget_bdt}
-                                />
-                                <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
-                                    <span className="text-sm text-muted-foreground">
-                                        {t('advertising.message_d1f3d9adb7', {
-                                            count: campaign.advertisements_count,
-                                        })}
-                                    </span>
-                                    <div className="flex gap-2">
-                                        <Button type="submit" variant="outline">
+                                <fieldset
+                                    disabled={!canEdit}
+                                    className="contents"
+                                >
+                                    <Field
+                                        label={t(
+                                            'advertising.message_cf3bd8b20b',
+                                        )}
+                                        name="name"
+                                        value={campaign.name}
+                                        required
+                                        maxLength={150}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_de49d1b532',
+                                        )}
+                                        name="advertiser_name"
+                                        value={campaign.advertiser_name}
+                                        required
+                                        maxLength={150}
+                                    />
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_b14925f716',
+                                        )}
+                                        name="status"
+                                        options={campaignStatuses}
+                                        value={campaign.status}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_80922c5a7a',
+                                        )}
+                                        name="start_at"
+                                        type="datetime-local"
+                                        value={campaign.start_at}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_636e04a27f',
+                                        )}
+                                        name="end_at"
+                                        type="datetime-local"
+                                        value={campaign.end_at}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_551f148cdb',
+                                        )}
+                                        name="budget_bdt"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={campaign.budget_bdt}
+                                    />
+                                    <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
+                                        <span className="text-sm text-muted-foreground">
                                             {t(
-                                                'advertising.message_4fa09cb561',
+                                                'advertising.message_d1f3d9adb7',
+                                                {
+                                                    count: campaign.advertisements_count,
+                                                },
                                             )}
-                                        </Button>
+                                        </span>
+                                        <div className="flex gap-2">
+                                            {canEdit && (
+                                                <Button
+                                                    type="submit"
+                                                    variant="outline"
+                                                >
+                                                    {t(
+                                                        'advertising.message_4fa09cb561',
+                                                    )}
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                {canDelete && (
+                                    <div className="flex justify-end md:col-span-3">
                                         <DeleteAction
                                             title={t(
                                                 'advertising.message_9a406132ee',
@@ -576,7 +613,7 @@ export default function AdvertisingIndex({
                                             }
                                         />
                                     </div>
-                                </div>
+                                )}
                                 <TrackFormChanges />
                             </Form>
                         ))}
@@ -594,42 +631,48 @@ export default function AdvertisingIndex({
                         setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
-                        <Field
-                            label={t('advertising.message_1c6cd02b4f')}
-                            name="name"
-                            required
-                            maxLength={100}
-                        />
-                        <input
-                            type="hidden"
-                            name="provider"
-                            value="google_adsense"
-                        />
-                        <Field
-                            label="Publisher ID (pub-...)"
-                            name="publisher_id"
-                            maxLength={100}
-                        />
-                        <SelectField
-                            label={t('advertising.message_b14925f716')}
-                            name="is_active"
-                            options={[
-                                {
-                                    value: '1',
-                                    label: t('advertising.message_917758f708'),
-                                },
-                                {
-                                    value: '0',
-                                    label: t('advertising.message_99ab44affd'),
-                                },
-                            ]}
-                            value="1"
-                        />
-                        <div className="md:col-span-3">
-                            <Button type="submit">
-                                {t('advertising.message_cb3cbaeaa5')}
-                            </Button>
-                        </div>
+                        <fieldset disabled={!canCreate} className="contents">
+                            <Field
+                                label={t('advertising.message_1c6cd02b4f')}
+                                name="name"
+                                required
+                                maxLength={100}
+                            />
+                            <input
+                                type="hidden"
+                                name="provider"
+                                value="google_adsense"
+                            />
+                            <Field
+                                label="Publisher ID (pub-...)"
+                                name="publisher_id"
+                                maxLength={100}
+                            />
+                            <SelectField
+                                label={t('advertising.message_b14925f716')}
+                                name="is_active"
+                                options={[
+                                    {
+                                        value: '1',
+                                        label: t(
+                                            'advertising.message_917758f708',
+                                        ),
+                                    },
+                                    {
+                                        value: '0',
+                                        label: t(
+                                            'advertising.message_99ab44affd',
+                                        ),
+                                    },
+                                ]}
+                                value="1"
+                            />
+                            <div className="md:col-span-3">
+                                <Button type="submit">
+                                    {t('advertising.message_cb3cbaeaa5')}
+                                </Button>
+                            </div>
+                        </fieldset>
                         <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
@@ -644,64 +687,84 @@ export default function AdvertisingIndex({
                                 setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
-                                <Field
-                                    label={t('advertising.message_1c6cd02b4f')}
-                                    name="name"
-                                    value={network.name}
-                                    required
-                                    maxLength={100}
-                                />
-                                <input
-                                    type="hidden"
-                                    name="provider"
-                                    value={network.provider}
-                                />
-                                <Field
-                                    label="Publisher ID (pub-...)"
-                                    name="publisher_id"
-                                    value={network.publisher_id}
-                                    maxLength={100}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_b14925f716')}
-                                    name="is_active"
-                                    options={[
-                                        {
-                                            value: '1',
-                                            label: t(
-                                                'advertising.message_917758f708',
-                                            ),
-                                        },
-                                        {
-                                            value: '0',
-                                            label: t(
-                                                'advertising.message_99ab44affd',
-                                            ),
-                                        },
-                                    ]}
-                                    value={network.is_active ? '1' : '0'}
-                                />
-                                <div className="flex justify-end gap-2 md:col-span-3">
-                                    <Button type="submit" variant="outline">
-                                        {t('advertising.message_4fa09cb561')}
-                                    </Button>
-                                    <DeleteAction
-                                        title={t(
-                                            'advertising.message_64b0588ce3',
+                                <fieldset
+                                    disabled={!canEdit}
+                                    className="contents"
+                                >
+                                    <Field
+                                        label={t(
+                                            'advertising.message_1c6cd02b4f',
                                         )}
-                                        description={t(
-                                            'advertising.message_3b51ccf3a3',
-                                        )}
-                                        onDelete={() =>
-                                            router.delete(
-                                                AdvertisingController.destroyNetwork(
-                                                    { network: network.id },
-                                                ).url,
-                                                { preserveScroll: true },
-                                            )
-                                        }
+                                        name="name"
+                                        value={network.name}
+                                        required
+                                        maxLength={100}
                                     />
-                                </div>
+                                    <input
+                                        type="hidden"
+                                        name="provider"
+                                        value={network.provider}
+                                    />
+                                    <Field
+                                        label="Publisher ID (pub-...)"
+                                        name="publisher_id"
+                                        value={network.publisher_id}
+                                        maxLength={100}
+                                    />
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_b14925f716',
+                                        )}
+                                        name="is_active"
+                                        options={[
+                                            {
+                                                value: '1',
+                                                label: t(
+                                                    'advertising.message_917758f708',
+                                                ),
+                                            },
+                                            {
+                                                value: '0',
+                                                label: t(
+                                                    'advertising.message_99ab44affd',
+                                                ),
+                                            },
+                                        ]}
+                                        value={network.is_active ? '1' : '0'}
+                                    />
+                                    <div className="flex justify-end gap-2 md:col-span-3">
+                                        {canEdit && (
+                                            <Button
+                                                type="submit"
+                                                variant="outline"
+                                            >
+                                                {t(
+                                                    'advertising.message_4fa09cb561',
+                                                )}
+                                            </Button>
+                                        )}
+                                    </div>
+                                </fieldset>
+                                {canDelete && (
+                                    <div className="flex justify-end md:col-span-3">
+                                        <DeleteAction
+                                            title={t(
+                                                'advertising.message_64b0588ce3',
+                                            )}
+                                            description={t(
+                                                'advertising.message_3b51ccf3a3',
+                                            )}
+                                            onDelete={() =>
+                                                router.delete(
+                                                    AdvertisingController.destroyNetwork(
+                                                        { network: network.id },
+                                                    ).url,
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                )}
                                 <TrackFormChanges />
                             </Form>
                         ))}
@@ -750,19 +813,21 @@ export default function AdvertisingIndex({
                         setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
-                        <AdvertisementFields
-                            idPrefix="ad-new"
-                            campaignChoices={campaignChoices}
-                            networkChoices={networkChoices}
-                            mediaChoices={mediaChoices}
-                            adTypes={adTypes}
-                            adStatuses={adStatuses}
-                        />
-                        <div className="md:col-span-3">
-                            <Button type="submit">
-                                {t('advertising.message_666c3ef43d')}
-                            </Button>
-                        </div>
+                        <fieldset disabled={!canCreate} className="contents">
+                            <AdvertisementFields
+                                idPrefix="ad-new"
+                                campaignChoices={campaignChoices}
+                                networkChoices={networkChoices}
+                                mediaChoices={mediaChoices}
+                                adTypes={adTypes}
+                                adStatuses={adStatuses}
+                            />
+                            <div className="md:col-span-3">
+                                <Button type="submit">
+                                    {t('advertising.message_666c3ef43d')}
+                                </Button>
+                            </div>
+                        </fieldset>
                         <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
@@ -777,29 +842,48 @@ export default function AdvertisingIndex({
                                 setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
-                                <AdvertisementFields
-                                    advertisement={advertisement}
-                                    idPrefix={`ad-${advertisement.id}`}
-                                    campaignChoices={campaignChoices}
-                                    networkChoices={networkChoices}
-                                    mediaChoices={mediaChoices}
-                                    adTypes={adTypes}
-                                    adStatuses={adStatuses}
-                                />
-                                <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
-                                    <span className="text-sm text-muted-foreground">
-                                        {t('advertising.message_8224c00dbb', {
-                                            count: advertisement.placements_count,
-                                        })}{' '}
-                                        {advertisement.campaign_name ??
-                                            t('advertising.message_a278fc63b1')}
-                                    </span>
-                                    <div className="flex gap-2">
-                                        <Button type="submit" variant="outline">
+                                <fieldset
+                                    disabled={!canEdit}
+                                    className="contents"
+                                >
+                                    <AdvertisementFields
+                                        advertisement={advertisement}
+                                        idPrefix={`ad-${advertisement.id}`}
+                                        campaignChoices={campaignChoices}
+                                        networkChoices={networkChoices}
+                                        mediaChoices={mediaChoices}
+                                        adTypes={adTypes}
+                                        adStatuses={adStatuses}
+                                    />
+                                    <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
+                                        <span className="text-sm text-muted-foreground">
                                             {t(
-                                                'advertising.message_4fa09cb561',
+                                                'advertising.message_8224c00dbb',
+                                                {
+                                                    count: advertisement.placements_count,
+                                                },
+                                            )}{' '}
+                                            {advertisement.campaign_name ??
+                                                t(
+                                                    'advertising.message_a278fc63b1',
+                                                )}
+                                        </span>
+                                        <div className="flex gap-2">
+                                            {canEdit && (
+                                                <Button
+                                                    type="submit"
+                                                    variant="outline"
+                                                >
+                                                    {t(
+                                                        'advertising.message_4fa09cb561',
+                                                    )}
+                                                </Button>
                                             )}
-                                        </Button>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                {canDelete && (
+                                    <div className="flex justify-end md:col-span-3">
                                         <DeleteAction
                                             title={t(
                                                 'advertising.message_029df9b493',
@@ -820,7 +904,7 @@ export default function AdvertisingIndex({
                                             }
                                         />
                                     </div>
-                                </div>
+                                )}
                                 <TrackFormChanges />
                             </Form>
                         ))}
@@ -838,67 +922,73 @@ export default function AdvertisingIndex({
                         setDefaultsOnSuccess
                         className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
                     >
-                        <SelectField
-                            label={t('advertising.message_b780ca5304')}
-                            name="advertisement_id"
-                            options={adChoices}
-                        />
-                        <SelectField
-                            label={t('advertising.message_9a62252512')}
-                            name="placement_key"
-                            options={Object.entries(placementRegistry).map(
-                                ([value, item]) => ({
-                                    value,
-                                    label: `${item.label} (${item.width}×${item.height})`,
-                                }),
-                            )}
-                        />
-                        <SelectField
-                            label={t('advertising.message_4f0c6e9fe3')}
-                            name="page_type"
-                            options={Object.entries(pageTypes).map(
-                                ([value, label]) => ({ value, label }),
-                            )}
-                            value="all"
-                        />
-                        <Field
-                            label={t('advertising.message_80922c5a7a')}
-                            name="start_at"
-                            type="datetime-local"
-                        />
-                        <Field
-                            label={t('advertising.message_636e04a27f')}
-                            name="end_at"
-                            type="datetime-local"
-                        />
-                        <Field
-                            label={t('advertising.message_985a510a7e')}
-                            name="display_order"
-                            type="number"
-                            min={0}
-                            value={0}
-                            required
-                        />
-                        <SelectField
-                            label={t('advertising.message_b14925f716')}
-                            name="is_active"
-                            options={[
-                                {
-                                    value: '1',
-                                    label: t('advertising.message_917758f708'),
-                                },
-                                {
-                                    value: '0',
-                                    label: t('advertising.message_99ab44affd'),
-                                },
-                            ]}
-                            value="1"
-                        />
-                        <div className="md:col-span-3">
-                            <Button type="submit">
-                                {t('advertising.message_31ba9b08b4')}
-                            </Button>
-                        </div>
+                        <fieldset disabled={!canCreate} className="contents">
+                            <SelectField
+                                label={t('advertising.message_b780ca5304')}
+                                name="advertisement_id"
+                                options={adChoices}
+                            />
+                            <SelectField
+                                label={t('advertising.message_9a62252512')}
+                                name="placement_key"
+                                options={Object.entries(placementRegistry).map(
+                                    ([value, item]) => ({
+                                        value,
+                                        label: `${item.label} (${item.width}×${item.height})`,
+                                    }),
+                                )}
+                            />
+                            <SelectField
+                                label={t('advertising.message_4f0c6e9fe3')}
+                                name="page_type"
+                                options={Object.entries(pageTypes).map(
+                                    ([value, label]) => ({ value, label }),
+                                )}
+                                value="all"
+                            />
+                            <Field
+                                label={t('advertising.message_80922c5a7a')}
+                                name="start_at"
+                                type="datetime-local"
+                            />
+                            <Field
+                                label={t('advertising.message_636e04a27f')}
+                                name="end_at"
+                                type="datetime-local"
+                            />
+                            <Field
+                                label={t('advertising.message_985a510a7e')}
+                                name="display_order"
+                                type="number"
+                                min={0}
+                                value={0}
+                                required
+                            />
+                            <SelectField
+                                label={t('advertising.message_b14925f716')}
+                                name="is_active"
+                                options={[
+                                    {
+                                        value: '1',
+                                        label: t(
+                                            'advertising.message_917758f708',
+                                        ),
+                                    },
+                                    {
+                                        value: '0',
+                                        label: t(
+                                            'advertising.message_99ab44affd',
+                                        ),
+                                    },
+                                ]}
+                                value="1"
+                            />
+                            <div className="md:col-span-3">
+                                <Button type="submit">
+                                    {t('advertising.message_31ba9b08b4')}
+                                </Button>
+                            </div>
+                        </fieldset>
                         <TrackFormChanges />
                     </Form>
                     <div className="space-y-3">
@@ -913,91 +1003,127 @@ export default function AdvertisingIndex({
                                 setDefaultsOnSuccess
                                 className="grid gap-3 rounded-md border p-4 md:grid-cols-3"
                             >
-                                <SelectField
-                                    label={t('advertising.message_b780ca5304')}
-                                    name="advertisement_id"
-                                    options={adChoices}
-                                    value={placement.advertisement_id}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_9a62252512')}
-                                    name="placement_key"
-                                    options={Object.entries(
-                                        placementRegistry,
-                                    ).map(([value, item]) => ({
-                                        value,
-                                        label: `${item.label} (${item.width}×${item.height})`,
-                                    }))}
-                                    value={placement.placement_key}
-                                />
-                                <SelectField
-                                    label={t('advertising.message_4f0c6e9fe3')}
-                                    name="page_type"
-                                    options={Object.entries(pageTypes).map(
-                                        ([value, label]) => ({ value, label }),
-                                    )}
-                                    value={placement.page_type}
-                                />
-                                <Field
-                                    label={t('advertising.message_80922c5a7a')}
-                                    name="start_at"
-                                    type="datetime-local"
-                                    value={placement.start_at}
-                                />
-                                <Field
-                                    label={t('advertising.message_636e04a27f')}
-                                    name="end_at"
-                                    type="datetime-local"
-                                    value={placement.end_at}
-                                />
-                                <Field
-                                    label={t('advertising.message_985a510a7e')}
-                                    name="display_order"
-                                    type="number"
-                                    min={0}
-                                    value={placement.display_order}
-                                    required
-                                />
-                                <SelectField
-                                    label={t('advertising.message_b14925f716')}
-                                    name="is_active"
-                                    options={[
-                                        {
-                                            value: '1',
-                                            label: t(
-                                                'advertising.message_917758f708',
-                                            ),
-                                        },
-                                        {
-                                            value: '0',
-                                            label: t(
-                                                'advertising.message_99ab44affd',
-                                            ),
-                                        },
-                                    ]}
-                                    value={placement.is_active ? '1' : '0'}
-                                />
-                                <div className="flex justify-end gap-2 md:col-span-3">
-                                    <Button type="submit" variant="outline">
-                                        {t('advertising.message_4fa09cb561')}
-                                    </Button>
-                                    <DeleteAction
-                                        title={t(
-                                            'advertising.message_ee85286c22',
+                                <fieldset
+                                    disabled={!canEdit}
+                                    className="contents"
+                                >
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_b780ca5304',
                                         )}
-                                        description={t(
-                                            'advertising.message_102ae03796',
-                                        )}
-                                        onDelete={() =>
-                                            router.delete(
-                                                AdvertisingController.destroyPlacement(
-                                                    { placement: placement.id },
-                                                ).url,
-                                                { preserveScroll: true },
-                                            )
-                                        }
+                                        name="advertisement_id"
+                                        options={adChoices}
+                                        value={placement.advertisement_id}
                                     />
-                                </div>
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_9a62252512',
+                                        )}
+                                        name="placement_key"
+                                        options={Object.entries(
+                                            placementRegistry,
+                                        ).map(([value, item]) => ({
+                                            value,
+                                            label: `${item.label} (${item.width}×${item.height})`,
+                                        }))}
+                                        value={placement.placement_key}
+                                    />
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_4f0c6e9fe3',
+                                        )}
+                                        name="page_type"
+                                        options={Object.entries(pageTypes).map(
+                                            ([value, label]) => ({
+                                                value,
+                                                label,
+                                            }),
+                                        )}
+                                        value={placement.page_type}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_80922c5a7a',
+                                        )}
+                                        name="start_at"
+                                        type="datetime-local"
+                                        value={placement.start_at}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_636e04a27f',
+                                        )}
+                                        name="end_at"
+                                        type="datetime-local"
+                                        value={placement.end_at}
+                                    />
+                                    <Field
+                                        label={t(
+                                            'advertising.message_985a510a7e',
+                                        )}
+                                        name="display_order"
+                                        type="number"
+                                        min={0}
+                                        value={placement.display_order}
+                                        required
+                                    />
+                                    <SelectField
+                                        label={t(
+                                            'advertising.message_b14925f716',
+                                        )}
+                                        name="is_active"
+                                        options={[
+                                            {
+                                                value: '1',
+                                                label: t(
+                                                    'advertising.message_917758f708',
+                                                ),
+                                            },
+                                            {
+                                                value: '0',
+                                                label: t(
+                                                    'advertising.message_99ab44affd',
+                                                ),
+                                            },
+                                        ]}
+                                        value={placement.is_active ? '1' : '0'}
+                                    />
+                                    <div className="flex justify-end gap-2 md:col-span-3">
+                                        {canEdit && (
+                                            <Button
+                                                type="submit"
+                                                variant="outline"
+                                            >
+                                                {t(
+                                                    'advertising.message_4fa09cb561',
+                                                )}
+                                            </Button>
+                                        )}
+                                    </div>
+                                </fieldset>
+                                {canDelete && (
+                                    <div className="flex justify-end md:col-span-3">
+                                        <DeleteAction
+                                            title={t(
+                                                'advertising.message_ee85286c22',
+                                            )}
+                                            description={t(
+                                                'advertising.message_102ae03796',
+                                            )}
+                                            onDelete={() =>
+                                                router.delete(
+                                                    AdvertisingController.destroyPlacement(
+                                                        {
+                                                            placement:
+                                                                placement.id,
+                                                        },
+                                                    ).url,
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                )}
                                 <TrackFormChanges />
                             </Form>
                         ))}

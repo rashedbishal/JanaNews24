@@ -4,6 +4,7 @@ use App\Domains\Editorial\Exceptions\ArticleStateException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PublicCacheHeaders;
+use App\Http\Middleware\RequireAdminPermission;
 use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\StartSessionForPublicRequests;
 use Illuminate\Foundation\Application;
@@ -47,6 +48,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'permission' => RequireAdminPermission::class,
+        ]);
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->redirectGuestsTo(static fn (Request $request): string => $request->routeIs(
             'reader.*',
@@ -99,6 +103,19 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
             $status = $response->getStatusCode();
+
+            if ($status === 403 && $request->is('admin', 'admin/*')) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => __('admin.forbidden')], 403);
+                }
+
+                $forbidden = Inertia::render('admin/errors/forbidden', [
+                    'message' => __('admin.forbidden'),
+                ])->toResponse($request);
+                $forbidden->setStatusCode(403);
+
+                return $forbidden;
+            }
 
             if ($request->expectsJson() || ! in_array($status, [404, 500], true)) {
                 return $response;

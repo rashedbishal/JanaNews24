@@ -6,6 +6,8 @@ use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Listeners\HandleArticlePublished;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Policies\ArticlePolicy;
+use App\Domains\Identity\Enums\StaffRole;
+use App\Domains\Identity\Models\User;
 use App\Listeners\UpdateLastLoginAt;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -38,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
+        Gate::define('manage-admin-accounts', static fn (User $user): bool => $user->is_active
+            && ! $user->trashed()
+            && $user->role === StaffRole::SuperAdmin);
         RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(5)
             ->by($request->ip() ?? 'unknown'));
         RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(60)

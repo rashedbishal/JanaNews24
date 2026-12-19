@@ -3,8 +3,9 @@
 Companion to: **Bangla News Portal — Final Architecture Specification v1.0** (the "Architecture Doc").
 Purpose: build the whole system with GitHub Copilot, one small chunk at a time, without Copilot losing context.
 
-> **Current implementation override (Chunks 40–41):** the CMS has one access level for authenticated, active and
-> verified staff. This supersedes role/permission-based steps retained below; do not recreate RBAC. Articles use
+> **Current implementation override (Chunks 41 and 51):** the CMS has exactly two staff roles: `super_admin` and
+> `admin`. Super admins have all abilities and alone manage staff and per-admin `AdminPermission` grants; admins
+> receive only their explicit grants. This supersedes earlier single-access and role-table plans. Articles use
 > direct posting, editing, scheduling and archiving, with only `scheduled`, `published` and `archived` states.
 > There is no article revision, review queue, approval, claim or article-workflow schema. Transactional Actions
 > and Policies enforce direct article state transitions. Chunk 41's migration maps legacy unpublished states to
@@ -13,6 +14,12 @@ Purpose: build the whole system with GitHub Copilot, one small chunk at a time, 
 > developer database without explicit approval and a verified backup; migration tests use the isolated test DB.
 > Chunks 17–21 and Appendix C below describe the retired workflow and are historical planning notes, not build
 > instructions. The current article implementation is documented in Chunk 41 and the architecture override.
+>
+> **Granular-permission follow-up:** `AdminPermission` is the current operation-level catalogue, not the original
+> 21-value module list. Homepage section create/edit/delete/reorder and homepage item add/edit/remove/reorder
+> are separate grants; in particular, ordinary homepage curation grants do not permit deleting sections or
+> removing items. Legacy module grants are translated by migration `2026_12_19_000003_split_admin_permissions.php`.
+> Older `.manage` route examples and permission lists below are historical and must not be copied into new code.
 
 ---
 
@@ -50,7 +57,7 @@ Rules for this session:
 Here is the chunk:
 ```
 
-**If Copilot drifts** (invents tables, installs packages not listed, uses Blade pages, adds REST APIs, uses PostgreSQL syntax): stop it and paste: *"Stop. Re-read .github/copilot-instructions.md, section Hard rules. Undo the change that violates it."*
+**If Copilot drifts** (invents tables, installs packages not listed, uses Blade pages, adds REST APIs, uses PostgreSQL syntax): stop it and paste: _"Stop. Re-read .github/copilot-instructions.md, section Hard rules. Undo the change that violates it."_
 
 ---
 
@@ -62,16 +69,19 @@ Here is the chunk:
 # JanaNews — Copilot project instructions
 
 ## What we are building
+
 A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel application with two interfaces:
+
 1. Public news portal (readers): homepage, latest, breaking ticker, categories, article pages, search,
    contributor profiles, photo galleries, video news, reader accounts, bookmarks, moderated comments, ads.
 2. Admin & editorial CMS under /admin (staff): direct article posting, scheduling and archiving, categories,
    tags, contributors, media, homepage curation, breaking news, ads, comment moderation, analytics, users,
    notifications, audit logs, site settings, scheduled public notice strips.
-Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
-The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
+   Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency: BDT.
+   The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
 
 ## Stack (fixed — these exact installed versions)
+
 Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff password auth; 2FA removed in Chunk 50) ·
 Laravel Wayfinder (typed routes for TypeScript) · Eloquent · Form Requests · Policies & Gates ·
 MySQL-backed sessions, queue and cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
@@ -82,6 +92,7 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 `php artisan test` (Pest 4), `composer test` (all PHP checks).
 
 ## Hard rules (never break)
+
 - Never upgrade, downgrade or swap installed packages. Never run `composer update` or `npm update` unless asked.
   Do not add ESLint, Prettier, a separate Vite, Ziggy or another build tool: Vite+ and Wayfinder are already in use.
 - For any Laravel 13, Inertia v3, Fortify, Wayfinder, Pest 4 or Vite+ API, verify behavior against installed
@@ -89,9 +100,10 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - No Blade pages (Blade only for the Inertia root templates, emails and XML feeds). No Next.js, no NestJS,
   no PostgreSQL, no microservices, no separate REST API for normal page interactions.
 - JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
-- This project has no RBAC, roles, permissions, or permission-gated access. Every active, verified staff
-  account has CMS access. Backend Policies still enforce direct article state and transition constraints;
-  hiding buttons in React is never an authorization boundary.
+- Staff authorization uses only `StaffRole` (`super_admin`, `admin`) and the `AdminPermission` backed enum.
+  Grants are stored in `user_permissions`; no role/permission tables or third role. Only super admins manage
+  staff accounts and grants. Backend middleware/policies are authoritative; hiding buttons in React is never
+  an authorization boundary.
 - Every editorial state change goes through an Action class inside DB::transaction().
 - There is no article revision or editorial review workflow. Articles store live content directly and use only
   `scheduled`, `published`, and `archived` states. Corrections, article_slug_history and audit_logs are append-only.
@@ -102,6 +114,7 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
   notice strip is a separate scheduled content feature exposed only through its live-list service.
 
 ## Backend structure
+
 app/Domains/{Module}/ with sub-folders: Models, Enums, Actions, Policies, Http/Controllers/Admin,
 Http/Controllers/Public, Http/Requests, Events, Listeners, Jobs, Services, Support (only those needed).
 Modules: Identity, Readers, Contributors, Editorial, Taxonomy, Geography, Media, Homepage, BreakingNews,
@@ -112,6 +125,7 @@ Routes: routes/admin.php (prefix /admin, name "admin."), routes/public.php (name
 routes/reader.php (prefix /account, name "reader."). See docs/BUILD_PLAYBOOK.md Appendix B.
 
 ## Frontend structure (starter-kit conventions: lowercase folders, kebab-case file names)
+
 resources/js/pages/admin/{module}/index.tsx, create.tsx, edit.tsx, show.tsx …
 resources/js/pages/public/… · resources/js/pages/reader/…
 resources/js/layouts/admin-layout.tsx, public-layout.tsx (adapt the starter's app layout and sidebar for admin)
@@ -124,6 +138,7 @@ hard-coded strings.
 Shared Inertia props: auth.user, flash, site settings subset.
 
 ## Conventions
+
 - Migrations: BIGINT UNSIGNED ids, explicit foreign keys, snake_case, string-backed PHP enums stored in
   VARCHAR columns (not MySQL ENUM).
 - Models: explicit $fillable, casts() method (enums, json, datetime, boolean), typed relationships.
@@ -136,6 +151,7 @@ Shared Inertia props: auth.user, flash, site settings subset.
   `npm run check`, `npm run types:check`.
 
 ## Key enums
+
 ArticleStatus: scheduled, published, archived
 ChangeType: initial, minor, material
 CommentStatus: pending, approved, rejected, spam, hidden
@@ -147,47 +163,47 @@ MediaType: image, video, document
 
 ## Chunk index
 
-| Phase | Chunk | Title |
-|---|---|---|
-| 1 Foundation | 01 | Project setup, repository skeleton, Copilot instructions |
-| | 02 | Migrations A: identity, readers, media, contributors |
-| | 03 | Migrations B: taxonomy and geography |
-| | 04 | Migrations C: editorial core |
-| | 05 | Migrations D: media extras, homepage, breaking, engagement, ads, system |
-| | 06 | Enums and Eloquent models with relationships |
-| | 07 | Seeders: categories, sections, geography, settings |
-| | 08 | Staff authentication under /admin and admin layout shell |
-| | 09 | Workflow Policies and audit logging service (no RBAC) |
-| | 10 | User management (single staff access level) |
-| 2 Editorial CMS | 11 | Shared admin UI kit |
-| | 12 | Bangla formatting library (PHP + TypeScript) |
-| | 13 | Category and tag management |
-| | 14 | Contributor management |
-| | 15 | Media library |
-| | 16 | TipTap editor and content utilities |
-| | 17 | Article creation and working drafts |
-| | 18 | Editorial workflow: submit → claim → review → approve/reject |
-| | 19 | Publish transaction, scheduling, archive and restore |
-| | 20 | Editing published articles, revision history, corrections, slugs |
-| | 21 | Dashboard and internal notifications |
-| 3 Public portal | 22 | SSR, public layout, navigation, SEO head |
-| | 23 | Article page, category, tag, latest, location and contributor pages |
-| | 24 | Homepage rendering and breaking ticker |
-| | 25 | Reader accounts and bookmarks |
-| 4 Advanced publishing | 26 | Homepage curation and breaking-news CMS |
-| | 27 | Search and related articles |
-| | 28 | SEO: sitemaps, news sitemap, RSS, robots, structured data |
-| | 29 | Galleries and video news |
-| 5 Business & engagement | 30 | Comments and moderation |
-| | 31 | Advertising |
-| | 32 | Newsletter |
-| | 33 | Analytics |
-| | 34 | Audit log viewer, site settings and static pages |
-| 6 Production | 35 | Security hardening |
-| | 36 | Performance and caching |
-| | 37 | Full test sweep |
-| | 38 | Deployment, backups and monitoring |
-| 7 Public communications | 39 | Notice Strip CMS and accessible public marquee |
+| Phase                   | Chunk | Title                                                                   |
+| ----------------------- | ----- | ----------------------------------------------------------------------- |
+| 1 Foundation            | 01    | Project setup, repository skeleton, Copilot instructions                |
+|                         | 02    | Migrations A: identity, readers, media, contributors                    |
+|                         | 03    | Migrations B: taxonomy and geography                                    |
+|                         | 04    | Migrations C: editorial core                                            |
+|                         | 05    | Migrations D: media extras, homepage, breaking, engagement, ads, system |
+|                         | 06    | Enums and Eloquent models with relationships                            |
+|                         | 07    | Seeders: categories, sections, geography, settings                      |
+|                         | 08    | Staff authentication under /admin and admin layout shell                |
+|                         | 09    | Workflow Policies and audit logging service (no RBAC)                   |
+|                         | 10    | User management (single staff access level)                             |
+| 2 Editorial CMS         | 11    | Shared admin UI kit                                                     |
+|                         | 12    | Bangla formatting library (PHP + TypeScript)                            |
+|                         | 13    | Category and tag management                                             |
+|                         | 14    | Contributor management                                                  |
+|                         | 15    | Media library                                                           |
+|                         | 16    | TipTap editor and content utilities                                     |
+|                         | 17    | Article creation and working drafts                                     |
+|                         | 18    | Editorial workflow: submit → claim → review → approve/reject            |
+|                         | 19    | Publish transaction, scheduling, archive and restore                    |
+|                         | 20    | Editing published articles, revision history, corrections, slugs        |
+|                         | 21    | Dashboard and internal notifications                                    |
+| 3 Public portal         | 22    | SSR, public layout, navigation, SEO head                                |
+|                         | 23    | Article page, category, tag, latest, location and contributor pages     |
+|                         | 24    | Homepage rendering and breaking ticker                                  |
+|                         | 25    | Reader accounts and bookmarks                                           |
+| 4 Advanced publishing   | 26    | Homepage curation and breaking-news CMS                                 |
+|                         | 27    | Search and related articles                                             |
+|                         | 28    | SEO: sitemaps, news sitemap, RSS, robots, structured data               |
+|                         | 29    | Galleries and video news                                                |
+| 5 Business & engagement | 30    | Comments and moderation                                                 |
+|                         | 31    | Advertising                                                             |
+|                         | 32    | Newsletter                                                              |
+|                         | 33    | Analytics                                                               |
+|                         | 34    | Audit log viewer, site settings and static pages                        |
+| 6 Production            | 35    | Security hardening                                                      |
+|                         | 36    | Performance and caching                                                 |
+|                         | 37    | Full test sweep                                                         |
+|                         | 38    | Deployment, backups and monitoring                                      |
+| 7 Public communications | 39    | Notice Strip CMS and accessible public marquee                          |
 
 ---
 
@@ -216,6 +232,7 @@ MediaType: image, video, document
 **Rules:** no domain tables, models or pages yet. Keep `.github/copilot-instructions.md` hand-maintained and update it directly when project instructions change.
 
 **Done when**
+
 - `php artisan migrate:fresh` runs on MySQL.
 - `npm run build`, `npm run build:ssr`, `npm run check`, `npm run types:check`, `npm run test` succeed.
 - `composer test` (Pint check, Larastan, Pest) passes.
@@ -242,18 +259,18 @@ Paste these with each migration chunk.
 2. media
 3. add avatar FKs to users and readers
 4. contributors (legacy RBAC migrations are retired by the later reversible drop migration)
-6. categories, tags
-7. divisions, districts, upazilas
-8. articles (without version-pointer FKs)
-9. article_revisions
-10. add version-pointer FKs to articles
-11. article_workflows, article_authors, article_categories, article_tags, article_locations, article_slug_history, corrections
-12. external_videos, article_media, galleries, gallery_items
-13. homepage_sections, homepage_items, breaking_news
-14. comments, bookmarks, newsletter_subscribers
-15. ad_networks, ad_campaigns, advertisements, ad_placements
-16. notifications, audit_logs, site_settings, article_views
-17. notice_strips and the idempotent notice_strips.manage permission migration
+5. categories, tags
+6. divisions, districts, upazilas
+7. articles (without version-pointer FKs)
+8. article_revisions
+9. add version-pointer FKs to articles
+10. article_workflows, article_authors, article_categories, article_tags, article_locations, article_slug_history, corrections
+11. external_videos, article_media, galleries, gallery_items
+12. homepage_sections, homepage_items, breaking_news
+13. comments, bookmarks, newsletter_subscribers
+14. ad_networks, ad_campaigns, advertisements, ad_placements
+15. notifications, audit_logs, site_settings, article_views
+16. notice_strips and the idempotent notice_strips.manage permission migration
 
 ---
 
@@ -264,17 +281,21 @@ Paste these with each migration chunk.
 **Build**
 
 **users** (modify the starter migration; staff accounts)
+
 - id · name string(150) · email string(191) null uniq · phone string(20) null uniq · email_verified_at dateTime null · password string · avatar_media_id unsignedBigInteger null (FK added in step 3) · designation string(150) null · bio text null · is_active bool def true · last_login_at dateTime null · ~~keep starter-kit two-factor columns if present~~ (removed in Chunk 50; no two-factor columns) · rememberToken · timestamps · softDeletes
 - CHECK: `email IS NOT NULL OR phone IS NOT NULL`
 - Keep starter `sessions` and `password_reset_tokens` tables.
 
 **readers** (public registered readers)
+
 - id · name string(150) · email string(191) uniq · phone string(20) null · password_hash string · avatar_media_id unsignedBigInteger null (FK in step 3) · is_active bool def true · email_verified_at dateTime null · rememberToken · timestamps · softDeletes
 
 **reader_password_reset_tokens**
+
 - email string(191) primary · token string · created_at dateTime null
 
 **media**
+
 - id · uploaded_by FK→users null (nullOnDelete) · uploaded_by_reader_id FK→readers null (nullOnDelete) · original_name string(255) · file_name string(191) · disk string(30) def 'media' · storage_path string(500) · mime_type string(100) · file_extension string(10) · file_size unsignedBigInteger · width unsignedInteger null · height unsignedInteger null · duration_seconds unsignedInteger null · variants json null · alt_text string(500) null · caption text null · credit string(255) null · media_type string(20) · checksum char(64) · timestamps · softDeletes
 - idx(media_type, created_at) · idx(checksum)
 
@@ -284,6 +305,7 @@ The original roles, permissions and pivot-table schema instructions are retired.
 contains the legacy table creation migrations followed by a reversible migration that drops these tables.
 
 **contributors**
+
 - id · user_id FK→users null uniq (nullOnDelete) · name string(150) · name_en string(150) null · slug string(191) uniq · designation string(150) null · bio text null · profile_media_id FK→media null (nullOnDelete) · contributor_type string(30) · is_active bool def true · timestamps · softDeletes
 - idx(contributor_type, is_active)
 
@@ -298,20 +320,25 @@ contains the legacy table creation migrations followed by a reversible migration
 **Build**
 
 **categories**
+
 - id · parent_id FK→categories null (restrictOnDelete) · name string(100) · name_en string(100) null · slug string(191) uniq · description text null · image_media_id FK→media null (nullOnDelete) · kind string(20) def 'editorial' (`editorial` | `system_view`) · route_key string(50) null (for system views: `home`, `latest`, `breaking`, `photos`, `videos`) · show_in_menu bool def true · display_order unsignedInteger def 0 · is_active bool def true · timestamps
 - idx(parent_id, display_order)
 
 **tags**
+
 - id · name string(100) · slug string(191) uniq · timestamps
 
 **divisions**
+
 - id · name string(50) · name_en string(50) · slug string(100) uniq
 
 **districts**
+
 - id · division_id FK→divisions (restrict) · name string(50) · name_en string(50) · slug string(100) uniq
 - idx(division_id)
 
 **upazilas**
+
 - id · district_id FK→districts (restrict) · name string(100) · name_en string(100) · slug string(100)
 - uniq(district_id, slug)
 
@@ -330,6 +357,7 @@ contains the legacy table creation migrations followed by a reversible migration
 **Build**
 
 **articles**
+
 - id · author_id FK→users (restrict) · category_id FK→categories (restrict) · assigned_editor_id FK→users null (nullOnDelete) · claimed_at dateTime null · review_deadline_at dateTime null
 - current_version_id unsignedBigInteger null · published_version_id unsignedBigInteger null · pending_revision_id unsignedBigInteger null (FKs in step 10)
 - approved_by FK→users null (nullOnDelete) · approved_at dateTime null
@@ -344,6 +372,7 @@ contains the legacy table creation migrations followed by a reversible migration
 - FULLTEXT ngram: `DB::statement('ALTER TABLE articles ADD FULLTEXT ft_articles_search (title, summary, body_plain_text) WITH PARSER ngram')`
 
 **article_revisions**
+
 - id · article_id FK→articles (restrict) · version_number unsignedInteger · based_on_revision_id FK→article_revisions null (nullOnDelete)
 - status string(20) def 'draft' · change_type string(20) def 'initial' · auto_flagged_material bool def false · flag_reasons json null · classified_by FK→users null (nullOnDelete) · classified_at dateTime null · classification_remarks text null
 - edited_by FK→users (restrict)
@@ -357,29 +386,36 @@ contains the legacy table creation migrations followed by a reversible migration
 **Step 10 migration:** FKs articles.current_version_id / published_version_id / pending_revision_id → article_revisions (nullOnDelete).
 
 **article_workflows**
+
 - id · article_id FK→articles (restrict) · revision_id FK→article_revisions null (nullOnDelete) · actor_id FK→users null (nullOnDelete; null = system/scheduler) · from_status string(30) null · to_status string(30) · action string(40) · remarks text null · created_at dateTime (useCurrent)
 - idx(article_id, created_at)
 
 **article_authors** (live byline, reflects published version)
+
 - article_id FK→articles (cascade) · contributor_id FK→contributors (restrict) · author_order unsignedTinyInteger def 1 · contribution string(100) null
 - primary(article_id, contributor_id)
 
 **article_categories**
+
 - article_id FK→articles (cascade) · category_id FK→categories (restrict) · is_primary bool def false · `primary_marker` unsignedTinyInteger nullable storedAs `IF(is_primary, 1, NULL)` · created_at dateTime (useCurrent)
 - primary(article_id, category_id) · uniq(article_id, primary_marker)
 
 **article_tags**
+
 - article_id FK→articles (cascade) · tag_id FK→tags (cascade) · primary(article_id, tag_id)
 
 **article_locations**
+
 - id · article_id FK→articles (cascade) · division_id FK→divisions (restrict) · district_id FK→districts null (restrict) · upazila_id FK→upazilas null (restrict) · created_at dateTime (useCurrent)
 - idx(division_id) · idx(district_id)
 
 **article_slug_history**
+
 - id · article_id FK→articles (restrict) · old_slug string(191) · new_slug string(191) · changed_by FK→users null (nullOnDelete) · created_at dateTime (useCurrent)
 - idx(article_id)
 
 **corrections**
+
 - id · article_id FK→articles (restrict) · revision_id FK→article_revisions null (nullOnDelete) · corrected_by FK→users (restrict) · correction_note text · previous_text text null · corrected_text text null · is_public bool def true · created_at dateTime (useCurrent)
 - idx(article_id, created_at)
 
@@ -394,68 +430,85 @@ contains the legacy table creation migrations followed by a reversible migration
 **Build**
 
 **external_videos**
+
 - id · provider string(20) (`youtube` | `facebook`) · provider_video_id string(100) · original_url string(500) · embed_url string(500) · title string(500) · description text null · thumbnail_media_id FK→media null (nullOnDelete) · duration_seconds unsignedInteger null · caption text null · credit string(255) null · created_by FK→users null (nullOnDelete) · timestamps · softDeletes
 - uniq(provider, provider_video_id)
 
 **article_media** (live, reflects published version)
+
 - id · article_id FK→articles (cascade) · media_id FK→media null (restrict) · external_video_id FK→external_videos null (restrict) · display_order unsignedSmallInteger def 0 · caption_override text null · created_at dateTime (useCurrent)
 - CHECK: `(media_id IS NOT NULL) + (external_video_id IS NOT NULL) = 1`
 - idx(article_id, display_order)
 
 **galleries**
+
 - id · title string(500) · slug string(191) · description text null · cover_media_id FK→media null (nullOnDelete) · created_by FK→users null (nullOnDelete) · status string(20) def 'draft' · published_at dateTime null · timestamps · softDeletes
 - idx(status, published_at)
 
 **gallery_items**
+
 - id · gallery_id FK→galleries (cascade) · media_id FK→media (restrict) · caption text null · display_order unsignedSmallInteger def 0
 - idx(gallery_id, display_order)
 
 **homepage_sections**
+
 - id · name string(150) · slug string(191) uniq · description text null · layout_type string(40) · source_type string(20) def 'manual' (`manual` | `latest` | `category`) · source_category_id FK→categories null (nullOnDelete) · display_order unsignedInteger def 0 · max_items unsignedSmallInteger def 6 · is_active bool def true · timestamps
 
 **homepage_items**
+
 - id · section_id FK→homepage_sections (cascade) · article_id FK→articles (cascade) · display_order unsignedInteger def 0 · is_featured bool def false · starts_at dateTime null · ends_at dateTime null · added_by FK→users null (nullOnDelete) · timestamps
 - uniq(section_id, article_id) · idx(section_id, display_order)
 
 **breaking_news**
+
 - id · article_id FK→articles (cascade) · headline_override string(500) null · display_order unsignedInteger def 0 · starts_at dateTime null · ends_at dateTime null · is_active bool def true · created_by FK→users null (nullOnDelete) · timestamps
 - idx(is_active, display_order)
 
 **comments**
+
 - id · article_id FK→articles (cascade) · parent_id FK→comments null (cascade) · reader_id FK→readers null (restrict) · guest_name string(150) null · guest_email string(191) null · body text · status string(20) def 'pending' · ip_hash char(64) null · user_agent string(500) null · moderated_by FK→users null (nullOnDelete) · moderated_at dateTime null · moderation_note string(500) null · timestamps
 - CHECK: `(reader_id IS NOT NULL AND guest_name IS NULL AND guest_email IS NULL) OR (reader_id IS NULL AND guest_name IS NOT NULL AND guest_email IS NOT NULL)`
 - idx(article_id, status, created_at) · idx(status, created_at)
 
 **bookmarks**
+
 - id · reader_id FK→readers (cascade) · article_id FK→articles (cascade) · created_at dateTime (useCurrent)
 - uniq(reader_id, article_id)
 
 **newsletter_subscribers**
+
 - id · email string(191) uniq · name string(150) null · is_active bool def false · confirmation_token string(64) null uniq · unsubscribe_token string(64) uniq · confirmed_at dateTime null · consented_at dateTime null · unsubscribed_at dateTime null · timestamps
 
 **ad_networks**
+
 - id · name string(100) · provider string(30) · publisher_id string(100) null · config json null · is_active bool def true · timestamps
 
 **ad_campaigns**
+
 - id · name string(150) · advertiser_name string(150) · start_at dateTime null · end_at dateTime null · status string(20) def 'draft' · budget_bdt decimal(12,2) null · created_by FK→users null (nullOnDelete) · timestamps
 
 **advertisements**
+
 - id · campaign_id FK→ad_campaigns null (nullOnDelete) · ad_network_id FK→ad_networks null (nullOnDelete) · title string(255) · ad_type string(20) (`image_banner` | `html_code` | `network_unit` | `video`) · media_id FK→media null (nullOnDelete) · target_url string(500) null · html_code longText null · network_slot_code string(255) null · status string(20) def 'active' · timestamps
 
 **ad_placements**
+
 - id · advertisement_id FK→advertisements (cascade) · placement_key string(50) · page_type string(30) · start_at dateTime null · end_at dateTime null · display_order unsignedInteger def 0 · is_active bool def true · timestamps
 - idx(placement_key, page_type, is_active)
 
 **notifications** — generate with `php artisan make:notifications-table` (Laravel native, UUID key).
 
 **audit_logs**
+
 - id · user_id FK→users null (nullOnDelete) · action string(60) · entity_type string(100) · entity_id unsignedBigInteger null · old_values json null · new_values json null · ip_address string(45) null · user_agent string(500) null · created_at dateTime (useCurrent)
 - idx(user_id, created_at) · idx(entity_type, entity_id)
 
 **site_settings**
+
 - id · setting_key string(100) uniq · setting_value json · description string(255) null · updated_by FK→users null (nullOnDelete) · updated_at dateTime null
 
 **article_views**
+
 - id · article_id FK→articles (cascade) · viewed_at dateTime · visitor_hash char(64) · referrer_domain string(191) null · device_type string(20) null
 - idx(article_id, viewed_at)
 
@@ -473,28 +526,28 @@ contains the legacy table creation migrations followed by a reversible migration
 
 1. String-backed enums in `app/Domains/*/Enums`: `ArticleStatus`, `RevisionStatus`, `ChangeType`, `CommentStatus`, `ContributorType`, `MediaType`, `GalleryStatus`, `HomepageSourceType`, `AdType`, `VideoProvider`, `CategoryKind`. Each enum has a `label(): string` returning Bangla text for UI.
 2. Models (module → models):
-   - Identity: `User`, `Role`, `Permission` (pivot tables used via `belongsToMany` with `withPivot`).
-   - Readers: `Reader` (Authenticatable; `protected $authPasswordName = 'password_hash'`; uses `password_hash` cast `hashed`).
-   - Contributors: `Contributor`.
-   - Taxonomy: `Category` (parent/children, `descendants()` helper using recursive CTE or loaded tree), `Tag`.
-   - Geography: `Division`, `District`, `Upazila`.
-   - Editorial: `Article`, `ArticleRevision`, `ArticleWorkflow`, `ArticleSlugHistory`, `Correction`, `ArticleLocation`.
-   - Media: `Media`, `ExternalVideo`, `Gallery`, `GalleryItem`.
-   - Homepage: `HomepageSection`, `HomepageItem`. BreakingNews: `BreakingNews`.
-   - Engagement: `Comment`, `Bookmark`, `NewsletterSubscriber`.
-   - Advertising: `AdNetwork`, `AdCampaign`, `Advertisement`, `AdPlacement`.
-   - Audit: `AuditLog`. Settings: `SiteSetting`. Analytics: `ArticleView`.
+    - Identity: `User`, `Role`, `Permission` (pivot tables used via `belongsToMany` with `withPivot`).
+    - Readers: `Reader` (Authenticatable; `protected $authPasswordName = 'password_hash'`; uses `password_hash` cast `hashed`).
+    - Contributors: `Contributor`.
+    - Taxonomy: `Category` (parent/children, `descendants()` helper using recursive CTE or loaded tree), `Tag`.
+    - Geography: `Division`, `District`, `Upazila`.
+    - Editorial: `Article`, `ArticleRevision`, `ArticleWorkflow`, `ArticleSlugHistory`, `Correction`, `ArticleLocation`.
+    - Media: `Media`, `ExternalVideo`, `Gallery`, `GalleryItem`.
+    - Homepage: `HomepageSection`, `HomepageItem`. BreakingNews: `BreakingNews`.
+    - Engagement: `Comment`, `Bookmark`, `NewsletterSubscriber`.
+    - Advertising: `AdNetwork`, `AdCampaign`, `Advertisement`, `AdPlacement`.
+    - Audit: `AuditLog`. Settings: `SiteSetting`. Analytics: `ArticleView`.
 3. Relationships (minimum):
-   - User: contributor() hasOne, articles() (author_id), avatar() → Media.
-   - Article: author() User, category() primary, categories() belongsToMany via article_categories withPivot is_primary, tags(), authors() Contributor via article_authors withPivot(author_order, contribution) ordered, media() via article_media, externalVideos(), locations() hasMany ArticleLocation, revisions(), currentVersion(), publishedVersion(), pendingRevision() (belongsTo ArticleRevision), workflows(), corrections(), slugHistory(), comments(), approvedComments(), assignedEditor(), approver(), featuredMedia(), homepageItems(), breakingNews(), views().
-   - ArticleRevision: article(), editor() (edited_by), basedOn(), approver(), publisher(), classifier(), category(), featuredMedia().
-   - Category: parent(), children() ordered by display_order, articles().
-   - Division→districts, District→upazilas, District→division, Upazila→district.
-   - Comment: article(), parent(), replies(), reader(), moderator().
-   - Reader: bookmarks(), comments(). Bookmark: reader(), article().
-   - HomepageSection: items() ordered, sourceCategory(). HomepageItem: section(), article().
-   - AdCampaign→advertisements, Advertisement→placements, network(), campaign(), media().
-   - Gallery→items ordered, cover(). Media: uploader(), url() accessor, variantUrl(width) helper.
+    - User: contributor() hasOne, articles() (author_id), avatar() → Media.
+    - Article: author() User, category() primary, categories() belongsToMany via article_categories withPivot is_primary, tags(), authors() Contributor via article_authors withPivot(author_order, contribution) ordered, media() via article_media, externalVideos(), locations() hasMany ArticleLocation, revisions(), currentVersion(), publishedVersion(), pendingRevision() (belongsTo ArticleRevision), workflows(), corrections(), slugHistory(), comments(), approvedComments(), assignedEditor(), approver(), featuredMedia(), homepageItems(), breakingNews(), views().
+    - ArticleRevision: article(), editor() (edited_by), basedOn(), approver(), publisher(), classifier(), category(), featuredMedia().
+    - Category: parent(), children() ordered by display_order, articles().
+    - Division→districts, District→upazilas, District→division, Upazila→district.
+    - Comment: article(), parent(), replies(), reader(), moderator().
+    - Reader: bookmarks(), comments(). Bookmark: reader(), article().
+    - HomepageSection: items() ordered, sourceCategory(). HomepageItem: section(), article().
+    - AdCampaign→advertisements, Advertisement→placements, network(), campaign(), media().
+    - Gallery→items ordered, cover(). Media: uploader(), url() accessor, variantUrl(width) helper.
 4. Model scopes: `Article::published()` (status = published), `Article::publicVisible()` (published and not soft-deleted), `Comment::approved()`, `BreakingNews::live()` (active, within window, article published), `HomepageItem::live()`.
 5. Guard rails in `ArticleRevision`: a `saving` event that throws if a revision whose original status is not `draft` has content columns changed. Append-only models (`ArticleWorkflow`, `Correction`, `ArticleSlugHistory`, `AuditLog`) throw on `updating` and `deleting`.
 6. Model factories for User, Reader, Contributor, Category, Tag, Media, Article (+ revision v1), Comment.
@@ -509,7 +562,7 @@ contains the legacy table creation migrations followed by a reversible migration
 
 **Build**
 
-1. **No access-control seeders.** Staff are not assigned roles or permissions; every active, verified staff account has the same CMS access.
+1. ~~**No access-control seeders.** Staff are not assigned roles or permissions; every active, verified staff account has the same CMS access.~~ (superseded by Chunk 51: new staff default to `admin`; super admins assign per-user `AdminPermission` grants.)
 2. **CategorySeeder** — in this order. System views (`kind=system_view`, route_key): প্রচ্ছদ (home), সর্বশেষ (latest), ব্রেকিং নিউজ (breaking), ছবি (photos), ভিডিও (videos). Editorial: বাংলাদেশ (bangladesh), সারাদেশ (saradesh), রাজনীতি (politics), আন্তর্জাতিক (international), অর্থনীতি (economy), খেলাধুলা (sports), বিনোদন (entertainment), প্রযুক্তি (technology), শিক্ষা (education), স্বাস্থ্য (health), জীবনযাপন (lifestyle), মতামত (opinion), বিশেষ প্রতিবেদন (special-report). Slugs in brackets. display_order follows the original menu order: প্রচ্ছদ, সর্বশেষ, ব্রেকিং নিউজ, বাংলাদেশ, সারাদেশ, রাজনীতি, আন্তর্জাতিক, অর্থনীতি, খেলাধুলা, বিনোদন, প্রযুক্তি, শিক্ষা, স্বাস্থ্য, জীবনযাপন, মতামত, ছবি, ভিডিও, বিশেষ প্রতিবেদন.
 3. **GeographySeeder** — reads `database/data/geography/divisions.json`, `districts.json`, `upazilas.json` (Bangla + English names). Divisions: Barishal (বরিশাল), Chattogram (চট্টগ্রাম), Dhaka (ঢাকা), Khulna (খুলনা), Mymensingh (ময়মনসিংহ), Rajshahi (রাজশাহী), Rangpur (রংপুর), Sylhet (সিলেট). The JSON files for 64 districts and all upazilas must come from an official or verified open dataset.
 4. **HomepageSectionSeeder** — প্রধান সংবাদ (lead, manual), আজকের গুরুত্বপূর্ণ খবর (manual), সর্বশেষ সংবাদ (latest), then category sections (source_type category, linked to the category): বাংলাদেশ, রাজনীতি, আন্তর্জাতিক, অর্থনীতি, খেলাধুলা, বিনোদন, বিশেষ প্রতিবেদন.
@@ -566,6 +619,7 @@ Audit logging remains independent of staff permissions and records changes in th
 ## Chunk 10 — User management (single staff access level)
 
 **Routes** (all `admin.` prefix; see Appendix B)
+
 - `users.index|create|store|edit|update` → `Identity\Http\Controllers\Admin\UserController` (active staff)
 - `PATCH users/{user}/activate`, `PATCH users/{user}/deactivate` → `UserStatusController` (active staff)
 
@@ -589,6 +643,7 @@ Audit logging remains independent of staff permissions and records changes in th
 **Goal:** reusable admin components so every later CRUD screen looks and behaves the same.
 
 **Build** (in `resources/js/components/admin`, kebab-case files, built on the existing shadcn components in `components/ui`; toasts use `sonner`, which the starter already includes)
+
 1. `PageHeader` (title, breadcrumbs, action buttons).
 2. `DataTable` (server-side pagination using Laravel paginator props, sortable columns, row actions, empty state, loading state).
 3. `FilterBar` (search input with debounce, select filters, syncs to query string via Inertia `router.get` with `preserveState`).
@@ -611,18 +666,19 @@ Audit logging remains independent of staff permissions and records changes in th
 **Read first:** Architecture Doc §17.
 
 **Build**
+
 1. PHP `app/Support/Bangla/BanglaFormatter.php`:
-   - `digits(string|int $value): string` — ASCII digits → ০১২৩৪৫৬৭৮৯.
-   - `date(CarbonInterface $utc, string $format = 'd F Y'): string` — converts to Asia/Dhaka, Bangla month names (জানুয়ারি, ফেব্রুয়ারি, মার্চ, এপ্রিল, মে, জুন, জুলাই, আগস্ট, সেপ্টেম্বর, অক্টোবর, নভেম্বর, ডিসেম্বর), Bangla weekday names (রবিবার … শনিবার), Bangla digits.
-   - `time(CarbonInterface $utc): string` — 12-hour with day-period label: ভোর 04:00–05:59, সকাল 06:00–11:59, দুপুর 12:00–14:59, বিকেল 15:00–17:59, সন্ধ্যা 18:00–19:59, রাত 20:00–03:59. Output e.g. `দুপুর ২:৩০ মিনিট`. Ranges read from site setting `display.day_periods`.
-   - `relative(CarbonInterface $utc): string` — e.g. `৫ মিনিট আগে`, `২ ঘণ্টা আগে`, falls back to date after 24 hours.
-   - `currency(float $amount): string` — `৳ ১,২৫০.০০` with South Asian grouping (১২,৩৪,৫৬৭).
+    - `digits(string|int $value): string` — ASCII digits → ০১২৩৪৫৬৭৮৯.
+    - `date(CarbonInterface $utc, string $format = 'd F Y'): string` — converts to Asia/Dhaka, Bangla month names (জানুয়ারি, ফেব্রুয়ারি, মার্চ, এপ্রিল, মে, জুন, জুলাই, আগস্ট, সেপ্টেম্বর, অক্টোবর, নভেম্বর, ডিসেম্বর), Bangla weekday names (রবিবার … শনিবার), Bangla digits.
+    - `time(CarbonInterface $utc): string` — 12-hour with day-period label: ভোর 04:00–05:59, সকাল 06:00–11:59, দুপুর 12:00–14:59, বিকেল 15:00–17:59, সন্ধ্যা 18:00–19:59, রাত 20:00–03:59. Output e.g. `দুপুর ২:৩০ মিনিট`. Ranges read from site setting `display.day_periods`.
+    - `relative(CarbonInterface $utc): string` — e.g. `৫ মিনিট আগে`, `২ ঘণ্টা আগে`, falls back to date after 24 hours.
+    - `currency(float $amount): string` — `৳ ১,২৫০.০০` with South Asian grouping (১২,৩৪,৫৬৭).
 2. PHP `app/Support/Bangla/BongabdoCalendar.php` — revised Bangladesh calendar (2019): year starts 14 April; months বৈশাখ, জ্যৈষ্ঠ, আষাঢ়, শ্রাবণ, ভাদ্র, আশ্বিন (31 days each), কার্তিক, অগ্রহায়ণ, পৌষ, মাঘ (30), ফাল্গুন (29, or 30 when the Gregorian year containing that Falgun is a leap year), চৈত্র (30). Bangla year = Gregorian year − 593 on/after 14 April, − 594 before.
 3. TypeScript `resources/js/lib/bangla.ts` with identical functions: `toBanglaDigits`, `formatDate`, `formatTime`, `formatRelative`, `formatCurrency`, `toBongabdo`.
 4. Shared fixture `tests/fixtures/bangla-dates.json` with at least 20 UTC timestamps and expected outputs. Both a Pest test and a frontend test (run by `npm run test`, i.e. `vp test`) read it, so PHP and TS must match exactly. Required cases include:
-   - 2026-12-10 08:30 UTC → `১০ ডিসেম্বর ২০২৬`, time `দুপুর ২:৩০ মিনিট`, Bongabdo `২৫ অগ্রহায়ণ ১৪৩৩`
-   - 2026-12-16 → `১ পৌষ ১৪৩৩`; 2026-04-14 → `১ বৈশাখ ১৪৩৩`; 2027-04-13 → `৩০ চৈত্র ১৪৩৩`
-   - midnight boundaries in Dhaka (UTC 18:00 previous day) and each day-period boundary.
+    - 2026-12-10 08:30 UTC → `১০ ডিসেম্বর ২০২৬`, time `দুপুর ২:৩০ মিনিট`, Bongabdo `২৫ অগ্রহায়ণ ১৪৩৩`
+    - 2026-12-16 → `১ পৌষ ১৪৩৩`; 2026-04-14 → `১ বৈশাখ ১৪৩৩`; 2027-04-13 → `৩০ চৈত্র ১৪৩৩`
+    - midnight boundaries in Dhaka (UTC 18:00 previous day) and each day-period boundary.
 5. Blade/feeds/meta never use Bangla digits in machine-readable values (ISO 8601 ASCII).
 
 **Done when:** `php artisan test` and `npm run test` both pass against the same fixture.
@@ -634,6 +690,7 @@ Audit logging remains independent of staff permissions and records changes in th
 ## Chunk 13 — Category and tag management
 
 **Routes**
+
 - `categories.index|create|store|edit|update|destroy` → `Taxonomy\...\Admin\CategoryController` (can:categories.manage)
 - `POST categories/reorder` → `CategoryOrderController`
 - `tags.index|store|update|destroy` → `TagController` (can:tags.manage)
@@ -641,6 +698,7 @@ Audit logging remains independent of staff permissions and records changes in th
 - `GET categories/tree` (JSON for pickers) → `CategoryTreeController`
 
 **Build**
+
 1. Category tree view with drag-and-drop ordering within the same parent and indentation for depth; create/edit form (name, name_en, slug auto from name_en, parent, description, image, kind, route_key for system views, show_in_menu, is_active).
 2. Validation: slug unique; parent cannot be itself or a descendant; `system_view` categories cannot be assigned to articles and cannot have children; deleting a category with articles or children is refused (deactivate instead).
 3. Tags: inline create/edit table, merge feature is NOT needed now. Delete is allowed (live pivots cascade, revision snapshots keep names).
@@ -659,6 +717,7 @@ Audit logging remains independent of staff permissions and records changes in th
 **Routes:** `contributors.index|create|store|edit|update|destroy` → `Contributors\...\Admin\ContributorController` (can:contributors.manage); `GET contributors/search?q=` JSON → `ContributorSearchController` (any staff with articles.create).
 
 **Build**
+
 1. List with filters: type, active, linked/unlinked to user.
 2. Form: name, name_en, slug (auto from name_en, editable, unique), designation, bio, profile image (media picker after Chunk 15 — use a plain upload placeholder for now), contributor_type, linked user (optional, unique), is_active.
 3. A staff user's own contributor profile is auto-suggested as the first byline in the article editor.
@@ -675,10 +734,12 @@ Audit logging remains independent of staff permissions and records changes in th
 **Read first:** Architecture Doc §12.
 
 **Routes**
+
 - `media.index` (grid + filters), `media.store` (upload, multiple), `media.update` (alt, caption, credit), `media.destroy` → `Media\...\Admin\MediaController`
 - `GET media/picker` (JSON, paginated, filter by type/search) → `MediaPickerController`
 
 **Build**
+
 1. Upload service `StoreUploadedMedia`: validate real MIME (finfo), extension and the required expected upload type against the allow-list (jpg, jpeg, png, webp, gif for images; mp4, webm for video). PDFs/documents are not accepted. Apply image/video size limits from settings, compute SHA-256 from the original upload bytes, return an existing media row for duplicate checksums, and use a generated storage filename. Convert images synchronously to WebP and strip metadata; preserve animated GIF frames with Imagick. Check image dimensions and the 12-million-pixel ceiling before decoding.
 2. Queued job `GenerateImageVariants`: widths 320, 640, 1024, 1600 in WebP (+ JPEG fallback for the 1024 size); writes `variants` JSON `{ "320": "path", ... }`.
 3. Staff media access follows the single-access staff model; do not add role- or permission-specific upload gates. Reader avatar updates remain on the reader account flow.
@@ -697,11 +758,12 @@ Audit logging remains independent of staff permissions and records changes in th
 ## Chunk 16 — TipTap editor and content utilities
 
 **Build**
+
 1. `resources/js/components/editor/article-editor.tsx` (component `ArticleEditor`) using TipTap (install the `@tiptap/react`, `@tiptap/pm` and needed extension packages — the only new frontend dependencies allowed in this chunk) with only these extensions: Document, Paragraph, Text, Heading (levels 2–4), Bold, Italic, Link (no `javascript:`), BulletList, OrderedList, ListItem, Blockquote, HardBreak, History, Placeholder, and custom nodes:
-   - `image` — attrs: mediaId, src, alt, caption, credit (inserted only via MediaPicker)
-   - `videoEmbed` — attrs: externalVideoId, provider, providerVideoId, caption (inserted via an "Embed video" dialog that accepts a YouTube/Facebook URL and creates/looks up an external_videos row via `POST /admin/external-videos/resolve`, JSON)
-   - `relatedLink` — attrs: articleId, title (inline "আরও পড়ুন" box)
-   Toolbar in Bangla. Word count display. Paste handling strips foreign styles.
+    - `image` — attrs: mediaId, src, alt, caption, credit (inserted only via MediaPicker)
+    - `videoEmbed` — attrs: externalVideoId, provider, providerVideoId, caption (inserted via an "Embed video" dialog that accepts a YouTube/Facebook URL and creates/looks up an external_videos row via `POST /admin/external-videos/resolve`, JSON)
+    - `relatedLink` — attrs: articleId, title (inline "আরও পড়ুন" box)
+      Toolbar in Bangla. Word count display. Paste handling strips foreign styles.
 2. PHP `app/Support/TipTap/TipTapSchema.php`: allow-list of node and mark types and allowed attrs; `validate(array $doc): void` throws on unknown nodes/marks or bad URLs. Used in Form Requests.
 3. PHP `TipTapPlainText::extract(array $doc): string` — concatenates text with newlines between blocks, includes image captions, excludes nothing else. Used for `body_plain_text` and search.
 4. PHP `TipTapReferences::extract(array $doc): array` — returns media IDs and external video IDs referenced in the body (used to build `media_snapshot`).
@@ -719,12 +781,14 @@ Audit logging remains independent of staff permissions and records changes in th
 **Read first:** Architecture Doc §8.1, §9 (all). This chunk implements ONLY creating and editing the working draft.
 
 **Concepts to implement exactly**
+
 - Creating an article creates the `articles` row (status `draft`, author_id = current user) **and** revision v1 (status `draft`, change_type `initial`, edited_by = current user). `current_version_id = v1`.
 - The edit screen always edits the article's single **working revision** (status `draft`). Saves and autosaves update that revision in place. They never create new revisions.
 - While the article has never been published (`published_version_id` is null), each save also mirrors content columns onto the `articles` row so CMS lists show current titles. Never touch article content columns if `published_version_id` is not null.
 - Relationship data (categories, tags, authors, attached media, locations) are stored in the revision's JSON snapshot columns, NOT in live pivots. Live pivots are written only by the publish transaction (Chunk 19).
 
 **Snapshot formats** (store exactly this shape)
+
 ```json
 categories_snapshot: [{"id": 5, "name": "রাজনীতি", "slug": "politics", "is_primary": true}, ...]
 tags_snapshot:       [{"id": 12, "name": "নির্বাচন", "slug": "election"}]
@@ -734,6 +798,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ```
 
 **Routes** (Editorial\...\Admin)
+
 - `articles.index` → `ArticleController@index` (lists: My drafts, All, by status; filters: status, category, author, date range; search by title)
 - `articles.create`, `articles.store` → create article + v1 draft, redirect to edit
 - `articles.edit`, `articles.update` → save working draft (full form submit)
@@ -742,6 +807,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 - `POST admin/slugs/transliterate` (JSON) → `SlugController` (returns slug suggestion for a Bangla title)
 
 **Build**
+
 1. Actions: `CreateArticle`, `SaveWorkingDraft` (validates via `TipTapSchema`, extracts plain text, builds snapshots from submitted IDs with current display values, mirrors to articles when unpublished).
 2. `app/Support/Slug/BanglaTransliterator.php`: maps Bangla vowels, consonants, conjuncts (common), vowel signs, hasanta, chandrabindu, anusvara, visarga to Latin; output lowercased, non-alphanumerics → `-`, collapse dashes, max 80 chars. Example: `ঢাকায় নতুন মেট্রোরেল চালু` → something like `dhakay-notun-metrorel-chalu`. Slug auto-fills on title change until the editor edits it manually.
 3. Form Request `SaveArticleDraftRequest`: title required (max 500); summary max 1000; body valid TipTap; primary category required, must be `editorial` kind and active; secondary categories distinct and not including primary; tags exist; at least one author contributor; locations hierarchy valid (district belongs to division, upazila to district); meta fields max lengths; slug pattern `^[a-z0-9]+(?:-[a-z0-9]+)*$` (nullable while drafting); is_sponsored requires sponsor_name.
@@ -761,23 +827,24 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 
 **State rules (implement exactly)**
 
-| Action | Article status | Revision status | Pointer and claim changes | Permission / rule |
-|---|---|---|---|---|
-| submit | draft or revision_requested → pending_review | draft → pending_review; set submitted_at | pending_revision_id = this revision | articles.submit; owner or edit_any; slug, category, author required |
-| withdraw | pending_review → draft | pending_review → draft | pending_revision_id = null | articles.submit; only while unclaimed; only the submitter or edit_any |
-| claim | pending_review → in_review | unchanged | assigned_editor_id, claimed_at, review_deadline_at (now + settings hours) | articles.claim |
-| release | in_review → pending_review | unchanged | clear claim fields | claimant or articles.reassign |
-| reassign | in_review → in_review | unchanged | assigned_editor_id = new editor (must hold articles.claim) | articles.reassign |
-| request revision | in_review → revision_requested | pending_review → rejected | new draft cloned (version+1, based_on = old); current_version_id = new; pending_revision_id = null; clear claim | articles.review; claimant; remarks required |
-| approve | in_review → approved | pending_review → approved; approved_by/at | article.approved_by/at set; clear claim | articles.approve; claimant; approver is NOT article.author_id and NOT a user linked to any contributor in authors_snapshot |
-| reject | in_review → rejected | pending_review → rejected | pending_revision_id = null; clear claim | articles.approve; claimant; remarks required |
-| reopen | rejected → draft | — | new draft cloned from the rejected revision | articles.edit_any |
+| Action           | Article status                               | Revision status                           | Pointer and claim changes                                                                                       | Permission / rule                                                                                                          |
+| ---------------- | -------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| submit           | draft or revision_requested → pending_review | draft → pending_review; set submitted_at  | pending_revision_id = this revision                                                                             | articles.submit; owner or edit_any; slug, category, author required                                                        |
+| withdraw         | pending_review → draft                       | pending_review → draft                    | pending_revision_id = null                                                                                      | articles.submit; only while unclaimed; only the submitter or edit_any                                                      |
+| claim            | pending_review → in_review                   | unchanged                                 | assigned_editor_id, claimed_at, review_deadline_at (now + settings hours)                                       | articles.claim                                                                                                             |
+| release          | in_review → pending_review                   | unchanged                                 | clear claim fields                                                                                              | claimant or articles.reassign                                                                                              |
+| reassign         | in_review → in_review                        | unchanged                                 | assigned_editor_id = new editor (must hold articles.claim)                                                      | articles.reassign                                                                                                          |
+| request revision | in_review → revision_requested               | pending_review → rejected                 | new draft cloned (version+1, based_on = old); current_version_id = new; pending_revision_id = null; clear claim | articles.review; claimant; remarks required                                                                                |
+| approve          | in_review → approved                         | pending_review → approved; approved_by/at | article.approved_by/at set; clear claim                                                                         | articles.approve; claimant; approver is NOT article.author_id and NOT a user linked to any contributor in authors_snapshot |
+| reject           | in_review → rejected                         | pending_review → rejected                 | pending_revision_id = null; clear claim                                                                         | articles.approve; claimant; remarks required                                                                               |
+| reopen           | rejected → draft                             | —                                         | new draft cloned from the rejected revision                                                                     | articles.edit_any                                                                                                          |
 
 (Published-article revisions use the same actions but keep the article status `published`; that is Chunk 20.)
 
 **Routes** — `POST /admin/articles/{article}/{action}` for `submit, withdraw, claim, release, reassign, request-revision, approve, reject, reopen` → `Editorial\...\Admin\ArticleWorkflowController` (one method per action, each with its own Form Request for remarks/assignee). `GET /admin/review` → `ReviewQueueController@index` with tabs: অপেক্ষমাণ (pending_review), আমার দাবি (claimed by me), সব দাবি (all claimed, reassign permission), মেয়াদোত্তীর্ণ (claim past deadline).
 
 **Build**
+
 1. One Action class per row in the table above (`SubmitRevision`, `WithdrawSubmission`, `ClaimArticle`, `ReleaseClaim`, `ReassignClaim`, `RequestRevision`, `ApproveRevision`, `RejectRevision`, `ReopenArticle`).
 2. Shared `ArticleStateMachine` service: `assertCan(Article $a, string $action)` checks the allowed from-status list and throws a domain exception (rendered as a flash error) for any other transition.
 3. Every action: `DB::transaction`, `lockForUpdate()` on the article row, re-check state after the lock, write `article_workflows` (from, to, action, remarks, revision_id, actor), write `audit_logs` for approve/reject/reassign, dispatch notifications after commit (`afterCommit`).
@@ -796,15 +863,16 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 **Read first:** Architecture Doc §8.4, §9.7.
 
 **Build**
+
 1. `PublishRevision` action (the ONLY code allowed to write live article content and live pivots). Steps inside one `DB::transaction`:
-   1. lock article row; reload revision; assert revision status is `approved` (or a minor revision eligible for immediate publish, Chunk 20) and the actor can `articles.publish` (or is the scheduler);
-   2. copy content columns from revision → articles (title, slug, subtitle, summary, body, body_plain_text, category_id, featured media + caption + credit, meta fields, canonical_url, is_sponsored, sponsor_name);
-   3. rewrite live pivots from snapshots: article_categories (with is_primary), article_tags, article_authors, article_media, article_locations (delete + insert);
-   4. previously published revision (if any) → `superseded`; this revision → `published`, published_by, published_at;
-   5. articles: status `published`, published_version_id = revision, pending_revision_id = null, current_version_id = revision if it was current, published_at (only if null), content_updated_at (if already published before), scheduled_at = null;
-   6. if slug differs from the previous published slug and there was a previous publish → insert article_slug_history;
-   7. write article_workflows + audit_logs (`article.published`);
-   8. after commit: dispatch `ArticlePublished` event → listeners clear caches (article, homepage, category lists, nav), queue sitemap refresh, notify author.
+    1. lock article row; reload revision; assert revision status is `approved` (or a minor revision eligible for immediate publish, Chunk 20) and the actor can `articles.publish` (or is the scheduler);
+    2. copy content columns from revision → articles (title, slug, subtitle, summary, body, body_plain_text, category_id, featured media + caption + credit, meta fields, canonical_url, is_sponsored, sponsor_name);
+    3. rewrite live pivots from snapshots: article_categories (with is_primary), article_tags, article_authors, article_media, article_locations (delete + insert);
+    4. previously published revision (if any) → `superseded`; this revision → `published`, published_by, published_at;
+    5. articles: status `published`, published_version_id = revision, pending_revision_id = null, current_version_id = revision if it was current, published_at (only if null), content_updated_at (if already published before), scheduled_at = null;
+    6. if slug differs from the previous published slug and there was a previous publish → insert article_slug_history;
+    7. write article_workflows + audit_logs (`article.published`);
+    8. after commit: dispatch `ArticlePublished` event → listeners clear caches (article, homepage, category lists, nav), queue sitemap refresh, notify author.
 2. `ScheduleRevision` (approved → scheduled; requires future `scheduled_at` in Dhaka time converted to UTC; sets revision.scheduled_at and article.scheduled_at) and `UnscheduleRevision` (scheduled → approved).
 3. Command `articles:publish-due` registered in the scheduler (`routes/console.php`) `everyMinute()->withoutOverlapping()`: selects revisions with status approved and scheduled_at <= now (and their articles in `scheduled` or `published` with matching pending_revision_id), `lockForUpdate` + `skipLocked`, runs `PublishRevision` with actor null (system). On failure: log, notify the scheduling editor, leave state unchanged.
 4. `ArchiveArticle` (published/draft/rejected → archived; removes from homepage_items and deactivates breaking_news entries in the same transaction) and `RestoreArticle` (archived → published; requires articles.archive + articles.publish; restores from published_version_id).
@@ -823,30 +891,34 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 **Read first:** Architecture Doc §9.4–§9.8, §11.
 
 **Flow**
+
 1. On a published article, "সম্পাদনা" calls `StartPublishedEdit`: if a working draft already exists, open it; otherwise clone the published revision into a new draft (version + 1, based_on = published). Article status stays `published`. `current_version_id` = new draft.
 2. The editor edits and saves normally (Chunk 17 rules; article content columns are NOT touched).
 3. "Finish edit" opens the **classification dialog**. `DetectMaterialChange` compares the draft with the published revision and returns flags:
-   - headline: word-token similarity < 0.8 → `headline_changed`
-   - primary category changed → `primary_category_changed`
-   - body: word-level difference ratio > `editorial.material_body_threshold` (0.15) → `body_substantially_changed`
-   - (any flag → suggested `material`, else `minor`)
-   The dialog shows the flags and asks the editor to choose minor or material, with remarks. Downgrading a flagged change to minor requires `articles.classify_override` and remarks.
+    - headline: word-token similarity < 0.8 → `headline_changed`
+    - primary category changed → `primary_category_changed`
+    - body: word-level difference ratio > `editorial.material_body_threshold` (0.15) → `body_substantially_changed`
+    - (any flag → suggested `material`, else `minor`)
+      The dialog shows the flags and asks the editor to choose minor or material, with remarks. Downgrading a flagged change to minor requires `articles.classify_override` and remarks.
 4. `ClassifyChange` stores change_type, auto_flagged_material, flag_reasons, classified_by/at, classification_remarks. Then:
-   - **minor** and actor has `articles.edit_published` → revision status `approved` (approved_by = actor) and immediately `PublishRevision`. Workflow action `minor_edit_published`.
-   - **minor** without `edit_published`, or **material** → revision → `pending_review`, `pending_revision_id` set, article stays `published`. It appears in the review queue marked "প্রকাশিত সংবাদের সংশোধন".
+    - **minor** and actor has `articles.edit_published` → revision status `approved` (approved_by = actor) and immediately `PublishRevision`. Workflow action `minor_edit_published`.
+    - **minor** without `edit_published`, or **material** → revision → `pending_review`, `pending_revision_id` set, article stays `published`. It appears in the review queue marked "প্রকাশিত সংবাদের সংশোধন".
 5. Claim/approve/reject/request-revision on a pending revision of a published article: same actions as Chunk 18 but article status never changes from `published` (claim fields are still used). Approve → revision `approved`; then publish now or schedule. Reject → revision `rejected`, pending_revision_id null.
 6. Only one draft and one pending revision may exist per article at a time; starting another edit while a revision is pending is refused with a message.
 
 **Revision history**
+
 - `GET /admin/articles/{article}/revisions` → `ArticleRevisionController@index`: table of versions (number, status, change type, editor, dates, summary).
 - `GET /admin/articles/{article}/revisions/{revision}` → read-only render of a snapshot.
 - `GET /admin/articles/{article}/revisions/compare?from=&to=` → side-by-side diff of title, summary, metadata and body plain text (word-level highlight), plus snapshot differences (tags, categories, authors).
 - Workflow timeline on the same page from article_workflows.
 
 **Corrections**
+
 - `POST /admin/articles/{article}/corrections` → `CorrectionController@store` (articles.correct): correction_note, previous_text, corrected_text, is_public, linked revision. Usually created together with a minor or material edit (offer the form in the classification dialog). Public article page shows public corrections under heading সংশোধনী with Bangla dates.
 
 **Slugs**
+
 - Slug edits on published articles are allowed only in the draft; on publish, the history row is written (Chunk 19). Public route redirects old/wrong slugs (Chunk 23).
 
 **Done when:** tests: minor edit by news_editor publishes immediately and supersedes old revision; minor edit by sub_editor goes to review; material flagged + override without permission refused; pending revision rejected keeps article published with old content; public content unchanged while revision pending; diff endpoint returns expected changes; invariants hold.
@@ -858,6 +930,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 21 — Dashboard and internal notifications
 
 **Build**
+
 1. Notifications (Laravel database channel, classes in `app/Domains/Notifications`): ArticleSubmitted (to holders of articles.claim), ArticleClaimed (to author), RevisionRequested (to author, with remarks), ArticleApproved (to author and to holders of articles.publish if not published), ArticleRejected (to author), ArticlePublished (to author), ScheduledPublishFailed (to scheduler + senior editors), ReviewOverdue (hourly scheduled command to holders of articles.reassign), CommentAwaitingModeration (batched, every 15 minutes, to holders of comments.moderate — wired in Chunk 30).
 2. Routes: `GET /admin/notifications` (list) and `POST /admin/notifications/{id}/read`, `POST /admin/notifications/read-all` → `NotificationController`; unread count shared in Inertia props; bell dropdown in AdminLayout polls every 60 s (Inertia partial reload `only: ['notifications']`).
 3. Dashboard widgets (each shown only with the right permission): my drafts and returned articles (reporters); review queue counts and overdue claims (editors); approved-awaiting-publish and scheduled list (publishers); today's published count; comments pending (moderators); top articles last 24 h (analytics.view, placeholder until Chunk 33).
@@ -873,7 +946,8 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 22 — SSR, public layout, navigation, SEO head
 
 **Build**
-1. Confirm Inertia SSR works for public routes: `npm run build:ssr`, then start the SSR server with the command documented for Inertia  in README (Chunk 01); public HTML source must contain article text and meta tags. Document the SSR process (Supervisor/systemd) in README.
+
+1. Confirm Inertia SSR works for public routes: `npm run build:ssr`, then start the SSR server with the command documented for Inertia in README (Chunk 01); public HTML source must contain article text and meta tags. Document the SSR process (Supervisor/systemd) in README.
 2. `resources/js/layouts/public-layout.tsx`: top bar with Bangla date (`formatDate` + optional বঙ্গাব্দ from settings), logo, main navigation from the category tree (system views + editorial, `show_in_menu`, ordered), mobile drawer menu, breaking ticker slot (Chunk 24), footer (static page links, social links, copyright with Bangla year).
 3. Navigation data shared via a cached service `NavigationBuilder` (`nav:main`) passed as an Inertia shared prop only on public routes.
 4. Self-hosted Bangla fonts (Noto Sans Bengali / Noto Serif Bengali, or Hind Siliguri for UI) subset to Bengali + Latin, `font-display: swap`, preloaded.
@@ -890,6 +964,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 23 — Article page, category, tag, latest, location and contributor pages
 
 **Routes** (public.*; controllers in each module's `Http/Controllers/Public`)
+
 - `GET /news/{id}/{slug?}` → `Editorial\Public\ArticleController@show` (`whereNumber('id')`). 404 unless `publicVisible`. If slug is missing or ≠ current slug → 301 to canonical `/news/{id}/{slug}`.
 - `GET /latest` → `LatestController` (paginated, 20/page)
 - `GET /category/{slug}` → `Taxonomy\Public\CategoryController@show` (articles whose primary OR secondary category is this category or any descendant; subcategory chips; paginated)
@@ -910,6 +985,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 24 — Homepage rendering and breaking ticker
 
 **Build**
+
 1. `Homepage\Services\HomepageBuilder`: for each active section ordered by display_order: `manual` → live items (published articles, within starts/ends window) ordered; `latest` → newest published articles; `category` → pinned manual items first, then newest in the source category tree, de-duplicated; trimmed to `max_items`. Articles already shown in the lead section are not repeated lower down. Cached `home:v1` for 60 s and invalidated on publish/homepage change.
 2. Layout components per `layout_type`: `lead` (one big + 4 small), `grid-4`, `list`, `category-block` (one big + list), `ticker-list`. Mobile-first.
 3. `GET /` → `Homepage\Public\HomeController`.
@@ -926,6 +1002,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 **Read first:** Architecture Doc §7.1, §14.
 
 **Build**
+
 1. Guard `reader` (session driver, provider `readers` → `Reader` model), password broker `readers` using `reader_password_reset_tokens`. Fortify stays bound to the staff guard: reader authentication uses our own controllers and Form Requests, not Fortify. Pages live in `resources/js/pages/reader/*`. Readers can never access `/admin` and staff sessions are unaffected.
 2. Routes in `routes/reader.php` (prefix `/account`, name `reader.`): `register`, `login`, `logout`, `forgot-password`, `reset-password/{token}`, `verify-email` (notice), `verify-email/{id}/{hash}`, `GET /account` (profile), `PATCH /account` (name, phone, avatar), `PUT /account/password`, `GET /account/bookmarks`. Controllers in `app/Domains/Readers/Http/Controllers/Public`.
 3. `POST /news/{id}/bookmark` and `DELETE /news/{id}/bookmark` → `Engagement\Public\BookmarkController` (auth:reader, verified).
@@ -944,6 +1021,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 26 — Homepage curation and breaking-news CMS
 
 **Routes** (can:homepage.manage / can:breaking_news.manage)
+
 - `homepage.index` → `Homepage\Admin\HomepageController` (all sections with their items, live preview link)
 - `homepage-sections.store|update|destroy` + `POST homepage-sections/reorder` → `HomepageSectionController`
 - `POST homepage-sections/{section}/items`, `PATCH homepage-items/{item}`, `DELETE homepage-items/{item}`, `POST homepage-sections/{section}/items/reorder` → `HomepageItemController`
@@ -961,6 +1039,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 27 — Search and related articles
 
 **Build**
+
 1. MySQL config note: `ngram_token_size=2` (README + deployment). Search service `Editorial\Services\ArticleSearch`: `MATCH(title, summary, body_plain_text) AGAINST(? IN BOOLEAN MODE)` on published articles, ordered by relevance then published_at, paginated; filters: category, date range. Fallback `LIKE` on title for 1-character queries.
 2. `GET /search?q=&category=&from=&to=` → `Editorial\Public\SearchController`; query sanitized (strip boolean operators), throttled; result highlighting in Bangla text.
 3. A test dataset of 30 real Bangla sentences with expected hits; record results in `docs/search-quality.md`.
@@ -975,6 +1054,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 28 — SEO: sitemaps, news sitemap, RSS, robots, structured data
 
 **Routes** (public, XML via Blade or response builders, cached)
+
 - `GET /sitemap.xml` (index) → `Seo\SitemapController@index`
 - `GET /sitemaps/articles-{year}-{month}.xml`, `/sitemaps/categories.xml`, `/sitemaps/contributors.xml`
 - `GET /sitemap-news.xml` (Google News: published in last 48 h, `news:publication` name and `bn` language)
@@ -994,6 +1074,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 29 — Galleries and video news
 
 **Routes**
+
 - Admin: `galleries.*` resource + `POST galleries/{gallery}/items`, reorder, remove, `POST galleries/{gallery}/publish|archive` (can:galleries.manage); `external-videos.*` resource (can:videos.manage).
 - Public: `GET /photos` → `Media\Public\GalleryController@index`; `GET /gallery/{id}/{slug?}` → `@show` (301 on wrong slug); `GET /video` → `VideoController@index` (published articles in ভিডিও-related category or containing a video embed, plus external videos marked as standalone if you add a flag — ask before adding).
 
@@ -1010,6 +1091,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 30 — Comments and moderation
 
 **Routes**
+
 - Public: `POST /news/{id}/comments` → `Engagement\Public\CommentController@store` (throttle 5/min per IP); comments loaded on the article page (approved only, 2 levels, paginated).
 - Admin: `GET /admin/comments` (tabs by status, search, per-article filter) → `CommentModerationController@index`; `PATCH /admin/comments/{comment}` (status + note); `POST /admin/comments/bulk` (approve/reject/spam/hide many) — can:comments.moderate.
 
@@ -1026,6 +1108,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 **Routes** (can:advertisements.manage): `ad-campaigns.*`, `advertisements.*`, `ad-placements.*`, `ad-networks.*` → `Advertising\Admin\*Controller`.
 
 **Build**
+
 1. Placement keys registry in `config/ads.php`: `home_top`, `home_mid_1`, `home_mid_2`, `sidebar_1`, `sidebar_2`, `article_top`, `article_inline_1`, `article_inline_2`, `article_bottom`, `category_top`, `mobile_sticky_bottom`, each with size hints.
 2. `AdResolver::for(string $pageType)` returns active placements (date window, active campaign, active ad) grouped by key; cached 5 min.
 3. Public `AdSlot` component: reserves space (width/height from registry) to prevent layout shift; renders image banner (link with `rel="sponsored noopener"`), HTML code (in a sandboxed iframe `srcdoc`), or network unit (AdSense script loaded once, only when a network unit exists on the page). Label "বিজ্ঞাপন" above every ad.
@@ -1051,6 +1134,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 33 — Analytics
 
 **Build**
+
 1. Beacon `POST /t/v/{id}` → `Analytics\Public\ViewBeaconController` (throttled, no session, CSRF-exempt but origin-checked): computes `visitor_hash = sha256(ip + ua + daily salt)`, device type from UA, referrer domain only; queues `RecordArticleView`; ignores bots and duplicate hash for the same article within 30 minutes.
 2. Admin `GET /admin/analytics` (can:analytics.view) → `AnalyticsController`: top articles (24 h, 7 d, 30 d), views per day chart, by category, by device, by referrer domain, per-author totals.
 3. Daily command `analytics:aggregate` creating `article_view_daily` (article_id, date, views, unique_visitors) — add this table in a new migration now — and pruning raw views older than 90 days (configurable).
@@ -1064,6 +1148,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 34 — Audit log viewer, site settings and static pages
 
 **Routes**
+
 - `GET /admin/audit-logs`, `GET /admin/audit-logs/{log}` → `Audit\Admin\AuditLogController` (can:audit_logs.view; filter by user, action, entity, date; old/new JSON diff view; no edit/delete routes).
 - `GET /admin/settings`, `PUT /admin/settings` → `Settings\Admin\SiteSettingController` (can:settings.manage; grouped tabs: site, contact, social, SEO, uploads, comments, display, editorial, pages).
 - Public static pages: `GET /about`, `/contact`, `/privacy-policy`, `/editorial-policy` → `Settings\Public\PageController` (content from `pages.*` settings rendered with ArticleBody; editable in settings with the TipTap editor). `POST /contact` → `ContactController` (throttled, honeypot, emails the configured address).
@@ -1103,6 +1188,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ## Chunk 38 — Deployment, backups and monitoring
 
 **Build** (files under `deploy/` + README section)
+
 1. Nginx site config (HTTPS, HTTP/2, media alias with no script execution, gzip/brotli, security headers), PHP-FPM pool, Supervisor/systemd units for: queue workers (`queue:work database --queue=default,media,notifications`), Inertia SSR server, and cron for `schedule:run`.
 2. Zero-downtime deploy script: pull, `composer install --no-dev -o`, `npm ci && npm run build:ssr` (builds client and SSR bundles), `php artisan migrate --force`, `config:cache`, `route:cache`, `view:cache`, `event:cache`, restart workers and SSR.
 3. MySQL settings: `ngram_token_size=2`, `binlog` enabled, `innodb_buffer_pool_size` guidance, timezone UTC.
@@ -1145,24 +1231,24 @@ Test staff route access, strict schema and safe links, audited transactional CRU
 
 # APPENDIX A — Module → controller map
 
-| Module | Admin controllers | Public controllers |
-|---|---|---|
-| Identity | UserController, UserStatusController, RoleController (auth and own settings via Fortify and the starter's settings controllers) | — |
-| Readers | — | RegisterController, LoginController, PasswordResetController, EmailVerificationController, AccountController |
-| Contributors | ContributorController, ContributorSearchController | ContributorController |
-| Editorial | ArticleController, ArticleAutosaveController, SlugController, ArticleWorkflowController, ReviewQueueController, ArticlePublishController, PublishedEditController, ArticleRevisionController, CorrectionController, PublishedArticleSearchController | ArticleController, LatestController, SearchController |
-| Taxonomy | CategoryController, CategoryOrderController, CategoryTreeController, TagController, TagSearchController | CategoryController, TagController |
-| Geography | GeographyLookupController (JSON: districts of division, upazilas of district) | LocationController |
-| Media | MediaController, MediaPickerController, ExternalVideoController, ExternalVideoResolveController, GalleryController | GalleryController, VideoController |
-| Homepage | HomepageController, HomepageSectionController, HomepageItemController | HomeController |
-| BreakingNews | BreakingNewsController | BreakingController |
-| NoticeStrip | NoticeStripController | — (lazy public Inertia prop + NoticeStrip component) |
-| Engagement | CommentModerationController, NewsletterSubscriberController | CommentController, BookmarkController, NewsletterController |
-| Advertising | AdCampaignController, AdvertisementController, AdPlacementController, AdNetworkController | — (AdResolver service + AdSlot component) |
-| Notifications | NotificationController | — |
-| Audit | AuditLogController | — |
-| Settings | SiteSettingController, DashboardController, HealthController | PageController, ContactController, SitemapController, FeedController, RobotsController |
-| Analytics | AnalyticsController | ViewBeaconController |
+| Module        | Admin controllers                                                                                                                                                                                                                                    | Public controllers                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Identity      | UserController, UserStatusController, RoleController (auth and own settings via Fortify and the starter's settings controllers)                                                                                                                      | —                                                                                                            |
+| Readers       | —                                                                                                                                                                                                                                                    | RegisterController, LoginController, PasswordResetController, EmailVerificationController, AccountController |
+| Contributors  | ContributorController, ContributorSearchController                                                                                                                                                                                                   | ContributorController                                                                                        |
+| Editorial     | ArticleController, ArticleAutosaveController, SlugController, ArticleWorkflowController, ReviewQueueController, ArticlePublishController, PublishedEditController, ArticleRevisionController, CorrectionController, PublishedArticleSearchController | ArticleController, LatestController, SearchController                                                        |
+| Taxonomy      | CategoryController, CategoryOrderController, CategoryTreeController, TagController, TagSearchController                                                                                                                                              | CategoryController, TagController                                                                            |
+| Geography     | GeographyLookupController (JSON: districts of division, upazilas of district)                                                                                                                                                                        | LocationController                                                                                           |
+| Media         | MediaController, MediaPickerController, ExternalVideoController, ExternalVideoResolveController, GalleryController                                                                                                                                   | GalleryController, VideoController                                                                           |
+| Homepage      | HomepageController, HomepageSectionController, HomepageItemController                                                                                                                                                                                | HomeController                                                                                               |
+| BreakingNews  | BreakingNewsController                                                                                                                                                                                                                               | BreakingController                                                                                           |
+| NoticeStrip   | NoticeStripController                                                                                                                                                                                                                                | — (lazy public Inertia prop + NoticeStrip component)                                                         |
+| Engagement    | CommentModerationController, NewsletterSubscriberController                                                                                                                                                                                          | CommentController, BookmarkController, NewsletterController                                                  |
+| Advertising   | AdCampaignController, AdvertisementController, AdPlacementController, AdNetworkController                                                                                                                                                            | — (AdResolver service + AdSlot component)                                                                    |
+| Notifications | NotificationController                                                                                                                                                                                                                               | —                                                                                                            |
+| Audit         | AuditLogController                                                                                                                                                                                                                                   | —                                                                                                            |
+| Settings      | SiteSettingController, DashboardController, HealthController                                                                                                                                                                                         | PageController, ContactController, SitemapController, FeedController, RobotsController                       |
+| Analytics     | AnalyticsController                                                                                                                                                                                                                                  | ViewBeaconController                                                                                         |
 
 ---
 
@@ -1170,72 +1256,72 @@ Test staff route access, strict schema and safe links, audited transactional CRU
 
 **Admin** — `routes/admin.php`, prefix `/admin`, name `admin.`, middleware `web, auth, EnsureStaffIsActive` (login routes excluded). Active, verified staff have access to admin modules. Article Policies enforce direct article state transitions.
 
-| Method | URI | Name | Controller@action | Permission |
-|---|---|---|---|---|
-| GET | / | dashboard | DashboardController@index | staff |
-| GET/POST | /login, /logout, /forgot-password, /reset-password/{token}, ~~/two-factor-challenge (removed in Chunk 50)~~ | Fortify names | Fortify (configured in Chunk 08) | guest |
-| GET/PATCH/PUT | /settings/profile, /settings/password, ~~/settings/two-factor (removed in Chunk 50)~~, /settings/appearance | settings.* | starter settings controllers (moved in Chunk 08) | staff |
-| resource | /users | users.* | UserController (no destroy) | users.manage |
-| PATCH | /users/{user}/activate, /deactivate | users.activate/deactivate | UserStatusController | users.manage |
-| resource | /categories | categories.* | CategoryController | categories.manage |
-| POST | /categories/reorder | categories.reorder | CategoryOrderController | categories.manage |
-| GET | /categories/tree | categories.tree | CategoryTreeController (JSON) | staff |
-| resource | /tags (index, store, update, destroy) | tags.* | TagController | tags.manage |
-| GET | /tags/search | tags.search | TagSearchController (JSON) | staff |
-| resource | /contributors | contributors.* | ContributorController | contributors.manage |
-| GET | /contributors/search | contributors.search | ContributorSearchController (JSON) | articles.create |
-| GET | /geography/districts/{division}, /geography/upazilas/{district} | geography.* | GeographyLookupController (JSON) | staff |
-| GET/POST/PATCH/DELETE | /media | media.* | MediaController | media.upload / manage_own / delete |
-| GET | /media/picker | media.picker | MediaPickerController (JSON) | media.upload |
-| resource | /external-videos | external-videos.* | ExternalVideoController | videos.manage |
-| POST | /external-videos/resolve | external-videos.resolve | ExternalVideoResolveController (JSON) | articles.create |
-| resource | /galleries (+ items, reorder, publish, archive) | galleries.* | GalleryController | galleries.manage |
-| GET | /articles | articles.index | ArticleController@index | staff |
-| GET | /articles/create | articles.create | ArticleController@create | staff |
-| POST | /articles/direct | articles.direct.store | DirectArticleController@store | policy |
-| GET | /articles/{article} | articles.show | ArticleController@show | policy |
-| GET | /articles/{article}/edit | articles.edit | ArticleController@edit | policy |
-| PUT | /articles/{article}/direct | articles.direct.update | DirectArticleController@update | policy |
-| POST | /articles/{article}/repost | articles.repost | DirectArticleController@repost | policy |
-| POST | /articles/{article}/publish-now | articles.publish-now | DirectArticleController@publishNow | policy |
-| POST | /articles/{article}/archive | articles.archive | ArticlePublishController@archive | policy |
-| POST | /slugs/transliterate | slugs.transliterate | SlugController (JSON) | articles.create |
-| POST | /articles/{article}/corrections | articles.corrections.store | CorrectionController | policy |
-| GET | /articles/search-published | articles.search-published | PublishedArticleSearchController (JSON) | homepage.manage or breaking_news.manage |
-| GET | /homepage | homepage.index | HomepageController | homepage.manage |
-| POST/PATCH/DELETE | /homepage-sections…, /homepage-items… | homepage-sections.*, homepage-items.* | HomepageSectionController, HomepageItemController | homepage.manage |
-| resource + POST reorder | /breaking-news | breaking-news.* | BreakingNewsController | breaking_news.manage |
-| CRUD + PATCH toggle + POST reorder | /notice-strips | notice-strips.* | NoticeStripController | notice_strips.manage |
-| GET/PATCH/POST | /comments, /comments/{comment}, /comments/bulk | comments.* | CommentModerationController | comments.moderate |
-| resource | /ad-campaigns, /advertisements, /ad-placements, /ad-networks | ads.* | Advertising controllers | advertisements.manage |
-| GET | /analytics | analytics.index | AnalyticsController | analytics.view |
-| GET/POST | /notifications, /notifications/{id}/read, /notifications/read-all | notifications.* | NotificationController | staff |
-| GET | /audit-logs, /audit-logs/{log} | audit-logs.* | AuditLogController | audit_logs.view |
-| GET/PUT | /settings | settings.* | SiteSettingController | settings.manage |
-| GET | /newsletter | newsletter.index | NewsletterSubscriberController | settings.manage |
-| GET | /health | health | HealthController | settings.manage |
+| Method                             | URI                                                                                                         | Name                                  | Controller@action                                 | Permission                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------- | --------------------------------------- |
+| GET                                | /                                                                                                           | dashboard                             | DashboardController@index                         | staff                                   |
+| GET/POST                           | /login, /logout, /forgot-password, /reset-password/{token}, ~~/two-factor-challenge (removed in Chunk 50)~~ | Fortify names                         | Fortify (configured in Chunk 08)                  | guest                                   |
+| GET/PATCH/PUT                      | /settings/profile, /settings/password, ~~/settings/two-factor (removed in Chunk 50)~~, /settings/appearance | settings.*                            | starter settings controllers (moved in Chunk 08)  | staff                                   |
+| resource                           | /users                                                                                                      | users.*                               | UserController (no destroy)                       | users.manage                            |
+| PATCH                              | /users/{user}/activate, /deactivate                                                                         | users.activate/deactivate             | UserStatusController                              | users.manage                            |
+| resource                           | /categories                                                                                                 | categories.*                          | CategoryController                                | categories.manage                       |
+| POST                               | /categories/reorder                                                                                         | categories.reorder                    | CategoryOrderController                           | categories.manage                       |
+| GET                                | /categories/tree                                                                                            | categories.tree                       | CategoryTreeController (JSON)                     | staff                                   |
+| resource                           | /tags (index, store, update, destroy)                                                                       | tags.*                                | TagController                                     | tags.manage                             |
+| GET                                | /tags/search                                                                                                | tags.search                           | TagSearchController (JSON)                        | staff                                   |
+| resource                           | /contributors                                                                                               | contributors.*                        | ContributorController                             | contributors.manage                     |
+| GET                                | /contributors/search                                                                                        | contributors.search                   | ContributorSearchController (JSON)                | articles.create                         |
+| GET                                | /geography/districts/{division}, /geography/upazilas/{district}                                             | geography.*                           | GeographyLookupController (JSON)                  | staff                                   |
+| GET/POST/PATCH/DELETE              | /media                                                                                                      | media.*                               | MediaController                                   | media.upload / manage_own / delete      |
+| GET                                | /media/picker                                                                                               | media.picker                          | MediaPickerController (JSON)                      | media.upload                            |
+| resource                           | /external-videos                                                                                            | external-videos.*                     | ExternalVideoController                           | videos.manage                           |
+| POST                               | /external-videos/resolve                                                                                    | external-videos.resolve               | ExternalVideoResolveController (JSON)             | articles.create                         |
+| resource                           | /galleries (+ items, reorder, publish, archive)                                                             | galleries.*                           | GalleryController                                 | galleries.manage                        |
+| GET                                | /articles                                                                                                   | articles.index                        | ArticleController@index                           | staff                                   |
+| GET                                | /articles/create                                                                                            | articles.create                       | ArticleController@create                          | staff                                   |
+| POST                               | /articles/direct                                                                                            | articles.direct.store                 | DirectArticleController@store                     | policy                                  |
+| GET                                | /articles/{article}                                                                                         | articles.show                         | ArticleController@show                            | policy                                  |
+| GET                                | /articles/{article}/edit                                                                                    | articles.edit                         | ArticleController@edit                            | policy                                  |
+| PUT                                | /articles/{article}/direct                                                                                  | articles.direct.update                | DirectArticleController@update                    | policy                                  |
+| POST                               | /articles/{article}/repost                                                                                  | articles.repost                       | DirectArticleController@repost                    | policy                                  |
+| POST                               | /articles/{article}/publish-now                                                                             | articles.publish-now                  | DirectArticleController@publishNow                | policy                                  |
+| POST                               | /articles/{article}/archive                                                                                 | articles.archive                      | ArticlePublishController@archive                  | policy                                  |
+| POST                               | /slugs/transliterate                                                                                        | slugs.transliterate                   | SlugController (JSON)                             | articles.create                         |
+| POST                               | /articles/{article}/corrections                                                                             | articles.corrections.store            | CorrectionController                              | policy                                  |
+| GET                                | /articles/search-published                                                                                  | articles.search-published             | PublishedArticleSearchController (JSON)           | homepage.manage or breaking_news.manage |
+| GET                                | /homepage                                                                                                   | homepage.index                        | HomepageController                                | homepage.manage                         |
+| POST/PATCH/DELETE                  | /homepage-sections…, /homepage-items…                                                                       | homepage-sections._, homepage-items._ | HomepageSectionController, HomepageItemController | homepage.manage                         |
+| resource + POST reorder            | /breaking-news                                                                                              | breaking-news.*                       | BreakingNewsController                            | breaking_news.manage                    |
+| CRUD + PATCH toggle + POST reorder | /notice-strips                                                                                              | notice-strips.*                       | NoticeStripController                             | notice_strips.manage                    |
+| GET/PATCH/POST                     | /comments, /comments/{comment}, /comments/bulk                                                              | comments.*                            | CommentModerationController                       | comments.moderate                       |
+| resource                           | /ad-campaigns, /advertisements, /ad-placements, /ad-networks                                                | ads.*                                 | Advertising controllers                           | advertisements.manage                   |
+| GET                                | /analytics                                                                                                  | analytics.index                       | AnalyticsController                               | analytics.view                          |
+| GET/POST                           | /notifications, /notifications/{id}/read, /notifications/read-all                                           | notifications.*                       | NotificationController                            | staff                                   |
+| GET                                | /audit-logs, /audit-logs/{log}                                                                              | audit-logs.*                          | AuditLogController                                | audit_logs.view                         |
+| GET/PUT                            | /settings                                                                                                   | settings.*                            | SiteSettingController                             | settings.manage                         |
+| GET                                | /newsletter                                                                                                 | newsletter.index                      | NewsletterSubscriberController                    | settings.manage                         |
+| GET                                | /health                                                                                                     | health                                | HealthController                                  | settings.manage                         |
 
 **Public** — `routes/public.php`, name `public.`
 
-| Method | URI | Controller |
-|---|---|---|
-| GET | / | HomeController |
-| GET | /latest | LatestController |
-| GET | /breaking | BreakingController |
-| GET | /news/{id}/{slug?} | Editorial ArticleController@show (301 to canonical) |
-| GET | /category/{slug} | Taxonomy CategoryController@show |
-| GET | /tag/{slug} | TagController@show |
-| GET | /division/{slug}, /district/{slug} | LocationController |
-| GET | /contributor/{slug} | Contributors ContributorController@show |
-| GET | /search | SearchController |
-| GET | /photos, /gallery/{id}/{slug?} | GalleryController |
-| GET | /video | VideoController |
-| POST | /news/{id}/comments | CommentController@store |
-| POST/DELETE | /news/{id}/bookmark | BookmarkController (auth:reader, verified) |
-| POST | /newsletter/subscribe; GET /newsletter/confirm/{token}, /newsletter/unsubscribe/{token} | NewsletterController |
-| POST | /t/v/{id} | ViewBeaconController |
-| GET | /about, /contact, /privacy-policy, /editorial-policy; POST /contact | PageController, ContactController |
-| GET | /sitemap.xml, /sitemaps/*.xml, /sitemap-news.xml, /rss, /rss/{categorySlug}, /robots.txt | SitemapController, FeedController, RobotsController |
+| Method      | URI                                                                                      | Controller                                          |
+| ----------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| GET         | /                                                                                        | HomeController                                      |
+| GET         | /latest                                                                                  | LatestController                                    |
+| GET         | /breaking                                                                                | BreakingController                                  |
+| GET         | /news/{id}/{slug?}                                                                       | Editorial ArticleController@show (301 to canonical) |
+| GET         | /category/{slug}                                                                         | Taxonomy CategoryController@show                    |
+| GET         | /tag/{slug}                                                                              | TagController@show                                  |
+| GET         | /division/{slug}, /district/{slug}                                                       | LocationController                                  |
+| GET         | /contributor/{slug}                                                                      | Contributors ContributorController@show             |
+| GET         | /search                                                                                  | SearchController                                    |
+| GET         | /photos, /gallery/{id}/{slug?}                                                           | GalleryController                                   |
+| GET         | /video                                                                                   | VideoController                                     |
+| POST        | /news/{id}/comments                                                                      | CommentController@store                             |
+| POST/DELETE | /news/{id}/bookmark                                                                      | BookmarkController (auth:reader, verified)          |
+| POST        | /newsletter/subscribe; GET /newsletter/confirm/{token}, /newsletter/unsubscribe/{token}  | NewsletterController                                |
+| POST        | /t/v/{id}                                                                                | ViewBeaconController                                |
+| GET         | /about, /contact, /privacy-policy, /editorial-policy; POST /contact                      | PageController, ContactController                   |
+| GET         | /sitemap.xml, /sitemaps/*.xml, /sitemap-news.xml, /rss, /rss/{categorySlug}, /robots.txt | SitemapController, FeedController, RobotsController |
 
 **Reader** — `routes/reader.php`, prefix `/account`, name `reader.`, guard `reader`: register, login, logout, forgot-password, reset-password/{token}, verify-email, verify-email/{id}/{hash}, GET/PATCH `/account`, PUT `/account/password`, GET `/account/bookmarks`.
 
@@ -1254,6 +1340,7 @@ Repost archived ─────▶ published or scheduled
 ```
 
 Invariants:
+
 - Public article queries include only `published` records.
 - `go_live_at` controls scheduled publication; `published_at` is the public date.
 - Article content and live pivots are persisted together in the direct-posting Actions.
@@ -1263,46 +1350,46 @@ Invariants:
 
 # APPENDIX D — Progress tracker
 
-| Chunk | Done | Commit hash | Notes |
-|---|---|---|---|
-| 01 Setup | ☐ | | |
-| 02 Migrations A | ☐ | | |
-| 03 Migrations B | ☐ | | |
-| 04 Migrations C | ☐ | | |
-| 05 Migrations D | ☐ | | |
-| 06 Models | ☐ | | |
-| 07 Seeders | ☐ | | |
-| 08 Staff auth | ☐ | | |
-| 09 RBAC + audit | ☐ | | |
-| 10 Users & roles | ☐ | | |
-| 11 Admin UI kit | ☐ | | |
-| 12 Bangla formatting | ☐ | | |
-| 13 Categories & tags | ☐ | | |
-| 14 Contributors | ☐ | | |
-| 15 Media library | ☐ | | |
-| 16 TipTap | ☐ | | |
-| 17 Articles & drafts | ☐ | | |
-| 18 Review workflow | ☐ | | |
-| 19 Publish & schedule | ☐ | | |
-| 20 Published edits | ☐ | | |
-| 21 Dashboard & notifications | ☐ | | |
-| 22 SSR & layout | ☐ | | |
-| 23 Public pages | ☐ | | |
-| 24 Homepage & ticker | ☐ | | |
-| 25 Readers | ☐ | | |
-| 26 Homepage CMS | ☐ | | |
-| 27 Search | ☐ | | |
-| 28 SEO feeds | ☐ | | |
-| 29 Galleries & video | ☐ | | |
-| 30 Comments | ☐ | | |
-| 31 Ads | ☐ | | |
-| 32 Newsletter | ☐ | | |
-| 33 Analytics | ☐ | | |
-| 34 Audit, settings, pages | ☐ | | |
-| 35 Security | ☐ | | |
-| 36 Performance | ☐ | | |
-| 37 Tests & CI | ☐ | | |
-| 38 Deployment | ☐ | | |
-| 39 Notice Strip CMS | ☑ | | |
-| 40 Single staff access level | ☑ | | |
-| 41 Direct article posting | ☑ | | See `docs/chunk41-progress.md`; destructive schema cleanup migration not run on developer database |
+| Chunk                        | Done | Commit hash | Notes                                                                                              |
+| ---------------------------- | ---- | ----------- | -------------------------------------------------------------------------------------------------- |
+| 01 Setup                     | ☐    |             |                                                                                                    |
+| 02 Migrations A              | ☐    |             |                                                                                                    |
+| 03 Migrations B              | ☐    |             |                                                                                                    |
+| 04 Migrations C              | ☐    |             |                                                                                                    |
+| 05 Migrations D              | ☐    |             |                                                                                                    |
+| 06 Models                    | ☐    |             |                                                                                                    |
+| 07 Seeders                   | ☐    |             |                                                                                                    |
+| 08 Staff auth                | ☐    |             |                                                                                                    |
+| 09 RBAC + audit              | ☐    |             |                                                                                                    |
+| 10 Users & roles             | ☐    |             |                                                                                                    |
+| 11 Admin UI kit              | ☐    |             |                                                                                                    |
+| 12 Bangla formatting         | ☐    |             |                                                                                                    |
+| 13 Categories & tags         | ☐    |             |                                                                                                    |
+| 14 Contributors              | ☐    |             |                                                                                                    |
+| 15 Media library             | ☐    |             |                                                                                                    |
+| 16 TipTap                    | ☐    |             |                                                                                                    |
+| 17 Articles & drafts         | ☐    |             |                                                                                                    |
+| 18 Review workflow           | ☐    |             |                                                                                                    |
+| 19 Publish & schedule        | ☐    |             |                                                                                                    |
+| 20 Published edits           | ☐    |             |                                                                                                    |
+| 21 Dashboard & notifications | ☐    |             |                                                                                                    |
+| 22 SSR & layout              | ☐    |             |                                                                                                    |
+| 23 Public pages              | ☐    |             |                                                                                                    |
+| 24 Homepage & ticker         | ☐    |             |                                                                                                    |
+| 25 Readers                   | ☐    |             |                                                                                                    |
+| 26 Homepage CMS              | ☐    |             |                                                                                                    |
+| 27 Search                    | ☐    |             |                                                                                                    |
+| 28 SEO feeds                 | ☐    |             |                                                                                                    |
+| 29 Galleries & video         | ☐    |             |                                                                                                    |
+| 30 Comments                  | ☐    |             |                                                                                                    |
+| 31 Ads                       | ☐    |             |                                                                                                    |
+| 32 Newsletter                | ☐    |             |                                                                                                    |
+| 33 Analytics                 | ☐    |             |                                                                                                    |
+| 34 Audit, settings, pages    | ☐    |             |                                                                                                    |
+| 35 Security                  | ☐    |             |                                                                                                    |
+| 36 Performance               | ☐    |             |                                                                                                    |
+| 37 Tests & CI                | ☐    |             |                                                                                                    |
+| 38 Deployment                | ☐    |             |                                                                                                    |
+| 39 Notice Strip CMS          | ☑    |             |                                                                                                    |
+| 40 Single staff access level | ☑    |             |                                                                                                    |
+| 41 Direct article posting    | ☑    |             | See `docs/chunk41-progress.md`; destructive schema cleanup migration not run on developer database |

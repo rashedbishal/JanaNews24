@@ -1,13 +1,34 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\ExternalVideo;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
     $user = User::factory()->create();
+    grantVideoPermissions($user, [
+        AdminPermission::VideosView,
+        AdminPermission::VideosCreate,
+        AdminPermission::VideosEdit,
+    ]);
     $this->actingAs($user);
 });
+
+function grantVideoPermissions(User $user, array $permissions): void
+{
+    DB::table('user_permissions')->insert(
+        array_map(
+            static fn (AdminPermission $permission): array => [
+                'user_id' => $user->getKey(),
+                'permission' => $permission->value,
+                'created_at' => now(),
+            ],
+            $permissions,
+        ),
+    );
+}
 
 it('creates and then reuses a canonical YouTube video record', function (): void {
     $this->postJson(route('admin.external-videos.resolve'), [
@@ -44,6 +65,7 @@ it('resolves Facebook videos and rejects unsupported or deceptive hosts', functi
 
 it('allows every active staff member to resolve approved provider videos', function (): void {
     $user = User::factory()->create();
+    grantVideoPermissions($user, [AdminPermission::VideosCreate]);
 
     $this->actingAs($user)
         ->postJson(route('admin.external-videos.resolve'), [
@@ -53,8 +75,9 @@ it('allows every active staff member to resolve approved provider videos', funct
         ->assertJsonPath('provider', 'youtube');
 });
 
-it('allows staff without a video-specific permission to resolve videos', function (): void {
+it('allows article editors without a video-specific permission to resolve videos', function (): void {
     $user = User::factory()->create();
+    grantVideoPermissions($user, [AdminPermission::ArticlesCreate]);
 
     $this->actingAs($user)
         ->postJson(route('admin.external-videos.resolve'), [
@@ -65,12 +88,18 @@ it('allows staff without a video-specific permission to resolve videos', functio
 
 it('allows all active staff to manage videos and audits metadata updates', function (): void {
     $reporter = User::factory()->create();
+    grantVideoPermissions($reporter, [AdminPermission::VideosView]);
 
     $this->actingAs($reporter)
         ->get(route('admin.external-videos.index'))
         ->assertOk();
 
     $videoEditor = User::factory()->create();
+    grantVideoPermissions($videoEditor, [
+        AdminPermission::VideosView,
+        AdminPermission::VideosCreate,
+        AdminPermission::VideosEdit,
+    ]);
     $video = ExternalVideo::query()->create([
         'provider' => 'youtube',
         'provider_video_id' => 'edit_123',

@@ -28,9 +28,12 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - No Blade pages (Blade only for the Inertia root templates, emails and XML feeds). No Next.js, no NestJS,
   no PostgreSQL, no microservices, no separate REST API for normal page interactions.
 - JSON endpoints only where the UI needs async data (autocomplete, media picker, autosave, view beacon).
-- This project has no RBAC, roles, permissions, or permission-gated access. Every active, verified staff
-  account has CMS access. Backend Policies still enforce direct article state and transition constraints;
-  hiding buttons in React is never an authorization boundary.
+- Staff access uses exactly `super_admin` and `admin`; `super_admin` bypasses all permission checks, while each
+  `admin` receives only its explicit `AdminPermission` grants in `user_permissions`. Do not add role or permission
+  tables, packages, extra roles, or request-mass-assignable role fields. Only super admins manage staff accounts
+  and grants; backend enforcement is authoritative and frontend hiding is never an authorization boundary.
+- Role grants do not change direct posting, scheduling, archiving or article state constraints; do not add article
+  ownership rules, review, claims, approval, revisions or state-based roles.
 - Every editorial state change goes through an Action class inside DB::transaction().
 - There is no article revision or editorial review workflow. Articles store live content directly and use only
   `scheduled`, `published`, and `archived` states. Corrections, article_slug_history and audit_logs are append-only.

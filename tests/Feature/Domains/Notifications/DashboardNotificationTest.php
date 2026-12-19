@@ -3,6 +3,7 @@
 use App\Domains\Analytics\Models\ArticleView;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Models\Comment;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use App\Domains\Notifications\ArticleSubmitted;
@@ -18,8 +19,12 @@ function notificationDashboardUser(): User
     return User::factory()->create();
 }
 
-test('dashboard includes the shared staff widgets for every active staff user', function (): void {
+test('dashboard includes widgets only for the staff permissions granted', function (): void {
     $reporter = notificationDashboardUser();
+    DB::table('user_permissions')->insert([
+        ['user_id' => $reporter->getKey(), 'permission' => AdminPermission::ArticlesView->value, 'created_at' => now()],
+        ['user_id' => $reporter->getKey(), 'permission' => AdminPermission::AnalyticsView->value, 'created_at' => now()],
+    ]);
     Article::factory()->create(['author_id' => $reporter->getKey()]);
 
     $this->actingAs($reporter)
@@ -32,6 +37,11 @@ test('dashboard includes the shared staff widgets for every active staff user', 
             ->has('widgets.top_articles'));
 
     $analyst = notificationDashboardUser();
+    DB::table('user_permissions')->insert([
+        'user_id' => $analyst->getKey(),
+        'permission' => AdminPermission::AnalyticsView->value,
+        'created_at' => now(),
+    ]);
     $article = Article::factory()->create([
         'author_id' => $analyst->getKey(),
         'title' => 'সংবাদে পাঠকসংখ্যা',
@@ -48,7 +58,17 @@ test('dashboard includes the shared staff widgets for every active staff user', 
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('widgets.top_articles.articles.0.title', 'সংবাদে পাঠকসংখ্যা')
-            ->where('widgets.top_articles.articles.0.views', 1));
+            ->where('widgets.top_articles.articles.0.views', 1)
+            ->missing('widgets.direct_posting')
+            ->missing('widgets.comments_pending'));
+
+    $unprivileged = notificationDashboardUser();
+    $this->actingAs($unprivileged)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('widgets', [])
+            ->component('admin/dashboard'));
 });
 
 test('staff can read only their own notifications', function (): void {

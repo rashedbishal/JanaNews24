@@ -2,6 +2,7 @@
 
 namespace App\Domains\Media\Http\Controllers\Admin;
 
+use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Http\Requests\Admin\MediaPickerRequest;
 use App\Domains\Media\Models\Media;
@@ -13,6 +14,10 @@ class MediaPickerController
     public function __invoke(MediaPickerRequest $request): JsonResponse
     {
         $filters = $request->validated();
+        $user = $request->user('web');
+
+        abort_unless($user instanceof User, 403);
+
         $items = Media::query()
             ->when(
                 filled($filters['type'] ?? null),
@@ -51,7 +56,7 @@ class MediaPickerController
 
         return response()->json([
             ...$items->toArray(),
-            'can_upload' => true,
+            'can_upload' => $user->hasPermission('media.upload'),
         ]);
     }
 }

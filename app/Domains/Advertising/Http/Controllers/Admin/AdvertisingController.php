@@ -8,6 +8,7 @@ use App\Domains\Advertising\Models\AdCampaign;
 use App\Domains\Advertising\Models\AdNetwork;
 use App\Domains\Advertising\Models\AdPlacement;
 use App\Domains\Advertising\Models\Advertisement;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -23,9 +24,15 @@ use Inertia\Response;
 
 class AdvertisingController
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
         return Inertia::render('admin/advertising/index', [
+            'canCreate' => $user->hasPermission(AdminPermission::AdvertisingCreate),
+            'canEdit' => $user->hasPermission(AdminPermission::AdvertisingEdit),
+            'canDelete' => $user->hasPermission(AdminPermission::AdvertisingDelete),
             'campaigns' => AdCampaign::query()
                 ->withCount('advertisements')
                 ->latest('id')

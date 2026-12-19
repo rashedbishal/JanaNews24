@@ -6,6 +6,7 @@ use App\Domains\Analytics\Jobs\RecordArticleView;
 use App\Domains\Analytics\Models\ArticleView;
 use App\Domains\Analytics\Models\ArticleViewDaily;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Http\Middleware\StartSessionForPublicRequests;
 use Carbon\CarbonImmutable;
@@ -149,7 +150,7 @@ it('shows analytics reports to every active staff member', function (): void {
     $unauthorized = User::factory()->create();
     $this->actingAs($unauthorized)
         ->get(route('admin.analytics.index'))
-        ->assertOk();
+        ->assertForbidden();
 
     $this->actingAs($staff)
         ->get(route('admin.analytics.index'))
@@ -168,5 +169,8 @@ it('shows analytics reports to every active staff member', function (): void {
 
 function analyticsTestUser(): User
 {
-    return User::factory()->create();
+    return grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::AnalyticsView,
+    );
 }

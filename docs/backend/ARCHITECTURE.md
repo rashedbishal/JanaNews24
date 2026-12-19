@@ -13,54 +13,54 @@ The installed implementation uses the Laravel 13 / Inertia v3 / React 19 / MySQL
 - Article content is stored directly on `articles` and its live pivot tables. There are no working drafts, revisions, review queue, approval, editorial claims or `article_workflows`.
 - Article states are only `scheduled`, `published` and `archived`. A new article is published immediately or scheduled; an archived article can be posted again. Published edits update live content directly.
 - `go_live_at` controls visibility for scheduled articles. `published_at` is the public date and drives public display, filtering and ordering. Both are stored in UTC and displayed in Asia/Dhaka.
-- Direct post, update, repost, archive and scheduled-publish operations are transactional Actions. Policies enforce valid state transitions; every active, verified staff member has CMS access.
+- Direct post, update, repost, archive and scheduled-publish operations are transactional Actions. Policies enforce valid state transitions; active, verified staff access is further constrained by the staff permission model in section 7.2.
 - Corrections attach to the article, not a revision. Corrections, slug history and audit logs remain append-only. Historical workflow notification records remain readable, but no new review notifications are dispatched.
 - Migration `2026_12_13_000003_remove_article_review_workflow.php` maps old pre-publication states to archived, backfills live pivots from available snapshots, then removes revision/workflow tables and obsolete columns. Its `down()` restores empty legacy schema only; it cannot recover removed editorial history.
 - Do not run this destructive migration against the developer database without an explicit request and a verified backup. Migration tests use the isolated test database.
 
 ## 2. Project summary
 
-| Item | Decision |
-| --- | --- |
-| Project | Full-fledged Bangla digital newspaper and news portal |
-| Target market | Bangladesh |
-| Primary language | Bangla |
-| Newsroom size | 5–30 staff |
-| Interfaces | Public news portal + Admin and editorial CMS, in one application |
-| Architecture | Modular monolith |
-| Timezone | Asia/Dhaka for display; UTC in the database |
-| Currency | BDT (৳) |
-| Homepage | Manual editorial curation |
-| Article publishing | Direct post or schedule; no review/approval workflow |
-| Reader comments | Always moderated |
+| Item               | Decision                                                         |
+| ------------------ | ---------------------------------------------------------------- |
+| Project            | Full-fledged Bangla digital newspaper and news portal            |
+| Target market      | Bangladesh                                                       |
+| Primary language   | Bangla                                                           |
+| Newsroom size      | 5–30 staff                                                       |
+| Interfaces         | Public news portal + Admin and editorial CMS, in one application |
+| Architecture       | Modular monolith                                                 |
+| Timezone           | Asia/Dhaka for display; UTC in the database                      |
+| Currency           | BDT (৳)                                                          |
+| Homepage           | Manual editorial curation                                        |
+| Article publishing | Direct post or schedule; no review/approval workflow             |
+| Reader comments    | Always moderated                                                 |
 
 The CMS provides direct article creation, editing, posting, scheduling and archiving; there is no submit/approve/review sequence.
 
 ## 3. Technology stack
 
-| Layer | Technology |
-| --- | --- |
-| Backend | Laravel (PHP) |
-| Public frontend | React + Inertia.js |
-| CMS frontend | React + Inertia.js |
-| Frontend language | TypeScript |
-| Styling | Tailwind CSS |
-| Forms | React Hook Form where appropriate |
-| Icons | Lucide |
-| Rich-text editor | TipTap, body stored as JSON |
-| Database | MySQL 8.0+, InnoDB, utf8mb4 |
-| ORM | Laravel Eloquent |
-| Validation | Laravel Form Requests |
-| Authentication | Laravel authentication, separate guards for staff and readers |
-| Authorization | Single staff access level; article-state rules enforced through Laravel Policies |
-| Queue and cache | MySQL-backed Laravel Queues and cache |
-| Scheduling | Laravel Scheduler |
-| Notifications | Laravel Notifications |
-| SSR | Inertia SSR for public pages |
-| Search | MySQL FULLTEXT initially |
-| Media | Local persistent server storage, backed up off-server |
-| Video | YouTube and Facebook embeds plus limited self-hosted uploads |
-| Infrastructure | Linux, Nginx, PHP-FPM, Node (for the SSR process), HTTPS, Git |
+| Layer             | Technology                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Backend           | Laravel (PHP)                                                                                                             |
+| Public frontend   | React + Inertia.js                                                                                                        |
+| CMS frontend      | React + Inertia.js                                                                                                        |
+| Frontend language | TypeScript                                                                                                                |
+| Styling           | Tailwind CSS                                                                                                              |
+| Forms             | React Hook Form where appropriate                                                                                         |
+| Icons             | Lucide                                                                                                                    |
+| Rich-text editor  | TipTap, body stored as JSON                                                                                               |
+| Database          | MySQL 8.0+, InnoDB, utf8mb4                                                                                               |
+| ORM               | Laravel Eloquent                                                                                                          |
+| Validation        | Laravel Form Requests                                                                                                     |
+| Authentication    | Laravel authentication, separate guards for staff and readers                                                             |
+| Authorization     | `super_admin` bypass plus per-admin enum-backed permissions; article-state rules remain enforced through Laravel Policies |
+| Queue and cache   | MySQL-backed Laravel Queues and cache                                                                                     |
+| Scheduling        | Laravel Scheduler                                                                                                         |
+| Notifications     | Laravel Notifications                                                                                                     |
+| SSR               | Inertia SSR for public pages                                                                                              |
+| Search            | MySQL FULLTEXT initially                                                                                                  |
+| Media             | Local persistent server storage, backed up off-server                                                                     |
+| Video             | YouTube and Facebook embeds plus limited self-hosted uploads                                                              |
+| Infrastructure    | Linux, Nginx, PHP-FPM, Node (for the SSR process), HTTPS, Git                                                             |
 
 Excluded: Blade as the primary frontend, Next.js, NestJS, PostgreSQL, a separate frontend backend, a mandatory REST layer for ordinary page interactions, and microservices. APIs are added only where an external integration requires one.
 
@@ -86,24 +86,24 @@ Both interfaces share the same Laravel application, database, business logic and
 
 ## 6. Domain modules and directory structure
 
-| Module | Responsibility | Main tables |
-| --- | --- | --- |
-| Identity | Staff users | users |
-| Readers | Public reader accounts | readers |
-| Contributors | Public bylines and profiles | contributors |
-| Editorial | Direct articles, corrections, slugs | articles, article\_authors, article\_categories, article\_tags, article\_media, article\_locations, article\_slug\_history, corrections |
-| Taxonomy | Categories and tags | categories, tags |
-| Geography | Divisions, districts, upazilas | divisions, districts, upazilas, article\_locations |
-| Media | Files, galleries, external videos | media, galleries, gallery\_items, external\_videos |
-| Homepage | Curated homepage | homepage\_sections, homepage\_items |
-| BreakingNews | Ticker placements | breaking\_news |
-| NoticeStrip | Scheduled public announcements | notice\_strips |
-| Engagement | Comments, bookmarks, newsletter | comments, bookmarks, newsletter\_subscribers |
-| Advertising | Campaigns, ads, placements, networks | ad\_campaigns, advertisements, ad\_placements, ad\_networks |
-| Notifications | Internal staff notifications | notifications |
-| Audit | Append-only audit trail | audit\_logs |
-| Settings | Site configuration | site\_settings |
-| Analytics | Article view tracking | article\_views |
+| Module        | Responsibility                       | Main tables                                                                                                                             |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity      | Staff users                          | users                                                                                                                                   |
+| Readers       | Public reader accounts               | readers                                                                                                                                 |
+| Contributors  | Public bylines and profiles          | contributors                                                                                                                            |
+| Editorial     | Direct articles, corrections, slugs  | articles, article\_authors, article\_categories, article\_tags, article\_media, article\_locations, article\_slug\_history, corrections |
+| Taxonomy      | Categories and tags                  | categories, tags                                                                                                                        |
+| Geography     | Divisions, districts, upazilas       | divisions, districts, upazilas, article\_locations                                                                                      |
+| Media         | Files, galleries, external videos    | media, galleries, gallery\_items, external\_videos                                                                                      |
+| Homepage      | Curated homepage                     | homepage\_sections, homepage\_items                                                                                                     |
+| BreakingNews  | Ticker placements                    | breaking\_news                                                                                                                          |
+| NoticeStrip   | Scheduled public announcements       | notice\_strips                                                                                                                          |
+| Engagement    | Comments, bookmarks, newsletter      | comments, bookmarks, newsletter\_subscribers                                                                                            |
+| Advertising   | Campaigns, ads, placements, networks | ad\_campaigns, advertisements, ad\_placements, ad\_networks                                                                             |
+| Notifications | Internal staff notifications         | notifications                                                                                                                           |
+| Audit         | Append-only audit trail              | audit\_logs                                                                                                                             |
+| Settings      | Site configuration                   | site\_settings                                                                                                                          |
+| Analytics     | Article view tracking                | article\_views                                                                                                                          |
 
 Backend layout, one folder per module:
 
@@ -160,16 +160,26 @@ Staff, readers and public bylines are deliberately separate concepts.
 
 ### 7.2 Staff access model
 
-The CMS has one staff access level: every authenticated, active and verified staff account may use its admin
-modules. There are no staff roles, permission records, permission-based route middleware, permission resolver,
-or permission-filtered navigation. Staff account creation and activation remain administrative functions.
+The CMS has exactly two staff roles, stored in `users.role` as the `StaffRole` enum: `super_admin` and `admin`.
+New users default to `admin`; role is never mass-assignable. `super_admin` has every `AdminPermission` and is
+the only role that can manage staff accounts or assign grants. Each `admin` receives a dynamic set of grants,
+stored as `(user_id, permission, created_at)` rows in `user_permissions`; the enum is the permission catalogue.
+There are no roles or permissions lookup tables and no third staff role. The first active super admin is created
+through the one-time `admin:bootstrap-super-admin` command.
 
-This does not bypass article state controls. The backend Policy and transactional Action validate each permitted
-transition for every request; frontend controls reflect the available actions but are not the enforcement boundary.
-Articles can be scheduled, published or archived; there are no article revision pointers or review claims.
+Permission checks protect CMS screens, actions and form lookup endpoints on the backend. The frontend reflects
+the same grants for navigation and controls but is never an authorization boundary. Active-account middleware
+continues to block inactive or soft-deleted staff, including super admins.
 
-Other admin modules are available to active, verified staff. Their Form Requests, domain validation, and
-transactional actions continue to enforce data-integrity rules, but do not consult a role/permission matrix.
+The `AdminPermission` enum is the complete, operation-level catalogue. It separates create, edit, delete,
+reorder, moderation, publish/archive, and homepage section/item actions where applicable. In particular,
+`homepage.sections.delete` and `homepage.items.remove` are independent grants; ordinary homepage curation
+grants do not imply destructive access. A user with any permission needed by a screen can open it, but each
+mutation endpoint independently checks its matching permission. `super_admin` bypasses every permission check.
+
+Roles and grants do not alter the direct article workflow. Article policies and transactional Actions continue to
+enforce valid state transitions; articles can be scheduled, published or archived. There are no article
+ownership rules, review claims, approval stages, revisions or state-based roles.
 
 ## 8. Editorial workflow (historical; superseded by Chunk 41)
 
@@ -180,42 +190,42 @@ transactional actions continue to enforce data-integrity rules, but do not consu
 
 The article status describes the public lifecycle of the article as a whole:
 
-| Status | Meaning |
-| --- | --- |
-| draft | Being written; not submitted |
-| pending\_review | Submitted and waiting in the review queue |
-| in\_review | Claimed by an editor |
-| revision\_requested | Returned to the writer for changes |
-| approved | Approved, not yet published |
-| scheduled | Approved and set to publish at a future time |
-| published | Live on the public site |
-| rejected | Rejected; not to be published |
-| archived | Removed from public listings; kept permanently |
+| Status              | Meaning                                        |
+| ------------------- | ---------------------------------------------- |
+| draft               | Being written; not submitted                   |
+| pending\_review     | Submitted and waiting in the review queue      |
+| in\_review          | Claimed by an editor                           |
+| revision\_requested | Returned to the writer for changes             |
+| approved            | Approved, not yet published                    |
+| scheduled           | Approved and set to publish at a future time   |
+| published           | Live on the public site                        |
+| rejected            | Rejected; not to be published                  |
+| archived            | Removed from public listings; kept permanently |
 
 The status field is authoritative for public visibility: only `published` articles appear on the public site, in feeds, in the sitemap, in search and in the breaking ticker.
 
 ### 8.2 Transitions before first publication
 
-| From | To | Action | Permission |
-| --- | --- | --- | --- |
-| draft | pending\_review | submit | articles.submit |
-| pending\_review | draft | withdraw (only while unclaimed) | articles.submit, own article |
-| pending\_review | in\_review | claim | articles.claim |
-| in\_review | pending\_review | release | claimant or articles.reassign |
-| in\_review | in\_review | reassign | articles.reassign |
-| in\_review | revision\_requested | request revision | articles.review, claimant |
-| revision\_requested | pending\_review | resubmit | articles.submit |
-| in\_review | approved | approve | articles.approve, claimant |
-| in\_review | rejected | reject | articles.approve, claimant |
-| approved | published | publish now | articles.publish |
-| approved | scheduled | schedule | articles.publish |
-| scheduled | approved | unschedule | articles.publish |
-| scheduled | published | scheduled publish (system) | Laravel Scheduler |
-| approved or scheduled | draft | material edit invalidates approval | articles.edit\_any or edit\_own |
-| rejected | draft | reopen | articles.edit\_any |
-| published | archived | archive | articles.archive |
-| archived | published | restore | articles.archive and articles.publish |
-| draft or rejected | archived | archive | articles.archive |
+| From                  | To                  | Action                             | Permission                            |
+| --------------------- | ------------------- | ---------------------------------- | ------------------------------------- |
+| draft                 | pending\_review     | submit                             | articles.submit                       |
+| pending\_review       | draft               | withdraw (only while unclaimed)    | articles.submit, own article          |
+| pending\_review       | in\_review          | claim                              | articles.claim                        |
+| in\_review            | pending\_review     | release                            | claimant or articles.reassign         |
+| in\_review            | in\_review          | reassign                           | articles.reassign                     |
+| in\_review            | revision\_requested | request revision                   | articles.review, claimant             |
+| revision\_requested   | pending\_review     | resubmit                           | articles.submit                       |
+| in\_review            | approved            | approve                            | articles.approve, claimant            |
+| in\_review            | rejected            | reject                             | articles.approve, claimant            |
+| approved              | published           | publish now                        | articles.publish                      |
+| approved              | scheduled           | schedule                           | articles.publish                      |
+| scheduled             | approved            | unschedule                         | articles.publish                      |
+| scheduled             | published           | scheduled publish (system)         | Laravel Scheduler                     |
+| approved or scheduled | draft               | material edit invalidates approval | articles.edit\_any or edit\_own       |
+| rejected              | draft               | reopen                             | articles.edit\_any                    |
+| published             | archived            | archive                            | articles.archive                      |
+| archived              | published           | restore                            | articles.archive and articles.publish |
+| draft or rejected     | archived            | archive                            | articles.archive                      |
 
 Every transition writes one row to `article_workflows` (actor, from\_status, to\_status, action, remarks). Approval, publishing, scheduling, archiving and restoring are also written to `audit_logs`. Any transition not in this table is refused by the backend.
 
@@ -242,22 +252,22 @@ Each **article\_revisions** row is a complete, reconstructable version: title, s
 
 ### 9.2 Version pointers
 
-| Pointer | Points to |
-| --- | --- |
-| current\_version\_id | The latest revision of the article, whether working draft or frozen |
-| published\_version\_id | The revision currently live on the public site; NULL if never published |
-| pending\_revision\_id | The frozen revision awaiting a decision or publication (pending\_review, approved, or scheduled); NULL otherwise |
+| Pointer                | Points to                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| current\_version\_id   | The latest revision of the article, whether working draft or frozen                                              |
+| published\_version\_id | The revision currently live on the public site; NULL if never published                                          |
+| pending\_revision\_id  | The frozen revision awaiting a decision or publication (pending\_review, approved, or scheduled); NULL otherwise |
 
 ### 9.3 Revision statuses
 
-| Status | Meaning |
-| --- | --- |
-| draft | The working revision; the only editable state |
-| pending\_review | Submitted and frozen; awaiting a decision |
-| approved | Approved; awaiting publication or its scheduled time |
-| published | The live version; exactly one per published article |
-| rejected | Not accepted, including when revisions were requested |
-| superseded | Replaced by a newer published or approved revision |
+| Status          | Meaning                                               |
+| --------------- | ----------------------------------------------------- |
+| draft           | The working revision; the only editable state         |
+| pending\_review | Submitted and frozen; awaiting a decision             |
+| approved        | Approved; awaiting publication or its scheduled time  |
+| published       | The live version; exactly one per published article   |
+| rejected        | Not accepted, including when revisions were requested |
+| superseded      | Replaced by a newer published or approved revision    |
 
 Invariant: an article has at most one revision in `draft` and at most one in `published`, and the published revision's ID always equals `articles.published_version_id`.
 
@@ -396,24 +406,24 @@ The articles and article\_revisions tables reference each other (version pointer
 
 ## 19. Final table inventory
 
-| Module | Tables |
-| --- | --- |
-| Identity | users |
-| Readers | readers (plus reader password resets and sessions through Laravel) |
-| Contributors | contributors |
-| Editorial | articles, article\_revisions, article\_workflows, article\_authors, article\_categories, article\_tags, article\_media, article\_slug\_history, corrections |
-| Taxonomy | categories, tags |
-| Geography | divisions, districts, upazilas, article\_locations |
-| Media | media, galleries, gallery\_items, external\_videos |
-| Homepage | homepage\_sections, homepage\_items |
-| Breaking news | breaking\_news |
-| Notice strips | notice\_strips |
-| Engagement | comments, bookmarks, newsletter\_subscribers |
-| Advertising | ad\_campaigns, advertisements, ad\_placements, ad\_networks |
-| Notifications | notifications |
-| System | audit\_logs, site\_settings |
-| Analytics | article\_views |
-| Laravel infrastructure | sessions, password\_reset\_tokens, jobs, job\_batches, failed\_jobs, cache, cache\_locks |
+| Module                 | Tables                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity               | users                                                                                                                                                       |
+| Readers                | readers (plus reader password resets and sessions through Laravel)                                                                                          |
+| Contributors           | contributors                                                                                                                                                |
+| Editorial              | articles, article\_revisions, article\_workflows, article\_authors, article\_categories, article\_tags, article\_media, article\_slug\_history, corrections |
+| Taxonomy               | categories, tags                                                                                                                                            |
+| Geography              | divisions, districts, upazilas, article\_locations                                                                                                          |
+| Media                  | media, galleries, gallery\_items, external\_videos                                                                                                          |
+| Homepage               | homepage\_sections, homepage\_items                                                                                                                         |
+| Breaking news          | breaking\_news                                                                                                                                              |
+| Notice strips          | notice\_strips                                                                                                                                              |
+| Engagement             | comments, bookmarks, newsletter\_subscribers                                                                                                                |
+| Advertising            | ad\_campaigns, advertisements, ad\_placements, ad\_networks                                                                                                 |
+| Notifications          | notifications                                                                                                                                               |
+| System                 | audit\_logs, site\_settings                                                                                                                                 |
+| Analytics              | article\_views                                                                                                                                              |
+| Laravel infrastructure | sessions, password\_reset\_tokens, jobs, job\_batches, failed\_jobs, cache, cache\_locks                                                                    |
 
 Columns for the tables changed or added by the decisions:
 

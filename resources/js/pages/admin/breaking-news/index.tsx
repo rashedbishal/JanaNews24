@@ -15,6 +15,7 @@ import {
 } from '@/components/admin/published-article-search';
 import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import {
     store as breakingStore,
     reorder as breakingReorder,
@@ -49,6 +50,7 @@ type BreakingFormData = {
 
 function BreakingItemEditor({ item }: { item: BreakingItem }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(
             item.article_slug
@@ -123,99 +125,109 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                         </p>
                     )}
                 </div>
-                <ConfirmDialog
-                    trigger={
-                        <Button
-                            type="button"
-                            variant="destructive-outline"
-                            size="sm"
-                        >
-                            {t('breakingNews.message_6c31f3d41d')}
-                        </Button>
-                    }
-                    title={t('breakingNews.message_18768c64ac')}
-                    description={t('breakingNews.message_fcc5db300a')}
-                    confirmLabel={t('breakingNews.message_fdbec5947d')}
-                    onConfirm={() =>
-                        router.delete(
-                            breakingDestroy.url({ breakingNews: item.id }),
-                        )
-                    }
-                />
+                {hasPermission('breaking_news.delete') && (
+                    <ConfirmDialog
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="destructive-outline"
+                                size="sm"
+                            >
+                                {t('breakingNews.message_6c31f3d41d')}
+                            </Button>
+                        }
+                        title={t('breakingNews.message_18768c64ac')}
+                        description={t('breakingNews.message_fcc5db300a')}
+                        confirmLabel={t('breakingNews.message_fdbec5947d')}
+                        onConfirm={() =>
+                            router.delete(
+                                breakingDestroy.url({ breakingNews: item.id }),
+                            )
+                        }
+                    />
+                )}
             </div>
 
-            <form onSubmit={update} className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-3 md:col-span-2">
-                    <p className="text-sm font-medium">
-                        {t('breakingNews.message_b765d00825')}
-                    </p>
-                    {selectedArticle && (
-                        <p className="rounded border bg-muted/40 p-3 text-sm">
-                            {t('breakingNews.message_1f7911ee45', {
-                                title: selectedArticle.title,
-                            })}
+            {hasPermission('breaking_news.edit') && (
+                <form onSubmit={update} className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-3 md:col-span-2">
+                        <p className="text-sm font-medium">
+                            {t('breakingNews.message_b765d00825')}
                         </p>
-                    )}
-                    <PublishedArticleSearch
-                        onSelect={(article) => {
-                            setSelectedArticle(article);
-                            form.setData('article_id', article.id);
-                        }}
+                        {selectedArticle && (
+                            <p className="rounded border bg-muted/40 p-3 text-sm">
+                                {t('breakingNews.message_1f7911ee45', {
+                                    title: selectedArticle.title,
+                                })}
+                            </p>
+                        )}
+                        <PublishedArticleSearch
+                            onSelect={(article) => {
+                                setSelectedArticle(article);
+                                form.setData('article_id', article.id);
+                            }}
+                        />
+                        {form.errors.article_id && (
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
+                                {form.errors.article_id}
+                            </p>
+                        )}
+                    </div>
+                    <TextField
+                        id={`breaking-${item.id}-headline`}
+                        name="headline_override"
+                        label={t('breakingNews.message_59dd469552')}
+                        value={form.data.headline_override}
+                        error={form.errors.headline_override}
+                        onChange={(event) =>
+                            form.setData(
+                                'headline_override',
+                                event.currentTarget.value,
+                            )
+                        }
+                        maxLength={120}
                     />
-                    {form.errors.article_id && (
+                    <SwitchField
+                        id={`breaking-${item.id}-active`}
+                        name="is_active"
+                        label={t('breakingNews.message_0d0b7388ca')}
+                        checked={form.data.is_active}
+                        onChange={(event) =>
+                            form.setData(
+                                'is_active',
+                                event.currentTarget.checked,
+                            )
+                        }
+                    />
+                    <DateTimeField
+                        id={`breaking-${item.id}-starts-at`}
+                        name="starts_at"
+                        label={t('breakingNews.message_167a4a1ece')}
+                        value={form.data.starts_at}
+                        onChange={(value) => form.setData('starts_at', value)}
+                    />
+                    <DateTimeField
+                        id={`breaking-${item.id}-ends-at`}
+                        name="ends_at"
+                        label={t('breakingNews.message_5f5c63c0c6')}
+                        value={form.data.ends_at}
+                        onChange={(value) => form.setData('ends_at', value)}
+                    />
+                    {form.errors.ends_at && (
                         <p role="alert" className="text-sm text-destructive">
-                            {form.errors.article_id}
+                            {form.errors.ends_at}
                         </p>
                     )}
-                </div>
-                <TextField
-                    id={`breaking-${item.id}-headline`}
-                    name="headline_override"
-                    label={t('breakingNews.message_59dd469552')}
-                    value={form.data.headline_override}
-                    error={form.errors.headline_override}
-                    onChange={(event) =>
-                        form.setData(
-                            'headline_override',
-                            event.currentTarget.value,
-                        )
-                    }
-                    maxLength={120}
-                />
-                <SwitchField
-                    id={`breaking-${item.id}-active`}
-                    name="is_active"
-                    label={t('breakingNews.message_0d0b7388ca')}
-                    checked={form.data.is_active}
-                    onChange={(event) =>
-                        form.setData('is_active', event.currentTarget.checked)
-                    }
-                />
-                <DateTimeField
-                    id={`breaking-${item.id}-starts-at`}
-                    name="starts_at"
-                    label={t('breakingNews.message_167a4a1ece')}
-                    value={form.data.starts_at}
-                    onChange={(value) => form.setData('starts_at', value)}
-                />
-                <DateTimeField
-                    id={`breaking-${item.id}-ends-at`}
-                    name="ends_at"
-                    label={t('breakingNews.message_5f5c63c0c6')}
-                    value={form.data.ends_at}
-                    onChange={(value) => form.setData('ends_at', value)}
-                />
-                {form.errors.ends_at && (
-                    <p role="alert" className="text-sm text-destructive">
-                        {form.errors.ends_at}
-                    </p>
-                )}
-                <div className="md:col-span-2">
-                    <Button type="submit" disabled={form.processing}>
-                        {t('breakingNews.message_5f44318a23')}
-                    </Button>
-                </div>
-            </form>
+                    <div className="md:col-span-2">
+                        <Button type="submit" disabled={form.processing}>
+                            {t('breakingNews.message_5f44318a23')}
+                        </Button>
+                    </div>
+                </form>
+            )}
         </section>
     );
 }
@@ -226,6 +238,7 @@ export default function BreakingNewsIndex({
     items: BreakingItem[];
 }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(null);
     const form = useForm<BreakingFormData>({
@@ -274,107 +287,120 @@ export default function BreakingNewsIndex({
                     }
                 />
 
-                <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">
-                        {t('breakingNews.message_992698d052')}
-                    </h2>
-                    <form
-                        onSubmit={create}
-                        className="grid gap-4 md:grid-cols-2"
-                    >
-                        <div className="space-y-3 md:col-span-2">
-                            {selectedArticle && (
-                                <p className="rounded border bg-muted/40 p-3 text-sm">
-                                    {t('breakingNews.message_1f7911ee45', {
-                                        title: selectedArticle.title,
-                                    })}
-                                </p>
-                            )}
-                            <PublishedArticleSearch
-                                onSelect={(article) => {
-                                    setSelectedArticle(article);
-                                    form.setData('article_id', article.id);
-                                }}
+                {hasPermission('breaking_news.create') && (
+                    <section className="space-y-4 rounded-lg border p-5">
+                        <h2 className="text-lg font-semibold">
+                            {t('breakingNews.message_992698d052')}
+                        </h2>
+                        <form
+                            onSubmit={create}
+                            className="grid gap-4 md:grid-cols-2"
+                        >
+                            <div className="space-y-3 md:col-span-2">
+                                {selectedArticle && (
+                                    <p className="rounded border bg-muted/40 p-3 text-sm">
+                                        {t('breakingNews.message_1f7911ee45', {
+                                            title: selectedArticle.title,
+                                        })}
+                                    </p>
+                                )}
+                                <PublishedArticleSearch
+                                    onSelect={(article) => {
+                                        setSelectedArticle(article);
+                                        form.setData('article_id', article.id);
+                                    }}
+                                />
+                                {form.errors.article_id && (
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-destructive"
+                                    >
+                                        {form.errors.article_id}
+                                    </p>
+                                )}
+                            </div>
+                            <TextField
+                                id="new-breaking-headline"
+                                name="headline_override"
+                                label={t('breakingNews.message_59dd469552')}
+                                value={form.data.headline_override}
+                                error={form.errors.headline_override}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'headline_override',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                maxLength={120}
                             />
-                            {form.errors.article_id && (
+                            <SwitchField
+                                id="new-breaking-active"
+                                name="is_active"
+                                label={t('breakingNews.message_0d0b7388ca')}
+                                checked={form.data.is_active}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    )
+                                }
+                            />
+                            <DateTimeField
+                                id="new-breaking-starts-at"
+                                name="starts_at"
+                                label={t('breakingNews.message_167a4a1ece')}
+                                value={form.data.starts_at}
+                                onChange={(value) =>
+                                    form.setData('starts_at', value)
+                                }
+                            />
+                            <DateTimeField
+                                id="new-breaking-ends-at"
+                                name="ends_at"
+                                label={t('breakingNews.message_5f5c63c0c6')}
+                                value={form.data.ends_at}
+                                onChange={(value) =>
+                                    form.setData('ends_at', value)
+                                }
+                            />
+                            {form.errors.ends_at && (
                                 <p
                                     role="alert"
                                     className="text-sm text-destructive"
                                 >
-                                    {form.errors.article_id}
+                                    {form.errors.ends_at}
                                 </p>
                             )}
-                        </div>
-                        <TextField
-                            id="new-breaking-headline"
-                            name="headline_override"
-                            label={t('breakingNews.message_59dd469552')}
-                            value={form.data.headline_override}
-                            error={form.errors.headline_override}
-                            onChange={(event) =>
-                                form.setData(
-                                    'headline_override',
-                                    event.currentTarget.value,
-                                )
-                            }
-                            maxLength={120}
-                        />
-                        <SwitchField
-                            id="new-breaking-active"
-                            name="is_active"
-                            label={t('breakingNews.message_0d0b7388ca')}
-                            checked={form.data.is_active}
-                            onChange={(event) =>
-                                form.setData(
-                                    'is_active',
-                                    event.currentTarget.checked,
-                                )
-                            }
-                        />
-                        <DateTimeField
-                            id="new-breaking-starts-at"
-                            name="starts_at"
-                            label={t('breakingNews.message_167a4a1ece')}
-                            value={form.data.starts_at}
-                            onChange={(value) =>
-                                form.setData('starts_at', value)
-                            }
-                        />
-                        <DateTimeField
-                            id="new-breaking-ends-at"
-                            name="ends_at"
-                            label={t('breakingNews.message_5f5c63c0c6')}
-                            value={form.data.ends_at}
-                            onChange={(value) => form.setData('ends_at', value)}
-                        />
-                        {form.errors.ends_at && (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
+                            <Button
+                                type="submit"
+                                disabled={
+                                    form.processing ||
+                                    form.data.article_id === null
+                                }
+                                className="md:col-span-2 md:justify-self-start"
                             >
-                                {form.errors.ends_at}
-                            </p>
-                        )}
-                        <Button
-                            type="submit"
-                            disabled={
-                                form.processing || form.data.article_id === null
-                            }
-                            className="md:col-span-2 md:justify-self-start"
-                        >
-                            {t('breakingNews.message_152abf4ad0')}
-                        </Button>
-                    </form>
-                </section>
+                                {t('breakingNews.message_152abf4ad0')}
+                            </Button>
+                        </form>
+                    </section>
+                )}
 
                 {items.length > 0 ? (
-                    <SortableList
-                        items={items}
-                        postUrl={breakingReorder.url()}
-                        renderItem={(item) => (
-                            <BreakingItemEditor item={item} />
-                        )}
-                    />
+                    hasPermission('breaking_news.reorder') ? (
+                        <SortableList
+                            items={items}
+                            postUrl={breakingReorder.url()}
+                            renderItem={(item) => (
+                                <BreakingItemEditor item={item} />
+                            )}
+                        />
+                    ) : (
+                        <div className="space-y-4">
+                            {items.map((item) => (
+                                <BreakingItemEditor key={item.id} item={item} />
+                            ))}
+                        </div>
+                    )
                 ) : (
                     <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
                         {t('breakingNews.message_289543c6cf')}

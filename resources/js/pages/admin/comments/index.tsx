@@ -15,6 +15,7 @@ import {
 } from '@/routes/admin/comments';
 import type { CommentStatus, Paginated } from '@/types';
 import { useT, type TranslationKey } from '@/i18n';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type CommentRow = {
     id: number;
@@ -51,6 +52,7 @@ function ModerationForm({
     statuses: { value: CommentStatus; label: string }[];
 }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const initial = {
         status: comment.status === 'pending' ? 'approved' : comment.status,
         note: comment.moderation_note ?? '',
@@ -71,6 +73,10 @@ function ModerationForm({
             onFinish: () => setProcessing(false),
             onSuccess: () => setSaved(values),
         });
+    }
+
+    if (!hasPermission('comments.moderate')) {
+        return null;
     }
 
     return (
@@ -125,6 +131,7 @@ export default function CommentsIndex({
     statuses,
 }: Props) {
     const { t, formatDateTime, locale } = useT();
+    const { hasPermission } = useAdminPermissions();
     const commentStatusKeys: Record<CommentStatus, TranslationKey> = {
         pending: 'status.comment.pending',
         approved: 'status.comment.approved',
@@ -274,88 +281,94 @@ export default function CommentsIndex({
                     </div>
                 </form>
 
-                {selectedIds.length > 0 && (
-                    <section className="flex flex-wrap items-end gap-3 rounded-lg border border-primary/40 p-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="bulk-status">
-                                {t('comments.message_24e97fe5af')}
-                            </Label>
-                            <select
-                                id="bulk-status"
-                                value={bulkStatus}
-                                onChange={(event) =>
-                                    setBulkStatus(
-                                        event.target.value as CommentStatus,
-                                    )
-                                }
-                                className={selectClass}
-                            >
-                                {moderationStatuses.map((status) => (
-                                    <option
-                                        key={status.value}
-                                        value={status.value}
-                                    >
-                                        {status.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="grid min-w-56 flex-1 gap-2">
-                            <Label htmlFor="bulk-note">
-                                {t('comments.message_f6445cc4c0')}
-                            </Label>
-                            <Input
-                                id="bulk-note"
-                                value={bulkNote}
-                                onChange={(event) =>
-                                    setBulkNote(event.target.value)
-                                }
-                                maxLength={500}
-                            />
-                        </div>
-                        <Button type="button" onClick={moderateSelected}>
-                            {t('comments.message_c622e503d4', {
-                                count: selectedIds.length,
-                            })}
-                        </Button>
-                    </section>
-                )}
+                {hasPermission('comments.moderate') &&
+                    selectedIds.length > 0 && (
+                        <section className="flex flex-wrap items-end gap-3 rounded-lg border border-primary/40 p-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="bulk-status">
+                                    {t('comments.message_24e97fe5af')}
+                                </Label>
+                                <select
+                                    id="bulk-status"
+                                    value={bulkStatus}
+                                    onChange={(event) =>
+                                        setBulkStatus(
+                                            event.target.value as CommentStatus,
+                                        )
+                                    }
+                                    className={selectClass}
+                                >
+                                    {moderationStatuses.map((status) => (
+                                        <option
+                                            key={status.value}
+                                            value={status.value}
+                                        >
+                                            {status.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="grid min-w-56 flex-1 gap-2">
+                                <Label htmlFor="bulk-note">
+                                    {t('comments.message_f6445cc4c0')}
+                                </Label>
+                                <Input
+                                    id="bulk-note"
+                                    value={bulkNote}
+                                    onChange={(event) =>
+                                        setBulkNote(event.target.value)
+                                    }
+                                    maxLength={500}
+                                />
+                            </div>
+                            <Button type="button" onClick={moderateSelected}>
+                                {t('comments.message_c622e503d4', {
+                                    count: selectedIds.length,
+                                })}
+                            </Button>
+                        </section>
+                    )}
 
                 <div className="flex min-h-6 items-center gap-2 text-sm">
-                    <input
-                        id="select-page"
-                        type="checkbox"
-                        className="size-4 accent-primary"
-                        checked={
-                            comments.data.length > 0 &&
-                            comments.data.every((comment) =>
-                                selectedIds.includes(comment.id),
-                            )
-                        }
-                        onChange={(event) =>
-                            setSelectedIds((ids) =>
-                                event.target.checked
-                                    ? Array.from(
-                                          new Set([
-                                              ...ids,
-                                              ...comments.data.map(
-                                                  (comment) => comment.id,
+                    {hasPermission('comments.moderate') && (
+                        <>
+                            <input
+                                id="select-page"
+                                type="checkbox"
+                                className="size-4 accent-primary"
+                                checked={
+                                    comments.data.length > 0 &&
+                                    comments.data.every((comment) =>
+                                        selectedIds.includes(comment.id),
+                                    )
+                                }
+                                onChange={(event) =>
+                                    setSelectedIds((ids) =>
+                                        event.target.checked
+                                            ? Array.from(
+                                                  new Set([
+                                                      ...ids,
+                                                      ...comments.data.map(
+                                                          (comment) =>
+                                                              comment.id,
+                                                      ),
+                                                  ]),
+                                              )
+                                            : ids.filter(
+                                                  (id) =>
+                                                      !comments.data.some(
+                                                          (comment) =>
+                                                              comment.id === id,
+                                                      ),
                                               ),
-                                          ]),
-                                      )
-                                    : ids.filter(
-                                          (id) =>
-                                              !comments.data.some(
-                                                  (comment) =>
-                                                      comment.id === id,
-                                              ),
-                                      ),
-                            )
-                        }
-                    />
-                    <Label htmlFor="select-page">
-                        {t('comments.message_5a2007924d')}
-                    </Label>
+                                    )
+                                }
+                            />
+                            <Label htmlFor="select-page">
+                                {t('comments.message_5a2007924d')}
+                            </Label>
+                        </>
+                    )}
                 </div>
 
                 {comments.data.length ? (
@@ -366,20 +379,22 @@ export default function CommentsIndex({
                                 className="space-y-4 rounded-lg border p-4"
                             >
                                 <div className="flex items-start gap-3">
-                                    <input
-                                        type="checkbox"
-                                        aria-label={t(
-                                            'comments.message_9280d47e22',
-                                            { p0: comment.id },
-                                        )}
-                                        checked={selectedIds.includes(
-                                            comment.id,
-                                        )}
-                                        onChange={() =>
-                                            toggleSelected(comment.id)
-                                        }
-                                        className="m-1 size-4 accent-primary"
-                                    />
+                                    {hasPermission('comments.moderate') && (
+                                        <input
+                                            type="checkbox"
+                                            aria-label={t(
+                                                'comments.message_9280d47e22',
+                                                { p0: comment.id },
+                                            )}
+                                            checked={selectedIds.includes(
+                                                comment.id,
+                                            )}
+                                            onChange={() =>
+                                                toggleSelected(comment.id)
+                                            }
+                                            className="m-1 size-4 accent-primary"
+                                        />
+                                    )}
                                     <div className="min-w-0 flex-1 space-y-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                                             <h2 className="font-semibold">

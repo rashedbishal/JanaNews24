@@ -15,6 +15,10 @@ class SiteSettingController
 {
     public function index(Request $request): Response
     {
+        $user = $request->user('web');
+
+        abort_unless($user instanceof User, 403);
+
         $settings = SiteSetting::query()
             ->get(['setting_key', 'setting_value'])
             ->mapWithKeys(static fn (SiteSetting $setting): array => [
@@ -23,6 +27,7 @@ class SiteSettingController
             ->all();
 
         return Inertia::render('admin/settings/index', [
+            'canEdit' => $user->hasPermission('settings.edit'),
             'settings' => [
                 'site' => [
                     'name' => $this->stringValue($settings['site.name'] ?? null, (string) config('app.name')),

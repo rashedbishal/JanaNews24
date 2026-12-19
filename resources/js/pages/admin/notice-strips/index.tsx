@@ -5,6 +5,7 @@ import { NoticeStripStatusBadge } from '@/components/admin/notice-strip-status-b
 import { PageHeader } from '@/components/admin/page-header';
 import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { useT } from '@/i18n';
 import {
     destroy,
@@ -42,6 +43,7 @@ const speedLabelKeys = {
 
 function NoticeStripRow({ item }: { item: Item }) {
     const { t, formatDateTime } = useT();
+    const { hasPermission } = useAdminPermissions();
 
     return (
         <div className="space-y-3">
@@ -66,46 +68,56 @@ function NoticeStripRow({ item }: { item: Item }) {
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        role="switch"
-                        aria-checked={item.is_active}
-                        onClick={() =>
-                            router.patch(
-                                toggle.url({ noticeStrip: item.id }),
-                                { is_active: !item.is_active },
-                                { preserveScroll: true },
-                            )
-                        }
-                    >
-                        {item.is_active
-                            ? t('noticeStrips.disable')
-                            : t('noticeStrips.enable')}
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={edit({ noticeStrip: item.id })}>
-                            {t('noticeStrips.edit')}
-                        </Link>
-                    </Button>
-                    <ConfirmDialog
-                        trigger={
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="destructive-outline"
-                            >
-                                {t('noticeStrips.delete')}
-                            </Button>
-                        }
-                        title={t('noticeStrips.confirmDeleteTitle')}
-                        description={t('noticeStrips.confirmDeleteDescription')}
-                        confirmLabel={t('noticeStrips.delete')}
-                        onConfirm={() =>
-                            router.delete(destroy.url({ noticeStrip: item.id }))
-                        }
-                    />
+                    {hasPermission('notice_strips.toggle') && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            role="switch"
+                            aria-checked={item.is_active}
+                            onClick={() =>
+                                router.patch(
+                                    toggle.url({ noticeStrip: item.id }),
+                                    { is_active: !item.is_active },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {item.is_active
+                                ? t('noticeStrips.disable')
+                                : t('noticeStrips.enable')}
+                        </Button>
+                    )}
+                    {hasPermission('notice_strips.edit') && (
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={edit({ noticeStrip: item.id })}>
+                                {t('noticeStrips.edit')}
+                            </Link>
+                        </Button>
+                    )}
+                    {hasPermission('notice_strips.delete') && (
+                        <ConfirmDialog
+                            trigger={
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="destructive-outline"
+                                >
+                                    {t('noticeStrips.delete')}
+                                </Button>
+                            }
+                            title={t('noticeStrips.confirmDeleteTitle')}
+                            description={t(
+                                'noticeStrips.confirmDeleteDescription',
+                            )}
+                            confirmLabel={t('noticeStrips.delete')}
+                            onConfirm={() =>
+                                router.delete(
+                                    destroy.url({ noticeStrip: item.id }),
+                                )
+                            }
+                        />
+                    )}
                 </div>
             </div>
         </div>
@@ -114,6 +126,7 @@ function NoticeStripRow({ item }: { item: Item }) {
 
 export default function NoticeStripsIndex({ items, filters }: Props) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const isFiltered = filters.search !== '' || filters.status !== '';
 
     return (
@@ -134,11 +147,13 @@ export default function NoticeStripsIndex({ items, filters }: Props) {
                                     {t('noticeStrips.preview')}
                                 </a>
                             </Button>
-                            <Button asChild>
-                                <Link href={noticeStripCreate()}>
-                                    {t('noticeStrips.create')}
-                                </Link>
-                            </Button>
+                            {hasPermission('notice_strips.create') && (
+                                <Button asChild>
+                                    <Link href={noticeStripCreate()}>
+                                        {t('noticeStrips.create')}
+                                    </Link>
+                                </Button>
+                            )}
                         </>
                     }
                 />
@@ -191,16 +206,31 @@ export default function NoticeStripsIndex({ items, filters }: Props) {
                         </div>
                     ) : (
                         <>
-                            <p className="text-sm text-muted-foreground">
-                                {t('noticeStrips.reorderHint')}
-                            </p>
-                            <SortableList
-                                items={items}
-                                postUrl={reorder.url()}
-                                renderItem={(item) => (
-                                    <NoticeStripRow item={item} />
-                                )}
-                            />
+                            {hasPermission('notice_strips.reorder') ? (
+                                <>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('noticeStrips.reorderHint')}
+                                    </p>
+                                    <SortableList
+                                        items={items}
+                                        postUrl={reorder.url()}
+                                        renderItem={(item) => (
+                                            <NoticeStripRow item={item} />
+                                        )}
+                                    />
+                                </>
+                            ) : (
+                                <div className="space-y-3">
+                                    {items.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className="rounded-lg border bg-background p-4"
+                                        >
+                                            <NoticeStripRow item={item} />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </>
                     )
                 ) : (

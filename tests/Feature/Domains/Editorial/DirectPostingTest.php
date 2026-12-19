@@ -8,6 +8,7 @@ use App\Domains\Editorial\Actions\UpdateArticle;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -19,6 +20,18 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
+
+function directPostingStaff(): User
+{
+    return grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::ArticlesCreate,
+        AdminPermission::ArticlesEdit,
+        AdminPermission::ArticlesArchive,
+        AdminPermission::ArticlesCorrect,
+        AdminPermission::ArticlesView,
+    );
+}
 
 /**
  * @return array<string, mixed>
@@ -52,7 +65,7 @@ function directArticleData(Category $category, Contributor $contributor, string 
 
 it('posts article content and live relations without creating revisions', function (): void {
     Event::fake([ArticlePublished::class]);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -74,7 +87,7 @@ it('posts article content and live relations without creating revisions', functi
 });
 
 it('persists rich article structures and extracts their plain text', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
     $data = directArticleData($category, $contributor);
@@ -133,7 +146,7 @@ it('persists rich article structures and extracts their plain text', function ()
 
 it('routes validated direct posts through the direct-posting action', function (): void {
     Event::fake([ArticlePublished::class]);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
 
@@ -147,7 +160,7 @@ it('routes validated direct posts through the direct-posting action', function (
 });
 
 it('accepts an empty byline on validated direct posts', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $data = directArticleData($category, Contributor::factory()->create());
     $data['authors'] = [];
@@ -171,7 +184,7 @@ it('accepts an empty byline on validated direct posts', function (): void {
 });
 
 it('accepts image and video attachments but rejects document attachments', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
     $video = Media::factory()->create(['media_type' => MediaType::Video]);
@@ -199,7 +212,7 @@ it('accepts image and video attachments but rejects document attachments', funct
 });
 
 it('clears existing byline pivots when an article is updated without authors', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
     $article = app(PostArticle::class)->handle(
@@ -215,7 +228,7 @@ it('clears existing byline pivots when an article is updated without authors', f
 });
 
 it('serves direct article edit and show pages from live content without revisions', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -241,7 +254,7 @@ it('serves direct article edit and show pages from live content without revision
 });
 
 it('returns public URLs for featured media variants in the admin article editor', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $media = Media::factory()->create([
@@ -270,7 +283,7 @@ it('returns public URLs for featured media variants in the admin article editor'
 });
 
 it('returns an empty featured variants array when media has null or empty variants', function (): void {
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
 
@@ -293,7 +306,7 @@ it('returns an empty featured variants array when media has null or empty varian
 
 it('does not require featured image or variant files to exist on disk for the editor response', function (): void {
     Storage::fake('media');
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $media = Media::factory()->create([
@@ -321,7 +334,7 @@ it('schedules in Dhaka time and publishes due articles without replacing the pub
     Event::fake([ArticlePublished::class]);
     $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
     Carbon::setTestNow($now);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -352,7 +365,7 @@ it('updates live content directly and changes content_updated_at only for real c
     Event::fake([ArticlePublished::class]);
     $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
     Carbon::setTestNow($now);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -376,7 +389,7 @@ it('updates live content directly and changes content_updated_at only for real c
 
 it('reposts an archived article directly into a target status', function (): void {
     Event::fake([ArticlePublished::class]);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $this->actingAs($actor);
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
@@ -396,7 +409,7 @@ it('reposts an archived article directly into a target status', function (): voi
 it('rejects scheduling at or before the current time', function (): void {
     $now = CarbonImmutable::parse('2026-12-13 12:00:00', 'UTC');
     Carbon::setTestNow($now);
-    $actor = User::factory()->create();
+    $actor = directPostingStaff();
     $category = Category::factory()->create();
     $contributor = Contributor::factory()->create();
     $data = directArticleData($category, $contributor, ArticleStatus::Scheduled->value);

@@ -9,4 +9,6 @@ export type User = {
 
 export type Auth = {
     user: User | null;
+    role?: 'super_admin' | 'admin' | null;
+    permissions?: string[];
 };

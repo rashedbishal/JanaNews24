@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/admin/page-header';
 import { PublishedArticleSearch } from '@/components/admin/published-article-search';
 import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { store as sectionStore } from '@/routes/admin/homepage-sections';
 import {
     destroy as sectionDestroy,
@@ -109,6 +110,7 @@ function toSectionForm(section: HomepageSectionData): SectionFormData {
 
 function HomepageItemEditor({ item }: { item: HomepageItemData }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const [error, setError] = useState('');
     const form = useForm<ItemFormData>({
         is_featured: item.is_featured,
@@ -146,81 +148,94 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                         </p>
                     )}
                 </div>
-                <ConfirmDialog
-                    trigger={
-                        <Button
-                            type="button"
-                            variant="destructive-outline"
-                            size="sm"
-                        >
-                            {t('homepage.message_c29c7d58b7')}
-                        </Button>
-                    }
-                    title={t('homepage.message_8f3bf4dbce')}
-                    description={t('homepage.message_dfb797b405')}
-                    confirmLabel={t('homepage.message_f3311049f1')}
-                    onConfirm={() =>
-                        router.delete(itemDestroy.url({ item: item.id }))
-                    }
-                />
-            </div>
-            <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    setError('');
-                    form.patch(itemUpdate.url({ item: item.id }), {
-                        preserveScroll: true,
-                        onError: (errors) =>
-                            setError(
-                                Object.values(errors).find(
-                                    (message): message is string =>
-                                        typeof message === 'string',
-                                ) ?? t('homepage.message_4862dea4b9'),
-                            ),
-                    });
-                }}
-                className="grid gap-4 md:grid-cols-2"
-            >
-                <SwitchField
-                    id={`homepage-item-${item.id}-featured`}
-                    name="is_featured"
-                    label={t('homepage.message_0936d96d78')}
-                    checked={form.data.is_featured}
-                    onChange={(event) =>
-                        form.setData('is_featured', event.currentTarget.checked)
-                    }
-                    hint={t('homepage.message_76843e8b5c')}
-                />
-                <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
-                    <DateTimeField
-                        id={`homepage-item-${item.id}-starts-at`}
-                        name="starts_at"
-                        label={t('homepage.message_2a629dc62e')}
-                        value={form.data.starts_at}
-                        onChange={(value) => form.setData('starts_at', value)}
+                {hasPermission('homepage.items.remove') && (
+                    <ConfirmDialog
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="destructive-outline"
+                                size="sm"
+                            >
+                                {t('homepage.message_c29c7d58b7')}
+                            </Button>
+                        }
+                        title={t('homepage.message_8f3bf4dbce')}
+                        description={t('homepage.message_dfb797b405')}
+                        confirmLabel={t('homepage.message_f3311049f1')}
+                        onConfirm={() =>
+                            router.delete(itemDestroy.url({ item: item.id }))
+                        }
                     />
-                    <DateTimeField
-                        id={`homepage-item-${item.id}-ends-at`}
-                        name="ends_at"
-                        label={t('homepage.message_c48b9f07cc')}
-                        value={form.data.ends_at}
-                        onChange={(value) => form.setData('ends_at', value)}
-                    />
-                </div>
-                {error && (
-                    <p
-                        role="alert"
-                        className="text-sm text-destructive md:col-span-2"
-                    >
-                        {error}
-                    </p>
                 )}
-                <div className="md:col-span-2">
-                    <Button type="submit" size="sm" disabled={form.processing}>
-                        {t('homepage.message_2918987cee')}
-                    </Button>
-                </div>
-            </form>
+            </div>
+            {hasPermission('homepage.items.edit') && (
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        setError('');
+                        form.patch(itemUpdate.url({ item: item.id }), {
+                            preserveScroll: true,
+                            onError: (errors) =>
+                                setError(
+                                    Object.values(errors).find(
+                                        (message): message is string =>
+                                            typeof message === 'string',
+                                    ) ?? t('homepage.message_4862dea4b9'),
+                                ),
+                        });
+                    }}
+                    className="grid gap-4 md:grid-cols-2"
+                >
+                    <SwitchField
+                        id={`homepage-item-${item.id}-featured`}
+                        name="is_featured"
+                        label={t('homepage.message_0936d96d78')}
+                        checked={form.data.is_featured}
+                        onChange={(event) =>
+                            form.setData(
+                                'is_featured',
+                                event.currentTarget.checked,
+                            )
+                        }
+                        hint={t('homepage.message_76843e8b5c')}
+                    />
+                    <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
+                        <DateTimeField
+                            id={`homepage-item-${item.id}-starts-at`}
+                            name="starts_at"
+                            label={t('homepage.message_2a629dc62e')}
+                            value={form.data.starts_at}
+                            onChange={(value) =>
+                                form.setData('starts_at', value)
+                            }
+                        />
+                        <DateTimeField
+                            id={`homepage-item-${item.id}-ends-at`}
+                            name="ends_at"
+                            label={t('homepage.message_c48b9f07cc')}
+                            value={form.data.ends_at}
+                            onChange={(value) => form.setData('ends_at', value)}
+                        />
+                    </div>
+                    {error && (
+                        <p
+                            role="alert"
+                            className="text-sm text-destructive md:col-span-2"
+                        >
+                            {error}
+                        </p>
+                    )}
+                    <div className="md:col-span-2">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            disabled={form.processing}
+                        >
+                            {t('homepage.message_2918987cee')}
+                        </Button>
+                    </div>
+                </form>
+            )}
         </div>
     );
 }
@@ -237,6 +252,7 @@ function SectionEditor({
     sourceOptions: Choice[];
 }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const [itemError, setItemError] = useState('');
     const form = useForm<SectionFormData>(toSectionForm(section));
     useTrackUnsavedChanges(
@@ -290,143 +306,148 @@ function SectionEditor({
                             : t('homepage.message_cfbb9a4516')}
                     </p>
                 </div>
-                <ConfirmDialog
-                    trigger={
-                        <Button
-                            type="button"
-                            variant="destructive-outline"
-                            size="sm"
-                        >
-                            {t('homepage.message_f66dfbafc0')}
-                        </Button>
-                    }
-                    title={t('homepage.message_2ed4218052')}
-                    description={t('homepage.message_d9bc1c2ba0')}
-                    confirmLabel={t('homepage.message_f66dfbafc0')}
-                    onConfirm={() =>
-                        router.delete(
-                            sectionDestroy.url({ section: section.id }),
-                        )
-                    }
-                />
+                {hasPermission('homepage.sections.delete') && (
+                    <ConfirmDialog
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="destructive-outline"
+                                size="sm"
+                            >
+                                {t('homepage.message_f66dfbafc0')}
+                            </Button>
+                        }
+                        title={t('homepage.message_2ed4218052')}
+                        description={t('homepage.message_d9bc1c2ba0')}
+                        confirmLabel={t('homepage.message_f66dfbafc0')}
+                        onConfirm={() =>
+                            router.delete(
+                                sectionDestroy.url({ section: section.id }),
+                            )
+                        }
+                    />
+                )}
             </div>
 
-            <form
-                onSubmit={updateSection}
-                className="grid gap-4 md:grid-cols-2"
-            >
-                <TextField
-                    id={`section-${section.id}-name`}
-                    name="name"
-                    label={t('homepage.message_c65ed0c744')}
-                    maxLength={60}
-                    value={form.data.name}
-                    error={form.errors.name}
-                    onChange={(event) =>
-                        form.setData('name', event.currentTarget.value)
-                    }
-                    required
-                />
-                <TextField
-                    id={`section-${section.id}-slug`}
-                    name="slug"
-                    label={t('homepage.message_170462686e')}
-                    maxLength={191}
-                    value={form.data.slug}
-                    error={form.errors.slug}
-                    onChange={(event) =>
-                        form.setData('slug', event.currentTarget.value)
-                    }
-                    required
-                />
-                <SelectField
-                    id={`section-${section.id}-layout`}
-                    name="layout_type"
-                    label={t('homepage.message_9183aa79e8')}
-                    value={form.data.layout_type}
-                    options={layoutOptions}
-                    error={form.errors.layout_type}
-                    onChange={(event) => {
-                        const layout = event.currentTarget.value;
-                        form.setData({
-                            ...form.data,
-                            layout_type: layout,
-                            max_items:
-                                layout === 'lead'
-                                    ? Math.min(form.data.max_items, 5)
-                                    : form.data.max_items,
-                        });
-                    }}
-                    required
-                />
-                <SelectField
-                    id={`section-${section.id}-source`}
-                    name="source_type"
-                    label={t('homepage.message_4a7ba28199')}
-                    value={form.data.source_type}
-                    options={sourceOptions}
-                    error={form.errors.source_type}
-                    onChange={(event) => {
-                        const source = homepageSource(
-                            event.currentTarget.value,
-                        );
-                        form.setData({
-                            ...form.data,
-                            source_type: source,
-                            source_category_id:
-                                source === 'category'
-                                    ? form.data.source_category_id
-                                    : null,
-                        });
-                    }}
-                    required
-                />
-                {form.data.source_type === 'category' && (
+            {hasPermission('homepage.sections.edit') && (
+                <form
+                    onSubmit={updateSection}
+                    className="grid gap-4 md:grid-cols-2"
+                >
+                    <TextField
+                        id={`section-${section.id}-name`}
+                        name="name"
+                        label={t('homepage.message_c65ed0c744')}
+                        maxLength={60}
+                        value={form.data.name}
+                        error={form.errors.name}
+                        onChange={(event) =>
+                            form.setData('name', event.currentTarget.value)
+                        }
+                        required
+                    />
+                    <TextField
+                        id={`section-${section.id}-slug`}
+                        name="slug"
+                        label={t('homepage.message_170462686e')}
+                        maxLength={191}
+                        value={form.data.slug}
+                        error={form.errors.slug}
+                        onChange={(event) =>
+                            form.setData('slug', event.currentTarget.value)
+                        }
+                        required
+                    />
                     <SelectField
-                        id={`section-${section.id}-category`}
-                        name="source_category_id"
-                        label={t('homepage.message_da0f13746a')}
-                        value={String(form.data.source_category_id ?? '')}
-                        options={categoryOptions}
-                        error={form.errors.source_category_id}
+                        id={`section-${section.id}-layout`}
+                        name="layout_type"
+                        label={t('homepage.message_9183aa79e8')}
+                        value={form.data.layout_type}
+                        options={layoutOptions}
+                        error={form.errors.layout_type}
+                        onChange={(event) => {
+                            const layout = event.currentTarget.value;
+                            form.setData({
+                                ...form.data,
+                                layout_type: layout,
+                                max_items:
+                                    layout === 'lead'
+                                        ? Math.min(form.data.max_items, 5)
+                                        : form.data.max_items,
+                            });
+                        }}
+                        required
+                    />
+                    <SelectField
+                        id={`section-${section.id}-source`}
+                        name="source_type"
+                        label={t('homepage.message_4a7ba28199')}
+                        value={form.data.source_type}
+                        options={sourceOptions}
+                        error={form.errors.source_type}
+                        onChange={(event) => {
+                            const source = homepageSource(
+                                event.currentTarget.value,
+                            );
+                            form.setData({
+                                ...form.data,
+                                source_type: source,
+                                source_category_id:
+                                    source === 'category'
+                                        ? form.data.source_category_id
+                                        : null,
+                            });
+                        }}
+                        required
+                    />
+                    {form.data.source_type === 'category' && (
+                        <SelectField
+                            id={`section-${section.id}-category`}
+                            name="source_category_id"
+                            label={t('homepage.message_da0f13746a')}
+                            value={String(form.data.source_category_id ?? '')}
+                            options={categoryOptions}
+                            error={form.errors.source_category_id}
+                            onChange={(event) =>
+                                form.setData(
+                                    'source_category_id',
+                                    event.currentTarget.value
+                                        ? Number(event.currentTarget.value)
+                                        : null,
+                                )
+                            }
+                            required
+                        />
+                    )}
+                    <TextField
+                        id={`section-${section.id}-max-items`}
+                        name="max_items"
+                        label={t('homepage.message_a17d640d6a')}
+                        type="number"
+                        min={1}
+                        max={form.data.layout_type === 'lead' ? 5 : 100}
+                        value={form.data.max_items}
+                        error={form.errors.max_items}
                         onChange={(event) =>
                             form.setData(
-                                'source_category_id',
-                                event.currentTarget.value
-                                    ? Number(event.currentTarget.value)
-                                    : null,
+                                'max_items',
+                                Number(event.currentTarget.value),
                             )
                         }
                         required
                     />
-                )}
-                <TextField
-                    id={`section-${section.id}-max-items`}
-                    name="max_items"
-                    label={t('homepage.message_a17d640d6a')}
-                    type="number"
-                    min={1}
-                    max={form.data.layout_type === 'lead' ? 5 : 100}
-                    value={form.data.max_items}
-                    error={form.errors.max_items}
-                    onChange={(event) =>
-                        form.setData(
-                            'max_items',
-                            Number(event.currentTarget.value),
-                        )
-                    }
-                    required
-                />
-                <SwitchField
-                    id={`section-${section.id}-active`}
-                    name="is_active"
-                    label={t('homepage.message_930d6d7294')}
-                    checked={form.data.is_active}
-                    onChange={(event) =>
-                        form.setData('is_active', event.currentTarget.checked)
-                    }
-                />
-                <div className="md:col-span-2">
+                    <SwitchField
+                        id={`section-${section.id}-active`}
+                        name="is_active"
+                        label={t('homepage.message_930d6d7294')}
+                        checked={form.data.is_active}
+                        onChange={(event) =>
+                            form.setData(
+                                'is_active',
+                                event.currentTarget.checked,
+                            )
+                        }
+                    />
                     <TextareaField
                         id={`section-${section.id}-description`}
                         name="description"
@@ -440,54 +461,59 @@ function SectionEditor({
                                 event.currentTarget.value,
                             )
                         }
+                        className="md:col-span-2"
                     />
-                </div>
-                {form.errors.layout_type && (
-                    <p
-                        role="alert"
-                        className="text-sm text-destructive md:col-span-2"
-                    >
-                        {form.errors.layout_type}
-                    </p>
-                )}
-                <div className="md:col-span-2">
-                    <Button type="submit" disabled={form.processing}>
-                        {t('homepage.message_e3d19af760')}
-                    </Button>
-                </div>
-            </form>
-
-            {section.source_type !== 'latest' && (
-                <div className="space-y-3 rounded-md bg-muted/40 p-4">
-                    <h3 className="font-medium">
-                        {t('homepage.message_d1c7989019')}
-                    </h3>
-                    <PublishedArticleSearch
-                        onSelect={(article) => {
-                            setItemError('');
-                            router.post(
-                                itemStore.url({ section: section.id }),
-                                { article_id: article.id },
-                                {
-                                    preserveScroll: true,
-                                    onError: (errors) =>
-                                        setItemError(
-                                            errors.article_id ??
-                                                t(
-                                                    'homepage.message_1d9bc10126',
-                                                ),
-                                        ),
-                                },
-                            );
-                        }}
-                    />
-                    {itemError && (
-                        <p role="alert" className="text-sm text-destructive">
-                            {itemError}
+                    {form.errors.layout_type && (
+                        <p
+                            role="alert"
+                            className="text-sm text-destructive md:col-span-2"
+                        >
+                            {form.errors.layout_type}
                         </p>
                     )}
-                </div>
+                    <div className="md:col-span-2">
+                        <Button type="submit" disabled={form.processing}>
+                            {t('homepage.message_e3d19af760')}
+                        </Button>
+                    </div>
+                </form>
             )}
+
+            {hasPermission('homepage.items.add') &&
+                section.source_type !== 'latest' && (
+                    <div className="space-y-3 rounded-md bg-muted/40 p-4">
+                        <h3 className="font-medium">
+                            {t('homepage.message_d1c7989019')}
+                        </h3>
+                        <PublishedArticleSearch
+                            onSelect={(article) => {
+                                setItemError('');
+                                router.post(
+                                    itemStore.url({ section: section.id }),
+                                    { article_id: article.id },
+                                    {
+                                        preserveScroll: true,
+                                        onError: (errors) =>
+                                            setItemError(
+                                                errors.article_id ??
+                                                    t(
+                                                        'homepage.message_1d9bc10126',
+                                                    ),
+                                            ),
+                                    },
+                                );
+                            }}
+                        />
+                        {itemError && (
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
+                                {itemError}
+                            </p>
+                        )}
+                    </div>
+                )}
 
             <div className="space-y-3">
                 <h3 className="font-medium">
@@ -495,7 +521,8 @@ function SectionEditor({
                         count: section.items.length,
                     })}
                 </h3>
-                {section.items.length > 0 ? (
+                {section.items.length > 0 &&
+                hasPermission('homepage.items.reorder') ? (
                     <SortableList
                         items={section.items}
                         postUrl={itemReorder.url({ section: section.id })}
@@ -503,6 +530,12 @@ function SectionEditor({
                             <HomepageItemEditor item={item} />
                         )}
                     />
+                ) : section.items.length > 0 ? (
+                    <div className="space-y-3">
+                        {section.items.map((item) => (
+                            <HomepageItemEditor key={item.id} item={item} />
+                        ))}
+                    </div>
                 ) : (
                     <p className="rounded border border-dashed p-5 text-center text-sm text-muted-foreground">
                         {t('homepage.message_d91bacf2c1')}
@@ -525,6 +558,7 @@ export default function HomepageIndex({
     sourceOptions: Choice[];
 }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const form = useForm<SectionFormData>(EMPTY_SECTION);
     useTrackUnsavedChanges(
         !form.processing &&
@@ -558,134 +592,145 @@ export default function HomepageIndex({
                     }
                 />
 
-                <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">
-                        {t('homepage.message_49f152c05e')}
-                    </h2>
-                    <form
-                        onSubmit={createSection}
-                        className="grid gap-4 md:grid-cols-2"
-                    >
-                        <TextField
-                            id="new-section-name"
-                            name="name"
-                            label={t('homepage.message_c65ed0c744')}
-                            maxLength={60}
-                            value={form.data.name}
-                            error={form.errors.name}
-                            onChange={(event) =>
-                                form.setData('name', event.currentTarget.value)
-                            }
-                            required
-                        />
-                        <TextField
-                            id="new-section-slug"
-                            name="slug"
-                            maxLength={191}
-                            label={t('homepage.message_170462686e')}
-                            value={form.data.slug}
-                            error={form.errors.slug}
-                            onChange={(event) =>
-                                form.setData('slug', event.currentTarget.value)
-                            }
-                            required
-                        />
-                        <SelectField
-                            id="new-section-layout"
-                            name="layout_type"
-                            label={t('homepage.message_9183aa79e8')}
-                            value={form.data.layout_type}
-                            options={layoutOptions}
-                            error={form.errors.layout_type}
-                            onChange={(event) => {
-                                const layout = event.currentTarget.value;
-                                form.setData({
-                                    ...form.data,
-                                    layout_type: layout,
-                                    max_items:
-                                        layout === 'lead'
-                                            ? Math.min(form.data.max_items, 5)
-                                            : form.data.max_items,
-                                });
-                            }}
-                            required
-                        />
-                        <SelectField
-                            id="new-section-source"
-                            name="source_type"
-                            label={t('homepage.message_4a7ba28199')}
-                            value={form.data.source_type}
-                            options={sourceOptions}
-                            error={form.errors.source_type}
-                            onChange={(event) => {
-                                const source = homepageSource(
-                                    event.currentTarget.value,
-                                );
-                                form.setData({
-                                    ...form.data,
-                                    source_type: source,
-                                    source_category_id:
-                                        source === 'category'
-                                            ? form.data.source_category_id
-                                            : null,
-                                });
-                            }}
-                            required
-                        />
-                        {form.data.source_type === 'category' && (
-                            <SelectField
-                                id="new-section-category"
-                                name="source_category_id"
-                                label={t('homepage.message_da0f13746a')}
-                                value={String(
-                                    form.data.source_category_id ?? '',
-                                )}
-                                options={categories.map((category) => ({
-                                    value: String(category.id),
-                                    label: category.name,
-                                }))}
-                                error={form.errors.source_category_id}
+                {hasPermission('homepage.sections.create') && (
+                    <section className="space-y-4 rounded-lg border p-5">
+                        <h2 className="text-lg font-semibold">
+                            {t('homepage.message_49f152c05e')}
+                        </h2>
+                        <form
+                            onSubmit={createSection}
+                            className="grid gap-4 md:grid-cols-2"
+                        >
+                            <TextField
+                                id="new-section-name"
+                                name="name"
+                                label={t('homepage.message_c65ed0c744')}
+                                maxLength={60}
+                                value={form.data.name}
+                                error={form.errors.name}
                                 onChange={(event) =>
                                     form.setData(
-                                        'source_category_id',
-                                        event.currentTarget.value
-                                            ? Number(event.currentTarget.value)
-                                            : null,
+                                        'name',
+                                        event.currentTarget.value,
                                     )
                                 }
                                 required
                             />
-                        )}
-                        <TextField
-                            id="new-section-max-items"
-                            name="max_items"
-                            label={t('homepage.message_a17d640d6a')}
-                            type="number"
-                            min={1}
-                            max={form.data.layout_type === 'lead' ? 5 : 100}
-                            value={form.data.max_items}
-                            error={form.errors.max_items}
-                            onChange={(event) =>
-                                form.setData(
-                                    'max_items',
-                                    Number(event.currentTarget.value),
-                                )
-                            }
-                            required
-                        />
-                        <SwitchField
-                            id="new-section-active"
-                            name="is_active"
-                            label={t('homepage.message_930d6d7294')}
-                            checked={form.data.is_active}
-                            onChange={(event) =>
-                                form.setData(
-                                    'is_active',
-                                    event.currentTarget.checked,
-                                )
-                            }
-                        />
-                        <div className="md:col-span-2">
+                            <TextField
+                                id="new-section-slug"
+                                name="slug"
+                                label={t('homepage.message_170462686e')}
+                                maxLength={191}
+                                value={form.data.slug}
+                                error={form.errors.slug}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'slug',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                required
+                            />
+                            <SelectField
+                                id="new-section-layout"
+                                name="layout_type"
+                                label={t('homepage.message_9183aa79e8')}
+                                value={form.data.layout_type}
+                                options={layoutOptions}
+                                error={form.errors.layout_type}
+                                onChange={(event) => {
+                                    const layout = event.currentTarget.value;
+                                    form.setData({
+                                        ...form.data,
+                                        layout_type: layout,
+                                        max_items:
+                                            layout === 'lead'
+                                                ? Math.min(
+                                                      form.data.max_items,
+                                                      5,
+                                                  )
+                                                : form.data.max_items,
+                                    });
+                                }}
+                                required
+                            />
+                            <SelectField
+                                id="new-section-source"
+                                name="source_type"
+                                label={t('homepage.message_4a7ba28199')}
+                                value={form.data.source_type}
+                                options={sourceOptions}
+                                error={form.errors.source_type}
+                                onChange={(event) => {
+                                    const source = homepageSource(
+                                        event.currentTarget.value,
+                                    );
+                                    form.setData({
+                                        ...form.data,
+                                        source_type: source,
+                                        source_category_id:
+                                            source === 'category'
+                                                ? form.data.source_category_id
+                                                : null,
+                                    });
+                                }}
+                                required
+                            />
+                            {form.data.source_type === 'category' && (
+                                <SelectField
+                                    id="new-section-category"
+                                    name="source_category_id"
+                                    label={t('homepage.message_da0f13746a')}
+                                    value={String(
+                                        form.data.source_category_id ?? '',
+                                    )}
+                                    options={categories.map((category) => ({
+                                        value: String(category.id),
+                                        label: category.name,
+                                    }))}
+                                    error={form.errors.source_category_id}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'source_category_id',
+                                            event.currentTarget.value
+                                                ? Number(
+                                                      event.currentTarget.value,
+                                                  )
+                                                : null,
+                                        )
+                                    }
+                                    required
+                                />
+                            )}
+                            <TextField
+                                id="new-section-max-items"
+                                name="max_items"
+                                label={t('homepage.message_a17d640d6a')}
+                                type="number"
+                                min={1}
+                                max={form.data.layout_type === 'lead' ? 5 : 100}
+                                value={form.data.max_items}
+                                error={form.errors.max_items}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'max_items',
+                                        Number(event.currentTarget.value),
+                                    )
+                                }
+                                required
+                            />
+                            <SwitchField
+                                id="new-section-active"
+                                name="is_active"
+                                label={t('homepage.message_930d6d7294')}
+                                checked={form.data.is_active}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    )
+                                }
+                            />
                             <TextareaField
                                 id="new-section-description"
                                 name="description"
@@ -699,31 +744,46 @@ export default function HomepageIndex({
                                         event.currentTarget.value,
                                     )
                                 }
+                                className="md:col-span-2"
                             />
-                        </div>
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                            className="md:col-span-2 md:justify-self-start"
-                        >
-                            {t('homepage.message_622215576d')}
-                        </Button>
-                    </form>
-                </section>
+                            <Button
+                                type="submit"
+                                disabled={form.processing}
+                                className="md:col-span-2 md:justify-self-start"
+                            >
+                                {t('homepage.message_622215576d')}
+                            </Button>
+                        </form>
+                    </section>
+                )}
 
                 {sections.length > 0 ? (
-                    <SortableList
-                        items={sections}
-                        postUrl={sectionReorder.url()}
-                        renderItem={(section) => (
-                            <SectionEditor
-                                section={section}
-                                categories={categories}
-                                layoutOptions={layoutOptions}
-                                sourceOptions={sourceOptions}
-                            />
-                        )}
-                    />
+                    hasPermission('homepage.sections.reorder') ? (
+                        <SortableList
+                            items={sections}
+                            postUrl={sectionReorder.url()}
+                            renderItem={(section) => (
+                                <SectionEditor
+                                    section={section}
+                                    categories={categories}
+                                    layoutOptions={layoutOptions}
+                                    sourceOptions={sourceOptions}
+                                />
+                            )}
+                        />
+                    ) : (
+                        <div className="space-y-4">
+                            {sections.map((section) => (
+                                <SectionEditor
+                                    key={section.id}
+                                    section={section}
+                                    categories={categories}
+                                    layoutOptions={layoutOptions}
+                                    sourceOptions={sourceOptions}
+                                />
+                            ))}
+                        </div>
+                    )
                 ) : (
                     <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
                         {t('homepage.message_8cff6a8d7d')}

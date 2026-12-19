@@ -5,6 +5,7 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Engagement\Enums\CommentStatus;
 use App\Domains\Engagement\Models\Comment;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use App\Domains\Readers\Models\Reader;
@@ -227,7 +228,7 @@ it('allows every active staff member to moderate comments and audits updates', f
     $unauthorized = User::factory()->create();
     $this->actingAs($unauthorized)
         ->get(route('admin.comments.index'))
-        ->assertOk();
+        ->assertForbidden();
 
     $this->actingAs($moderator)
         ->get(route('admin.comments.index'))
@@ -278,5 +279,9 @@ it('batches notifications to staff with comment moderation permission', function
 
 function commentTestModerator(): User
 {
-    return User::factory()->create();
+    return grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::CommentsView,
+        AdminPermission::CommentsModerate,
+    );
 }

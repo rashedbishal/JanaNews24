@@ -4,13 +4,20 @@ use App\Domains\Contributors\Enums\ContributorType;
 use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $user = User::factory()->create();
+    $user = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::ContributorsView,
+        AdminPermission::ContributorsCreate,
+        AdminPermission::ContributorsEdit,
+        AdminPermission::ContributorsDelete,
+    );
     $this->actingAs($user);
 });
 
@@ -121,7 +128,10 @@ it('refuses to delete a contributor on published articles and soft-deletes other
 });
 
 it('puts the active staff member’s own contributor profile first in byline search', function (): void {
-    $staff = User::factory()->create();
+    $staff = grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::ContributorsView,
+    );
     Contributor::factory()->create([
         'name' => 'অন্য অবদানকারী',
         'slug' => 'another-contributor',

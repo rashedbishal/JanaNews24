@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\NoticeStrip\Services\NoticeStripLiveList;
 use App\Domains\Notifications\Services\NotificationBellSummary;
@@ -58,6 +59,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user('web');
+        $isAdminArea = $request->is('admin', 'admin/*');
 
         $shared = [
             ...parent::share($request),
@@ -79,6 +81,18 @@ class HandleInertiaRequests extends Middleware
                     'designation' => $user->designation,
                     'email' => $user->email,
                 ] : null,
+                ...($isAdminArea ? [
+                    'role' => $user instanceof User ? $user->role->value : null,
+                    'permissions' => fn (): array => $user instanceof User
+                        ? array_values(array_map(
+                            static fn (AdminPermission $permission): string => $permission->value,
+                            array_filter(
+                                AdminPermission::cases(),
+                                static fn (AdminPermission $permission): bool => $user->hasPermission($permission),
+                            ),
+                        ))
+                        : [],
+                ] : []),
             ],
             'notificationFeed' => fn (): ?array => $user instanceof User
                 ? app(NotificationBellSummary::class)->forUser($user)
@@ -94,7 +108,7 @@ class HandleInertiaRequests extends Middleware
         if ($request->routeIs('public.*', 'reader.*')) {
             app()->setLocale('bn');
             $shared['adminLocale'] = 'bn';
-        } elseif ($request->is('admin', 'admin/*') || $request->routeIs('login', 'password.*')) {
+        } elseif ($isAdminArea || $request->routeIs('login', 'password.*')) {
             $shared['adminLocale'] = app()->getLocale() === 'en' ? 'en' : 'bn';
         }
 

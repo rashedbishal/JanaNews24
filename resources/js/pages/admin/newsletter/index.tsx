@@ -13,6 +13,7 @@ import {
 } from '@/routes/admin/newsletter';
 import type { Paginated } from '@/types';
 import { useT, type TranslationKey } from '@/i18n';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type Subscriber = {
     id: number;
@@ -32,6 +33,7 @@ type Props = {
 
 export default function NewsletterIndex({ subscribers, filters }: Props) {
     const { t, formatDateTime } = useT();
+    const { hasPermission } = useAdminPermissions();
     const statuses = [
         { value: 'all', label: t('common.all') },
         { value: 'active', label: t('newsletter.status.active') },
@@ -67,12 +69,14 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                     title={t('newsletter.message_3172046419')}
                     description={t('newsletter.message_2d7dc50035')}
                     actions={
-                        <Button asChild variant="outline">
-                            <a href={exportUrl}>
-                                <Download />
-                                {t('newsletter.message_f9cb96a279')}
-                            </a>
-                        </Button>
+                        hasPermission('newsletter.export') ? (
+                            <Button asChild variant="outline">
+                                <a href={exportUrl}>
+                                    <Download />
+                                    {t('newsletter.message_f9cb96a279')}
+                                </a>
+                            </Button>
+                        ) : undefined
                     }
                 />
 

@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import TagController from '@/actions/App/Domains/Taxonomy/Http/Controllers/Admin/TagController';
 import { destroy, index, store } from '@/routes/admin/tags';
 import type { Paginated } from '@/types';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { useT } from '@/i18n';
 
 type Tag = {
@@ -32,6 +33,7 @@ type Props = {
 
 export default function TagsIndex({ tags, filters }: Props) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const filterDefinitions = useMemo<FilterDefinition[]>(
         () => [
             {
@@ -48,63 +50,71 @@ export default function TagsIndex({ tags, filters }: Props) {
             {
                 id: 'tag',
                 header: t('tags.message_2029ef497e'),
-                cell: (tag) => (
-                    <Form
-                        {...TagController.update.form({ tag: tag.id })}
-                        options={{ preserveScroll: true }}
-                        setDefaultsOnSuccess
-                        className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <TrackFormChanges />
-                                <div className="grid gap-1">
-                                    <Label
-                                        htmlFor={`tag-name-${tag.id}`}
-                                        className="sr-only"
+                cell: (tag) =>
+                    hasPermission('tags.edit') ? (
+                        <Form
+                            {...TagController.update.form({ tag: tag.id })}
+                            options={{ preserveScroll: true }}
+                            setDefaultsOnSuccess
+                            className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <TrackFormChanges />
+                                    <div className="grid gap-1">
+                                        <Label
+                                            htmlFor={`tag-name-${tag.id}`}
+                                            className="sr-only"
+                                        >
+                                            {t('tags.message_ecc6401d43')}
+                                        </Label>
+                                        <CountedInput
+                                            id={`tag-name-${tag.id}`}
+                                            name="name"
+                                            defaultValue={tag.name}
+                                            aria-label={t(
+                                                'tags.message_5abfd90335',
+                                            )}
+                                            maxLength={40}
+                                        />
+                                        <InputError message={errors.name} />
+                                    </div>
+                                    <div className="grid gap-1">
+                                        <Label
+                                            htmlFor={`tag-slug-${tag.id}`}
+                                            className="sr-only"
+                                        >
+                                            {t('tags.message_18f1274835')}
+                                        </Label>
+                                        <Input
+                                            id={`tag-slug-${tag.id}`}
+                                            name="slug"
+                                            defaultValue={tag.slug}
+                                            aria-label={t(
+                                                'tags.message_0ada291be1',
+                                            )}
+                                            maxLength={191}
+                                        />
+                                        <InputError message={errors.slug} />
+                                    </div>
+                                    <Button
+                                        type="submit"
+                                        variant="outline"
+                                        disabled={processing}
                                     >
-                                        {t('tags.message_ecc6401d43')}
-                                    </Label>
-                                    <CountedInput
-                                        id={`tag-name-${tag.id}`}
-                                        name="name"
-                                        defaultValue={tag.name}
-                                        aria-label={t(
-                                            'tags.message_5abfd90335',
-                                        )}
-                                        maxLength={40}
-                                    />
-                                    <InputError message={errors.name} />
-                                </div>
-                                <div className="grid gap-1">
-                                    <Label
-                                        htmlFor={`tag-slug-${tag.id}`}
-                                        className="sr-only"
-                                    >
-                                        {t('tags.message_18f1274835')}
-                                    </Label>
-                                    <Input
-                                        id={`tag-slug-${tag.id}`}
-                                        name="slug"
-                                        defaultValue={tag.slug}
-                                        aria-label={t(
-                                            'tags.message_0ada291be1',
-                                        )}
-                                        maxLength={191}
-                                    />
-                                    <InputError message={errors.slug} />
-                                </div>
-                                <Button
-                                    type="submit"
-                                    variant="outline"
-                                    disabled={processing}
-                                >
-                                    {t('tags.message_7692372e6f')}
-                                </Button>
-                            </>
-                        )}
-                    </Form>
-                ),
+                                        {t('tags.message_7692372e6f')}
+                                    </Button>
+                                </>
+                            )}
+                        </Form>
+                    ) : (
+                        <div className="space-y-1">
+                            <div className="font-medium">{tag.name}</div>
+                            <div className="text-sm text-muted-foreground">
+                                {tag.slug}
+                            </div>
+                        </div>
+                    ),
             },
             {
                 id: 'articles',
@@ -124,51 +134,55 @@ export default function TagsIndex({ tags, filters }: Props) {
                     description={t('tags.message_ac8b54fb8b')}
                 />
 
-                <Form
-                    {...store.form()}
-                    options={{ preserveScroll: true }}
-                    setDefaultsOnSuccess
-                    className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <TrackFormChanges />
-                            <div className="grid gap-2">
-                                <Label htmlFor="new-tag-name">
-                                    {t('tags.message_8e7bacf27f')}
-                                </Label>
-                                <CountedInput
-                                    id="new-tag-name"
-                                    name="name"
-                                    required
-                                    maxLength={40}
-                                    placeholder={t('tags.message_5abfd90335')}
-                                />
-                                <InputError message={errors.name} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="new-tag-slug">
-                                    {t('tags.message_18f1274835')}
-                                </Label>
-                                <Input
-                                    id="new-tag-slug"
-                                    name="slug"
-                                    required
-                                    maxLength={191}
-                                    placeholder="latin-slug"
-                                />
-                                <InputError message={errors.slug} />
-                            </div>
-                            <div className="flex items-end">
-                                <Button type="submit" disabled={processing}>
-                                    {processing
-                                        ? t('tags.message_155c1488c1')
-                                        : t('tags.message_3a37dcc63d')}
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
+                {hasPermission('tags.create') && (
+                    <Form
+                        {...store.form()}
+                        options={{ preserveScroll: true }}
+                        setDefaultsOnSuccess
+                        className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <TrackFormChanges />
+                                <div className="grid gap-2">
+                                    <Label htmlFor="new-tag-name">
+                                        {t('tags.message_8e7bacf27f')}
+                                    </Label>
+                                    <CountedInput
+                                        id="new-tag-name"
+                                        name="name"
+                                        required
+                                        maxLength={40}
+                                        placeholder={t(
+                                            'tags.message_5abfd90335',
+                                        )}
+                                    />
+                                    <InputError message={errors.name} />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="new-tag-slug">
+                                        {t('tags.message_18f1274835')}
+                                    </Label>
+                                    <Input
+                                        id="new-tag-slug"
+                                        name="slug"
+                                        required
+                                        maxLength={191}
+                                        placeholder="latin-slug"
+                                    />
+                                    <InputError message={errors.slug} />
+                                </div>
+                                <div className="flex items-end">
+                                    <Button type="submit" disabled={processing}>
+                                        {processing
+                                            ? t('tags.message_155c1488c1')
+                                            : t('tags.message_3a37dcc63d')}
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                )}
 
                 <FilterBar
                     url={index.url()}
@@ -180,23 +194,31 @@ export default function TagsIndex({ tags, filters }: Props) {
                     paginator={tags}
                     columns={columns}
                     rowKey={(tag) => tag.id}
-                    rowActions={(tag) => (
-                        <ConfirmDialog
-                            trigger={
-                                <Button variant="destructive-outline" size="sm">
-                                    {t('tags.message_3f3d80cbbe')}
-                                </Button>
-                            }
-                            title={t('tags.message_a60d9898f2')}
-                            description={t('tags.message_bdcc2ac9a1')}
-                            confirmLabel={t('tags.message_aac860698e')}
-                            onConfirm={() =>
-                                router.delete(destroy.url({ tag: tag.id }), {
-                                    preserveScroll: true,
-                                })
-                            }
-                        />
-                    )}
+                    rowActions={(tag) =>
+                        hasPermission('tags.delete') && (
+                            <ConfirmDialog
+                                trigger={
+                                    <Button
+                                        variant="destructive-outline"
+                                        size="sm"
+                                    >
+                                        {t('tags.message_3f3d80cbbe')}
+                                    </Button>
+                                }
+                                title={t('tags.message_a60d9898f2')}
+                                description={t('tags.message_bdcc2ac9a1')}
+                                confirmLabel={t('tags.message_aac860698e')}
+                                onConfirm={() =>
+                                    router.delete(
+                                        destroy.url({ tag: tag.id }),
+                                        {
+                                            preserveScroll: true,
+                                        },
+                                    )
+                                }
+                            />
+                        )
+                    }
                 />
             </div>
         </>

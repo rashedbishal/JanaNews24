@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\GalleryStatus;
 use App\Domains\Media\Enums\MediaType;
@@ -7,6 +8,7 @@ use App\Domains\Media\Models\Gallery;
 use App\Domains\Media\Models\GalleryItem;
 use App\Domains\Media\Models\Media;
 use Database\Seeders\SiteSettingSeeder;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -15,8 +17,35 @@ beforeEach(function (): void {
     ]);
 });
 
+function galleryStaff(): User
+{
+    $user = User::factory()->create();
+    $permissions = [
+        AdminPermission::GalleriesView,
+        AdminPermission::GalleriesCreate,
+        AdminPermission::GalleriesEdit,
+        AdminPermission::GalleriesDelete,
+        AdminPermission::GalleriesPublish,
+        AdminPermission::GalleriesArchive,
+        AdminPermission::GalleryItemsAdd,
+        AdminPermission::GalleryItemsEdit,
+        AdminPermission::GalleryItemsRemove,
+        AdminPermission::GalleryItemsReorder,
+    ];
+    DB::table('user_permissions')->insert(array_map(
+        static fn (AdminPermission $permission): array => [
+            'user_id' => $user->getKey(),
+            'permission' => $permission->value,
+            'created_at' => now(),
+        ],
+        $permissions,
+    ));
+
+    return $user;
+}
+
 it('allows every active staff member to manage galleries', function (): void {
-    $reporter = User::factory()->create();
+    $reporter = galleryStaff();
 
     $this->actingAs($reporter)
         ->get(route('admin.galleries.index'))
@@ -24,7 +53,7 @@ it('allows every active staff member to manage galleries', function (): void {
 });
 
 it('creates a draft gallery for the active staff member', function (): void {
-    $staff = User::factory()->create();
+    $staff = galleryStaff();
 
     $response = $this->actingAs($staff)
         ->post(route('admin.galleries.store'), [
@@ -45,7 +74,7 @@ it('creates a draft gallery for the active staff member', function (): void {
 });
 
 it('supports the complete gallery lifecycle for an active staff member', function (): void {
-    $staff = User::factory()->create();
+    $staff = galleryStaff();
     $cover = Media::factory()->create();
     $photos = Media::factory()->count(3)->create();
 
@@ -165,7 +194,7 @@ it('supports the complete gallery lifecycle for an active staff member', functio
 });
 
 it('validates image-only covers and gallery items without returning a server error', function (): void {
-    $staff = User::factory()->create();
+    $staff = galleryStaff();
     $video = Media::factory()->create(['media_type' => MediaType::Video]);
 
     $this->actingAs($staff)
@@ -191,7 +220,7 @@ it('validates image-only covers and gallery items without returning a server err
 });
 
 it('filters the admin gallery index by title and slug', function (): void {
-    $staff = User::factory()->create();
+    $staff = galleryStaff();
     Gallery::query()->create([
         'title' => 'নদীর ছবি',
         'slug' => 'river-photo-set',
@@ -213,7 +242,7 @@ it('filters the admin gallery index by title and slug', function (): void {
 });
 
 it('publishes a gallery with usable photos and keeps it publicly visible only after publish', function (): void {
-    $photographer = User::factory()->create();
+    $photographer = galleryStaff();
     $gallery = Gallery::query()->create([
         'title' => 'বন্যার ছবি',
         'slug' => 'flood-photos',
@@ -264,7 +293,7 @@ it('publishes a gallery with usable photos and keeps it publicly visible only af
 });
 
 it('persists gallery photo reordering and rejects non-image media', function (): void {
-    $photographer = User::factory()->create();
+    $photographer = galleryStaff();
     $gallery = Gallery::query()->create([
         'title' => 'গ্যালারি',
         'slug' => 'gallery',

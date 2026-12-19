@@ -6,6 +6,7 @@ use App\Domains\Advertising\Models\AdPlacement;
 use App\Domains\Advertising\Models\Advertisement;
 use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\Audit\Models\AuditLog;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -16,14 +17,14 @@ beforeEach(function (): void {
     app(AdResolver::class)->clearCache();
 });
 
-it('allows every active staff member to manage advertising', function (): void {
-    $unauthorized = User::factory()->create();
+it('allows advertising managers to manage advertising', function (): void {
+    $manager = advertisingTestManager();
 
-    $this->actingAs($unauthorized)
+    $this->actingAs($manager)
         ->get(route('admin.advertising.index'))
         ->assertOk();
 
-    $this->actingAs($unauthorized)
+    $this->actingAs($manager)
         ->post(route('admin.advertisements.store'), [
             'title' => 'HTML Ad',
             'ad_type' => AdType::HtmlCode->value,
@@ -186,11 +187,17 @@ it('rejects non-image media IDs for image banner creatives', function (): void {
 
 function advertisingTestManager(): User
 {
-    return User::factory()->create();
+    return grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::AdvertisingView,
+        AdminPermission::AdvertisingCreate,
+        AdminPermission::AdvertisingEdit,
+        AdminPermission::AdvertisingDelete,
+    );
 }
 
 it('serves a separate phone picture for an image banner and ignores it for other types', function (): void {
-    $user = User::factory()->create();
+    $user = advertisingTestManager();
     $desktop = Media::factory()->create(['media_type' => MediaType::Image]);
     $phone = Media::factory()->create(['media_type' => MediaType::Image, 'width' => 640, 'height' => 200]);
 
@@ -234,7 +241,7 @@ it('serves a separate phone picture for an image banner and ignores it for other
 });
 
 it('rejects a phone picture that is not an active image', function (): void {
-    $user = User::factory()->create();
+    $user = advertisingTestManager();
     $desktop = Media::factory()->create(['media_type' => MediaType::Image]);
 
     $this->actingAs($user)

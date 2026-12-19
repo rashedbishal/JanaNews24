@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Audit\Models\AuditLog;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\NoticeStrip\Enums\NoticeStripStatus;
 use App\Domains\NoticeStrip\Models\NoticeStrip;
@@ -24,11 +25,19 @@ function noticeDocument(string $text = 'সতর্কবার্তা'): arr
 
 function noticeManager(): User
 {
-    return User::factory()->create();
+    return grantAdminPermissions(
+        User::factory()->create(),
+        AdminPermission::NoticeStripsView,
+        AdminPermission::NoticeStripsCreate,
+        AdminPermission::NoticeStripsEdit,
+        AdminPermission::NoticeStripsDelete,
+        AdminPermission::NoticeStripsToggle,
+        AdminPermission::NoticeStripsReorder,
+    );
 }
 
 it('allows every active staff member to manage notice strips', function (): void {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(noticeManager())
         ->get(route('admin.notice-strips.index'))
         ->assertOk();
 

@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'forbidden' => 'You do not have permission to access this page or perform this action.',
+    'last_super_admin_required' => 'At least one active super admin must remain.',
+    'super_admin_permissions_not_assignable' => 'Permissions are implicit for super admins and cannot be assigned.',
+    'invalid_permission' => 'Choose only permissions from the available catalogue.',
+    'accounts' => [
+        'created' => 'Admin account created.',
+        'updated' => 'Admin account updated.',
+        'activated' => 'Admin account activated.',
+        'deactivated' => 'Admin account deactivated.',
+        'deleted' => 'Admin account deleted.',
+        'password_reset' => 'Admin password reset.',
+    ],
     'locale' => [
         'updated' => 'Language preference updated.',
     ],

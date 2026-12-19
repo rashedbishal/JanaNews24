@@ -4,11 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge } from '@/components/admin/status-badge';
 import {
     index as articlesIndex,
-    edit as editArticle,
+    show as showArticle,
 } from '@/routes/admin/articles';
 import { index as analyticsIndex } from '@/routes/admin/analytics';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type DashboardArticle = {
     id: number;
@@ -21,7 +22,7 @@ type DashboardArticle = {
 };
 
 type DashboardWidgets = {
-    direct_posting: {
+    direct_posting?: {
         counts: {
             scheduled: number;
             published: number;
@@ -32,8 +33,8 @@ type DashboardWidgets = {
         scheduled_articles: DashboardArticle[];
         latest_live: DashboardArticle[];
     };
-    comments_pending: number;
-    top_articles: {
+    comments_pending?: number;
+    top_articles?: {
         articles: {
             id: number;
             title: string;
@@ -84,7 +85,7 @@ function ArticleList({
                             >
                                 <Link
                                     href={
-                                        editArticle({
+                                        showArticle({
                                             article: article.id,
                                         }).url
                                     }
@@ -118,6 +119,7 @@ function ArticleList({
 
 export default function Dashboard({ widgets }: Props) {
     const { t, formatNumber } = useT();
+    const { hasPermission } = useAdminPermissions();
     const direct = widgets.direct_posting;
 
     return (
@@ -128,111 +130,124 @@ export default function Dashboard({ widgets }: Props) {
                     title={t('common.message_7770861f44')}
                     description={t('articles.direct.dashboardDescription')}
                     actions={
-                        <Link
-                            href={articlesIndex().url}
-                            className="text-sm text-primary hover:underline"
-                        >
-                            {t('articles.direct.allArticles')}
-                        </Link>
+                        hasPermission('articles.view') ? (
+                            <Link
+                                href={articlesIndex().url}
+                                className="text-sm text-primary hover:underline"
+                            >
+                                {t('articles.direct.allArticles')}
+                            </Link>
+                        ) : undefined
                     }
                 />
 
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <Metric
-                        label={t('status.article.published')}
-                        value={direct.counts.published}
-                    />
-                    <Metric
-                        label={t('status.article.scheduled')}
-                        value={direct.counts.scheduled}
-                    />
-                    <Metric
-                        label={t('articles.direct.postedToday')}
-                        value={direct.counts.posted_today}
-                    />
-                    <Metric
-                        label={t('status.article.archived')}
-                        value={direct.counts.archived}
-                    />
-                </div>
+                {direct && (
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <Metric
+                            label={t('status.article.published')}
+                            value={direct.counts.published}
+                        />
+                        <Metric
+                            label={t('status.article.scheduled')}
+                            value={direct.counts.scheduled}
+                        />
+                        <Metric
+                            label={t('articles.direct.postedToday')}
+                            value={direct.counts.posted_today}
+                        />
+                        <Metric
+                            label={t('status.article.archived')}
+                            value={direct.counts.archived}
+                        />
+                    </div>
+                )}
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>
-                            {t('articles.direct.recentArticles')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <ArticleList
-                            title={t('articles.direct.scheduledArticles')}
-                            articles={direct.scheduled_articles}
-                        />
-                        <ArticleList
-                            title={t('articles.direct.latestLive')}
-                            articles={direct.latest_live}
-                        />
-                        <ArticleList
-                            title={t('articles.direct.recentArticles')}
-                            articles={direct.recent_articles}
-                        />
-                    </CardContent>
-                </Card>
-
-                <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+                {direct && (
                     <Card>
                         <CardHeader>
                             <CardTitle>
-                                {t('common.message_29ec7e3495')}
+                                {t('articles.direct.recentArticles')}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent>
-                            <Metric
-                                label={t('common.message_2f6100d21d')}
-                                value={widgets.comments_pending}
+                        <CardContent className="space-y-6">
+                            <ArticleList
+                                title={t('articles.direct.scheduledArticles')}
+                                articles={direct.scheduled_articles}
+                            />
+                            <ArticleList
+                                title={t('articles.direct.latestLive')}
+                                articles={direct.latest_live}
+                            />
+                            <ArticleList
+                                title={t('articles.direct.recentArticles')}
+                                articles={direct.recent_articles}
                             />
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('common.message_45df002dc6')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-sm">
-                            {widgets.top_articles.articles.length ? (
-                                <ol className="space-y-2">
-                                    {widgets.top_articles.articles.map(
-                                        (article) => (
-                                            <li
-                                                key={article.id}
-                                                className="flex justify-between gap-3"
-                                            >
-                                                <span className="truncate">
-                                                    {article.title}
-                                                </span>
-                                                <span className="shrink-0">
-                                                    {formatNumber(
-                                                        article.views,
-                                                    )}
-                                                </span>
-                                            </li>
-                                        ),
+                )}
+
+                {(widgets.comments_pending !== undefined ||
+                    widgets.top_articles) && (
+                    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+                        {widgets.comments_pending !== undefined && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>
+                                        {t('common.message_29ec7e3495')}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <Metric
+                                        label={t('common.message_2f6100d21d')}
+                                        value={widgets.comments_pending}
+                                    />
+                                </CardContent>
+                            </Card>
+                        )}
+                        {widgets.top_articles && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>
+                                        {t('common.message_45df002dc6')}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-3 text-sm">
+                                    {widgets.top_articles.articles.length ? (
+                                        <ol className="space-y-2">
+                                            {widgets.top_articles.articles.map(
+                                                (article) => (
+                                                    <li
+                                                        key={article.id}
+                                                        className="flex justify-between gap-3"
+                                                    >
+                                                        <span className="truncate">
+                                                            {article.title}
+                                                        </span>
+                                                        <span className="shrink-0">
+                                                            {formatNumber(
+                                                                article.views,
+                                                            )}
+                                                        </span>
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ol>
+                                    ) : (
+                                        <p className="text-muted-foreground">
+                                            {t('common.message_2812f87f89')}
+                                        </p>
                                     )}
-                                </ol>
-                            ) : (
-                                <p className="text-muted-foreground">
-                                    {t('common.message_2812f87f89')}
-                                </p>
-                            )}
-                            <Link
-                                href={analyticsIndex().url}
-                                className="inline-block text-primary hover:underline"
-                            >
-                                {t('common.message_38a5778c69')}
-                            </Link>
-                        </CardContent>
-                    </Card>
-                </div>
+                                    <Link
+                                        href={analyticsIndex().url}
+                                        className="inline-block text-primary hover:underline"
+                                    >
+                                        {t('common.message_38a5778c69')}
+                                    </Link>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
+                )}
             </div>
         </>
     );

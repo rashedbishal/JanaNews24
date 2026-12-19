@@ -6,11 +6,20 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Homepage\Models\HomepageItem;
 use App\Domains\Homepage\Models\HomepageSection;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\Cache;
 
+function homepageAdmin(AdminPermission ...$permissions): User
+{
+    return grantAdminPermissions(User::factory()->create(), ...$permissions);
+}
+
 it('restricts each CMS area by permission and permits breaking managers to search published articles', function (): void {
-    $user = User::factory()->create();
+    $user = homepageAdmin(
+        AdminPermission::BreakingNewsView,
+        AdminPermission::BreakingNewsCreate,
+    );
 
     $published = Article::factory()->create([
         'title' => 'Published search result',
@@ -29,7 +38,7 @@ it('restricts each CMS area by permission and permits breaking managers to searc
             ->component('admin/breaking-news/index')
             ->has('items', 0));
 
-    $this->get(route('admin.homepage.index'))->assertOk();
+    $this->get(route('admin.homepage.index'))->assertForbidden();
 
     $this->getJson(route('admin.articles.search-published', ['q' => 'search']))
         ->assertOk()
@@ -39,7 +48,12 @@ it('restricts each CMS area by permission and permits breaking managers to searc
 });
 
 it('adds and reorders breaking entries with published-only validation, auditing, and cache invalidation', function (): void {
-    $user = User::factory()->create();
+    $user = homepageAdmin(
+        AdminPermission::BreakingNewsView,
+        AdminPermission::BreakingNewsCreate,
+        AdminPermission::BreakingNewsEdit,
+        AdminPermission::BreakingNewsReorder,
+    );
     $this->actingAs($user);
 
     $first = Article::factory()->create([
@@ -93,7 +107,10 @@ it('adds and reorders breaking entries with published-only validation, auditing,
 });
 
 it('allows an unpublished existing breaking entry to be disabled but not reactivated', function (): void {
-    $user = User::factory()->create();
+    $user = homepageAdmin(
+        AdminPermission::BreakingNewsView,
+        AdminPermission::BreakingNewsEdit,
+    );
     $this->actingAs($user);
 
     $article = Article::factory()->create([
@@ -126,7 +143,12 @@ it('allows an unpublished existing breaking entry to be disabled but not reactiv
 });
 
 it('manages homepage sections and placements with published-only selection, ordering, and invalidation', function (): void {
-    $user = User::factory()->create();
+    $user = homepageAdmin(
+        AdminPermission::HomepageView,
+        AdminPermission::HomepageSectionsCreate,
+        AdminPermission::HomepageSectionsReorder,
+        AdminPermission::HomepageItemsAdd,
+    );
     $this->actingAs($user);
 
     $this->post(route('admin.homepage-sections.store'), [
@@ -138,6 +160,8 @@ it('manages homepage sections and placements with published-only selection, orde
         'is_active' => true,
     ])->assertRedirect(route('admin.homepage.index'));
     $firstSection = HomepageSection::query()->where('slug', 'lead-stories-test')->firstOrFail();
+    $this->delete(route('admin.homepage-sections.destroy', $firstSection))
+        ->assertForbidden();
 
     $this->post(route('admin.homepage-sections.store'), [
         'name' => 'Latest Stories',
@@ -172,6 +196,8 @@ it('manages homepage sections and placements with published-only selection, orde
     expect(HomepageItem::query()->where('article_id', $published->getKey())->exists())->toBeTrue()
         ->and(Cache::has('home:v1'))->toBeFalse()
         ->and(AuditLog::query()->where('action', 'homepage_item.added')->count())->toBe(1);
+    $item = HomepageItem::query()->where('article_id', $published->getKey())->firstOrFail();
+    $this->delete(route('admin.homepage-items.destroy', $item))->assertForbidden();
 
     $this->get(route('admin.homepage.index'))
         ->assertOk()

@@ -12,6 +12,7 @@ import {
 import { PageHeader } from '@/components/admin/page-header';
 import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import { Input } from '@/components/ui/input';
 import {
     destroy,
@@ -66,6 +67,7 @@ function GalleryItemEditor({
     galleryId: number;
 }) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const form = useForm<{ caption: string }>({
         caption: item.caption ?? '',
     });
@@ -101,62 +103,67 @@ function GalleryItemEditor({
                             p0: item.media_id,
                         })}
                 </p>
-                <form onSubmit={save} className="grid gap-1">
-                    <div className="flex gap-2">
-                        <Input
-                            value={form.data.caption}
-                            onChange={(event) =>
-                                form.setData(
-                                    'caption',
-                                    event.currentTarget.value,
-                                )
-                            }
-                            maxLength={300}
-                            aria-label={t('galleries.message_2a2b9d5613')}
-                            placeholder={t('galleries.message_2a2b9d5613')}
+                {hasPermission('galleries.items.edit') && (
+                    <form onSubmit={save} className="grid gap-1">
+                        <div className="flex gap-2">
+                            <Input
+                                value={form.data.caption}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'caption',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                maxLength={300}
+                                aria-label={t('galleries.message_2a2b9d5613')}
+                                placeholder={t('galleries.message_2a2b9d5613')}
+                            />
+                            <Button
+                                type="submit"
+                                size="sm"
+                                disabled={form.processing}
+                            >
+                                {t('galleries.message_a84738fef8')}
+                            </Button>
+                        </div>
+                        <CharCounter
+                            count={countCharacters(form.data.caption)}
+                            max={300}
                         />
-                        <Button
-                            type="submit"
-                            size="sm"
-                            disabled={form.processing}
-                        >
-                            {t('galleries.message_a84738fef8')}
-                        </Button>
-                    </div>
-                    <CharCounter
-                        count={countCharacters(form.data.caption)}
-                        max={300}
-                    />
-                </form>
+                    </form>
+                )}
             </div>
-            <ConfirmDialog
-                trigger={
-                    <Button
-                        type="button"
-                        variant="destructive-outline"
-                        size="sm"
-                    >
-                        {t('galleries.message_6829f55db4')}
-                    </Button>
-                }
-                title={t('galleries.message_4b71bc5e68')}
-                description={t('galleries.message_2793a86738')}
-                confirmLabel={t('galleries.message_2903211a22')}
-                onConfirm={() =>
-                    router.delete(
-                        removeGalleryItem.url({
-                            gallery: galleryId,
-                            item: item.id,
-                        }),
-                    )
-                }
-            />
+            {hasPermission('galleries.items.remove') && (
+                <ConfirmDialog
+                    trigger={
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                        >
+                            {t('galleries.message_6829f55db4')}
+                        </Button>
+                    }
+                    title={t('galleries.message_4b71bc5e68')}
+                    description={t('galleries.message_2793a86738')}
+                    confirmLabel={t('galleries.message_2903211a22')}
+                    onConfirm={() =>
+                        router.delete(
+                            removeGalleryItem.url({
+                                gallery: galleryId,
+                                item: item.id,
+                            }),
+                        )
+                    }
+                />
+            )}
         </div>
     );
 }
 
 export default function GalleryEdit({ gallery }: Props) {
     const { t } = useT();
+    const { hasPermission } = useAdminPermissions();
     const galleryStatusKeys = {
         draft: 'status.gallery.draft',
         published: 'status.gallery.published',
@@ -245,29 +252,37 @@ export default function GalleryEdit({ gallery }: Props) {
                     ]}
                     actions={
                         <div className="flex flex-wrap gap-2">
-                            <Button
-                                type="button"
-                                onClick={() =>
-                                    router.post(
-                                        publish.url({ gallery: gallery.id }),
-                                    )
-                                }
-                                disabled={gallery.status === 'published'}
-                            >
-                                {t('galleries.message_d32d3caa5b')}
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() =>
-                                    router.post(
-                                        archive.url({ gallery: gallery.id }),
-                                    )
-                                }
-                                disabled={gallery.status === 'archived'}
-                            >
-                                {t('galleries.message_2bff747077')}
-                            </Button>
+                            {hasPermission('galleries.publish') && (
+                                <Button
+                                    type="button"
+                                    onClick={() =>
+                                        router.post(
+                                            publish.url({
+                                                gallery: gallery.id,
+                                            }),
+                                        )
+                                    }
+                                    disabled={gallery.status === 'published'}
+                                >
+                                    {t('galleries.message_d32d3caa5b')}
+                                </Button>
+                            )}
+                            {hasPermission('galleries.archive') && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                        router.post(
+                                            archive.url({
+                                                gallery: gallery.id,
+                                            }),
+                                        )
+                                    }
+                                    disabled={gallery.status === 'archived'}
+                                >
+                                    {t('galleries.message_2bff747077')}
+                                </Button>
+                            )}
                             {gallery.status === 'published' && (
                                 <Button asChild variant="outline">
                                     <a
@@ -285,93 +300,101 @@ export default function GalleryEdit({ gallery }: Props) {
                         </div>
                     }
                 />
-                <form
-                    onSubmit={submit}
-                    className="grid max-w-3xl gap-4 rounded-lg border p-4"
-                >
-                    <div className="grid gap-2">
-                        <label htmlFor="gallery-title">
-                            {t('galleries.message_3d26e770ac')}
-                        </label>
-                        <Input
-                            id="gallery-title"
-                            value={form.data.title}
-                            onChange={(event) =>
-                                form.setData('title', event.currentTarget.value)
-                            }
-                            maxLength={120}
-                            aria-invalid={Boolean(form.errors.title)}
-                        />
-                        <CharCounter
-                            count={countCharacters(form.data.title)}
-                            max={120}
-                        />
-                        {form.errors.title && (
-                            <p className="text-sm text-destructive">
-                                {form.errors.title}
-                            </p>
-                        )}
-                    </div>
-                    <div className="grid gap-2">
-                        <label htmlFor="gallery-slug">
-                            {t('galleries.message_fe4e2063bd')}
-                        </label>
-                        <Input
-                            id="gallery-slug"
-                            value={form.data.slug}
-                            onChange={(event) =>
-                                form.setData('slug', event.currentTarget.value)
-                            }
-                            aria-invalid={Boolean(form.errors.slug)}
-                        />
-                        {form.errors.slug && (
-                            <p className="text-sm text-destructive">
-                                {form.errors.slug}
-                            </p>
-                        )}
-                    </div>
-                    <div className="grid gap-2">
-                        <TextareaField
-                            id="gallery-description"
-                            name="description"
-                            label={t('galleries.message_e9a22eb8ea')}
-                            maxLength={1000}
-                            value={form.data.description}
-                            onChange={(event) =>
-                                form.setData(
-                                    'description',
-                                    event.currentTarget.value,
-                                )
-                            }
-                        />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        {gallery.cover && (
-                            <img
-                                src={gallery.cover.url}
-                                alt={gallery.cover.alt ?? ''}
-                                className="size-20 rounded object-cover"
+                {hasPermission('galleries.edit') && (
+                    <form
+                        onSubmit={submit}
+                        className="grid max-w-3xl gap-4 rounded-lg border p-4"
+                    >
+                        <div className="grid gap-2">
+                            <label htmlFor="gallery-title">
+                                {t('galleries.message_3d26e770ac')}
+                            </label>
+                            <Input
+                                id="gallery-title"
+                                value={form.data.title}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'title',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                maxLength={120}
+                                aria-invalid={Boolean(form.errors.title)}
                             />
-                        )}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setCoverPickerOpen(true)}
-                        >
-                            {t('galleries.message_e9d7616d4f')}
-                        </Button>
-                        {form.errors.cover_media_id && (
-                            <p className="text-sm text-destructive">
-                                {form.errors.cover_media_id}
-                            </p>
-                        )}
-                    </div>
-                    <div>
-                        <Button type="submit" disabled={form.processing}>
-                            {t('galleries.message_77ca67ddf1')}
-                        </Button>
-                    </div>
-                </form>
+                            <CharCounter
+                                count={countCharacters(form.data.title)}
+                                max={120}
+                            />
+                            {form.errors.title && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.title}
+                                </p>
+                            )}
+                        </div>
+                        <div className="grid gap-2">
+                            <label htmlFor="gallery-slug">
+                                {t('galleries.message_fe4e2063bd')}
+                            </label>
+                            <Input
+                                id="gallery-slug"
+                                value={form.data.slug}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'slug',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                                aria-invalid={Boolean(form.errors.slug)}
+                            />
+                            {form.errors.slug && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.slug}
+                                </p>
+                            )}
+                        </div>
+                        <div className="grid gap-2">
+                            <TextareaField
+                                id="gallery-description"
+                                name="description"
+                                label={t('galleries.message_e9a22eb8ea')}
+                                maxLength={1000}
+                                value={form.data.description}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'description',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                            {gallery.cover && (
+                                <img
+                                    src={gallery.cover.url}
+                                    alt={gallery.cover.alt ?? ''}
+                                    className="size-20 rounded object-cover"
+                                />
+                            )}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setCoverPickerOpen(true)}
+                            >
+                                {t('galleries.message_e9d7616d4f')}
+                            </Button>
+                            {form.errors.cover_media_id && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.cover_media_id}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <Button type="submit" disabled={form.processing}>
+                                {t('galleries.message_77ca67ddf1')}
+                            </Button>
+                        </div>
+                    </form>
+                )}
 
                 <section className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -383,15 +406,18 @@ export default function GalleryEdit({ gallery }: Props) {
                                 {t('galleries.message_b32e0e843f')}
                             </p>
                         </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setItemsPickerOpen(true)}
-                        >
-                            {t('galleries.message_614da2debf')}
-                        </Button>
+                        {hasPermission('galleries.items.add') && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setItemsPickerOpen(true)}
+                            >
+                                {t('galleries.message_614da2debf')}
+                            </Button>
+                        )}
                     </div>
-                    {gallery.items.length > 0 ? (
+                    {gallery.items.length > 0 &&
+                    hasPermission('galleries.items.reorder') ? (
                         <SortableList
                             items={gallery.items}
                             postUrl={reorderGalleryItems.url({
@@ -404,25 +430,37 @@ export default function GalleryEdit({ gallery }: Props) {
                                 />
                             )}
                         />
+                    ) : gallery.items.length > 0 ? (
+                        <div className="space-y-3">
+                            {gallery.items.map((item) => (
+                                <GalleryItemEditor
+                                    key={item.id}
+                                    item={item}
+                                    galleryId={gallery.id}
+                                />
+                            ))}
+                        </div>
                     ) : (
                         <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
                             {t('galleries.message_dd2c97abca')}
                         </p>
                     )}
                 </section>
-                <ConfirmDialog
-                    trigger={
-                        <Button variant="destructive">
-                            {t('galleries.message_d4dee7dc37')}
-                        </Button>
-                    }
-                    title={t('galleries.message_6866ff87f4')}
-                    description={t('galleries.message_8123a47426')}
-                    confirmLabel={t('galleries.message_d4dee7dc37')}
-                    onConfirm={() =>
-                        router.delete(destroy.url({ gallery: gallery.id }))
-                    }
-                />
+                {hasPermission('galleries.delete') && (
+                    <ConfirmDialog
+                        trigger={
+                            <Button variant="destructive">
+                                {t('galleries.message_d4dee7dc37')}
+                            </Button>
+                        }
+                        title={t('galleries.message_6866ff87f4')}
+                        description={t('galleries.message_8123a47426')}
+                        confirmLabel={t('galleries.message_d4dee7dc37')}
+                        onConfirm={() =>
+                            router.delete(destroy.url({ gallery: gallery.id }))
+                        }
+                    />
+                )}
                 <Button asChild variant="outline">
                     <Link href={index()}>
                         {t('galleries.message_a59021c073')}

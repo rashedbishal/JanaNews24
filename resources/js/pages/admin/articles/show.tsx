@@ -11,6 +11,7 @@ import { ArticleCorrectionForm } from '@/components/admin/article-correction-for
 import { edit, index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type SnapshotCategory = {
     id: number;
@@ -85,6 +86,7 @@ export default function ShowArticle({
     publication,
 }: Props) {
     const { t, formatDateTime } = useT();
+    const { hasPermission } = useAdminPermissions();
     return (
         <>
             <Head title={content.title} />
@@ -100,7 +102,7 @@ export default function ShowArticle({
                     ]}
                     actions={
                         <div className="flex flex-wrap items-center gap-2">
-                            {canEdit && (
+                            {canEdit && hasPermission('articles.edit') && (
                                 <Button asChild>
                                     <Link
                                         href={edit.url({ article: article.id })}
@@ -109,9 +111,12 @@ export default function ShowArticle({
                                     </Link>
                                 </Button>
                             )}
-                            {canCorrect && (
-                                <ArticleCorrectionForm articleId={article.id} />
-                            )}
+                            {canCorrect &&
+                                hasPermission('articles.correct') && (
+                                    <ArticleCorrectionForm
+                                        articleId={article.id}
+                                    />
+                                )}
                             <StatusBadge
                                 kind="article"
                                 status={article.status}
@@ -124,7 +129,14 @@ export default function ShowArticle({
                     articleId={article.id}
                     status={article.status}
                     scheduledAt={publication.go_live_at ?? null}
-                    can={publication.can}
+                    can={{
+                        publish:
+                            publication.can.publish &&
+                            hasPermission('articles.edit'),
+                        archive:
+                            publication.can.archive &&
+                            hasPermission('articles.archive'),
+                    }}
                 />
 
                 <article className="space-y-6 rounded-lg border p-6 break-words">
