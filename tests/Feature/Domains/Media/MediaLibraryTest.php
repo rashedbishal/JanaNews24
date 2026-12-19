@@ -269,6 +269,21 @@ it('returns paginated media-picker results to authenticated staff', function ():
         ->assertJsonPath('can_upload', true);
 });
 
+it('returns media picker variants using the media variant URL helper', function (): void {
+    $media = Media::factory()->create([
+        'variants' => [
+            '320' => '2026/12/picker-320.webp',
+            '1024_jpeg' => '2026/12/picker-1024.jpg',
+        ],
+    ]);
+
+    $this->getJson(route('admin.media.picker', [
+        'type' => 'image',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('data.0.variants', $media->variantUrls());
+});
+
 it('dry-runs the legacy conversion command without changing files or records', function (): void {
     $media = Media::factory()->create();
     Storage::disk('media')->put($media->storage_path, jpegBytesForMediaTest());

@@ -6,7 +6,6 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Settings\Actions\UpdateSiteSettings;
 use App\Domains\Settings\Http\Requests\Admin\UpdateSiteSettingsRequest;
 use App\Domains\Settings\Models\SiteSetting;
-use App\Domains\Settings\Support\SecuritySettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,7 +23,6 @@ class SiteSettingController
             ->all();
 
         return Inertia::render('admin/settings/index', [
-            'mailConfigured' => $this->mailConfigured(),
             'settings' => [
                 'site' => [
                     'name' => $this->stringValue($settings['site.name'] ?? null, (string) config('app.name')),
@@ -63,14 +61,6 @@ class SiteSettingController
                         $settings['display.secondary_calendar'] ?? false,
                         FILTER_VALIDATE_BOOLEAN,
                     ),
-                ],
-                'security' => [
-                    'staff_login_2fa' => SecuritySettings::staffLoginMode(),
-                    'reader_registration_2fa' => SecuritySettings::readerRegistrationEnabled(),
-                    'reader_login_2fa' => SecuritySettings::readerLoginEnabled(),
-                    'otp_expiry_minutes' => SecuritySettings::otpExpiryMinutes(),
-                    'otp_max_attempts' => SecuritySettings::otpMaxAttempts(),
-                    'otp_resend_seconds' => SecuritySettings::otpResendSeconds(),
                 ],
                 'pages' => [
                     'about' => $this->pageValue($settings['pages.about'] ?? null),
@@ -160,24 +150,5 @@ class SiteSettingController
     private function stringValue(mixed $value, string $default = ''): string
     {
         return is_string($value) ? $value : $default;
-    }
-
-    private function mailConfigured(): bool
-    {
-        $mailer = strtolower((string) config('mail.default', 'log'));
-        if (in_array($mailer, ['log', 'array'], true)) {
-            return false;
-        }
-
-        if ($mailer === 'smtp') {
-            $host = trim((string) config('mail.mailers.smtp.host', ''));
-            $from = trim((string) config('mail.from.address', ''));
-
-            return $host !== ''
-                && $from !== ''
-                && ! str_contains(strtolower($from), 'example');
-        }
-
-        return true;
     }
 }

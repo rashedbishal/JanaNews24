@@ -35,12 +35,6 @@ class SiteSettingSeeder extends Seeder
         'comments.enabled' => true,
         'display.numerals' => 'bn',
         'display.secondary_calendar' => false,
-        'security.staff_login_2fa' => 'optional',
-        'security.reader_registration_2fa' => false,
-        'security.reader_login_2fa' => false,
-        'security.otp_expiry_minutes' => 10,
-        'security.otp_max_attempts' => 5,
-        'security.otp_resend_seconds' => 60,
         'display.day_periods' => [
             ['label' => 'ভোর', 'start' => '04:00', 'end' => '05:59'],
             ['label' => 'সকাল', 'start' => '06:00', 'end' => '11:59'],

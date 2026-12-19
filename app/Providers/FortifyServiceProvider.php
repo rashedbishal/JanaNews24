@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\RedirectStaffForTwoFactorAuthentication;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Domains\Identity\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -25,7 +24,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Fortify::ignoreRoutes();
     }
 
     /**
@@ -45,12 +44,6 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
-        Fortify::confirmPasswordsUsing(
-            static fn (User $user, ?string $password): bool => Hash::check((string) $password, $user->password),
-        );
-        Fortify::redirectUserForTwoFactorAuthenticationUsing(
-            RedirectStaffForTwoFactorAuthentication::class,
-        );
         Fortify::authenticateUsing(static function (Request $request): ?User {
             $login = $request->input('login');
             $password = $request->input('password');
@@ -99,9 +92,6 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('admin/auth/two-factor-challenge'));
-
-        Fortify::confirmPasswordView(fn () => Inertia::render('admin/auth/confirm-password'));
     }
 
     /**

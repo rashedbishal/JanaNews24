@@ -419,7 +419,7 @@ class ArticleController
         return $media === null ? null : [
             'id' => (int) $media->getKey(),
             'url' => $media->url,
-            'variants' => $media->variants ?? [],
+            'variants' => $media->variantUrls(),
             'alt' => $media->alt_text,
             'caption' => $media->caption,
             'credit' => $media->credit,

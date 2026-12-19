@@ -18,7 +18,6 @@ it('seeds one verified local administrator and demo articles', function (): void
 
     expect(Hash::check('password', $user->password))->toBeTrue()
         ->and($user->hasVerifiedEmail())->toBeTrue()
-        ->and($user->two_factor_secret)->toBeNull()
         ->and(Article::query()->where('author_id', $user->getKey())->count())->toBe(10)
         ->and(User::query()->count())->toBe(1);
 

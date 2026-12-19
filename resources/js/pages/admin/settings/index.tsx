@@ -29,8 +29,7 @@ type GroupKey =
     | 'uploads'
     | 'comments'
     | 'display'
-    | 'pages'
-    | 'security';
+    | 'pages';
 
 type SettingsData = {
     site: { name: string; tagline: string; logo_media_id: number | null };
@@ -44,21 +43,13 @@ type SettingsData = {
     comments: { enabled: boolean };
     display: { numerals: 'bn' | 'en'; secondary_calendar: boolean };
     pages: Record<PageKey, { title: string; body: JSONContent }>;
-    security: {
-        staff_login_2fa: 'off' | 'optional' | 'required';
-        reader_registration_2fa: boolean;
-        reader_login_2fa: boolean;
-        otp_expiry_minutes: number | string;
-        otp_max_attempts: number | string;
-        otp_resend_seconds: number | string;
-    };
 };
 
 type SettingsForm = { group: GroupKey; settings: SettingsData };
 type SettingsErrorKey = FormDataKeys<SettingsForm>;
-type Props = { settings: SettingsData; mailConfigured: boolean };
+type Props = { settings: SettingsData };
 
-export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
+export default function SiteSettingsIndex({ settings }: Props) {
     const { t } = useT();
     const groups: { key: GroupKey; label: string }[] = [
         { key: 'site', label: t('settings.group.site') },
@@ -69,7 +60,6 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
         { key: 'comments', label: t('settings.group.comments') },
         { key: 'display', label: t('settings.group.display') },
         { key: 'pages', label: t('settings.group.pages') },
-        { key: 'security', label: t('settings.group.security') },
     ];
     const pageOptions: { key: PageKey; label: string }[] = [
         { key: 'about', label: t('settings.page.about') },
@@ -152,13 +142,6 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
         form.setData('settings', {
             ...activeSettings,
             display: { ...activeSettings.display, ...patch },
-        });
-    }
-
-    function updateSecurity(patch: Partial<SettingsData['security']>): void {
-        form.setData('settings', {
-            ...activeSettings,
-            security: { ...activeSettings.security, ...patch },
         });
     }
 
@@ -567,174 +550,6 @@ export default function SiteSettingsIndex({ settings, mailConfigured }: Props) {
                                     {t('settings.message_67a52b8609')}
                                 </span>
                             </label>
-                        </section>
-                    )}
-
-                    {activeGroup === 'security' && (
-                        <section className="grid gap-6">
-                            <fieldset className="grid gap-3">
-                                <legend className="text-sm font-medium">
-                                    {t('settings.security.staffLogin')}
-                                </legend>
-                                {(['off', 'optional', 'required'] as const).map(
-                                    (mode) => (
-                                        <label
-                                            key={mode}
-                                            className="flex items-start gap-3 rounded-md border p-3"
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="staff-login-2fa"
-                                                value={mode}
-                                                checked={
-                                                    activeSettings.security
-                                                        .staff_login_2fa ===
-                                                    mode
-                                                }
-                                                onChange={() =>
-                                                    updateSecurity({
-                                                        staff_login_2fa: mode,
-                                                    })
-                                                }
-                                                className="mt-1 size-4 accent-primary"
-                                            />
-                                            <span>
-                                                <span className="block text-sm font-medium">
-                                                    {t(
-                                                        `settings.security.staffLogin.${mode}`,
-                                                    )}
-                                                </span>
-                                                <span className="block text-sm text-muted-foreground">
-                                                    {t(
-                                                        `settings.security.staffLogin.${mode}Description`,
-                                                    )}
-                                                </span>
-                                            </span>
-                                        </label>
-                                    ),
-                                )}
-                            </fieldset>
-
-                            {activeSettings.security.staff_login_2fa ===
-                                'required' && (
-                                <p
-                                    role="alert"
-                                    className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
-                                >
-                                    {t('settings.security.requiredWarning')}
-                                </p>
-                            )}
-
-                            {!mailConfigured &&
-                                (activeSettings.security
-                                    .reader_registration_2fa ||
-                                    activeSettings.security
-                                        .reader_login_2fa) && (
-                                    <p
-                                        role="alert"
-                                        className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-                                    >
-                                        {t('settings.security.mailWarning')}
-                                    </p>
-                                )}
-
-                            {(
-                                [
-                                    [
-                                        'reader_registration_2fa',
-                                        t(
-                                            'settings.security.readerRegistration',
-                                        ),
-                                        t(
-                                            'settings.security.readerRegistrationDescription',
-                                        ),
-                                    ],
-                                    [
-                                        'reader_login_2fa',
-                                        t('settings.security.readerLogin'),
-                                        t(
-                                            'settings.security.readerLoginDescription',
-                                        ),
-                                    ],
-                                ] as const
-                            ).map(([key, label, description]) => (
-                                <label
-                                    key={key}
-                                    className="flex items-start gap-3"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={activeSettings.security[key]}
-                                        onChange={(event) =>
-                                            updateSecurity({
-                                                [key]: event.target.checked,
-                                            })
-                                        }
-                                        className="mt-1 size-4 accent-primary"
-                                    />
-                                    <span>
-                                        <span className="block text-sm font-medium">
-                                            {label}
-                                        </span>
-                                        <span className="block text-sm text-muted-foreground">
-                                            {description}
-                                        </span>
-                                    </span>
-                                </label>
-                            ))}
-
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                {(
-                                    [
-                                        [
-                                            'otp_expiry_minutes',
-                                            t('settings.security.otpExpiry'),
-                                            3,
-                                            30,
-                                        ],
-                                        [
-                                            'otp_max_attempts',
-                                            t(
-                                                'settings.security.otpMaxAttempts',
-                                            ),
-                                            3,
-                                            10,
-                                        ],
-                                        [
-                                            'otp_resend_seconds',
-                                            t('settings.security.otpResend'),
-                                            30,
-                                            300,
-                                        ],
-                                    ] as const
-                                ).map(([key, label, min, max]) => (
-                                    <div key={key} className="grid gap-2">
-                                        <Label htmlFor={key}>{label}</Label>
-                                        <Input
-                                            id={key}
-                                            type="number"
-                                            min={min}
-                                            max={max}
-                                            value={activeSettings.security[key]}
-                                            onChange={(event) =>
-                                                updateSecurity({
-                                                    [key]: event.target.value,
-                                                })
-                                            }
-                                            required
-                                        />
-                                        <InputError
-                                            message={error(
-                                                `settings.security.${key}`,
-                                            )}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-
-                            <p className="rounded-md border p-3 text-sm text-muted-foreground">
-                                {t('settings.security.recoveryReminder')}
-                            </p>
                         </section>
                     )}
 

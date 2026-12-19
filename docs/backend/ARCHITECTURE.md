@@ -455,15 +455,9 @@ All other tables keep the columns from the original specification, with `updated
 
 ## 20. Security
 
-Staff and readers authenticate through separate guards, sessions and password-reset flows; a reader session can never reach `/admin`. Passwords use Laravel's default hashing. Staff accounts support optional TOTP two-factor authentication.
+Staff and readers authenticate through separate guards, sessions and password-reset flows; a reader session can never reach `/admin`. Staff sign in with email or phone and a password. Reader email verification remains a signed verification link sent after registration or for an unverified login. Passwords use Laravel's default hashing.
 
-2FA behavior is controlled by site settings in the `security.*` group:
-
-- `security.staff_login_2fa` is `off`, `optional`, or `required`. `off` disables staff login challenges while retaining saved secrets; `optional` challenges only staff with confirmed TOTP; `required` challenges enabled staff and redirects staff without confirmed TOTP to the Security page for setup.
-- `security.reader_registration_2fa` and `security.reader_login_2fa` enable six-digit emailed verification codes for reader registration and login.
-- `security.otp_expiry_minutes`, `security.otp_max_attempts`, and `security.otp_resend_seconds` control code lifetime, failed attempts and resend delay.
-
-Reader code records are stored in `reader_verification_codes` with a reader foreign key, purpose (`registration` or `login`), a hashed code, expiry, attempt count, consumption time, resend time and IP hash. Only the hash is persisted. Pending registration/login state is kept in the reader session. The staff recovery command is `jananews:reset-2fa {email|phone}`; old consumed or expired reader codes are pruned daily by `readers:prune-codes`.
+Two-factor authentication, emailed login/registration codes, OTP settings, and recovery codes were removed in Chunk 50. There are no 2FA requirements or `security.*` authentication settings.
 
 The application relies on Laravel's CSRF protection, Eloquent parameter binding against SQL injection, and escaping by React. TipTap JSON is rendered through an allow-list of node and mark types, links are sanitized, and embeds accept only approved providers. Advertisement HTML is the only raw HTML rendered, and only for holders of advertisements.manage.
 

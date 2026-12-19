@@ -138,6 +138,28 @@ class Media extends Model
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function variantUrls(): array
+    {
+        $variants = $this->getAttribute('variants');
+        if (! is_array($variants)) {
+            return [];
+        }
+
+        $urls = [];
+        foreach ($variants as $width => $path) {
+            if (! is_string($path) || $path === '') {
+                continue;
+            }
+
+            $urls[(string) $width] = $this->urlForPath($path);
+        }
+
+        return $urls;
+    }
+
+    /**
      * What a page needs to show this picture without downloading more than it
      * must: a default address, a list of sizes for the browser to choose from,
      * and the real dimensions so the page can reserve the space.

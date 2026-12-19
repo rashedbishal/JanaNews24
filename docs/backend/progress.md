@@ -1030,6 +1030,13 @@ The application uses MySQL; no SQLite migration behavior was introduced. The Not
 - `npm run build:ssr` — passed for client and SSR bundles.
 - `git diff --check` — passed.
 
+## Chunk 49 — Article editor image variant URLs
+
+- Added `Media::variantUrls()` and used it for admin article featured-media props and the media picker, so browser-facing variant values are URLs rather than storage paths.
+- Audited other backend media outputs; the media library serializer already converts variant paths, and other browser-facing media fields use URL accessors/builders. No additional leaks were found.
+- Added focused coverage for null, empty, valid and invalid variants; article create/edit responses and missing files; media picker URL regression; and `MediaImage` srcset/fallback behavior.
+- Validation: `composer lint`, `composer types:check`, `php artisan test` (242 tests), `npm run types:check`, `npm run test` (61 tests), `npm run i18n:check`, and `npm run build:ssr` passed. `npm run check` remains blocked by formatting issues in eight unchanged docs files: `docs/backend/ARCHITECTURE.md`, `docs/backend/BUILD_PLAYBOOK.md`, `docs/backend/chunk43-audit.md`, `docs/backend/chunk44-audit.md`, `docs/backend/posting-workflow-audit.md`, `docs/backend/search-quality.md`, `docs/backend/staff-management-audit.md`, and `docs/frontend/FRONTEND.md`. The changed frontend test passes formatting.
+
 ### Manual verification checklist
 
 1. Back up MySQL and media before deployment; run only `php artisan migrate --path=database/migrations/2026_12_15_000001_create_reader_verification_codes_table.php`.
@@ -1040,3 +1047,11 @@ The application uses MySQL; no SQLite migration behavior was introduced. The Not
 6. Enable reader registration codes, register a test reader and verify the emailed code.
 7. Enable reader login codes, sign out, sign in and verify the emailed code.
 8. Test wrong, expired and resent codes; run `php artisan jananews:reset-2fa {email|phone}` for staff recovery.
+
+## Chunk 50 — Remove 2FA
+
+- Removed staff TOTP and reader emailed-code authentication; retained password login/reset, reader email-verification links and the password settings page. Removed password confirmation because no remaining feature uses it.
+- Added a reversible migration that removes the 2FA columns, reader-code table and exact legacy setting keys. Verified the full migration chain, one-step rollback, re-application and final schema on an isolated MySQL database, then dropped it.
+- Added `docs/remove-2fa-audit.md`; updated security/build documentation and marked the prior Chunk 47 flow as removed.
+- Validation: `composer lint`, `composer types:check`, `php artisan test` (231 tests), `npm run types:check`, `npm run test` (60 tests), `npm run i18n:check` and `npm run build:ssr` passed. `npm run check` remains blocked by formatting issues in 10 Markdown files (six unrelated existing docs and four documentation files touched in this task).
+- `bacon/bacon-qr-code` and `pragmarx/google2fa` remain transitive Fortify dependencies; package manifests were not changed.

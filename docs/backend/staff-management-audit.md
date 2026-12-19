@@ -1,5 +1,7 @@
 # Staff-management removal audit
 
+Historical note: the 2FA items below were removed in Chunk 50.
+
 This audit records the source state before removing the staff-management screens and routes for Chunk 42B. `docs/` is git-ignored and this document is intended to remain local-only.
 
 ## Findings and decisions

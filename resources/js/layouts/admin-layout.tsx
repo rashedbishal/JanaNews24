@@ -16,6 +16,7 @@ import {
     Mail,
     Megaphone,
     Home,
+    KeyRound,
     Radio,
     Settings,
     Tags,
@@ -79,6 +80,7 @@ import {
     summary as notificationsSummaryRoute,
 } from '@/routes/admin/notifications';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
+import { edit as passwordSettings } from '@/routes/admin/settings/password';
 import { index as siteSettingsIndex } from '@/routes/admin/settings';
 import { logout } from '@/routes';
 import type { Auth, Flash, NotificationSummary, User } from '@/types';
@@ -452,6 +454,23 @@ export default function AdminLayout({ children }: Props) {
                                         >
                                             <Globe />
                                             <span>{t('nav.siteSettings')}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(
+                                            passwordSettings(),
+                                        )}
+                                        tooltip={t('nav.password')}
+                                    >
+                                        <Link
+                                            href={passwordSettings()}
+                                            prefetch
+                                        >
+                                            <KeyRound />
+                                            <span>{t('nav.password')}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>

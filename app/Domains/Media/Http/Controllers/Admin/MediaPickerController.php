@@ -33,16 +33,10 @@ class MediaPickerController
             ->paginate(30)
             ->withQueryString()
             ->through(static function (Media $media): array {
-                $variants = [];
-
-                foreach ($media->variants ?? [] as $width => $path) {
-                    $variants[(string) $width] = $media->urlForPath($path);
-                }
-
                 return [
                     'id' => (int) $media->getKey(),
                     'url' => $media->url,
-                    'variants' => $variants,
+                    'variants' => $media->variantUrls(),
                     'alt' => $media->alt_text,
                     'caption' => $media->caption,
                     'credit' => $media->credit,

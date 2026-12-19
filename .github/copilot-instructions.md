@@ -11,7 +11,7 @@ Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency
 The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
 
 ## Stack (fixed — these exact installed versions)
-Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff auth, 2FA) ·
+Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff password authentication) ·
 Laravel Wayfinder (typed routes for TypeScript) · Eloquent · Form Requests · Policies & Gates ·
 MySQL-backed sessions, queue and cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
 Frontend: React 19 · TypeScript · @inertiajs/react v3 · Tailwind CSS v4 · shadcn-style components on Radix UI
@@ -37,7 +37,7 @@ Tooling: Vite+ (`vp`) — `npm run dev`, `npm run build`, `npm run build:ssr`, `
 - All DB timestamps are UTC. Display uses Asia/Dhaka and Bangla formatting.
 - Staff (users table, guard "web", Fortify, routes under /admin) and readers (readers table, guard "reader",
   our own controllers, routes under /account) are separate. Fortify is used for staff only.
-- 2FA is controlled by site_settings security.*; reader codes live in reader_verification_codes.
+- No 2FA anywhere. Do not add two-factor, OTP or recovery-code features.
 - Public article reads come ONLY from articles with status = published and their live pivot tables. The public
   notice strip is a separate scheduled content feature and is exposed only through its live-list service.
 

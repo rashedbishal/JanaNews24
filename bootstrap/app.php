@@ -23,6 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            Route::group([
+                'middleware' => config('fortify.middleware', ['web']),
+                'domain' => config('fortify.domain'),
+                'prefix' => config('fortify.prefix'),
+            ], function (): void {
+                require base_path('routes/fortify.php');
+            });
+
             Route::middleware('web')
                 ->prefix('admin')
                 ->name('admin.')

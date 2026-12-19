@@ -72,6 +72,7 @@ export const en = {
     'nav.review': 'Review queue',
     'nav.settings': 'Settings',
     'nav.siteSettings': 'Site settings',
+    'nav.password': 'Password',
     'nav.auditLogs': 'Audit logs',
     'auth.loginTitle': 'Staff login',
     'auth.login': 'Log in',
@@ -83,16 +84,11 @@ export const en = {
     'auth.rememberLogin': 'Remember me',
     'auth.loginDescription':
         'Enter your email or phone number and password to access the newsroom.',
-    'auth.confirmPasswordTitle': 'Confirm password',
-    'auth.confirmPasswordDescription':
-        'Enter your password to confirm your identity.',
     'auth.forgotPasswordTitle': 'Password recovery',
     'auth.forgotPasswordDescription':
         'A password recovery link will be sent to your email.',
     'auth.resetPasswordTitle': 'Set a new password',
     'auth.resetPasswordDescription': 'Enter a new password for your account.',
-    'auth.twoFactorTitle': 'Two-factor verification',
-    'auth.twoFactorDescription': 'Enter the code from your authenticator app.',
     'auth.verifyEmailTitle': 'Verify email',
     'auth.verifyEmailDescription':
         'Verify your email address before entering the newsroom.',
@@ -104,34 +100,6 @@ export const en = {
     'settings.group.comments': 'Comments',
     'settings.group.display': 'Display',
     'settings.group.pages': 'Static pages',
-    'settings.group.security': 'Security',
-    'settings.security.staffLogin': 'Staff login 2FA',
-    'settings.security.staffLogin.off': 'Off',
-    'settings.security.staffLogin.optional': 'Optional',
-    'settings.security.staffLogin.required': 'Required',
-    'settings.security.staffLogin.offDescription':
-        'Do not challenge staff at login, even if saved TOTP exists.',
-    'settings.security.staffLogin.optionalDescription':
-        'Challenge staff only if they enabled an authenticator.',
-    'settings.security.staffLogin.requiredDescription':
-        'Every staff user must set up and use an authenticator.',
-    'settings.security.requiredWarning':
-        'Staff without an authenticator will be forced to set one up at their next login.',
-    'settings.security.mailWarning':
-        'Reader verification codes cannot be delivered while mail is set to log or array, or mail is not configured.',
-    'settings.security.readerRegistration': 'Reader registration code',
-    'settings.security.readerRegistrationDescription':
-        'Require a six-digit emailed code before activating a new reader account.',
-    'settings.security.readerLogin': 'Reader login code',
-    'settings.security.readerLoginDescription':
-        'Require a six-digit emailed code after a reader enters the correct password.',
-    'settings.security.otpExpiry': 'Code expiry (minutes)',
-    'settings.security.otpMaxAttempts': 'Maximum code attempts',
-    'settings.security.otpResend': 'Resend delay (seconds)',
-    'settings.security.recoveryReminder':
-        'Recovery reminder: run php artisan jananews:reset-2fa {email|phone} if a staff user loses their authenticator.',
-    'settings.security.staffDisabledNote':
-        'Two-factor authentication is disabled for staff login by the administrator. Saved authenticator secrets are retained.',
     'settings.page.about': 'About us',
     'settings.page.contact': 'Contact',
     'settings.page.editorial_policy': 'Editorial policy',
@@ -622,7 +590,6 @@ export const en = {
     'auth.message_09737192f6':
         'Verify your address by clicking on the link sent in the email.',
     'auth.message_18332be9e0': 'Verification code',
-    'auth.message_1fb7ea0821': 'Use recovery code',
     'auth.message_4ab10ac1a4':
         'Confirm your current password to go to the secure section.',
     'auth.message_5a313f5c45': 'Change password',
@@ -1013,7 +980,6 @@ export const en = {
     'review.message_ee8da5046e': 'time limit',
     'review.message_f222bd2fdf': 'There are no news items to review',
     'review.message_f6aef8d1c1': 'title',
-    'settings.message_02dca79da2': 'Turn on verification',
     'settings.message_03b5f1150b': 'Site name',
     'settings.message_043889e95c':
         'Update your identity and contact information.',
@@ -1028,7 +994,6 @@ export const en = {
     'settings.message_1ef83ffe99': 'Appearance',
     'settings.message_207b2ff771': 'Designation',
     'settings.message_240d7ddbae': 'Change password',
-    'settings.message_2828a53876': 'Turn on two-step verification',
     'settings.message_2d229df322': 'Settings section',
     'settings.message_38238b2c27':
         "Manage the site's identity, policies and publishing standards.",
@@ -1036,7 +1001,6 @@ export const en = {
     'settings.message_3cda3f0a9d': 'Slogan',
     'settings.message_4982e2f333': 'English numerals',
     'settings.message_4c530870ea': 'Phone',
-    'settings.message_50bc1b8529': 'Two-step verification',
     'settings.message_55248e6eb2': 'Image (MB)',
     'settings.message_5aeebc45ef': 'New verification link sent.',
     'settings.message_5b795f76d2': 'Saving…',
@@ -1046,34 +1010,24 @@ export const en = {
     'settings.message_6c6ab0ac17': 'Introduction',
     'settings.message_6da0312d8a': 'New password',
     'settings.message_7abb4d6805': 'Default review time (hours)',
-    'settings.message_7e53df5bd9': 'Turn off two-step verification',
     'settings.message_7ebc664245': 'Email address',
     'settings.message_8660110599': 'Default meta description',
-    'settings.message_889e2c59b4': 'Security settings',
     'settings.message_8a121853ec': 'Contact email',
     'settings.message_904ca69398': 'Site settings',
     'settings.message_94ca4a28a6': 'Digit type',
-    'settings.message_963580e393': 'QR code for two-step verification',
-    'settings.message_a135e3e0cb': 'Regenerate the recovery code',
     'settings.message_a17db48d67': 'Phone number',
     'settings.message_a3cbc7ec1d': 'Appearance settings',
     'settings.message_a5873a70bc': 'Current password',
-    'settings.message_ba7a0e9600': 'App verification code',
     'settings.message_c3ad4a96f7': 'Profile settings',
     'settings.message_c47edcb05a': 'Large edit limit (0–1)',
     'settings.message_c8a0c858d4': 'Video (MB)',
     'settings.message_ccab06b35d': 'Page title',
-    'settings.message_cd26b8889c': 'Two-step verification is on.',
     'settings.message_cf90d06911':
         'Choose light or dark theme according to your preference.',
     'settings.message_d1b3281204': 'Enter the page text…',
     'settings.message_d1df923bc3': 'Bengali numbers',
     'settings.message_d7dc5ceb97': 'Document (MB)',
     'settings.message_d94c68764a': 'Page text',
-    'settings.message_de4bb590b0':
-        'Add extra security to the account using the Authenticator app. It is off by default.',
-    'settings.message_ea933f209e':
-        'Scan the QR code with the app, or manually enter the secret key.',
     'settings.message_edc4a4e0a5': 'Confirm the new password',
     'settings.message_f5692e567c': 'Email not verified.',
     'settings.message_f89792b10a': 'Address',

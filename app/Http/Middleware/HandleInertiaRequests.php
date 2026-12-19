@@ -43,7 +43,7 @@ class HandleInertiaRequests extends Middleware
     public function rootView(Request $request): string
     {
         $isAdminPage = $request->is('admin', 'admin/*')
-            || $request->routeIs('login', 'password.*', 'two-factor.login');
+            || $request->routeIs('login', 'password.*');
 
         return $isAdminPage ? 'admin' : parent::rootView($request);
     }
@@ -94,7 +94,7 @@ class HandleInertiaRequests extends Middleware
         if ($request->routeIs('public.*', 'reader.*')) {
             app()->setLocale('bn');
             $shared['adminLocale'] = 'bn';
-        } elseif ($request->is('admin', 'admin/*') || $request->routeIs('login', 'password.*', 'two-factor.login')) {
+        } elseif ($request->is('admin', 'admin/*') || $request->routeIs('login', 'password.*')) {
             $shared['adminLocale'] = app()->getLocale() === 'en' ? 'en' : 'bn';
         }
 

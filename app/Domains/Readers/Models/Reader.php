@@ -80,14 +80,6 @@ class Reader extends Authenticatable implements MustVerifyEmailContract
     }
 
     /**
-     * @return HasMany<ReaderVerificationCode, $this>
-     */
-    public function verificationCodes(): HasMany
-    {
-        return $this->hasMany(ReaderVerificationCode::class);
-    }
-
-    /**
      * @return array<string, string>
      */
     protected function casts(): array

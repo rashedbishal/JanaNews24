@@ -3,7 +3,6 @@
 use App\Domains\Readers\Http\Controllers\Public\ReaderAccountController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderAuthController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderBookmarksController;
-use App\Domains\Readers\Http\Controllers\Public\ReaderCodeController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderPasswordController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderVerificationController;
 use Illuminate\Support\Facades\Route;
@@ -18,17 +17,6 @@ Route::middleware('guest:reader')->group(function (): void {
     Route::post('/login', [ReaderAuthController::class, 'authenticate'])
         ->middleware('throttle:5,1')
         ->name('login.store');
-
-    Route::get('/verify-code', [ReaderCodeController::class, 'show'])
-        ->name('verification.code');
-    Route::post('/verify-code', [ReaderCodeController::class, 'verify'])
-        ->middleware('throttle:10,1')
-        ->name('verification.code.verify');
-    Route::post('/verify-code/resend', [ReaderCodeController::class, 'resend'])
-        ->middleware('throttle:5,1')
-        ->name('verification.code.resend');
-    Route::post('/verify-code/cancel', [ReaderCodeController::class, 'cancel'])
-        ->name('verification.code.cancel');
 
     Route::get('/forgot-password', [ReaderPasswordController::class, 'forgotForm'])
         ->name('password.request');

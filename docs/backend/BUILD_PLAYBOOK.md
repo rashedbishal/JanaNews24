@@ -72,7 +72,7 @@ Newsroom: 5–30 staff. Primary language: Bangla. Timezone: Asia/Dhaka. Currency
 The full specification is docs/ARCHITECTURE.md. The build plan is docs/BUILD_PLAYBOOK.md. Both are authoritative.
 
 ## Stack (fixed — these exact installed versions)
-Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff auth, 2FA) ·
+Backend: PHP 8.3+ · Laravel 13 · inertiajs/inertia-laravel v3 · Laravel Fortify (staff password auth; 2FA removed in Chunk 50) ·
 Laravel Wayfinder (typed routes for TypeScript) · Eloquent · Form Requests · Policies & Gates ·
 MySQL-backed sessions, queue and cache · Laravel Scheduler · Laravel Notifications · MySQL 8 (InnoDB, utf8mb4).
 Frontend: React 19 · TypeScript · @inertiajs/react v3 · Tailwind CSS v4 · shadcn-style components on Radix UI
@@ -264,7 +264,7 @@ Paste these with each migration chunk.
 **Build**
 
 **users** (modify the starter migration; staff accounts)
-- id · name string(150) · email string(191) null uniq · phone string(20) null uniq · email_verified_at dateTime null · password string · avatar_media_id unsignedBigInteger null (FK added in step 3) · designation string(150) null · bio text null · is_active bool def true · last_login_at dateTime null · keep starter-kit two-factor columns if present · rememberToken · timestamps · softDeletes
+- id · name string(150) · email string(191) null uniq · phone string(20) null uniq · email_verified_at dateTime null · password string · avatar_media_id unsignedBigInteger null (FK added in step 3) · designation string(150) null · bio text null · is_active bool def true · last_login_at dateTime null · ~~keep starter-kit two-factor columns if present~~ (removed in Chunk 50; no two-factor columns) · rememberToken · timestamps · softDeletes
 - CHECK: `email IS NOT NULL OR phone IS NOT NULL`
 - Keep starter `sessions` and `password_reset_tokens` tables.
 
@@ -529,11 +529,11 @@ contains the legacy table creation migrations followed by a reversible migration
 
 **Build**
 
-1. Fortify is the staff authentication system (guard `web`, provider `users`). In `config/fortify.php`: `prefix` => `admin`, `home` => `/admin`, `username` => `login`. Features: **remove `registration()`** (staff are created by admins), keep `resetPasswords()`, keep `twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true])`; keep `emailVerification()` only if the starter already uses it for staff.
-2. Resulting staff URLs: `/admin/login`, `/admin/logout`, `/admin/forgot-password`, `/admin/reset-password/{token}`, `/admin/two-factor-challenge`, and the Fortify user endpoints under `/admin`. `/register` and `/admin/register` must return 404.
+1. Fortify is the staff authentication system (guard `web`, provider `users`). In `config/fortify.php`: `prefix` => `admin`, `home` => `/admin`, `username` => `login`. Features: **remove `registration()`** (staff are created by admins), keep `resetPasswords()`, ~~keep `twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true])~~ (removed in Chunk 50); keep `emailVerification()` only if the starter already uses it for staff.
+2. Resulting staff URLs: `/admin/login`, `/admin/logout`, `/admin/forgot-password`, `/admin/reset-password/{token}`, ~~`/admin/two-factor-challenge`~~ (removed in Chunk 50), and the Fortify user endpoints under `/admin`. `/register` and `/admin/register` must return 404.
 3. Login with **email or phone** in one field named `login`: implement `Fortify::authenticateUsing()` in `FortifyServiceProvider` — find the user by email or phone, reject soft-deleted and `is_active = false` users with the same generic error, verify the password. Update `last_login_at` in a listener for the `Login` event. Keep Fortify's `login` rate limiter at 5 attempts per minute per login + IP.
 4. Move the starter's auth pages to `resources/js/pages/admin/auth/*` and update the Fortify view callbacks (`Fortify::loginView` etc.) to render those Inertia pages. Translate visible labels to Bangla.
-5. Move the starter's settings pages (profile, password, two-factor, appearance) under `/admin/settings/*` with the admin layout. Remove self-service account deletion (staff accounts are deactivated by admins, Chunk 10). Profile form gains designation and bio.
+5. Move the starter's settings pages (profile, password, ~~two-factor~~ (removed in Chunk 50), appearance) under `/admin/settings/*` with the admin layout. Remove self-service account deletion (staff accounts are deactivated by admins, Chunk 10). Profile form gains designation and bio.
 6. Middleware `EnsureStaffIsActive` on all admin routes (logs out a user deactivated mid-session).
 7. `HandleInertiaRequests`: use a separate root Blade template for `/admin/*` (`admin.blade.php`) and `app.blade.php` for everything else. Share `auth.user` (id, name, avatar url, designation), `flash` (success, error), `app.name`.
 8. Disable SSR for admin requests using the mechanism documented for Inertia v3 (check `search-docs`); only if none exists, use a middleware on the admin group that sets `config(['inertia.ssr.enabled' => false])`.
@@ -541,7 +541,7 @@ contains the legacy table creation migrations followed by a reversible migration
 10. `resources/js/pages/admin/dashboard.tsx` at `GET /admin` (`admin.dashboard`). Remove the starter's `/dashboard` route and the starter welcome page route (the public homepage comes in Chunk 24; until then `/` can render a simple placeholder in `pages/public/home.tsx`).
 11. Regenerate Wayfinder routes and use the generated functions everywhere in TSX.
 
-**Done when:** Pest tests: login with email works; login with phone works; inactive user cannot log in; soft-deleted user cannot log in; `/admin` redirects guests to `/admin/login`; `/register` returns 404; two-factor challenge still works for a user with 2FA enabled; settings pages load under `/admin/settings`.
+**Done when:** Pest tests: login with email works; login with phone works; inactive user cannot log in; soft-deleted user cannot log in; `/admin` redirects guests to `/admin/login`; `/register` returns 404; ~~two-factor challenge still works for a user with 2FA enabled~~ (removed in Chunk 50; password-only login); settings pages load under `/admin/settings`.
 
 **Commit:** `feat(auth): Fortify staff authentication under /admin and admin layout`
 
@@ -1078,9 +1078,9 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 
 ## Chunk 35 — Security hardening
 
-**Build:** security headers middleware (HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, frame-ancestors), CSP with nonce for inline scripts and allow-lists for YouTube, Facebook and active ad networks; staff 2FA (TOTP) using Fortify's existing two-factor feature; session hardening (secure, http-only, same-site=lax, admin session lifetime 8 h); rate limiters review; upload directory execution disabled (Nginx snippet in `deploy/`); dependency audit (`composer audit`, `npm audit`); verify admin routes are behind active/verified staff middleware and domain Policies enforce workflow constraints.
+**Build:** security headers middleware (HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, frame-ancestors), CSP with nonce for inline scripts and allow-lists for YouTube, Facebook and active ad networks; ~~staff 2FA (TOTP) using Fortify's existing two-factor feature~~ (removed in Chunk 50); session hardening (secure, http-only, same-site=lax, admin session lifetime 8 h); rate limiters review; upload directory execution disabled (Nginx snippet in `deploy/`); dependency audit (`composer audit`, `npm audit`); verify admin routes are behind active/verified staff middleware and domain Policies enforce workflow constraints.
 
-**Commit:** `chore(security): headers, CSP, 2FA enforcement and route authorization audit`
+**Commit:** `chore(security): headers, CSP, ~~2FA enforcement~~ (removed in Chunk 50) and route authorization audit`
 
 ---
 
@@ -1173,8 +1173,8 @@ Test staff route access, strict schema and safe links, audited transactional CRU
 | Method | URI | Name | Controller@action | Permission |
 |---|---|---|---|---|
 | GET | / | dashboard | DashboardController@index | staff |
-| GET/POST | /login, /logout, /forgot-password, /reset-password/{token}, /two-factor-challenge | Fortify names | Fortify (configured in Chunk 08) | guest |
-| GET/PATCH/PUT | /settings/profile, /settings/password, /settings/two-factor, /settings/appearance | settings.* | starter settings controllers (moved in Chunk 08) | staff |
+| GET/POST | /login, /logout, /forgot-password, /reset-password/{token}, ~~/two-factor-challenge (removed in Chunk 50)~~ | Fortify names | Fortify (configured in Chunk 08) | guest |
+| GET/PATCH/PUT | /settings/profile, /settings/password, ~~/settings/two-factor (removed in Chunk 50)~~, /settings/appearance | settings.* | starter settings controllers (moved in Chunk 08) | staff |
 | resource | /users | users.* | UserController (no destroy) | users.manage |
 | PATCH | /users/{user}/activate, /deactivate | users.activate/deactivate | UserStatusController | users.manage |
 | resource | /categories | categories.* | CategoryController | categories.manage |

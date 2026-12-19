@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -237,6 +238,83 @@ it('serves direct article edit and show pages from live content without revision
             ->where('article.status', ArticleStatus::Published->value)
             ->where('content.title', $article->title)
             ->where('content.categories_snapshot.0.id', $category->getKey()));
+});
+
+it('returns public URLs for featured media variants in the admin article editor', function (): void {
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $media = Media::factory()->create([
+        'variants' => [
+            '320' => '2026/12/featured-320.webp',
+            '1600' => '2026/12/featured-1600.webp',
+        ],
+    ]);
+    $article = Article::factory()->create([
+        'author_id' => $actor->getKey(),
+        'category_id' => $category->getKey(),
+        'featured_media_id' => $media->getKey(),
+        'status' => ArticleStatus::Published,
+    ]);
+
+    $this->get(route('admin.articles.edit', $article))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/articles/edit')
+            ->where('featuredMedia.variants', $media->variantUrls()));
+
+    expect($media->variantUrls())->toHaveCount(2);
+    foreach ($media->variantUrls() as $url) {
+        expect($url)->toMatch('/^(\/|https?:\/\/)/');
+    }
+});
+
+it('returns an empty featured variants array when media has null or empty variants', function (): void {
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+
+    foreach ([null, []] as $variants) {
+        $media = Media::factory()->create(['variants' => $variants]);
+        $article = Article::factory()->create([
+            'author_id' => $actor->getKey(),
+            'category_id' => $category->getKey(),
+            'featured_media_id' => $media->getKey(),
+            'status' => ArticleStatus::Published,
+        ]);
+
+        $this->get(route('admin.articles.edit', $article))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/articles/edit')
+                ->where('featuredMedia.variants', []));
+    }
+});
+
+it('does not require featured image or variant files to exist on disk for the editor response', function (): void {
+    Storage::fake('media');
+    $actor = User::factory()->create();
+    $this->actingAs($actor);
+    $category = Category::factory()->create();
+    $media = Media::factory()->create([
+        'storage_path' => 'missing/original.webp',
+        'variants' => ['1600' => 'missing/variant-1600.webp'],
+    ]);
+    $article = Article::factory()->create([
+        'author_id' => $actor->getKey(),
+        'category_id' => $category->getKey(),
+        'featured_media_id' => $media->getKey(),
+        'status' => ArticleStatus::Published,
+    ]);
+
+    expect(Storage::disk('media')->exists($media->storage_path))->toBeFalse()
+        ->and(Storage::disk('media')->exists('missing/variant-1600.webp'))->toBeFalse();
+
+    $this->get(route('admin.articles.edit', $article))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/articles/edit')
+            ->where('featuredMedia.variants.1600', $media->urlForPath('missing/variant-1600.webp')));
 });
 
 it('schedules in Dhaka time and publishes due articles without replacing the public date', function (): void {

@@ -1,8 +1,6 @@
 <?php
 
 use App\Domains\Identity\Models\User;
-use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
-use PragmaRX\Google2FA\Google2FA;
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -108,28 +106,4 @@ test('login failures are rate limited by identifier and IP', function () {
         'login' => $user->email,
         'password' => 'wrong-password',
     ])->assertTooManyRequests();
-});
-
-test('two factor challenge authenticates an enabled staff account', function () {
-    $user = User::factory()->create();
-    $provider = app(TwoFactorAuthenticationProvider::class);
-    $secret = $provider->generateSecretKey();
-
-    $user->forceFill([
-        'two_factor_secret' => encrypt($secret),
-        'two_factor_recovery_codes' => encrypt(json_encode([], JSON_THROW_ON_ERROR)),
-        'two_factor_confirmed_at' => now(),
-    ])->save();
-
-    $this->post(route('login.store'), [
-        'login' => $user->email,
-        'password' => 'password',
-    ])->assertRedirect(route('two-factor.login'));
-
-    $code = app(Google2FA::class)->getCurrentOtp($secret);
-
-    $this->post(route('two-factor.login.store'), ['code' => $code])
-        ->assertRedirect(route('admin.dashboard', absolute: false));
-
-    $this->assertAuthenticatedAs($user);
 });

@@ -1,5 +1,7 @@
 # Chunk 42 progress
 
+Historical note: 2FA mentioned below was removed in Chunk 50.
+
 This local-only progress record documents Chunk 42A (optional contributor bylines) and Chunk 42B (retirement of staff-management screens and routes). The staff-management inventory and keep/remove rationale are in [`staff-management-audit.md`](./staff-management-audit.md).
 
 ## 42A — Optional contributor bylines

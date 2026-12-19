@@ -297,6 +297,44 @@ it('shows filtered append-only audit entries and their old and new values', func
         ->toBe(['GET', 'HEAD']);
 });
 
+it('keeps historical two-factor audit actions visible as raw action names', function (): void {
+    $user = User::factory()->create(['email_verified_at' => now()]);
+    $this->actingAs($user);
+
+    $log = AuditLog::query()->create([
+        'user_id' => $user->getKey(),
+        'action' => 'staff.2fa.reset',
+        'entity_type' => 'users',
+        'entity_id' => $user->getKey(),
+        'old_values' => ['enabled' => true],
+        'new_values' => ['enabled' => false],
+        'created_at' => now(),
+    ]);
+
+    $this->get(route('admin.audit-logs.show', ['log' => $log->getKey()]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/audit-logs/show')
+            ->where('log.action', 'staff.2fa.reset'));
+});
+
+it('removes the 2FA security settings group while retaining other site settings', function (): void {
+    $user = User::factory()->create(['email_verified_at' => now()]);
+    $this->actingAs($user);
+
+    $this->get(route('admin.settings.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/settings/index')
+            ->missing('settings.security')
+            ->has('settings.site'));
+
+    $this->put(route('admin.settings.update'), [
+        'group' => 'security',
+        'settings' => ['security' => []],
+    ])->assertSessionHasErrors('group');
+});
+
 it('serves static pages at their canonical paths with structured body content', function (): void {
     SiteSetting::query()->create([
         'setting_key' => 'pages.about',

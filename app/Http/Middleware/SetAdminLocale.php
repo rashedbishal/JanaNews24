@@ -15,7 +15,6 @@ class SetAdminLocale
             || $request->routeIs(
                 'login',
                 'password.*',
-                'two-factor.login',
             );
 
         if (! $isAdminContext) {
