@@ -200,14 +200,12 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
     }
 
     function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
-        if (
-            event.button !== 0 ||
-            (event.target instanceof Element &&
-                event.target.closest('a') !== null)
-        ) {
+        if (event.button !== 0) {
             return;
         }
 
+        // A drag may start on a link, so nothing is captured until the pointer
+        // really moves; a plain click on a link still reaches the link.
         pointerDrag.current = {
             id: event.pointerId,
             startX: event.clientX,
@@ -215,8 +213,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
             pointerType: event.pointerType,
         };
         didDrag.current = false;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        setDragging(true);
     }
 
     function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
@@ -228,8 +224,14 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
 
         const delta = event.clientX - drag.startX;
 
-        if (Math.abs(delta) > 5) {
+        if (!didDrag.current) {
+            if (Math.abs(delta) <= 5) {
+                return;
+            }
+
             didDrag.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
         }
 
         offset.current = normalizeNoticeOffset(
@@ -250,7 +252,11 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         setDragging(false);
 
         if (didDrag.current) {
+            // The click that follows a drag must not open the link under it.
             suppressClick.current = true;
+            window.setTimeout(() => {
+                suppressClick.current = false;
+            }, 0);
         }
 
         if (drag.pointerType === 'touch') {
@@ -307,8 +313,15 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         onPointerCancel: finishPointer,
         onClickCapture,
         onKeyDown,
-        onFocusCapture: () => setFocused(true),
+        // Only keyboard focus holds the strip still. A mouse click also focuses
+        // the link or strip, and that must not leave it paused after release.
+        onFocusCapture: (event: FocusEvent<HTMLDivElement>) =>
+            setFocused(event.target.matches(':focus-visible')),
         onBlurCapture: (event: FocusEvent<HTMLDivElement>) =>
-            setFocused(event.currentTarget.contains(event.relatedTarget)),
+            setFocused(
+                event.currentTarget.contains(event.relatedTarget) &&
+                    event.relatedTarget instanceof Element &&
+                    event.relatedTarget.matches(':focus-visible'),
+            ),
     };
 }

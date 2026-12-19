@@ -63,6 +63,14 @@ function TickerMarquee({ items }: Props) {
                     ref={marquee.containerRef}
                     onPointerEnter={marquee.onPointerEnter}
                     onPointerLeave={marquee.onPointerLeave}
+                    onPointerDown={marquee.onPointerDown}
+                    onPointerMove={marquee.onPointerMove}
+                    onPointerUp={marquee.onPointerUp}
+                    onPointerCancel={marquee.onPointerCancel}
+                    onClickCapture={marquee.onClickCapture}
+                    onKeyDown={marquee.onKeyDown}
+                    onDragStart={(event) => event.preventDefault()}
+                    style={{ touchAction: 'pan-y' }}
                     onFocusCapture={marquee.onFocusCapture}
                     onBlurCapture={(event) => {
                         marquee.onBlurCapture(event);
@@ -76,7 +84,9 @@ function TickerMarquee({ items }: Props) {
                     className={`min-w-0 flex-1 [scrollbar-width:none] ${
                         marquee.reducedMotion
                             ? 'overflow-x-auto'
-                            : 'overflow-hidden'
+                            : marquee.dragging
+                              ? 'cursor-grabbing overflow-hidden select-none'
+                              : 'cursor-grab overflow-hidden'
                     }`}
                 >
                     <div ref={marquee.trackRef} className="flex w-max">

@@ -24,6 +24,10 @@ import type { PageProps } from '@/types/ui';
 import type { Paginated } from '@/types';
 import type { ReaderSummary } from '@/types/public';
 import { usePage } from '@inertiajs/react';
+import {
+    LightboxScope,
+    lightboxImageProps,
+} from '@/components/public/image-lightbox';
 import { responsiveImageProps } from '@/lib/responsive-image';
 
 type Breadcrumb = {
@@ -249,157 +253,165 @@ export default function PublicArticle({
                                 ))}
                             </ol>
                         </nav>
-                        <article className="space-y-5">
-                            <header className="space-y-3">
-                                {article.category &&
-                                    (article.category.slug ? (
-                                        <Link
-                                            href={categoryRoute({
-                                                slug: article.category.slug,
-                                            })}
-                                            className="font-bold text-kicker hover:underline"
+                        <LightboxScope className="space-y-5">
+                            <article className="space-y-5">
+                                <header className="space-y-3">
+                                    {article.category &&
+                                        (article.category.slug ? (
+                                            <Link
+                                                href={categoryRoute({
+                                                    slug: article.category.slug,
+                                                })}
+                                                className="font-bold text-kicker hover:underline"
+                                            >
+                                                {article.category.name}
+                                            </Link>
+                                        ) : (
+                                            <span className="font-bold text-kicker">
+                                                {article.category.name}
+                                            </span>
+                                        ))}
+                                    <h1 className="text-3xl leading-snug font-extrabold md:text-[2.5rem] md:leading-[1.35]">
+                                        {article.title}
+                                    </h1>
+                                    {article.subtitle && (
+                                        <p className="text-xl text-muted-foreground">
+                                            {article.subtitle}
+                                        </p>
+                                    )}
+                                </header>
+                                <div className="space-y-3 border-y py-3">
+                                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                                        <ArticleByline
+                                            authors={article.authors}
+                                        />
+                                        {publishedDate && (
+                                            <time
+                                                dateTime={
+                                                    article.published_at ??
+                                                    undefined
+                                                }
+                                            >
+                                                {publishedDate}
+                                            </time>
+                                        )}
+                                        {updatedDate && (
+                                            <span>হালনাগাদ: {updatedDate}</span>
+                                        )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            aria-label="লেখা ছোট করুন"
+                                            disabled={textSize <= 16}
+                                            onClick={() =>
+                                                setTextSize(textSize - 2)
+                                            }
+                                            className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
                                         >
-                                            {article.category.name}
-                                        </Link>
-                                    ) : (
-                                        <span className="font-bold text-kicker">
-                                            {article.category.name}
-                                        </span>
-                                    ))}
-                                <h1 className="text-3xl leading-snug font-extrabold md:text-[2.5rem] md:leading-[1.35]">
-                                    {article.title}
-                                </h1>
-                                {article.subtitle && (
-                                    <p className="text-xl text-muted-foreground">
-                                        {article.subtitle}
+                                            অ−
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="লেখা বড় করুন"
+                                            disabled={textSize >= 26}
+                                            onClick={() =>
+                                                setTextSize(textSize + 2)
+                                            }
+                                            className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
+                                        >
+                                            অ+
+                                        </button>
+                                        <ArticleBookmarkButton
+                                            articleId={article.id}
+                                            isBookmarked={article.is_bookmarked}
+                                            reader={reader ?? null}
+                                        />
+                                        <ShareLinks
+                                            title={article.title}
+                                            url={seo.canonical}
+                                        />
+                                    </div>
+                                </div>
+                                <AdSlot placementKey="article_top" />
+                                {article.is_sponsored && (
+                                    <p className="rounded-lg bg-muted px-4 py-2 text-sm">
+                                        স্পনসরকৃত সংবাদ
+                                        {article.sponsor_name
+                                            ? ` · ${article.sponsor_name}`
+                                            : ''}
                                     </p>
                                 )}
-                            </header>
-                            <div className="space-y-3 border-y py-3">
-                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                                    <ArticleByline authors={article.authors} />
-                                    {publishedDate && (
-                                        <time
-                                            dateTime={
-                                                article.published_at ??
-                                                undefined
-                                            }
+                                {article.summary && (
+                                    <section
+                                        aria-labelledby="summary-heading"
+                                        className="rounded-xl bg-muted px-5 py-4"
+                                    >
+                                        <h2
+                                            id="summary-heading"
+                                            className="mb-1 text-lg font-bold"
                                         >
-                                            {publishedDate}
-                                        </time>
-                                    )}
-                                    {updatedDate && (
-                                        <span>হালনাগাদ: {updatedDate}</span>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        type="button"
-                                        aria-label="লেখা ছোট করুন"
-                                        disabled={textSize <= 16}
-                                        onClick={() =>
-                                            setTextSize(textSize - 2)
-                                        }
-                                        className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
-                                    >
-                                        অ−
-                                    </button>
-                                    <button
-                                        type="button"
-                                        aria-label="লেখা বড় করুন"
-                                        disabled={textSize >= 26}
-                                        onClick={() =>
-                                            setTextSize(textSize + 2)
-                                        }
-                                        className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
-                                    >
-                                        অ+
-                                    </button>
-                                    <ArticleBookmarkButton
-                                        articleId={article.id}
-                                        isBookmarked={article.is_bookmarked}
-                                        reader={reader ?? null}
-                                    />
-                                    <ShareLinks
-                                        title={article.title}
-                                        url={seo.canonical}
-                                    />
-                                </div>
-                            </div>
-                            <AdSlot placementKey="article_top" />
-                            {article.is_sponsored && (
-                                <p className="rounded-lg bg-muted px-4 py-2 text-sm">
-                                    স্পনসরকৃত সংবাদ
-                                    {article.sponsor_name
-                                        ? ` · ${article.sponsor_name}`
-                                        : ''}
-                                </p>
-                            )}
-                            {article.summary && (
-                                <section
-                                    aria-labelledby="summary-heading"
-                                    className="rounded-xl bg-muted px-5 py-4"
-                                >
-                                    <h2
-                                        id="summary-heading"
-                                        className="mb-1 text-lg font-bold"
-                                    >
-                                        এক নজরে
-                                    </h2>
-                                    <p className="text-lg leading-relaxed">
-                                        {article.summary}
-                                    </p>
-                                </section>
-                            )}
-                            {article.featured_image && (
-                                <figure>
-                                    <img
-                                        {...responsiveImageProps(
-                                            article.featured_image,
-                                            '(min-width: 1280px) 760px, (min-width: 1024px) 66vw, 100vw',
+                                            এক নজরে
+                                        </h2>
+                                        <p className="text-lg leading-relaxed">
+                                            {article.summary}
+                                        </p>
+                                    </section>
+                                )}
+                                {article.featured_image && (
+                                    <figure>
+                                        <img
+                                            {...responsiveImageProps(
+                                                article.featured_image,
+                                                '(min-width: 1280px) 760px, (min-width: 1024px) 66vw, 100vw',
+                                            )}
+                                            alt={
+                                                article.featured_image.alt ?? ''
+                                            }
+                                            {...lightboxImageProps}
+                                            className="h-auto w-full cursor-zoom-in rounded-md"
+                                            loading="eager"
+                                            fetchPriority="high"
+                                        />
+                                        {(article.featured_image.caption ||
+                                            article.featured_image.credit) && (
+                                            <figcaption className="mt-2 text-sm text-muted-foreground">
+                                                {article.featured_image.caption}
+                                                {article.featured_image
+                                                    .caption &&
+                                                article.featured_image.credit
+                                                    ? ' · '
+                                                    : ''}
+                                                {article.featured_image.credit}
+                                            </figcaption>
                                         )}
-                                        alt={article.featured_image.alt ?? ''}
-                                        className="h-auto w-full rounded-md"
-                                        loading="eager"
-                                        fetchPriority="high"
+                                    </figure>
+                                )}
+                                <div
+                                    className="space-y-5"
+                                    style={{ fontSize: textSize }}
+                                >
+                                    <ArticleBody
+                                        content={article.body}
+                                        videoEmbeds={video_embeds}
+                                        getArticleHref={(id) =>
+                                            articleRoute.url({ id, slug: '' })
+                                        }
                                     />
-                                    {(article.featured_image.caption ||
-                                        article.featured_image.credit) && (
-                                        <figcaption className="mt-2 text-sm text-muted-foreground">
-                                            {article.featured_image.caption}
-                                            {article.featured_image.caption &&
-                                            article.featured_image.credit
-                                                ? ' · '
-                                                : ''}
-                                            {article.featured_image.credit}
-                                        </figcaption>
-                                    )}
-                                </figure>
-                            )}
-                            <div
-                                className="space-y-5"
-                                style={{ fontSize: textSize }}
-                            >
-                                <ArticleBody
-                                    content={article.body}
-                                    videoEmbeds={video_embeds}
-                                    getArticleHref={(id) =>
-                                        articleRoute.url({ id, slug: '' })
-                                    }
-                                />
-                            </div>
-                            {video_files.map((video) => (
-                                <SelfHostedVideo
-                                    key={video.id}
-                                    src={video.url}
-                                    mimeType={video.mime_type}
-                                    title={video.title}
-                                    caption={video.caption}
-                                    credit={video.credit}
-                                    posterUrl={video.poster_url}
-                                />
-                            ))}
-                        </article>
+                                </div>
+                                {video_files.map((video) => (
+                                    <SelfHostedVideo
+                                        key={video.id}
+                                        src={video.url}
+                                        mimeType={video.mime_type}
+                                        title={video.title}
+                                        caption={video.caption}
+                                        credit={video.credit}
+                                        posterUrl={video.poster_url}
+                                    />
+                                ))}
+                            </article>
+                        </LightboxScope>
                         <ArticleCorrections corrections={article.corrections} />
                         <AdSlot placementKey="article_inline_1" />
                         {article.tags.length > 0 && (

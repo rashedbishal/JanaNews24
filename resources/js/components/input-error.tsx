@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type HTMLAttributes } from 'react';
+import { router } from '@inertiajs/react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 // Skips hidden helpers: honeypots and the native input behind Radix controls.
@@ -35,6 +36,14 @@ export default function InputError({
 }: HTMLAttributes<HTMLParagraphElement> & { message?: string }) {
     const ref = useRef<HTMLParagraphElement>(null);
     const id = useId();
+    // Bumped after every failed submit. A screen reader only announces an alert
+    // that is newly added, so an unchanged message must be re-added each time.
+    const [attempt, setAttempt] = useState(0);
+
+    useEffect(
+        () => router.on('error', () => setAttempt((count) => count + 1)),
+        [],
+    );
 
     useEffect(() => {
         const control = ref.current && controlFor(ref.current);
@@ -69,6 +78,7 @@ export default function InputError({
     return message ? (
         <p
             {...props}
+            key={attempt}
             ref={ref}
             id={id}
             role="alert"

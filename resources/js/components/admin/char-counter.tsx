@@ -1,4 +1,9 @@
-import { useState, type ComponentProps, type FormEvent } from 'react';
+import {
+    useEffect,
+    useState,
+    type ComponentProps,
+    type FormEvent,
+} from 'react';
 import { Input } from '@/components/ui/input';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -9,6 +14,7 @@ export function countCharacters(value: string): number {
 }
 
 const WARN_AT = 0.9;
+const SPEAK_AFTER_MS = 600;
 
 function toText(value: unknown): string {
     return typeof value === 'string' || typeof value === 'number'
@@ -49,6 +55,23 @@ export function CharCounter({ count, max }: { count: number; max: number }) {
     const { t } = useT();
     const nearLimit = count >= max * WARN_AT;
     const atLimit = count >= max;
+    const message = atLimit
+        ? t('common.charLimitReached', { max })
+        : nearLimit
+          ? t('common.charsLeft', { count: max - count })
+          : '';
+    // Screen readers talk over typing, and a message that changes on every
+    // keystroke is dropped. Speak the count once typing has paused.
+    const [spoken, setSpoken] = useState('');
+
+    useEffect(() => {
+        const timer = window.setTimeout(
+            () => setSpoken(message),
+            SPEAK_AFTER_MS,
+        );
+
+        return () => window.clearTimeout(timer);
+    }, [message]);
 
     return (
         <div className="flex justify-end text-xs leading-4">
@@ -62,12 +85,13 @@ export function CharCounter({ count, max }: { count: number; max: number }) {
             >
                 {t('common.charCount', { count, max })}
             </span>
-            <span className="sr-only" role="status" aria-live="polite">
-                {atLimit
-                    ? t('common.charLimitReached', { max })
-                    : nearLimit
-                      ? t('common.charsLeft', { count: max - count })
-                      : ''}
+            <span
+                className="sr-only"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                {spoken}
             </span>
         </div>
     );

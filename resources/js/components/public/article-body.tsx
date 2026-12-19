@@ -1,3 +1,4 @@
+import { lightboxImageProps } from '@/components/public/image-lightbox';
 import { Fragment, type ReactNode } from 'react';
 import { VideoFacade } from '@/components/public/video-facade';
 
@@ -231,7 +232,8 @@ function renderNode(
                         src={src}
                         alt={alt}
                         loading="lazy"
-                        className="mx-auto max-h-[42rem] max-w-full object-contain"
+                        {...lightboxImageProps}
+                        className="mx-auto max-h-[42rem] max-w-full cursor-zoom-in object-contain"
                     />
                     {(caption || credit) && (
                         <figcaption className="mt-2 text-center text-sm text-muted-foreground">

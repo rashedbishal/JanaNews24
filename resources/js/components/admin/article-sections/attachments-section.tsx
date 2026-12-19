@@ -13,11 +13,11 @@ export function AttachmentsSection({
 
     return (
         <section className="space-y-4 rounded-lg border p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">
                     {t('articles.message_ea2c212603')}
                 </h2>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button
                         type="button"
                         size="sm"

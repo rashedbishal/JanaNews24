@@ -1,14 +1,9 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { DesktopNavigation } from '@/components/public/desktop-navigation';
-import {
-    useEffect,
-    useRef,
-    useState,
-    type FormEvent,
-    type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
+import { HeaderSearch } from '@/components/public/header-search';
 import { NoticeStrip } from '@/components/public/notice-strip';
 import { AdSlot } from '@/components/public/ad-slot';
 import { NewsletterSignup } from '@/components/public/newsletter-signup';
@@ -35,7 +30,6 @@ import { index as bookmarksRoute } from '@/routes/reader/bookmarks';
 import {
     latest as latestRoute,
     photos as photosRoute,
-    search as searchRoute,
     videos as videosRoute,
 } from '@/routes/public';
 
@@ -81,42 +75,6 @@ function Wordmark({ name }: { name: string }) {
     );
 }
 
-function HeaderSearch() {
-    function submit(event: FormEvent<HTMLFormElement>): void {
-        event.preventDefault();
-        const query = new FormData(event.currentTarget).get('q');
-
-        if (typeof query === 'string') {
-            router.get(searchRoute.url(), { q: query.trim() });
-        }
-    }
-
-    return (
-        <form
-            role="search"
-            action={searchRoute.url()}
-            onSubmit={submit}
-            className="flex gap-2"
-        >
-            <input
-                type="search"
-                name="q"
-                required
-                maxLength={100}
-                aria-label="সংবাদ খুঁজুন"
-                placeholder="বিষয় বা শিরোনাম খুঁজুন"
-                className="h-11 w-full min-w-0 rounded-lg border bg-card px-3.5 text-sm lg:w-64"
-            />
-            <button
-                type="submit"
-                className="h-11 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
-            >
-                খুঁজুন
-            </button>
-        </form>
-    );
-}
-
 /** True while the reader is scrolling down the page, away from its top. */
 function useScrollingDown() {
     const [down, setDown] = useState(false);
@@ -142,27 +100,48 @@ function useScrollingDown() {
     return down;
 }
 
-/** Reports when the element has scrolled above the viewport. */
-function useStuck() {
-    const ref = useRef<HTMLDivElement>(null);
+/**
+ * Reports when the element has scrolled out of view above the viewport, and
+ * keeps `--masthead-h` on the sticky block as the element's height so the
+ * block can slide that far up and leave only its lower rows stuck.
+ */
+function useMastheadStuck() {
+    const mastheadRef = useRef<HTMLDivElement>(null);
+    const stickyRef = useRef<HTMLDivElement>(null);
     const [stuck, setStuck] = useState(false);
 
     useEffect(() => {
-        const sentinel = ref.current;
+        const masthead = mastheadRef.current;
+        const sticky = stickyRef.current;
 
-        if (!sentinel) {
+        if (!masthead || !sticky) {
             return;
         }
 
-        const observer = new IntersectionObserver(([entry]) =>
-            setStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-        );
-        observer.observe(sentinel);
+        const measure = () =>
+            sticky.style.setProperty(
+                '--masthead-h',
+                `${masthead.offsetHeight}px`,
+            );
+        const update = () =>
+            setStuck(masthead.getBoundingClientRect().bottom <= 0);
+        const resizeObserver = new ResizeObserver(() => {
+            measure();
+            update();
+        });
 
-        return () => observer.disconnect();
+        resizeObserver.observe(masthead);
+        measure();
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+
+        return () => {
+            resizeObserver.disconnect();
+            window.removeEventListener('scroll', update);
+        };
     }, []);
 
-    return { ref, stuck };
+    return { mastheadRef, stickyRef, stuck };
 }
 
 function BottomNavigation({
@@ -223,7 +202,7 @@ export default function PublicLayout({ children }: Props) {
     // The layout persists across visits, so a closed ad stays closed until reload.
     const [stickyAdClosed, setStickyAdClosed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const { ref: navSentinelRef, stuck: navStuck } = useStuck();
+    const { mastheadRef, stickyRef, stuck: navStuck } = useMastheadStuck();
     usePublicFlash();
     const scrollingDown = useScrollingDown();
     // Covers the drawer's search form and the browser's back button.
@@ -304,148 +283,163 @@ export default function PublicLayout({ children }: Props) {
                         </div>
                     </div>
                 </div>
-                <div className="sticky top-0 z-30 border-b bg-background lg:static lg:border-b-0">
-                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-1.5 lg:py-3">
-                        <Link
-                            href={publicSite.home_url}
-                            className="flex min-w-0 flex-1 items-center gap-3"
-                        >
-                            {publicSite.logo_url && (
-                                <img
-                                    src={publicSite.logo_url}
-                                    alt=""
-                                    className="size-9 shrink-0 rounded-lg object-contain sm:size-13"
-                                />
-                            )}
-                            <span className="min-w-0">
-                                <Wordmark name={publicSite.name} />
-                                {publicSite.tagline && (
-                                    <span className="hidden truncate text-sm text-muted-foreground sm:block">
-                                        {publicSite.tagline}
-                                    </span>
-                                )}
-                            </span>
-                        </Link>
-                        <div className="hidden items-center gap-2 lg:flex">
-                            <HeaderSearch />
-                            <Link
-                                href={bookmarksRoute()}
-                                className="flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:text-primary"
-                            >
-                                সংরক্ষিত খবর
-                            </Link>
-                        </div>
-                        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                            <SheetTrigger className="h-11 rounded-lg border px-4 font-medium lg:hidden">
-                                মেনু
-                            </SheetTrigger>
-                            <SheetContent
-                                closeLabel="বন্ধ করুন"
-                                side="right"
-                                className="overflow-y-auto p-0"
-                                onClick={(event) => {
-                                    // Also closes for the current page's own link.
-                                    if (
-                                        (event.target as Element).closest('a')
-                                    ) {
-                                        setMenuOpen(false);
-                                    }
-                                }}
-                            >
-                                <SheetHeader>
-                                    <SheetTitle>{publicSite.name}</SheetTitle>
-                                    <SheetDescription className="sr-only">
-                                        প্রধান সংবাদ বিভাগসমূহ
-                                    </SheetDescription>
-                                </SheetHeader>
-                                <div className="px-4">
-                                    <HeaderSearch />
-                                </div>
-                                <nav aria-label="মোবাইল নেভিগেশন">
-                                    <ul>
-                                        {navigation.map((item) => (
-                                            <MobileNavigationItem
-                                                item={item}
-                                                key={item.id}
-                                            />
-                                        ))}
-                                    </ul>
-                                </nav>
-                                <div className="grid gap-3 border-t p-4">
-                                    {reader ? (
-                                        <>
-                                            <span className="font-medium">
-                                                {reader.name}
-                                            </span>
-                                            <Link
-                                                href={bookmarksRoute()}
-                                                className="text-sm hover:underline"
-                                            >
-                                                বুকমার্ক
-                                            </Link>
-                                            <Link
-                                                href={account()}
-                                                className="text-sm hover:underline"
-                                            >
-                                                অ্যাকাউন্ট
-                                            </Link>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    router.post(logout.url())
-                                                }
-                                                className="w-full rounded border px-3 py-2 text-left text-sm"
-                                            >
-                                                লগআউট
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Link
-                                                href={login()}
-                                                className="text-sm hover:underline"
-                                            >
-                                                লগইন
-                                            </Link>
-                                            <Link
-                                                href={register()}
-                                                className="text-sm hover:underline"
-                                            >
-                                                নিবন্ধন
-                                            </Link>
-                                        </>
-                                    )}
-                                </div>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-                </div>
-                <div ref={navSentinelRef} aria-hidden="true" />
-                <nav
-                    aria-label="প্রধান নেভিগেশন"
-                    className={`sticky top-0 z-30 hidden border-t-2 border-b border-t-foreground bg-card lg:block ${
-                        navStuck ? 'shadow-md' : ''
+                {/* One sticky block: from lg it slides up by the masthead's
+                    height, so the nav, breaking bar and notice strip stay. */}
+                <div
+                    ref={stickyRef}
+                    className={`sticky top-0 z-30 bg-background lg:top-[calc(var(--masthead-h,0px)*-1)] ${
+                        navStuck ? 'lg:shadow-md' : ''
                     }`}
                 >
-                    <div className="mx-auto flex max-w-7xl items-center">
-                        {navStuck && publicSite.logo_url && (
+                    <div
+                        ref={mastheadRef}
+                        className="border-b bg-background lg:border-b-0"
+                    >
+                        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-1.5 lg:py-3">
                             <Link
                                 href={publicSite.home_url}
-                                aria-label={publicSite.name}
-                                className="ml-4 shrink-0"
+                                className="flex min-w-0 flex-1 items-center gap-3"
                             >
-                                <img
-                                    src={publicSite.logo_url}
-                                    alt=""
-                                    className="size-8 rounded-md object-contain"
-                                />
+                                {publicSite.logo_url && (
+                                    <img
+                                        src={publicSite.logo_url}
+                                        alt=""
+                                        className="size-9 shrink-0 rounded-lg object-contain sm:size-13"
+                                    />
+                                )}
+                                <span className="min-w-0">
+                                    <Wordmark name={publicSite.name} />
+                                    {publicSite.tagline && (
+                                        <span className="hidden truncate text-sm text-muted-foreground sm:block">
+                                            {publicSite.tagline}
+                                        </span>
+                                    )}
+                                </span>
                             </Link>
-                        )}
-                        <DesktopNavigation items={navigation} />
+                            <div className="hidden items-center gap-2 lg:flex">
+                                <HeaderSearch />
+                                <Link
+                                    href={bookmarksRoute()}
+                                    className="flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:text-primary"
+                                >
+                                    সংরক্ষিত খবর
+                                </Link>
+                            </div>
+                            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                                <SheetTrigger className="h-11 rounded-lg border px-4 font-medium lg:hidden">
+                                    মেনু
+                                </SheetTrigger>
+                                <SheetContent
+                                    closeLabel="বন্ধ করুন"
+                                    side="right"
+                                    className="overflow-y-auto p-0"
+                                    onClick={(event) => {
+                                        // Also closes for the current page's own link.
+                                        if (
+                                            (event.target as Element).closest(
+                                                'a',
+                                            )
+                                        ) {
+                                            setMenuOpen(false);
+                                        }
+                                    }}
+                                >
+                                    <SheetHeader>
+                                        <SheetTitle>
+                                            {publicSite.name}
+                                        </SheetTitle>
+                                        <SheetDescription className="sr-only">
+                                            প্রধান সংবাদ বিভাগসমূহ
+                                        </SheetDescription>
+                                    </SheetHeader>
+                                    <div className="px-4">
+                                        <HeaderSearch />
+                                    </div>
+                                    <nav aria-label="মোবাইল নেভিগেশন">
+                                        <ul>
+                                            {navigation.map((item) => (
+                                                <MobileNavigationItem
+                                                    item={item}
+                                                    key={item.id}
+                                                />
+                                            ))}
+                                        </ul>
+                                    </nav>
+                                    <div className="grid gap-3 border-t p-4">
+                                        {reader ? (
+                                            <>
+                                                <span className="font-medium">
+                                                    {reader.name}
+                                                </span>
+                                                <Link
+                                                    href={bookmarksRoute()}
+                                                    className="text-sm hover:underline"
+                                                >
+                                                    বুকমার্ক
+                                                </Link>
+                                                <Link
+                                                    href={account()}
+                                                    className="text-sm hover:underline"
+                                                >
+                                                    অ্যাকাউন্ট
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        router.post(
+                                                            logout.url(),
+                                                        )
+                                                    }
+                                                    className="w-full rounded border px-3 py-2 text-left text-sm"
+                                                >
+                                                    লগআউট
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Link
+                                                    href={login()}
+                                                    className="text-sm hover:underline"
+                                                >
+                                                    লগইন
+                                                </Link>
+                                                <Link
+                                                    href={register()}
+                                                    className="text-sm hover:underline"
+                                                >
+                                                    নিবন্ধন
+                                                </Link>
+                                            </>
+                                        )}
+                                    </div>
+                                </SheetContent>
+                            </Sheet>
+                        </div>
                     </div>
-                </nav>
-                <BreakingTicker items={breakingNews} />
-                <NoticeStrip items={noticeStrips} />
+                    <nav
+                        aria-label="প্রধান নেভিগেশন"
+                        className="hidden border-t-2 border-b border-t-foreground bg-card lg:block"
+                    >
+                        <div className="mx-auto flex max-w-7xl items-center">
+                            {navStuck && publicSite.logo_url && (
+                                <Link
+                                    href={publicSite.home_url}
+                                    aria-label={publicSite.name}
+                                    className="ml-4 shrink-0"
+                                >
+                                    <img
+                                        src={publicSite.logo_url}
+                                        alt=""
+                                        className="size-8 rounded-md object-contain"
+                                    />
+                                </Link>
+                            )}
+                            <DesktopNavigation items={navigation} />
+                        </div>
+                    </nav>
+                    <BreakingTicker items={breakingNews} />
+                    <NoticeStrip items={noticeStrips} />
+                </div>
             </header>
             <div id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
                 {children}

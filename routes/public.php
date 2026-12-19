@@ -7,6 +7,7 @@ use App\Domains\Contributors\Http\Controllers\Public\ContributorController;
 use App\Domains\Editorial\Http\Controllers\Public\ArticleController;
 use App\Domains\Editorial\Http\Controllers\Public\LatestController;
 use App\Domains\Editorial\Http\Controllers\Public\SearchController;
+use App\Domains\Editorial\Http\Controllers\Public\SearchSuggestionController;
 use App\Domains\Engagement\Http\Controllers\Public\BookmarkController;
 use App\Domains\Engagement\Http\Controllers\Public\CommentController;
 use App\Domains\Engagement\Http\Controllers\Public\NewsletterController;
@@ -49,6 +50,7 @@ Route::get('/gallery/{id}/{slug?}', [GalleryController::class, 'show'])
 Route::get('/video', VideoController::class)->name('videos');
 Route::get('/latest', LatestController::class)->name('latest');
 Route::get('/search', SearchController::class)->middleware('throttle:30,1')->name('search');
+Route::get('/search/suggestions', SearchSuggestionController::class)->middleware('throttle:120,1')->name('search.suggestions');
 Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('categories.show');
 Route::get('/tag/{slug}', [TagController::class, 'show'])->name('tags.show');
 Route::get('/division/{slug}', [LocationController::class, 'division'])->name('divisions.show');
