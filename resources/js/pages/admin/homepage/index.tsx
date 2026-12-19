@@ -331,6 +331,7 @@ function SectionEditor({
                     id={`section-${section.id}-slug`}
                     name="slug"
                     label={t('homepage.message_170462686e')}
+                    maxLength={191}
                     value={form.data.slug}
                     error={form.errors.slug}
                     onChange={(event) =>
@@ -425,18 +426,22 @@ function SectionEditor({
                         form.setData('is_active', event.currentTarget.checked)
                     }
                 />
-                <TextareaField
-                    id={`section-${section.id}-description`}
-                    name="description"
-                    label={t('homepage.message_9d7271cfe2')}
-                    maxLength={200}
-                    value={form.data.description}
-                    error={form.errors.description}
-                    onChange={(event) =>
-                        form.setData('description', event.currentTarget.value)
-                    }
-                    className="md:col-span-2"
-                />
+                <div className="md:col-span-2">
+                    <TextareaField
+                        id={`section-${section.id}-description`}
+                        name="description"
+                        label={t('homepage.message_9d7271cfe2')}
+                        maxLength={200}
+                        value={form.data.description}
+                        error={form.errors.description}
+                        onChange={(event) =>
+                            form.setData(
+                                'description',
+                                event.currentTarget.value,
+                            )
+                        }
+                    />
+                </div>
                 {form.errors.layout_type && (
                     <p
                         role="alert"
@@ -576,6 +581,7 @@ export default function HomepageIndex({
                         <TextField
                             id="new-section-slug"
                             name="slug"
+                            maxLength={191}
                             label={t('homepage.message_170462686e')}
                             value={form.data.slug}
                             error={form.errors.slug}
@@ -679,21 +685,22 @@ export default function HomepageIndex({
                                 )
                             }
                         />
-                        <TextareaField
-                            id="new-section-description"
-                            name="description"
-                            label={t('homepage.message_9d7271cfe2')}
-                            maxLength={200}
-                            value={form.data.description}
-                            error={form.errors.description}
-                            onChange={(event) =>
-                                form.setData(
-                                    'description',
-                                    event.currentTarget.value,
-                                )
-                            }
-                            className="md:col-span-2"
-                        />
+                        <div className="md:col-span-2">
+                            <TextareaField
+                                id="new-section-description"
+                                name="description"
+                                label={t('homepage.message_9d7271cfe2')}
+                                maxLength={200}
+                                value={form.data.description}
+                                error={form.errors.description}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'description',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </div>
                         <Button
                             type="submit"
                             disabled={form.processing}

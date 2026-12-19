@@ -238,13 +238,14 @@ export default function AdminKitDemo({
                                         },
                                     ]}
                                 />
-                                <TextareaField
-                                    id="kit-summary"
-                                    name="summary"
-                                    label={t('common.message_2948f29945')}
-                                    rows={3}
-                                    className="md:col-span-2"
-                                />
+                                <div className="md:col-span-2">
+                                    <TextareaField
+                                        id="kit-summary"
+                                        name="summary"
+                                        label={t('common.message_2948f29945')}
+                                        rows={3}
+                                    />
+                                </div>
                                 <MultiSelectField
                                     id="kit-tags"
                                     name="tags"
