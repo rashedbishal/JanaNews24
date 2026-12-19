@@ -6,13 +6,13 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
-- **Implementation (as of 2026-12-19):** batch 13 (below, section 14) and the Q7 field limits are committed on `main`, not pushed. Earlier:  batches 1 to 5 and 7 to 12, the F-08 fix and RK-08 are committed on `main` and pushed (batch 11 `86051b7`, RK-08 `1e4faee`, batch 12 `1c9cbcb`). Batch 6 is half done: the focus ring is in, the logo (UX-05) waits for files. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation (as of 2026-12-19):** batch 13 (section 14) and the Q7 field limits are committed and pushed on `main`. Earlier:  batches 1 to 5 and 7 to 12, the F-08 fix and RK-08 are committed on `main` and pushed (batch 11 `86051b7`, RK-08 `1e4faee`, batch 12 `1c9cbcb`). Batch 6 is half done: the focus ring is in, the logo (UX-05) waits for files. See the [approval ledger](#13-decisions-and-approval-ledger).
 - **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
 - **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
 
 ## Where we left off (2026-12-19, end of day)
 
-**Committed on `main`, not pushed:** `95e2e9e` field limits (Q7), `1b2f663` homepage alignment and sticky CMS header, `c177305` LAN dev server, `6dfd88d` batch 13 (public sticky block, draggable breaking bar, lightbox, search suggestions, NVDA fixes). Working tree clean at that point.
+**Committed and pushed to `origin/main` (2026-12-19):** `95e2e9e` field limits (Q7), `75f0330` homepage alignment and sticky CMS header, `c17e32b` LAN dev server, `755b1ba` batch 13 (public sticky block, draggable breaking bar, lightbox, search suggestions, NVDA fixes), then this section. They were rebased on the colleague's `58fe0b4` (article URL fix, **staff 2FA removed entirely**); no conflicts. After the rebase: 233 PHP tests, 60 Vitest tests, `tsc`, `i18n:check` and `vp check` on code all pass.
 
 **Next, in order:**
 1. Owner restarts `composer dev` (Vite now listens on the network; `SERVER_HOST=0.0.0.0` is in the local `.env`), checks `public/hot` holds the LAN address, and opens the site from a phone on the same Wi-Fi. Firewall must allow ports 8000 and 5173.
@@ -22,7 +22,7 @@ The central reference for frontend work on this project. Read it before changing
 5. Owner tests on Firefox, Safari and real phones (dev version is enough; INP and Core Web Vitals need the live site).
 6. Open decisions: lightbox on static pages (not done); whether the sticky block is too tall on phones.
 7. Deferred until a live site exists: the over-limit query (one `CHAR_LENGTH(column) > limit` check per Q7 field, run on production data before the first deploy).
-8. Tell the backend developer: new file `SearchSuggestionController` and route `GET /search/suggestions` (reuses `ArticleSearch`); BE-04 and BE-05 are still open with them; 2FA is going to be removed by them (do not work on it).
+8. Tell the backend developer: new file `SearchSuggestionController` and route `GET /search/suggestions` (reuses `ArticleSearch`); BE-04 and BE-05 are still open with them. Staff 2FA is already removed upstream (`58fe0b4`); the Security settings page changed, so look at it again before touching it.
 9. Not yet done by anyone: UX-05 logo and favicon (waiting for the owner's files).
 
 **Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`): private `mysqld` on `127.0.0.1:3399`, a copy of the project served by PHP's built-in server on `127.0.0.1:8123` (demo staff `admin@example.com`, reader `reader1@example.com`, password `password`; local test data only). PHP tests are run from the real repo with `DB_HOST=127.0.0.1 DB_PORT=3399 DB_USERNAME=root DB_PASSWORD=` exported, never against the shared server. Last full run: 235 PHP tests plus 2 new (suggestions), 57 Vitest tests, `tsc`, `i18n:check` and `vp check` on code all pass.
@@ -194,7 +194,7 @@ Target WCAG 2.2 AA.
 | `vp check` | pass (213 formatted, 203 linted; 2026-12-15, working tree) |
 | `vp test` | 20 files, 57 tests pass (2026-12-15, working tree) |
 | `i18n:check` | pass |
-| PHP tests | 237 pass (2026-12-19, private MySQL database, run from the repo with `DB_*` overridden) |
+| PHP tests | 233 pass (2026-12-19, after the colleague's 2FA removal, private MySQL database, run from the repo with `DB_*` overridden) |
 | PHPStan | 0 errors (the seeder's 14 type errors were fixed) |
 | Pint | pass |
 
@@ -378,7 +378,7 @@ Each batch is small and separately approvable.
 | 10 | RX-06 to RX-14, CX-01 to CX-05 | **Done** | — |
 | 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done** (`86051b7`) | — |
 | 12 | RX-17, CX-10, NX-01 | **Done** (`1c9cbcb`) | — |
-| 13 | Owner's own testing: sticky public block, breaking bar drag and pause, lightbox, search suggestions, NVDA fixes, CMS media buttons | **Done** (`6dfd88d`, not pushed) | — |
+| 13 | Owner's own testing: sticky public block, breaking bar drag and pause, lightbox, search suggestions, NVDA fixes, CMS media buttons | **Done** (`755b1ba`) | — |
 | — | UX-05 (logo), BE-04, BE-05 | Open | Small |
 
 ## 12. Testing and regression strategy
