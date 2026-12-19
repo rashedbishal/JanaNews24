@@ -20,6 +20,10 @@ export const bn = {
     'common.confirm': 'নিশ্চিত করুন',
     'access.forbiddenTitle': 'প্রবেশের অনুমতি নেই',
     'access.backToDashboard': 'ড্যাশবোর্ডে ফিরুন',
+    'admin.pageError.title': 'এই পৃষ্ঠাটি দেখানো যায়নি',
+    'admin.pageError.description':
+        'পৃষ্ঠাটিতে একটি অপ্রত্যাশিত সমস্যা হয়েছে। আবার চেষ্টা করতে পৃষ্ঠা রিলোড করুন।',
+    'admin.pageError.reload': 'পৃষ্ঠা রিলোড করুন',
     'common.loading': 'লোড হচ্ছে…',
     'common.noData': 'কোনো তথ্য পাওয়া যায়নি',
     'common.save': 'সংরক্ষণ',

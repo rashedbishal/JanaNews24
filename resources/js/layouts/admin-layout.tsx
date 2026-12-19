@@ -28,12 +28,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
+import { AdminPageErrorBoundary } from '@/components/admin/admin-page-error-boundary';
 import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { AdminThemeToggle } from '@/components/admin/admin-theme-toggle';
 import { FlashToaster } from '@/components/admin/flash-toaster';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -99,11 +101,11 @@ type Props = {
 };
 
 type SharedProps = {
-    app: { name: string };
-    auth: Auth;
-    flash: Flash;
-    sidebarOpen: boolean;
-    notificationFeed: NotificationSummary | null;
+    app?: { name?: string };
+    auth?: Auth | null;
+    flash?: Flash | null;
+    sidebarOpen?: boolean;
+    notificationFeed?: NotificationSummary | null;
 };
 
 type ModuleItem = {
@@ -138,6 +140,44 @@ function isNotificationSummary(value: unknown): value is NotificationSummary {
             'url' in notification &&
             (notification.url === null || typeof notification.url === 'string'),
     );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isUser(value: unknown): value is User {
+    if (!isRecord(value)) {
+        return false;
+    }
+
+    return (
+        typeof value.id === 'number' &&
+        typeof value.name === 'string' &&
+        (value.avatar === null || typeof value.avatar === 'string') &&
+        (value.designation === null || typeof value.designation === 'string') &&
+        (value.email === null || typeof value.email === 'string')
+    );
+}
+
+function normalizeAuth(value: unknown): Auth {
+    if (!isRecord(value)) {
+        return { user: null, role: null, permissions: [] };
+    }
+
+    return {
+        user: isUser(value.user) ? value.user : null,
+        role:
+            value.role === 'admin' || value.role === 'super_admin'
+                ? value.role
+                : null,
+        permissions: Array.isArray(value.permissions)
+            ? value.permissions.filter(
+                  (permission): permission is string =>
+                      typeof permission === 'string',
+              )
+            : [],
+    };
 }
 
 const moduleItems: ModuleItem[] = [
@@ -370,12 +410,26 @@ function UserMenu({ user }: { user: User }) {
 }
 
 export default function AdminLayout({ children }: Props) {
-    const {
-        app,
-        auth,
-        flash,
-        notificationFeed: initialNotificationFeed,
-    } = usePage<SharedProps>().props;
+    const pageProps = usePage<SharedProps>().props;
+    const appName = pageProps.app?.name ?? 'JanaNews24';
+    const auth = normalizeAuth(pageProps.auth);
+    const flash = isRecord(pageProps.flash)
+        ? {
+              success:
+                  typeof pageProps.flash.success === 'string'
+                      ? pageProps.flash.success
+                      : null,
+              error:
+                  typeof pageProps.flash.error === 'string'
+                      ? pageProps.flash.error
+                      : null,
+          }
+        : { success: null, error: null };
+    const initialNotificationFeed = isNotificationSummary(
+        pageProps.notificationFeed,
+    )
+        ? pageProps.notificationFeed
+        : null;
     const [notificationFeed, setNotificationFeed] = useState(
         initialNotificationFeed,
     );
@@ -468,6 +522,22 @@ export default function AdminLayout({ children }: Props) {
             },
         );
     }
+
+    const pageErrorFallback = (
+        <Card role="alert" className="mx-auto max-w-xl">
+            <CardHeader>
+                <CardTitle>{t('admin.pageError.title')}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                    {t('admin.pageError.description')}
+                </p>
+                <Button type="button" onClick={() => window.location.reload()}>
+                    {t('admin.pageError.reload')}
+                </Button>
+            </CardContent>
+        </Card>
+    );
 
     return (
         <AppShell variant="sidebar">
@@ -646,7 +716,7 @@ export default function AdminLayout({ children }: Props) {
                             aria-label={t('common.showHideSidebar')}
                         />
                         <span className="min-w-0 truncate font-semibold">
-                            {app.name}
+                            {appName}
                             <span className="hidden sm:inline">
                                 {' '}
                                 · {t('common.staff')}
@@ -732,7 +802,14 @@ export default function AdminLayout({ children }: Props) {
                     tabIndex={-1}
                     className="flex-1 p-4 outline-none md:p-6"
                 >
-                    <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
+                    <AdminPageErrorBoundary
+                        key={currentUrl}
+                        fallback={pageErrorFallback}
+                    >
+                        <UnsavedChangesProvider>
+                            {children}
+                        </UnsavedChangesProvider>
+                    </AdminPageErrorBoundary>
                 </main>
             </AppContent>
         </AppShell>

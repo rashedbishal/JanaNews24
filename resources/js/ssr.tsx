@@ -6,7 +6,7 @@ import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import PublicLayout from '@/layouts/public-layout';
-import { layoutArea } from '@/lib/layout-area';
+import { attachAdminLayout, layoutArea } from '@/lib/layout-area';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -29,14 +29,18 @@ createServer((page) =>
                     : `${title} | ${appName}`
                 : appName,
         render: renderToString,
-        layout: (name) => layouts[layoutArea(name)],
-        resolve: (name) =>
-            resolvePageComponent<ResolvedComponent>(
+        layout: (name) =>
+            layoutArea(name) === 'admin' ? null : layouts[layoutArea(name)],
+        resolve: async (name) => {
+            const page = await resolvePageComponent<ResolvedComponent>(
                 `./pages/${name}.tsx`,
                 import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
                     import: 'default',
                 }),
-            ),
+            );
+
+            return attachAdminLayout(name, page, AdminLayout);
+        },
         setup: ({ App, props }) => <App {...props} />,
     }),
 );

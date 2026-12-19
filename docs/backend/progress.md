@@ -1,11 +1,29 @@
 # JanaNews24 Progress
 
-**Updated:** 2026-12-14  
-**Current focus:** Chunk 44 (TipTap toolbar, localization, and rich-text rendering fixes) is implemented. Chunks 35–38 remain production hardening, performance, CI/full-sweep, and deployment work. Sessions, queues and cache use MySQL-backed drivers; Redis is not required or configured by the application.
+**Updated:** 2026-12-19
+**Current focus:** Chunk 52 (admin layout after login) is implemented. Chunks 35–38 remain production hardening, performance, CI/full-sweep, and deployment work. Sessions, queues and cache use MySQL-backed drivers; Redis is not required or configured by the application.
 
 ## Current status
 
 Chunks 18–34, 39–44 are implemented. **Chunk 40 supersedes earlier RBAC/role/permission descriptions:** all active, verified staff have CMS access. **Chunk 41 supersedes the article review/revision implementation described in older progress entries:** articles now use direct posting and only `scheduled`, `published`, and `archived` states. Those older entries are retained as a historical record and must not be used to recreate retired workflow behavior. Chunk 42 adds optional contributor bylines and retires the staff-management UI/routes while retaining staff identity and security features. Chunk 43 hardens media uploads and converts images to WebP; Chunk 44 repairs the article editor toolbar and rich-text presentation. See the detailed records below. Chunks 18–28 are described in detail below; Chunk 29 adds photo-gallery and video publishing; Chunk 30 adds moderated public comments; Chunk 31 adds advertising management and public ad slots; Chunk 32 adds double-opt-in newsletter subscriptions and exports; Chunk 33 adds privacy-aware article analytics and daily aggregates; Chunk 34 adds the audit viewer, grouped settings, static pages, and contact form; Chunk 39 adds scheduled notice strips and an accessible public marquee. Chunks 35–38 remain production hardening, performance, CI/full-sweep, and deployment work; existing security, caching, and tests are useful foundations but those chunks are not recorded as complete here.
+
+## Chunk 52 — Admin layout missing after login
+
+The full diagnosis and evidence are recorded in [`chunk52-audit.md`](../chunk52-audit.md). The Fortify redirect feature test follows the Inertia login redirect and confirms that the first dashboard page object has the same auth identity, role, permissions, flash, locale, and notification props as a full page load for super-admin, limited-admin, and zero-permission-admin users. It also checks the admin article screen and partial responses. These tests rule out missing shared auth props and asset-version conflicts in the exercised flow. A local browser login could not be completed with known credentials, so the exact original login-to-dashboard runtime failure was not independently reproduced.
+
+**Fixes**
+- Admin page resolution now attaches `AdminLayout` directly to the page component in both client and SSR resolvers based only on the page name; admin pages no longer fall back to the mutable layout cache.
+- Admin shell rendering and permission checks degrade safely when auth or permissions are missing or malformed. The sidebar and navbar render independently of permission data.
+- Added a content-level React error boundary with a localized reload fallback, without removing the surrounding shell.
+- Public and reader shared props, root views, permission middleware, and direct-publishing behavior are unchanged.
+
+**Files changed:** `app/Http/Middleware/HandleInertiaRequests.php`, `resources/js/app.tsx`, `resources/js/ssr.tsx`, `resources/js/hooks/use-admin-permissions.ts`, `resources/js/i18n/en.ts`, `resources/js/i18n/bn.ts`, `resources/js/layouts/admin-layout.tsx`, `resources/js/lib/layout-area.ts`, and `resources/js/lib/__tests__/layout-area.test.ts`.
+
+**Files added:** `resources/js/components/admin/admin-page-error-boundary.tsx`, `resources/js/hooks/__tests__/use-admin-permissions.test.ts`, `resources/js/layouts/__tests__/admin-layout.test.tsx`, `tests/Feature/Auth/AdminInertiaLoginTest.php`, and `docs/chunk52-audit.md`. No files were deleted.
+
+**Validation:** `composer lint`, `composer types:check`, `php artisan test` (259 tests, 2,539 assertions), `npm run types:check`, `npm run test` (78 tests), `npm run i18n:check`, and `npm run build:ssr` pass. Targeted frontend formatting/lint also passes. `npm run check` still fails on formatting in eight existing Markdown files (`docs/backend/chunk43-audit.md`, `docs/backend/chunk44-audit.md`, `docs/backend/posting-workflow-audit.md`, `docs/backend/progress.md`, `docs/backend/search-quality.md`, `docs/backend/staff-management-audit.md`, `docs/frontend/FRONTEND.md`, and `docs/remove-2fa-audit.md`); repository-wide lint/type checks and changed-source formatting pass. PHPStan and the SSR build emitted only existing optional extension/fontaine warnings. The authenticated browser confirms the shell appears on `/admin` and remains across dashboard → articles → browser Back. The duplicate `createRoot()` console warning remains, but the full-page shell renders and the warning was not shown to cause this symptom.
+
+**Deliberately left:** A real browser sign-in with super-admin, limited-admin, and zero-permission accounts; the local browser login could not be completed with known credentials. The new Pest test exercises the Fortify Inertia redirect for all three account states. The unrelated duplicate-root console warning remains for separate diagnosis.
 
 ## Chunk 43 — Media upload hardening and WebP conversion
 

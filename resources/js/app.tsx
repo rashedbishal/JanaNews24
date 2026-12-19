@@ -6,7 +6,11 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { useFocusFirstError } from '@/hooks/use-focus-first-error';
 import PublicLayout from '@/layouts/public-layout';
-import { layoutArea, type LayoutArea } from '@/lib/layout-area';
+import {
+    attachAdminLayout,
+    layoutArea,
+    type LayoutArea,
+} from '@/lib/layout-area';
 import { installPopstateInterceptor } from '@/lib/popstate-interceptor';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -28,12 +32,14 @@ function isStaffArea(area: LayoutArea): area is StaffArea {
     return area in staffLayoutLoaders;
 }
 
-async function loadStaffLayout(page: string): Promise<void> {
-    const area = layoutArea(page);
-
-    if (isStaffArea(area)) {
-        staffLayouts[area] = (await staffLayoutLoaders[area]()).default;
+async function loadStaffLayout(
+    area: LayoutArea,
+): Promise<StaffLayout | undefined> {
+    if (!isStaffArea(area)) {
+        return undefined;
     }
+
+    return (await staffLayoutLoaders[area]()).default;
 }
 
 function ClientOnlyToaster() {
@@ -59,22 +65,27 @@ void createInertiaApp({
             : appName,
     // Inertia waits for this before it asks `layout` for the page's layout.
     resolve: async (name) => {
-        const [page] = await Promise.all([
+        const area = layoutArea(name);
+        const [page, layout] = await Promise.all([
             resolvePageComponent<ResolvedComponent>(
                 `./pages/${name}.tsx`,
                 import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
                     import: 'default',
                 }),
             ),
-            loadStaffLayout(name),
+            loadStaffLayout(area),
         ]);
 
-        return page;
+        if (layout && isStaffArea(area)) {
+            staffLayouts[area] = layout;
+        }
+
+        return layout ? attachAdminLayout(name, page, layout) : page;
     },
     layout: (name) => {
         const area = layoutArea(name);
 
-        if (area === 'none') {
+        if (area === 'none' || area === 'admin') {
             return null;
         }
 

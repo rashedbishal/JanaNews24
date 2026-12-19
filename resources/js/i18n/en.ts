@@ -18,6 +18,10 @@ export const en = {
     'common.confirm': 'Confirm',
     'access.forbiddenTitle': 'Access denied',
     'access.backToDashboard': 'Return to dashboard',
+    'admin.pageError.title': 'This page could not be displayed',
+    'admin.pageError.description':
+        'The page encountered an unexpected error. Reload to try again.',
+    'admin.pageError.reload': 'Reload page',
     'common.loading': 'Loading…',
     'common.noData': 'No data found',
     'common.save': 'Save',

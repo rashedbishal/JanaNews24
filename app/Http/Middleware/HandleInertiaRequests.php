@@ -13,6 +13,7 @@ use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Taxonomy\Services\NavigationBuilder;
 use App\Support\Bangla\BanglaFormatter;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -60,6 +61,28 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user('web');
         $isAdminArea = $request->is('admin', 'admin/*');
+        $auth = [
+            'user' => $user instanceof User ? [
+                'id' => $user->getKey(),
+                'name' => $user->name,
+                'avatar' => $user->avatar?->url,
+                'designation' => $user->designation,
+                'email' => $user->email,
+            ] : null,
+        ];
+
+        if ($isAdminArea) {
+            $auth['role'] = $user instanceof User ? $user->role->value : null;
+            $auth['permissions'] = $user instanceof User
+                ? array_values(array_map(
+                    static fn (AdminPermission $permission): string => $permission->value,
+                    array_filter(
+                        AdminPermission::cases(),
+                        static fn (AdminPermission $permission): bool => $user->hasPermission($permission),
+                    ),
+                ))
+                : [];
+        }
 
         $shared = [
             ...parent::share($request),
@@ -73,27 +96,7 @@ class HandleInertiaRequests extends Middleware
                     ],
                 ],
             ],
-            'auth' => [
-                'user' => $user instanceof User ? [
-                    'id' => $user->getKey(),
-                    'name' => $user->name,
-                    'avatar' => $user->avatar?->url,
-                    'designation' => $user->designation,
-                    'email' => $user->email,
-                ] : null,
-                ...($isAdminArea ? [
-                    'role' => $user instanceof User ? $user->role->value : null,
-                    'permissions' => fn (): array => $user instanceof User
-                        ? array_values(array_map(
-                            static fn (AdminPermission $permission): string => $permission->value,
-                            array_filter(
-                                AdminPermission::cases(),
-                                static fn (AdminPermission $permission): bool => $user->hasPermission($permission),
-                            ),
-                        ))
-                        : [],
-                ] : []),
-            ],
+            'auth' => $isAdminArea ? Inertia::always($auth) : $auth,
             'notificationFeed' => fn (): ?array => $user instanceof User
                 ? app(NotificationBellSummary::class)->forUser($user)
                 : null,
