@@ -1,3 +1,7 @@
+// Set on the element, not in the stylesheet: the dev server serves CSS from
+// Vite's own address, where files in `public/` do not exist.
+const MASK = 'url(/brand/wordmark.webp)';
+
 /**
  * The newspaper's wordmark. The file is one flat colour, so it is used as a
  * mask and painted here: brand green on light backgrounds, white on dark ones.
@@ -15,7 +19,8 @@ export default function BrandWordmark({
         <span
             role="img"
             aria-label={name}
-            className={`block aspect-[238/55] shrink-0 bg-[#0c8f45] [mask-image:url(/brand/wordmark.webp)] mask-contain mask-left mask-no-repeat [print-color-adjust:exact] dark:bg-white forced-colors:bg-[CanvasText] ${className}`}
+            style={{ maskImage: MASK }}
+            className={`block aspect-[238/55] shrink-0 bg-[#0c8f45] mask-contain mask-left mask-no-repeat [print-color-adjust:exact] dark:bg-white forced-colors:bg-[CanvasText] ${className}`}
         />
     );
 }
