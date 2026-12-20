@@ -191,7 +191,9 @@ export function AdSlot({ placementKey, onClose, lowered }: AdSlotProps) {
         return (
             <aside
                 aria-label="বিজ্ঞাপন"
-                className="my-5 w-full space-y-3 overflow-hidden text-center"
+                // Size containment: a creative wider than the screen (a picture
+                // that fails to load keeps its full width) must not widen the page.
+                className="my-5 w-full space-y-3 overflow-hidden text-center [contain:inline-size]"
             >
                 {creatives}
             </aside>

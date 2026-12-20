@@ -210,6 +210,12 @@ html.public-site {
         @apply font-serif text-balance;
     }
 
+    /* A long address or a word without spaces must break: otherwise it widens
+       the page, and a phone zooms out until the bottom bars look stretched. */
+    .public-site main :is(h1, h2, h3, h4, p, li, dd, figcaption, blockquote) {
+        overflow-wrap: anywhere;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }

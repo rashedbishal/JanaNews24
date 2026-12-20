@@ -174,7 +174,7 @@ export function HeaderSearch() {
                             setOpen(false);
                             router.visit(item.url);
                         }}
-                        className={`cursor-pointer rounded-md px-3 py-2 text-sm leading-snug ${
+                        className={`cursor-pointer rounded-md px-3 py-2 text-sm leading-snug [overflow-wrap:anywhere] ${
                             index === active
                                 ? 'bg-accent text-accent-foreground'
                                 : 'hover:bg-accent/60'
