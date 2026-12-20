@@ -57,6 +57,7 @@ export const bn = {
     'common.leaveWithoutSaving': 'সংরক্ষণ না করেই যান',
     'settings.logo': 'সাইটের লোগো',
     'settings.logoChoose': 'ছবি নির্বাচন',
+    'settings.logoRemove': 'লোগো সরান',
     'settings.logoNone': 'কোনো লোগো নির্বাচন করা হয়নি। ডিফল্ট চিহ্ন ব্যবহৃত হচ্ছে।',
     'settings.logoSelected': 'বর্তমান লোগো: ছবি #{id}।',
     'nav.editorial': 'সম্পাদকীয়',

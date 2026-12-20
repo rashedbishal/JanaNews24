@@ -4,6 +4,7 @@ import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
+import { LightboxScope } from '@/components/public/image-lightbox';
 import { SeoHead } from '@/components/public/seo-head';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,9 @@ export default function PublicStaticPage({ page, contact, seo }: Props) {
             <main className="mx-auto min-h-[55svh] max-w-4xl space-y-6 px-5 py-10">
                 <h1 className="text-3xl font-bold">{page.title}</h1>
                 {page.has_body ? (
-                    <ArticleBody content={page.body} />
+                    <LightboxScope>
+                        <ArticleBody content={page.body} />
+                    </LightboxScope>
                 ) : (
                     <p className="text-muted-foreground">
                         এই পৃষ্ঠার তথ্য শিগগিরই প্রকাশ করা হবে।

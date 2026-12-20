@@ -340,6 +340,20 @@ export default function SiteSettingsIndex({
                                         >
                                             {t('settings.logoChoose')}
                                         </Button>
+                                        {activeSettings.site.logo_media_id && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    setLogo(null);
+                                                    updateSite({
+                                                        logo_media_id: null,
+                                                    });
+                                                }}
+                                            >
+                                                {t('settings.logoRemove')}
+                                            </Button>
+                                        )}
                                     </div>
                                     <InputError
                                         message={error(

@@ -56,6 +56,7 @@ export const en = {
     'common.leaveWithoutSaving': 'Leave without saving',
     'settings.logo': 'Site logo',
     'settings.logoChoose': 'Choose image',
+    'settings.logoRemove': 'Remove logo',
     'settings.logoNone': 'No logo selected. The default mark is used.',
     'settings.logoSelected': 'Image #{id} is the current logo.',
     'nav.editorial': 'Editorial',

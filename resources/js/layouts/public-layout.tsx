@@ -274,11 +274,17 @@ export default function PublicLayout({ children }: Props) {
                     </div>
                 </div>
                 {/* One sticky block: from lg it slides up by the masthead's
-                    height, so the nav, breaking bar and notice strip stay. */}
+                    height, so the nav, breaking bar and notice strip stay.
+                    Below lg, scrolling down leaves only the breaking bar; the
+                    hidden notice keeps its space, so the page does not jump. */}
                 <div
                     ref={stickyRef}
-                    className={`sticky top-0 z-30 bg-background lg:top-[calc(var(--masthead-h,0px)*-1)] ${
+                    className={`sticky top-0 z-30 bg-background transition-[top] motion-reduce:transition-none lg:top-[calc(var(--masthead-h,0px)*-1)] ${
                         navStuck ? 'lg:shadow-md' : ''
+                    } ${
+                        scrollingDown
+                            ? 'max-lg:pointer-events-none max-lg:top-[calc(var(--masthead-h,0px)*-1)] max-lg:bg-transparent max-lg:*:pointer-events-auto max-lg:focus-within:top-0'
+                            : ''
                     }`}
                 >
                     <div
@@ -434,7 +440,9 @@ export default function PublicLayout({ children }: Props) {
                         </div>
                     </nav>
                     <BreakingTicker items={breakingNews} />
-                    <NoticeStrip items={noticeStrips} />
+                    <div className={scrollingDown ? 'max-lg:invisible' : ''}>
+                        <NoticeStrip items={noticeStrips} />
+                    </div>
                 </div>
             </header>
             <div id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">

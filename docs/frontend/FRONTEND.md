@@ -29,21 +29,19 @@ The central reference for frontend work on this project. Read it before changing
 
 **Owner is still testing:** NVDA (repeated login error, character counter, analytics table), slow network, Firefox, Safari and real phones.
 
-**Waiting on the owner's decision:**
-1. Lightbox on static pages. Today article and gallery pictures open full screen; pictures in About, Contact and the policy pages do not.
-2. Height of the sticky header block: about 122px on desktop and 133px below `lg`, roughly 35% of a 667x375 landscape phone.
-3. Logo colour (brand green on light, white on dark) and a sharper source file (SVG, or about 3 times the current 238x55).
+**Decided 2026-12-20:** pictures on static pages open full screen (done); below `lg`, scrolling down leaves only the breaking bar (done); the logo colour will be looked at later.
+
+**Done after those decisions:** the above, "Remove logo" in Site settings, and a solid outline on keyboard-focused menu items.
+
+**English CMS shows Bangla names (checked, not changed):** the homepage Layout options are written in Bangla in `HomepageController` (around line 79), and ad placement and page type names in `config/ads.php`. Fix in the backend, or translate by key in the frontend.
 
 **Waiting for a live site:** INP and Core Web Vitals, registration by emailed code, and the over-limit query (Q7) before the first deploy.
 
-**With the backend developer:** BE-04, BE-05, the bio limit (AA-04), the password rules prop (AA-05), AA-07, and `SearchSuggestionController` with `GET /search/suggestions` (already on `main`).
+**With the backend developer (sent by the owner 2026-12-20):** the bio limit (AA-04), the password rules prop (AA-05), AA-07, review of `SearchSuggestionController`, and removing the unused reader avatar. BE-04 is fixed. BE-05 is accepted as is: deleting categories needs its own permission, which the client will not be given.
 
 **Collected 2026-12-20, previously missing or only in passing:**
 - Shared database: 1 `super_admin`, 10 `admin` accounts, 2 permission grants in total. An admin without grants can use little beyond the dashboard, profile and password. Assign grants at `/admin/admin-users` as the super admin.
-- Site settings can choose a logo but offers no way to remove it (BE-03 note; frontend). A chosen logo shows beside the wordmark, not instead of it.
 - Empty slogan save (BE-03) was never tried in a browser.
-- The English CMS shows Bangla names in the homepage Layout list and the advertising size list (seen 2026-12-20; source not checked).
-- Menu items show keyboard focus only as a pale background (A11Y-04 note, not changed).
 - RK-01: hydration warning on `/account/login` in the dev server only.
 - `npm run check` fails on the formatting of files under `docs/`.
 - `.github/copilot-instructions.md` still names `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md` (they are under `docs/backend/`); ARCHITECTURE still describes a pause control on notice strips.
@@ -54,6 +52,33 @@ The central reference for frontend work on this project. Read it before changing
 **Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`). After an upstream update, run `migrate` on the private copy, and make sure the copy has `storage/app/private` (Site settings fails without it). Staff accounts now need a role: set the demo admin to `super_admin` with `forceFill`. PHP tests run from the real repo with `DB_*` pointed at the private server, never the shared one.
 
 **Browser testing notes:** headless Chrome with mobile emulation (driven over its debugging port) is more reliable than the extension, and is the only way here to see a phone zoom out. Block `*/media/*` to test failed pictures.
+
+### Next session (planned 2026-12-21)
+
+**Assistant, each needs the owner's go-ahead:**
+1. Item 9: correct the two paths in `.github/copilot-instructions.md` (`docs/backend/ARCHITECTURE.md`, `docs/backend/BUILD_PLAYBOOK.md`) and remove the pause control sentence about notice strips in ARCHITECTURE. Shared files: tell the colleague.
+2. Bangla names in the English CMS: translate by key in the frontend, or leave to the colleague (not decided).
+3. Act on the owner's test results.
+
+**Later, no date:** logo colour and a larger or SVG logo file.
+
+**Owner's test steps.** Run `composer dev`; other devices use `http://<LAN address>:8000`. Note device and browser and take a screenshot when something fails.
+
+| Area | Do | Expect |
+|---|---|---|
+| NVDA login error | `/admin/login` and `/account/login`: submit a wrong password three times | The error is read every time |
+| NVDA counter | `/admin/articles/create`: type a title past 108 characters, pause | Characters left are read |
+| NVDA analytics | `/admin/analytics`: press `T`, then `Ctrl+Alt+arrows` | A table of dates and views |
+| Slow network | DevTools > Network > Slow 4G; reload home and an article | Text first, no large jumps |
+| Picker retry | `/admin/articles/create`: set Offline, open the cover picture picker, go online, press Try again | Error and button, then pictures load |
+| Phone header | Home: scroll down, then up | Only the breaking bar going down; all of it going up |
+| Breaking bar | Swipe it, then tap a headline | Follows the finger without opening; tap opens |
+| Photos | Article photo: tap, swipe, close. Also a picture added to About | Opens full screen, swipes, closes |
+| Layout | Phone upright and sideways: `/latest`, `/search` | No sideways scroll |
+| Video upload | Photos and media > Video upload, MP4 or WebM | Appears in the list |
+| Resume | Reload the same tab mid-upload, choose the same file, upload | Continues from where it stopped |
+| Accounts | Create a test account, deactivate, try to log in; activate, log in; delete | Refused, then works, then refused |
+| Logo | Site settings: choose, save, check site; Remove logo, save, check | Logo appears, then goes |
 
 ## Session start checklist
 
@@ -281,8 +306,8 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 | CX-03 | Fixed, batch 10 | Bangla CMS messages showed English digits |
 | CX-04 | Fixed, batch 10 | Article editor cover image broke (frontend guard; cause is BE-04) |
 | CX-05 | Fixed, batch 10 | Truncated CMS title on phones; two `h1`s on the article view |
-| BE-04 | Open, backend | The admin article form receives image variants as storage paths, not URLs (`ArticleController`, `$media->variants`). Confirmed in code on 2026-12-15 |
-| BE-05 | Open, backend | The CMS offers Delete on the system categories (home, latest, breaking). Confirmed in code that it works. Needs an owner decision (suggestion in the summary table) |
+| BE-04 | Fixed upstream | The admin article form receives image variants as storage paths, not URLs (`ArticleController`, `$media->variants`). Confirmed in code on 2026-12-15 |
+| BE-05 | Accepted | The CMS offers Delete on the system categories (home, latest, breaking). Confirmed in code that it works. Needs an owner decision (suggestion in the summary table) |
 | RX-15 | Fixed, batch 11 | `DataTable` shows each row as a card below `md` (title, label and value pairs, actions underneath, a sort bar when sorting is on). Tables from `md` up are unchanged. Checked at 390px: 20 article cards, no sideways scroll |
 | RX-16 | Fixed, batch 11 | Image ads take an optional phone picture (`advertisements.mobile_media_id`). `AdSlot` renders a `<picture>` that switches below 640px; with none set, the main picture is shrunk as before. The CMS ad form shows only the fields of the chosen type, each with a plain-language hint, plus a "How to add an ad" box with the size of every spot. Checked in a 390px frame: phone shows the 300x250 picture, desktop keeps the wide one |
 | RX-17 | Fixed, batch 12 | Breaking bar: pause button removed, bar is red (`bg-flag`) with white text and runs the full width of the screen. The "ব্রেকিং" label is now white on red. It still stops while the pointer or keyboard focus is on it, and stays still with reduced motion. Removing the pause button was the owner's request; WCAG 2.2.2 (pause, stop, hide) is therefore knowingly only partly met, as with A11Y-03 |
@@ -300,13 +325,14 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| BE-04 | Low | Backend: articles | `ArticleController::featuredMediaData()` sends `variants` as storage paths, not URLs. The frontend guards against it, so nothing breaks, but the editor cannot use the sized pictures. Suggested fix: map each path through `$media->urlForPath()` | Code |
-| BE-05 | Low | Backend: categories | The system categories (home, latest, breaking) can be deleted, because `DeleteCategory` only blocks categories with children or articles. Deleting one removes its menu entry; it can be recreated by hand. Suggested fix: refuse to delete `system_view` categories (deactivate instead) | Code |
+| — | — | — | None open from the audit; see "Where we left off" | — |
 
 ### Resolved or closed
 
 | ID | Outcome | Change | Verified |
 |---|---|---|---|
+| BE-04 | Fixed upstream | `ArticleController` sends `variantUrls()` | Code |
+| BE-05 | Accepted by owner 2026-12-20 | Protected by the category delete permission | — |
 | UX-05 | Fixed 2026-12-20 | Laravel logo and favicon replaced by the owner's files (may still change) | Test copy: header light, dark and 390px, footer, stuck nav, staff sign-in, CMS sidebar; icon files load |
 | A11Y-04 | Fixed 2026-12-14 | Darker CMS focus ring; notice and article editors show focus; invalid fields and destructive buttons keep the standard ring | Test copy |
 | F-01 | Fixed 2026-12-14 | `search.tsx`: query input is uncontrolled (`defaultValue` + `key`) | Browser: type and submit |
@@ -408,7 +434,6 @@ Each batch is small and separately approvable.
 | 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done** (`86051b7`) | — |
 | 12 | RX-17, CX-10, NX-01 | **Done** (`1c9cbcb`) | — |
 | 13 | Owner's own testing: sticky public block, breaking bar drag and pause, lightbox, search suggestions, NVDA fixes, CMS media buttons | **Done** (`755b1ba`) | — |
-| — | BE-04, BE-05 | Open, backend | Small |
 
 ## 12. Testing and regression strategy
 
@@ -499,7 +524,10 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-20 | Review the new admin pages and update this document | **Approved**, done | Owner |
 | 2026-12-20 | Fix AA-01 to AA-06 | **Approved**, done, committed and pushed | Owner |
 | — | AA-07 | With the backend developer | — |
-| — | BE-04, BE-05 | With the backend developer | — |
+| 2026-12-20 | BE-04 fixed; BE-05 accepted as is (role permission) | **Closed** | Owner |
+| 2026-12-20 | Lightbox on static pages; breaking bar only while scrolling down on phones | **Approved**, done, committed and pushed | Owner |
+| 2026-12-20 | Logo removal, menu focus, check the Bangla names | **Approved**, done, committed and pushed | Owner |
+| 2026-12-20 | Logo colour and a larger file | Later | Owner |
 
 ### Open questions
 
@@ -540,6 +568,7 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-20 | Owner's phone screenshot: `/latest` still wide. Cause: pictures did not load on the phone (media URLs come from `APP_URL=http://localhost:8000`), and a failed ad picture keeps its full width (970px), stretching the page. Reproduced by blocking `/media/*` in mobile emulation (986px layout on `/latest` and category pages). Fix: `[contain:inline-size]` on the in-page ad slot (`ad-slot.tsx`). Re-tested with pictures blocked (320, 390, 768px) and loading (390, 1280, 1440px). For phone testing, `APP_URL` in the local `.env` must be the LAN address (the owner changed it). Committed as `55c8c83`; the owner confirmed the fix on the phone. |
 | 2026-12-20 | Colleague's update reviewed in a browser (roles and permissions, admin accounts, chunked uploads, reworked CMS pages): every CMS page at 390 and 1440px in English as a super admin, at 390px in Bangla, and at 1440px as a view-only admin; form errors, leaving a half-filled form, dark mode on the account form, image upload including the resumable path and the size limit. Not looked at: video upload, interrupted and resumed uploads, account deactivation, deletion and password reset, tablet width. Findings AA-01 to AA-07 in "Where we left off". |
 | 2026-12-20 | AA-01 to AA-06 fixed. Checked in a browser: the warning appears for typed account or password input, not after save, create or password reset, nor on an untouched form; account list cards at 390px; view-only Advertising has no create forms. `tsc`, 82 Vitest, `i18n:check`, lint and format on code pass; PHP tests not re-run (no PHP changed). |
+| 2026-12-20 | Static pages wrapped in `LightboxScope`; phone header shows only the breaking bar while scrolling down and returns on scrolling up; "Remove logo" button; menu focus outline (`app.css`). Checked in a browser (390x780, 740x360, 1440x800; logo choose, remove, save, reload; user menu by keyboard; About page picture). `tsc`, 82 Vitest, `i18n:check`, lint and format on code pass. Not tried on a real phone. |
 | 2026-12-15 | Batch 12 implemented: RX-17, CX-10, NX-01. `vp check` now also lists the colleague's `docs/backend` files and this file as unformatted, because `/docs` is no longer git-ignored; code files pass. |
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
 
