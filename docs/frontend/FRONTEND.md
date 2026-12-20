@@ -6,30 +6,54 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
-- **Implementation (as of 2026-12-20):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08 and RK-08 are committed and pushed on `main`. The new logo and favicon (UX-05, the rest of batch 6) are committed and pushed on `main` (2026-12-20). See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation (as of 2026-12-20, evening):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08, RK-08, the logo and favicon (UX-05) and the phone layout fixes are committed and pushed on `main` (`55c8c83`), on top of the colleague's roles and permissions, chunked uploads and CMS rework. See the [approval ledger](#13-decisions-and-approval-ledger).
 - **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
 - **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
 
-## Where we left off (2026-12-20)
+## Where we left off (2026-12-20, evening)
 
-**State:** the 2026-12-20 work (logo and favicon, the search Escape and staff settings width fixes, section 14) is committed and pushed. The owner's three source images were removed from the project root on 2026-12-20; the app uses its own copies in `public/`. The wordmark did not show on the dev server (fixed and pushed the same day; see section 14).
+**State:** `origin/main` is at `55c8c83`; everything is committed and pushed. The owner ran `php artisan migrate` on the shared database, set `APP_URL` in the local `.env` to the LAN address (change it if the IP changes), and confirmed `/latest` is fixed on the phone.
 
-**Owner is testing now:** phone over the LAN, NVDA (repeated login error, character counter, analytics table), slow network (home, an article, media picker Try again), Firefox, Safari and real phones. Results expected in the next session.
+**Admin review of the colleague's new pages (done 2026-12-20, private test copy):** permissions are enforced (pages outside an admin's grants return 403, the sidebar hides them, view-only screens hide actions), uploads work including the resumable path, the CMS logo is intact, and no script errors were seen. AA-01 to AA-06 were fixed the same evening:
+
+| ID | Fix |
+|---|---|
+| AA-01 | Admin account and password reset forms warn before unsaved input is lost |
+| AA-02 | The accounts list uses `DataTable`, so it shows cards on phones |
+| AA-03 | No nested `<main>` on the account pages or the 403 page |
+| AA-04 | Account form uses `TextField`/`TextareaField` with counters: name and designation 150, email 191, phone 20, bio 500. **Server still allows an unlimited bio** (colleague: `AdminAccountSaveRequest`, `max:500` as in `ProfileUpdateRequest`) |
+| AA-05 | Password fields have show/hide. A rules hint needs a `passwordRules` prop from `AdminAccountController` (colleague) |
+| AA-06 | Advertising shows the create forms and how-to note only with the create permission |
+
+**Still open:** AA-07: the server accepts "edit" or "create" permissions without "view"; what such an account then sees was not tested (colleague).
+
+**Owner is still testing:** NVDA (repeated login error, character counter, analytics table), slow network, Firefox, Safari and real phones.
 
 **Waiting on the owner's decision:**
-1. Lightbox on static pages. Today article and gallery pictures open full screen; pictures placed in About, Contact and the policy pages do not.
-2. Height of the sticky header block: about 122px on desktop and 133px below `lg` (masthead, breaking bar, notice strip), which is roughly 35% of a 667x375 landscape phone.
+1. Lightbox on static pages. Today article and gallery pictures open full screen; pictures in About, Contact and the policy pages do not.
+2. Height of the sticky header block: about 122px on desktop and 133px below `lg`, roughly 35% of a 667x375 landscape phone.
 3. Logo colour (brand green on light, white on dark) and a sharper source file (SVG, or about 3 times the current 238x55).
-
-**Fixed 2026-12-20 after the browser pass:** in the header search, the first Escape now closes only the suggestions and the second clears the text; the staff Password and Profile page fields have a set width (`max-w-3xl`).
 
 **Waiting for a live site:** INP and Core Web Vitals, registration by emailed code, and the over-limit query (Q7) before the first deploy.
 
-**With the backend developer:** BE-04, BE-05, and the new `SearchSuggestionController` with `GET /search/suggestions`.
+**With the backend developer:** BE-04, BE-05, the bio limit (AA-04), the password rules prop (AA-05), AA-07, and `SearchSuggestionController` with `GET /search/suggestions` (already on `main`).
 
-**Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`): private `mysqld` on `127.0.0.1:3399`, a copy of the project served by PHP's built-in server on `127.0.0.1:8123` (demo staff `admin@example.com`, reader `reader1@example.com`, password `password`; local test data only). PHP tests run from the real repo with `DB_*` pointed at the private server, never the shared one.
+**Collected 2026-12-20, previously missing or only in passing:**
+- Shared database: 1 `super_admin`, 10 `admin` accounts, 2 permission grants in total. An admin without grants can use little beyond the dashboard, profile and password. Assign grants at `/admin/admin-users` as the super admin.
+- Site settings can choose a logo but offers no way to remove it (BE-03 note; frontend). A chosen logo shows beside the wordmark, not instead of it.
+- Empty slogan save (BE-03) was never tried in a browser.
+- The English CMS shows Bangla names in the homepage Layout list and the advertising size list (seen 2026-12-20; source not checked).
+- Menu items show keyboard focus only as a pale background (A11Y-04 note, not changed).
+- RK-01: hydration warning on `/account/login` in the dev server only.
+- `npm run check` fails on the formatting of files under `docs/`.
+- `.github/copilot-instructions.md` still names `docs/ARCHITECTURE.md` and `docs/BUILD_PLAYBOOK.md` (they are under `docs/backend/`); ARCHITECTURE still describes a pause control on notice strips.
+- Admin features not tried: video upload, interrupted and resumed uploads, account deactivation and deletion, tablet width.
 
-**Chrome extension notes:** some real clicks and keystrokes do not register (drive the page with `form_input` or script); a page with unsaved changes blocks navigation (open a new tab); scripts whose output looks like cookie or query data are blocked (keep output plain).
+**Before the first deploy:** `APP_URL` must be the real address (picture links are built from it); back up the database before `2026_12_19_000003_split_admin_permissions`; create the first super admin with `php artisan admin:bootstrap-super-admin`; run the Laravel scheduler (publishing, notifications, analytics, upload clean-up depend on it); run the over-limit query (Q7); measure Core Web Vitals.
+
+**Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`). After an upstream update, run `migrate` on the private copy, and make sure the copy has `storage/app/private` (Site settings fails without it). Staff accounts now need a role: set the demo admin to `super_admin` with `forceFill`. PHP tests run from the real repo with `DB_*` pointed at the private server, never the shared one.
+
+**Browser testing notes:** headless Chrome with mobile emulation (driven over its debugging port) is more reliable than the extension, and is the only way here to see a phone zoom out. Block `*/media/*` to test failed pictures.
 
 ## Session start checklist
 
@@ -102,6 +126,8 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 | `/comments`, `/newsletter`, `/analytics`, `/advertising` | engagement and revenue |
 | `/notifications`, `/audit-logs` (+ show) | system |
 | `/settings`, `/settings/profile`, `/settings/password` | `admin/settings/*` |
+| `/admin-users` (+ create, edit), super admin only | `admin/admin-users/*` |
+| any page without permission (403) | `admin/errors/forbidden` |
 | `/settings/appearance` | routed, not linked from the sidebar |
 | `/_kit` | component demo, local environment only |
 
@@ -109,7 +135,7 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 
 - **Anonymous reader:** all public pages, comment as guest (moderated), newsletter, contact.
 - **Reader** (guard `reader`): account, bookmarks; email verification required to comment or bookmark.
-- **Staff** (guard `web`): full CMS. There is **no RBAC**; every active, verified staff account can do everything. The staff management screens (`/admin/users`) were removed in the colleague's chunk 42B (`docs/backend/staff-management-audit.md`); staff accounts are no longer managed in the CMS, and each account keeps its own profile, password and appearance settings.
+- **Staff** (guard `web`): the CMS, according to their role. Two roles since 2026-12-19 (`docs/chunk51-progress.md`): `super_admin` can do everything and manages accounts at `/admin/admin-users`; `admin` has only its own permission grants (68 of them). The server enforces this; the frontend hides what is not granted (`hooks/use-admin-permissions.ts`). Gate every new CMS action the same way. Each account keeps its own profile, password and appearance settings.
 
 ## 4. Architecture and component structure
 
@@ -195,9 +221,9 @@ Target WCAG 2.2 AA.
 |---|---|
 | `tsc --noEmit` | pass |
 | `vp check` | code passes lint and format; the command fails only on the formatting of files under `docs/` |
-| `vp test` | 21 files, 60 tests pass |
+| `vp test` | 24 files, 82 tests pass |
 | `i18n:check` | pass |
-| PHP tests | 233 pass (2026-12-19, private MySQL database, run from the repo with `DB_*` overridden) |
+| PHP tests | 270 pass (2026-12-20, private MySQL database, run from the repo with `DB_*` overridden) |
 | PHPStan | 0 errors (2026-12-15) |
 | Pint | pass (2026-12-17) |
 
@@ -406,7 +432,7 @@ At 360, 768 and 1440px: no page-level horizontal scroll on list pages; delete co
 
 ### Testing CMS saves safely
 
-Build a copy of the project outside the repository, point its `.env` at `jananews_test` with file cache and sessions, and serve it on another port. The full seeder needs geography files that are not in the repository; `CategorySeeder`, `HomepageSectionSeeder` and `SiteSettingSeeder` run on their own.
+Build a copy of the project outside the repository, point its `.env` at a private local MySQL server (never the shared one) with file cache and sessions, and serve it on another port. The full seeder needs geography files that are not in the repository; `CategorySeeder`, `HomepageSectionSeeder` and `SiteSettingSeeder` run on their own.
 
 ### Verified in a browser on 2026-12-15
 
@@ -470,6 +496,9 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-20 | Run the assistant's browser checks and bring this document up to date | **Approved**, done | Owner |
 | 2026-12-20 | Fix the search box Escape and the Password and Profile page widths | **Approved**, done | Owner |
 | 2026-12-20 | Commit and push the 2026-12-20 work | **Approved**, done | Owner |
+| 2026-12-20 | Review the new admin pages and update this document | **Approved**, done | Owner |
+| 2026-12-20 | Fix AA-01 to AA-06 | **Approved**, done, committed and pushed | Owner |
+| — | AA-07 | With the backend developer | — |
 | — | BE-04, BE-05 | With the backend developer | — |
 
 ### Open questions
@@ -508,7 +537,9 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-20 | Header search Escape and Password and Profile page widths fixed (`header-search.tsx`, `password.tsx`, `profile.tsx`). Checked in the browser; `tsc`, 60 Vitest, `i18n:check`, lint and format on code pass. No component test for the key press: the project has no DOM testing library. |
 | 2026-12-20 | Wordmark invisible on the dev server, reported by the owner: the CSS is served from Vite's address, so `url(/brand/wordmark.webp)` returned 404. The address is now an inline style in `brand-wordmark.tsx`; checked on the running dev server. Files in `public/` must not be referenced from the stylesheet. The first check used only a production build: check asset changes on the dev server too. |
 | 2026-12-20 | Owner: on a phone, `/latest` showed very wide bottom ads and blank space on the right. Cause of that symptom: any text wider than the screen makes a phone zoom out, and the fixed ad and bottom bar stretch with it. Reproduced on `/search` (test article with a very long word); `/latest` itself measured clean in Chrome mobile emulation and narrow Firefox, so the owner's exact case is not confirmed. A stress test showed most public pages had the weakness. Fix: `overflow-wrap: anywhere` for text inside `main` on the public site (`app.css`) and in search suggestions. Re-tested: stress test at 320 and 390px, real pages at 320, 390, 768, 1280px. Not tested on iOS Safari or a real phone. **This did not fix the owner's case (next row).** |
-| 2026-12-20 | Owner's phone screenshot: `/latest` still wide. Cause: pictures did not load on the phone (media URLs come from `APP_URL=http://localhost:8000`), and a failed ad picture keeps its full width (970px), stretching the page. Reproduced by blocking `/media/*` in mobile emulation (986px layout on `/latest` and category pages). Fix: `[contain:inline-size]` on the in-page ad slot (`ad-slot.tsx`). Re-tested with pictures blocked (320, 390, 768px) and loading (390, 1280, 1440px). For phone testing, `APP_URL` in the local `.env` must be the LAN address (the owner changed it). |
+| 2026-12-20 | Owner's phone screenshot: `/latest` still wide. Cause: pictures did not load on the phone (media URLs come from `APP_URL=http://localhost:8000`), and a failed ad picture keeps its full width (970px), stretching the page. Reproduced by blocking `/media/*` in mobile emulation (986px layout on `/latest` and category pages). Fix: `[contain:inline-size]` on the in-page ad slot (`ad-slot.tsx`). Re-tested with pictures blocked (320, 390, 768px) and loading (390, 1280, 1440px). For phone testing, `APP_URL` in the local `.env` must be the LAN address (the owner changed it). Committed as `55c8c83`; the owner confirmed the fix on the phone. |
+| 2026-12-20 | Colleague's update reviewed in a browser (roles and permissions, admin accounts, chunked uploads, reworked CMS pages): every CMS page at 390 and 1440px in English as a super admin, at 390px in Bangla, and at 1440px as a view-only admin; form errors, leaving a half-filled form, dark mode on the account form, image upload including the resumable path and the size limit. Not looked at: video upload, interrupted and resumed uploads, account deactivation, deletion and password reset, tablet width. Findings AA-01 to AA-07 in "Where we left off". |
+| 2026-12-20 | AA-01 to AA-06 fixed. Checked in a browser: the warning appears for typed account or password input, not after save, create or password reset, nor on an untouched form; account list cards at 390px; view-only Advertising has no create forms. `tsc`, 82 Vitest, `i18n:check`, lint and format on code pass; PHP tests not re-run (no PHP changed). |
 | 2026-12-15 | Batch 12 implemented: RX-17, CX-10, NX-01. `vp check` now also lists the colleague's `docs/backend` files and this file as unformatted, because `/docs` is no longer git-ignored; code files pass. |
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
 

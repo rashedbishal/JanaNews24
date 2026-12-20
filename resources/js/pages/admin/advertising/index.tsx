@@ -449,14 +449,14 @@ export default function AdvertisingIndex({
                     title={t('advertising.message_7ae4f70473')}
                     description={t('advertising.message_2a84162160')}
                 >
-                    <Form
-                        {...AdvertisingController.storeCampaign.form()}
-                        options={{ preserveScroll: true }}
-                        onError={showValidationError}
-                        setDefaultsOnSuccess
-                        className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
-                    >
-                        <fieldset disabled={!canCreate} className="contents">
+                    {canCreate && (
+                        <Form
+                            {...AdvertisingController.storeCampaign.form()}
+                            options={{ preserveScroll: true }}
+                            onError={showValidationError}
+                            setDefaultsOnSuccess
+                            className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
+                        >
                             <Field
                                 label={t('advertising.message_cf3bd8b20b')}
                                 name="name"
@@ -497,9 +497,9 @@ export default function AdvertisingIndex({
                                     {t('advertising.message_86ead67830')}
                                 </Button>
                             </div>
-                        </fieldset>
-                        <TrackFormChanges />
-                    </Form>
+                            <TrackFormChanges />
+                        </Form>
+                    )}
                     <div className="space-y-3">
                         {campaigns.map((campaign) => (
                             <Form
@@ -624,14 +624,14 @@ export default function AdvertisingIndex({
                     title={t('advertising.message_b101547863')}
                     description={t('advertising.message_7066ee555b')}
                 >
-                    <Form
-                        {...AdvertisingController.storeNetwork.form()}
-                        options={{ preserveScroll: true }}
-                        onError={showValidationError}
-                        setDefaultsOnSuccess
-                        className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
-                    >
-                        <fieldset disabled={!canCreate} className="contents">
+                    {canCreate && (
+                        <Form
+                            {...AdvertisingController.storeNetwork.form()}
+                            options={{ preserveScroll: true }}
+                            onError={showValidationError}
+                            setDefaultsOnSuccess
+                            className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
+                        >
                             <Field
                                 label={t('advertising.message_1c6cd02b4f')}
                                 name="name"
@@ -672,9 +672,9 @@ export default function AdvertisingIndex({
                                     {t('advertising.message_cb3cbaeaa5')}
                                 </Button>
                             </div>
-                        </fieldset>
-                        <TrackFormChanges />
-                    </Form>
+                            <TrackFormChanges />
+                        </Form>
+                    )}
                     <div className="space-y-3">
                         {networks.map((network) => (
                             <Form
@@ -775,45 +775,47 @@ export default function AdvertisingIndex({
                     title={t('advertising.message_b780ca5304')}
                     description={t('advertising.message_d956d1d902')}
                 >
-                    <div
-                        role="note"
-                        className="space-y-3 rounded-md border bg-muted/40 p-4 text-sm"
-                    >
-                        <h3 className="font-semibold">
-                            {t('advertising.guide.title')}
-                        </h3>
-                        <ol className="list-decimal space-y-1 pl-5">
-                            <li>{t('advertising.guide.step1')}</li>
-                            <li>{t('advertising.guide.step2')}</li>
-                            <li>{t('advertising.guide.step3')}</li>
-                        </ol>
-                        <div>
-                            <p className="font-medium">
-                                {t('advertising.guide.sizes')}
-                            </p>
-                            <ul className="mt-1 grid gap-x-6 gap-y-0.5 text-muted-foreground sm:grid-cols-2">
-                                {Object.entries(placementRegistry).map(
-                                    ([key, size]) => (
-                                        <li key={key}>
-                                            {size.label}: {size.width}×
-                                            {size.height}
-                                        </li>
-                                    ),
-                                )}
-                            </ul>
-                            <p className="mt-2 text-muted-foreground">
-                                {t('advertising.guide.phone')}
-                            </p>
+                    {canCreate && (
+                        <div
+                            role="note"
+                            className="space-y-3 rounded-md border bg-muted/40 p-4 text-sm"
+                        >
+                            <h3 className="font-semibold">
+                                {t('advertising.guide.title')}
+                            </h3>
+                            <ol className="list-decimal space-y-1 pl-5">
+                                <li>{t('advertising.guide.step1')}</li>
+                                <li>{t('advertising.guide.step2')}</li>
+                                <li>{t('advertising.guide.step3')}</li>
+                            </ol>
+                            <div>
+                                <p className="font-medium">
+                                    {t('advertising.guide.sizes')}
+                                </p>
+                                <ul className="mt-1 grid gap-x-6 gap-y-0.5 text-muted-foreground sm:grid-cols-2">
+                                    {Object.entries(placementRegistry).map(
+                                        ([key, size]) => (
+                                            <li key={key}>
+                                                {size.label}: {size.width}×
+                                                {size.height}
+                                            </li>
+                                        ),
+                                    )}
+                                </ul>
+                                <p className="mt-2 text-muted-foreground">
+                                    {t('advertising.guide.phone')}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                    <Form
-                        {...AdvertisingController.storeAdvertisement.form()}
-                        options={{ preserveScroll: true }}
-                        onError={showValidationError}
-                        setDefaultsOnSuccess
-                        className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
-                    >
-                        <fieldset disabled={!canCreate} className="contents">
+                    )}
+                    {canCreate && (
+                        <Form
+                            {...AdvertisingController.storeAdvertisement.form()}
+                            options={{ preserveScroll: true }}
+                            onError={showValidationError}
+                            setDefaultsOnSuccess
+                            className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
+                        >
                             <AdvertisementFields
                                 idPrefix="ad-new"
                                 campaignChoices={campaignChoices}
@@ -827,9 +829,9 @@ export default function AdvertisingIndex({
                                     {t('advertising.message_666c3ef43d')}
                                 </Button>
                             </div>
-                        </fieldset>
-                        <TrackFormChanges />
-                    </Form>
+                            <TrackFormChanges />
+                        </Form>
+                    )}
                     <div className="space-y-3">
                         {advertisements.data.map((advertisement) => (
                             <Form
@@ -915,14 +917,14 @@ export default function AdvertisingIndex({
                     title={t('advertising.message_9a62252512')}
                     description={t('advertising.message_a10965484c')}
                 >
-                    <Form
-                        {...AdvertisingController.storePlacement.form()}
-                        options={{ preserveScroll: true }}
-                        onError={showValidationError}
-                        setDefaultsOnSuccess
-                        className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
-                    >
-                        <fieldset disabled={!canCreate} className="contents">
+                    {canCreate && (
+                        <Form
+                            {...AdvertisingController.storePlacement.form()}
+                            options={{ preserveScroll: true }}
+                            onError={showValidationError}
+                            setDefaultsOnSuccess
+                            className="grid gap-3 rounded-md bg-muted/40 p-4 md:grid-cols-3"
+                        >
                             <SelectField
                                 label={t('advertising.message_b780ca5304')}
                                 name="advertisement_id"
@@ -988,9 +990,9 @@ export default function AdvertisingIndex({
                                     {t('advertising.message_31ba9b08b4')}
                                 </Button>
                             </div>
-                        </fieldset>
-                        <TrackFormChanges />
-                    </Form>
+                            <TrackFormChanges />
+                        </Form>
+                    )}
                     <div className="space-y-3">
                         {placements.map((placement) => (
                             <Form

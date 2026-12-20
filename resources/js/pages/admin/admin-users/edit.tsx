@@ -3,8 +3,9 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { AdminAccountForm } from '@/components/admin/admin-account-form';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useT } from '@/i18n';
 import {
@@ -33,6 +34,7 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
         password: '',
         password_confirmation: '',
     });
+    useTrackUnsavedChanges(passwordForm.isDirty && !passwordForm.processing);
 
     function submitPasswordReset(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -64,7 +66,7 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
     return (
         <>
             <Head title={t('adminUsers.editTitle')} />
-            <main className="mx-auto max-w-5xl space-y-8 p-4 md:p-6">
+            <div className="mx-auto max-w-5xl space-y-8 p-4 md:p-6">
                 <header className="space-y-2">
                     <Link
                         href={index()}
@@ -103,9 +105,8 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
                             <Label htmlFor="reset-password">
                                 {t('adminUsers.password')}
                             </Label>
-                            <Input
+                            <PasswordInput
                                 id="reset-password"
-                                type="password"
                                 autoComplete="new-password"
                                 value={passwordForm.data.password}
                                 onChange={(event) =>
@@ -123,9 +124,8 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
                             <Label htmlFor="reset-password-confirmation">
                                 {t('adminUsers.passwordConfirmation')}
                             </Label>
-                            <Input
+                            <PasswordInput
                                 id="reset-password-confirmation"
-                                type="password"
                                 autoComplete="new-password"
                                 value={passwordForm.data.password_confirmation}
                                 onChange={(event) =>
@@ -191,7 +191,7 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
                         />
                     </div>
                 </section>
-            </main>
+            </div>
         </>
     );
 }

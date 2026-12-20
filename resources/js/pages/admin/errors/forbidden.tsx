@@ -12,7 +12,7 @@ export default function Forbidden({ message }: Props) {
     return (
         <>
             <Head title={t('access.forbiddenTitle')} />
-            <main className="mx-auto flex min-h-96 max-w-2xl flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="mx-auto flex min-h-96 max-w-2xl flex-col items-center justify-center gap-4 px-6 text-center">
                 <h1 className="text-2xl font-semibold">
                     {t('access.forbiddenTitle')}
                 </h1>
@@ -23,7 +23,7 @@ export default function Forbidden({ message }: Props) {
                 >
                     {t('access.backToDashboard')}
                 </Link>
-            </main>
+            </div>
         </>
     );
 }

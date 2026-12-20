@@ -1,9 +1,11 @@
 import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { TextareaField, TextField } from '@/components/admin/form-field';
+import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { AdminPermissionSelector } from '@/components/admin/admin-permission-selector';
 import { useT } from '@/i18n';
 import { index, store, update } from '@/routes/admin/admin-users';
@@ -56,6 +58,7 @@ export function AdminAccountForm(props: Props) {
         initialFormData(props.mode === 'edit' ? props.admin : undefined),
     );
     const isSuperAdmin = form.data.role === 'super_admin';
+    useTrackUnsavedChanges(form.isDirty && !form.processing);
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -72,67 +75,67 @@ export function AdminAccountForm(props: Props) {
     return (
         <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
-                <div className="space-y-2">
-                    <Label htmlFor="admin-name">{t('adminUsers.name')}</Label>
-                    <Input
-                        id="admin-name"
-                        autoComplete="name"
-                        value={form.data.name}
-                        onChange={(event) =>
-                            form.setData('name', event.target.value)
-                        }
-                    />
-                    <InputError message={form.errors.name} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="admin-email">{t('adminUsers.email')}</Label>
-                    <Input
-                        id="admin-email"
-                        type="email"
-                        autoComplete="email"
-                        value={form.data.email}
-                        onChange={(event) =>
-                            form.setData('email', event.target.value)
-                        }
-                    />
-                    <InputError message={form.errors.email} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="admin-phone">{t('adminUsers.phone')}</Label>
-                    <Input
-                        id="admin-phone"
-                        autoComplete="tel"
-                        value={form.data.phone}
-                        onChange={(event) =>
-                            form.setData('phone', event.target.value)
-                        }
-                    />
-                    <InputError message={form.errors.phone} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="admin-designation">
-                        {t('adminUsers.designation')}
-                    </Label>
-                    <Input
-                        id="admin-designation"
-                        value={form.data.designation}
-                        onChange={(event) =>
-                            form.setData('designation', event.target.value)
-                        }
-                    />
-                    <InputError message={form.errors.designation} />
-                </div>
-                <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="admin-bio">{t('adminUsers.bio')}</Label>
-                    <textarea
+                <TextField
+                    id="admin-name"
+                    name="name"
+                    label={t('adminUsers.name')}
+                    error={form.errors.name}
+                    autoComplete="name"
+                    maxLength={150}
+                    value={form.data.name}
+                    onChange={(event) =>
+                        form.setData('name', event.target.value)
+                    }
+                />
+                <TextField
+                    id="admin-email"
+                    name="email"
+                    label={t('adminUsers.email')}
+                    error={form.errors.email}
+                    type="email"
+                    autoComplete="email"
+                    maxLength={191}
+                    value={form.data.email}
+                    onChange={(event) =>
+                        form.setData('email', event.target.value)
+                    }
+                />
+                <TextField
+                    id="admin-phone"
+                    name="phone"
+                    label={t('adminUsers.phone')}
+                    error={form.errors.phone}
+                    autoComplete="tel"
+                    maxLength={20}
+                    value={form.data.phone}
+                    onChange={(event) =>
+                        form.setData('phone', event.target.value)
+                    }
+                />
+                <TextField
+                    id="admin-designation"
+                    name="designation"
+                    label={t('adminUsers.designation')}
+                    error={form.errors.designation}
+
+                    maxLength={150}
+                    value={form.data.designation}
+                    onChange={(event) =>
+                        form.setData('designation', event.target.value)
+                    }
+                />
+                <div className="md:col-span-2">
+                    <TextareaField
                         id="admin-bio"
-                        className="min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+                        name="bio"
+                        label={t('adminUsers.bio')}
+                        error={form.errors.bio}
+                        maxLength={500}
                         value={form.data.bio}
                         onChange={(event) =>
                             form.setData('bio', event.target.value)
                         }
                     />
-                    <InputError message={form.errors.bio} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="admin-role">{t('adminUsers.role')}</Label>
@@ -196,9 +199,8 @@ export function AdminAccountForm(props: Props) {
                         <Label htmlFor="admin-password">
                             {t('adminUsers.password')}
                         </Label>
-                        <Input
+                        <PasswordInput
                             id="admin-password"
-                            type="password"
                             autoComplete="new-password"
                             value={form.data.password}
                             onChange={(event) =>
@@ -211,9 +213,8 @@ export function AdminAccountForm(props: Props) {
                         <Label htmlFor="admin-password-confirmation">
                             {t('adminUsers.passwordConfirmation')}
                         </Label>
-                        <Input
+                        <PasswordInput
                             id="admin-password-confirmation"
-                            type="password"
                             autoComplete="new-password"
                             value={form.data.password_confirmation}
                             onChange={(event) =>

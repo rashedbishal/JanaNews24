@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/admin/data-table';
+import { EmptyState } from '@/components/admin/empty-state';
 import { useT, type TranslationKey } from '@/i18n';
 import { create, edit } from '@/routes/admin/admin-users';
 import type { ManagedAdmin, StaffRoleName } from '@/types';
@@ -18,7 +20,7 @@ export default function AdminUsersIndex({ admins }: Props) {
     return (
         <>
             <Head title={t('adminUsers.title')} />
-            <main className="space-y-6 p-4 md:p-6">
+            <div className="space-y-6 p-4 md:p-6">
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold">
@@ -33,92 +35,69 @@ export default function AdminUsersIndex({ admins }: Props) {
                     </Button>
                 </header>
 
-                {admins.length === 0 ? (
-                    <p className="rounded-lg border p-6 text-sm text-muted-foreground">
-                        {t('adminUsers.empty')}
-                    </p>
-                ) : (
-                    <div className="overflow-x-auto rounded-lg border">
-                        <table className="w-full min-w-[42rem] text-left text-sm">
-                            <thead className="bg-muted/50">
-                                <tr>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('adminUsers.name')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('adminUsers.role')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('adminUsers.permissions')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('adminUsers.status')}
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        {t('common.actions')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {admins.map((admin) => (
-                                    <tr
-                                        key={admin.id}
-                                        className="border-t align-top"
-                                    >
-                                        <td className="px-4 py-3">
-                                            <div className="font-medium">
-                                                {admin.name}
-                                            </div>
-                                            <div className="text-muted-foreground">
-                                                {admin.email ?? admin.phone}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {t(roleKey(admin.role))}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {admin.role === 'super_admin'
-                                                ? t(
-                                                      'adminUsers.superAdminAllPermissions',
-                                                  )
-                                                : t(
-                                                      'adminUsers.permissionCount',
-                                                      {
-                                                          count: admin
-                                                              .permissions
-                                                              .length,
-                                                      },
-                                                  )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {t(
-                                                admin.is_active
-                                                    ? 'adminUsers.active'
-                                                    : 'adminUsers.inactive',
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                size="sm"
-                                            >
-                                                <Link
-                                                    href={edit({
-                                                        user: admin.id,
-                                                    })}
-                                                >
-                                                    {t('adminUsers.edit')}
-                                                </Link>
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </main>
+                <DataTable
+                    paginator={{
+                        data: admins,
+                        links: [],
+                        current_page: 1,
+                        last_page: 1,
+                        per_page: admins.length,
+                        from: admins.length === 0 ? 0 : 1,
+                        to: admins.length,
+                        total: admins.length,
+                    }}
+                    rowKey={(admin) => admin.id}
+                    emptyState={<EmptyState title={t('adminUsers.empty')} />}
+                    columns={[
+                        {
+                            id: 'name',
+                            header: t('adminUsers.name'),
+                            cell: (admin) => (
+                                <>
+                                    <div className="font-medium">
+                                        {admin.name}
+                                    </div>
+                                    <div className="break-all text-muted-foreground">
+                                        {admin.email ?? admin.phone}
+                                    </div>
+                                </>
+                            ),
+                        },
+                        {
+                            id: 'role',
+                            header: t('adminUsers.role'),
+                            cell: (admin) => t(roleKey(admin.role)),
+                        },
+                        {
+                            id: 'permissions',
+                            header: t('adminUsers.permissions'),
+                            cell: (admin) =>
+                                admin.role === 'super_admin'
+                                    ? t('adminUsers.superAdminAllPermissions')
+                                    : t('adminUsers.permissionCount', {
+                                          count: admin.permissions.length,
+                                      }),
+                        },
+                        {
+                            id: 'status',
+                            header: t('adminUsers.status'),
+                            cell: (admin) =>
+                                t(
+                                    admin.is_active
+                                        ? 'adminUsers.active'
+                                        : 'adminUsers.inactive',
+                                ),
+                        },
+                    ]}
+                    rowActions={(admin) => (
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={edit({ user: admin.id })}>
+                                {t('adminUsers.edit')}
+                            </Link>
+                        </Button>
+                    )}
+                />
+            </div>
         </>
     );
 }
