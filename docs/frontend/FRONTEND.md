@@ -6,28 +6,30 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
-- **Implementation (as of 2026-12-19):** batch 13 (section 14) and the Q7 field limits are committed and pushed on `main`. Earlier:  batches 1 to 5 and 7 to 12, the F-08 fix and RK-08 are committed on `main` and pushed (batch 11 `86051b7`, RK-08 `1e4faee`, batch 12 `1c9cbcb`). Batch 6 is half done: the focus ring is in, the logo (UX-05) waits for files. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation (as of 2026-12-20):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08 and RK-08 are committed and pushed on `main`. The new logo and favicon (UX-05, the rest of batch 6) are committed and pushed on `main` (2026-12-20). See the [approval ledger](#13-decisions-and-approval-ledger).
 - **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
 - **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
 
-## Where we left off (2026-12-19, end of day)
+## Where we left off (2026-12-20)
 
-**Committed and pushed to `origin/main` (2026-12-19):** `95e2e9e` field limits (Q7), `75f0330` homepage alignment and sticky CMS header, `c17e32b` LAN dev server, `755b1ba` batch 13 (public sticky block, draggable breaking bar, lightbox, search suggestions, NVDA fixes), then this section. They were rebased on the colleague's `58fe0b4` (article URL fix, **staff 2FA removed entirely**); no conflicts. After the rebase: 233 PHP tests, 60 Vitest tests, `tsc`, `i18n:check` and `vp check` on code all pass.
+**State:** the 2026-12-20 work (logo and favicon, the search Escape and staff settings width fixes, section 14) is committed and pushed. The owner's three source files (`logo55.webp`, `Fevicon.webp`, `Fevicon-100x100.webp`) sit untracked in the project root; the app uses its own copies in `public/`.
 
-**Next, in order:**
-1. Owner restarts `composer dev` (Vite now listens on the network; `SERVER_HOST=0.0.0.0` is in the local `.env`), checks `public/hot` holds the LAN address, and opens the site from a phone on the same Wi-Fi. Firewall must allow ports 8000 and 5173.
-2. Owner retests with NVDA: repeated login error (should be announced on every failed submit), character counter (spoken about 600ms after typing pauses, from 90% of the limit), analytics table (visually hidden; browse mode, `T` key). Also check the logo in the sticky nav with a real uploaded logo, and the phone height of the sticky block (about 120px with both bars; owner may want it smaller).
-3. Check in a browser, not yet looked at: the media edit dialog and the static page title (Settings > Static pages) for the Q7 counters. The extension blocked the script that opens the media dialog; click through instead.
-4. Slow network pass (owner will do it next time; Chrome DevTools Slow 4G on home and an article; media picker Try again button).
-5. Owner tests on Firefox, Safari and real phones (dev version is enough; INP and Core Web Vitals need the live site).
-6. Open decisions: lightbox on static pages (not done); whether the sticky block is too tall on phones.
-7. Deferred until a live site exists: the over-limit query (one `CHAR_LENGTH(column) > limit` check per Q7 field, run on production data before the first deploy).
-8. Tell the backend developer: new file `SearchSuggestionController` and route `GET /search/suggestions` (reuses `ArticleSearch`); BE-04 and BE-05 are still open with them. Staff 2FA is already removed upstream (`58fe0b4`); the Security settings page changed, so look at it again before touching it.
-9. Not yet done by anyone: UX-05 logo and favicon (waiting for the owner's files).
+**Owner is testing now:** phone over the LAN, NVDA (repeated login error, character counter, analytics table), slow network (home, an article, media picker Try again), Firefox, Safari and real phones. Results expected in the next session.
 
-**Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`): private `mysqld` on `127.0.0.1:3399`, a copy of the project served by PHP's built-in server on `127.0.0.1:8123` (demo staff `admin@example.com`, reader `reader1@example.com`, password `password`; local test data only). PHP tests are run from the real repo with `DB_HOST=127.0.0.1 DB_PORT=3399 DB_USERNAME=root DB_PASSWORD=` exported, never against the shared server. Last full run: 235 PHP tests plus 2 new (suggestions), 57 Vitest tests, `tsc`, `i18n:check` and `vp check` on code all pass.
+**Waiting on the owner's decision:**
+1. Lightbox on static pages. Today article and gallery pictures open full screen; pictures placed in About, Contact and the policy pages do not.
+2. Height of the sticky header block: about 122px on desktop and 133px below `lg` (masthead, breaking bar, notice strip), which is roughly 35% of a 667x375 landscape phone.
+3. Logo colour (brand green on light, white on dark) and a sharper source file (SVG, or about 3 times the current 238x55).
 
-**Chrome extension notes:** keystrokes can land on the wrong element (use `form_input` and click the submit ref to log in); a page with unsaved changes blocks navigation (open a new tab); some scripts are blocked when their output looks like cookie or query data (keep output plain).
+**Fixed 2026-12-20 after the browser pass:** in the header search, the first Escape now closes only the suggestions and the second clears the text; the staff Password and Profile page fields have a set width (`max-w-3xl`).
+
+**Waiting for a live site:** INP and Core Web Vitals, registration by emailed code, and the over-limit query (Q7) before the first deploy.
+
+**With the backend developer:** BE-04, BE-05, and the new `SearchSuggestionController` with `GET /search/suggestions`.
+
+**Dev environment (rebuild after a reboot; the scratchpad may be cleared):** follow the private-database recipe in the assistant's memory (`private-test-database`): private `mysqld` on `127.0.0.1:3399`, a copy of the project served by PHP's built-in server on `127.0.0.1:8123` (demo staff `admin@example.com`, reader `reader1@example.com`, password `password`; local test data only). PHP tests run from the real repo with `DB_*` pointed at the private server, never the shared one.
+
+**Chrome extension notes:** some real clicks and keystrokes do not register (drive the page with `form_input` or script); a page with unsaved changes blocks navigation (open a new tab); scripts whose output looks like cookie or query data are blocked (keep output plain).
 
 ## Session start checklist
 
@@ -45,7 +47,7 @@ Bangla digital newspaper for Bangladesh: one Laravel app with a public portal an
 
 | Area | Technology |
 |---|---|
-| Server | Laravel 13, Inertia Laravel 3, Fortify (staff auth, 2FA), Wayfinder |
+| Server | Laravel 13, Inertia Laravel 3, Fortify (staff auth), Wayfinder |
 | UI | React 19 (React Compiler on), TypeScript strict, `@inertiajs/react` 3, SSR for public pages |
 | Styling | Tailwind CSS 4 (CSS-first, `resources/css/app.css`), shadcn "new-york" on Radix, lucide-react, sonner |
 | Editor | TipTap 3 |
@@ -85,7 +87,7 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 
 ### Staff authentication (`AuthLayout`)
 
-`admin/auth/login`, `forgot-password`, `reset-password`, `confirm-password`, `two-factor-challenge`, `verify-email`.
+`admin/auth/login`, `forgot-password`, `reset-password`, `verify-email`. Staff two-step verification and password confirmation were removed upstream (`58fe0b4`).
 
 ### CMS (`AdminLayout`, `routes/admin.php`)
 
@@ -99,7 +101,7 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 | `/homepage`, `/breaking-news`, `/notice-strips` (+ create, edit) | curation |
 | `/comments`, `/newsletter`, `/analytics`, `/advertising` | engagement and revenue |
 | `/notifications`, `/audit-logs` (+ show) | system |
-| `/settings`, `/settings/profile`, `/settings/security` | `admin/settings/*` |
+| `/settings`, `/settings/profile`, `/settings/password` | `admin/settings/*` |
 | `/settings/appearance` | routed, not linked from the sidebar |
 | `/_kit` | component demo, local environment only |
 
@@ -107,7 +109,7 @@ Also server-only: sitemaps, RSS, robots, newsletter confirm and unsubscribe, vie
 
 - **Anonymous reader:** all public pages, comment as guest (moderated), newsletter, contact.
 - **Reader** (guard `reader`): account, bookmarks; email verification required to comment or bookmark.
-- **Staff** (guard `web`): full CMS. There is **no RBAC**; every active, verified staff account can do everything. The staff management screens (`/admin/users`) were removed in the colleague's chunk 42B (`docs/backend/staff-management-audit.md`); staff accounts are no longer managed in the CMS, and each account keeps its own profile, security and appearance settings.
+- **Staff** (guard `web`): full CMS. There is **no RBAC**; every active, verified staff account can do everything. The staff management screens (`/admin/users`) were removed in the colleague's chunk 42B (`docs/backend/staff-management-audit.md`); staff accounts are no longer managed in the CMS, and each account keeps its own profile, password and appearance settings.
 
 ## 4. Architecture and component structure
 
@@ -125,6 +127,7 @@ resources/js/
 - **Async JSON:** hand-written `fetch` in the media picker, published-article search, slug transliteration, video resolve and notification polling.
 - **CMS i18n:** `useT()` with `i18n/en.ts` and `bn.ts`; locale saved server-side. The public site is Bangla only, with strings inline in components.
 - **Theme:** `hooks/use-appearance.tsx` (localStorage + cookie). Root templates: `views/app.blade.php` (public, class `public-site`) and `views/admin.blade.php`.
+- **Brand images:** `public/brand/wordmark.webp` (one flat colour, painted by CSS in `components/brand-wordmark.tsx`; keep its `aspect-[238/55]` in step with the file), `public/brand/mark.png` (square mark: favicon, staff sign-in, CMS sidebar, stuck public nav), `public/favicon.ico` and `public/apple-touch-icon.png`. A logo uploaded in Site settings still shows as a square picture beside the public wordmark.
 
 **Maintainability hot spots:** `article-form.tsx` (1262 lines), `advertising/index.tsx` (892), `article-editor.tsx` (833), `homepage/index.tsx` (695). Pagination is implemented five times, Dhaka date formatting several times beside `lib/bangla.ts`, CSRF cookie reading three times.
 
@@ -186,17 +189,17 @@ Target WCAG 2.2 AA.
 - Load heavy CMS modules (TipTap, dnd-kit) only on pages that use them (already true for TipTap).
 - Before finishing: `npm run check`, `npm run types:check`, `npm run test`, `npm run i18n:check`.
 
-### Baseline (checks re-run 2026-12-15; page weights from 2026-12-14)
+### Baseline (checks re-run 2026-12-20 unless dated; page weights from 2026-12-14)
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | pass |
-| `vp check` | pass (213 formatted, 203 linted; 2026-12-15, working tree) |
-| `vp test` | 20 files, 57 tests pass (2026-12-15, working tree) |
+| `vp check` | code passes lint and format; the command fails only on the formatting of files under `docs/` |
+| `vp test` | 21 files, 60 tests pass |
 | `i18n:check` | pass |
-| PHP tests | 233 pass (2026-12-19, after the colleague's 2FA removal, private MySQL database, run from the repo with `DB_*` overridden) |
-| PHPStan | 0 errors (the seeder's 14 type errors were fixed) |
-| Pint | pass |
+| PHP tests | 233 pass (2026-12-19, private MySQL database, run from the repo with `DB_*` overridden) |
+| PHPStan | 0 errors (2026-12-15) |
+| Pint | pass (2026-12-17) |
 
 Page weights below were measured after batch 5.
 
@@ -271,8 +274,6 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 
 | ID | Severity | Area | Finding | Evidence |
 |---|---|---|---|---|
-| A11Y-04 | Fixed 2026-12-14 | Darker CMS focus ring; notice and article editors now show focus; invalid fields and destructive buttons keep the standard ring | Browser (test copy) |
-| UX-05 | Medium | Brand | Laravel logo and favicon shown as site logo (deferred by owner). Still visible on the staff login, password confirmation and Security pages | Browser |
 | BE-04 | Low | Backend: articles | `ArticleController::featuredMediaData()` sends `variants` as storage paths, not URLs. The frontend guards against it, so nothing breaks, but the editor cannot use the sized pictures. Suggested fix: map each path through `$media->urlForPath()` | Code |
 | BE-05 | Low | Backend: categories | The system categories (home, latest, breaking) can be deleted, because `DeleteCategory` only blocks categories with children or articles. Deleting one removes its menu entry; it can be recreated by hand. Suggested fix: refuse to delete `system_view` categories (deactivate instead) | Code |
 
@@ -280,6 +281,8 @@ The first audit checked code, accessibility and overflow, and did not judge the 
 
 | ID | Outcome | Change | Verified |
 |---|---|---|---|
+| UX-05 | Fixed 2026-12-20 | Laravel logo and favicon replaced by the owner's files (may still change) | Test copy: header light, dark and 390px, footer, stuck nav, staff sign-in, CMS sidebar; icon files load |
+| A11Y-04 | Fixed 2026-12-14 | Darker CMS focus ring; notice and article editors show focus; invalid fields and destructive buttons keep the standard ring | Test copy |
 | F-01 | Fixed 2026-12-14 | `search.tsx`: query input is uncontrolled (`defaultValue` + `key`) | Browser: type and submit |
 | A11Y-01 | Fixed 2026-12-14 | Notification badge uses `text-white` | Computed colours; no unread notification existed to view |
 | F-05 | Fixed 2026-12-14 | `lib/password-rules.ts` writes Bangla help text; `passwordrules` attribute added | Browser and unit tests (production rules only in tests) |
@@ -371,7 +374,7 @@ Each batch is small and separately approvable.
 | 4 | F-04, A11Y-05, A11Y-10, F-06 | **Done** | — |
 | 5 | PERF-01 | **Done** | — |
 | — | BE-01, BE-02, BE-03 | Backend fixes | **Done upstream** |
-| 6 | A11Y-04 (done), UX-05 | UX-05 needs files | Small |
+| 6 | A11Y-04, UX-05 | **Done** | — |
 | 7 | UX-01, UX-02, UX-03, I18N-01, I18N-03 | **Done** | — |
 | 8 | UX-04 (CMS), UX-06, I18N-02, A11Y-09, A11Y-11, CQ-01, IM-* | **Done** | — |
 | 9 | RX-01 to RX-05 | **Done** | — |
@@ -379,7 +382,7 @@ Each batch is small and separately approvable.
 | 11 | RX-13 (finish), RX-15, RX-16, CX-06 to CX-09, PERF-02, RK-03 to RK-05 | **Done** (`86051b7`) | — |
 | 12 | RX-17, CX-10, NX-01 | **Done** (`1c9cbcb`) | — |
 | 13 | Owner's own testing: sticky public block, breaking bar drag and pause, lightbox, search suggestions, NVDA fixes, CMS media buttons | **Done** (`755b1ba`) | — |
-| — | UX-05 (logo), BE-04, BE-05 | Open | Small |
+| — | BE-04, BE-05 | Open, backend | Small |
 
 ## 12. Testing and regression strategy
 
@@ -416,10 +419,9 @@ Local test copy, production build, Bangla CMS locale.
 
 ### Not yet verified
 
-- Staff 2FA with a real authenticator app (setup, login code, "required" mode, recovery command).
 - Registration by emailed code; the resend timer; code expiry.
 - Screen reader behaviour, Firefox and Safari, real devices, touch gestures. The Chrome extension drives only Chrome.
-- Real keyboard typing and hover states: in the 2026-12-15 session the extension's mouse clicks and keystrokes did not register on the page (drag worked), so interactions were driven through the page. Hover menus and sticky behaviour were last checked in batch 9.
+- Hover menus: last checked in batch 9.
 - Slow networks (only a forced failed request was tried), production SSR.
 - Very long names, emails and large numbers (seed data is mostly moderate).
 - INP, and Core Web Vitals on a real network.
@@ -464,12 +466,16 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-19 | Over-limit query (Q7) | Deferred until a live site exists | Owner |
 | 2026-12-19 | Staff 2FA testing | Dropped: the colleague is removing 2FA | Owner |
 | 2026-12-19 | Registration by emailed code | To be tested on the live site | Owner |
-| — | UX-05, BE-04, BE-05 | Not approved or undecided (BE-04 and BE-05 are with the colleague) | — |
+| 2026-12-20 | UX-05: set up the logo and favicon from the files in the project root; they may change | **Approved**, done | Owner |
+| 2026-12-20 | Run the assistant's browser checks and bring this document up to date | **Approved**, done | Owner |
+| 2026-12-20 | Fix the search box Escape and the Password and Profile page widths | **Approved**, done | Owner |
+| 2026-12-20 | Commit and push the 2026-12-20 work | **Approved**, done | Owner |
+| — | BE-04, BE-05 | With the backend developer | — |
 
 ### Open questions
 
 - **Q1** Read 2026-12-17: both files are at `docs/backend/` (not the `docs/` paths that `.github/copilot-instructions.md` names; fixing those paths is still undecided). They add no frontend rule that this file lacks. Differences noted: ARCHITECTURE says forms use "React Hook Form where appropriate" (the code uses Inertia `useForm`/`<Form>`; leave as is); it says notice strips have a pause control (overridden by the owner, see section 7); BUILD_PLAYBOOK asks for a character counter on the notice strip only (it exists).
-- **Q7** Implemented 2026-12-17, not yet looked at in a browser or committed: shorter limits for 31 fields (list in the change history below), enforced in the Form Requests and the forms, with a count (`42/120`) under each field. `TextField` and `TextareaField` show the counter by themselves whenever `maxLength` is set; other fields use `CharCounter` or `CountedInput` (`components/admin/char-counter.tsx`). The line is always one row tall, so counting does not move the form; screen readers hear the remaining count only from 90% of the limit. Counts use characters (code points), as PHP does. The public comment box has a plain Bangla-digit counter. New fields with a length limit must use these components. Checked in a browser 2026-12-19 (see change history). **Open, deferred by the owner until a live site exists:** run the over-limit query on production data before the first deploy, one `CHAR_LENGTH(column) > limit` check per field in the list below, because a stored value over its new limit blocks saving that record until it is shortened.
+- **Q7** Implemented 2026-12-17 (`95e2e9e`): shorter limits for 31 fields (list in the change history below), enforced in the Form Requests and the forms, with a count (`42/120`) under each field. `TextField` and `TextareaField` show the counter by themselves whenever `maxLength` is set; other fields use `CharCounter` or `CountedInput` (`components/admin/char-counter.tsx`). The line is always one row tall, so counting does not move the form; screen readers hear the remaining count only from 90% of the limit. Counts use characters (code points), as PHP does. The public comment box has a plain Bangla-digit counter. New fields with a length limit must use these components. Checked in a browser 2026-12-19 and 2026-12-20 (see change history). **Open, deferred by the owner until a live site exists:** run the over-limit query on production data before the first deploy, one `CHAR_LENGTH(column) > limit` check per field in the list below, because a stored value over its new limit blocks saving that record until it is shortened.
 - **Q5** Closed 2026-12-15: the field is removed. Avatars are not needed.
 - **Q6** Closed 2026-12-15: keep and commit `database/seeders/FakeDataSeeder.php`.
 
@@ -498,6 +504,8 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-17 | Owner confirmed no pause buttons on moving content is the app's norm (section 7). Checks re-run on the working tree: `tsc` pass, 57 Vitest tests pass, `i18n:check` pass, `vp check` passes for code (only the nine `docs/` files are flagged unformatted). PHP tests not re-run. Q1 read; Q7 (field limits and counters) recorded. `package-lock.json` has 19 uncommitted deletions of `"dev": true` on optional platform packages: npm noise, no dependency changed. |
 | 2026-12-19 | Environment set up (private MySQL on 127.0.0.1:3399, test copy served on 127.0.0.1:8123, seeded). PHP suite run on MySQL from the repo with `DB_*` overridden to the private server: 235 of 235 pass (the 8 SQLite failures were SQLite artifacts). Q7 checked in the browser, Bangla and English CMS: counters present on the category, article, contributor and gallery forms with the documented limits; counter, 90% announcement and red over-limit state work; no layout shift; contributor form at 390px has no sideways scroll. Later the same day: video, site settings, staff profile, homepage section and the public comment box also checked (counters and limits correct). Not yet looked at: the media edit dialog and the static page title. Fixes from the check: the homepage section slug had no limit or counter (now 191, matching the Form Request), which left name and slug rows unaligned; `md:col-span-2` on `TextareaField` landed on the textarea inside the field, which pushed the counter to the middle (the span now sits on a wrapper `div`; a `className` on `TextField` or `TextareaField` styles the control, not the field); the CMS header is now sticky (`admin-layout.tsx`). |
 | 2026-12-19 | Owner's own testing, batch 13. Public: the masthead, category nav, breaking bar and notice strip are one sticky block (`public-layout.tsx`; below `lg` the masthead stays, from `lg` the block slides up by the masthead's height, `--masthead-h`, so the nav with the logo, the breaking bar and the notice strip stay). Breaking bar can be dragged (the hook already supported it; the bar was not wired). A drag may now start on a link and begins only after 5px of movement, so plain clicks still open links. Keyboard focus pauses the bars, a mouse click does not (the bars stayed paused after a click until the next click elsewhere). Image lightbox: `components/public/image-lightbox.tsx` is used by the gallery page and by `LightboxScope` on articles (lead image and body images, `lightboxImageProps`); static pages and card thumbnails are not covered. Search suggestions: `GET /search/suggestions` (`SearchSuggestionController`, new backend file, reuses `ArticleSearch`, 6 headlines, throttle 120/min) and `components/public/header-search.tsx` (combobox, 200ms delay, arrows, Escape). CMS: attached media buttons wrap on narrow screens. Accessibility: `InputError` re-adds its alert after every failed submit (an unchanged message was not announced again); the character counter speaks 600ms after typing pauses. NVDA and real devices not tested here. Dev server reachable from the LAN (`vite.config.ts`, `SERVER_HOST`). |
+| 2026-12-20 | UX-05 implemented: brand images in `public/brand/`, new `components/brand-wordmark.tsx`, `favicon.svg` removed, both Blade templates updated. The wordmark file is white, so it is painted green on light backgrounds. `tsc`, 60 Vitest, `i18n:check`, lint and format on code pass; PHP tests not re-run (no routes, props or Form Requests changed). Browser pass on a test copy: batch 13 (stuck header on desktop and 390px, search suggestions with arrow keys and Escape, breaking bar hold and drag, article lightbox on both sizes with arrows, Escape and focus return), Q7 counters in the media edit dialog and static page title, staff Password page. The lightbox and drag were not tried with touch. Two findings recorded and then fixed the same day (next row). |
+| 2026-12-20 | Header search Escape and Password and Profile page widths fixed (`header-search.tsx`, `password.tsx`, `profile.tsx`). Checked in the browser; `tsc`, 60 Vitest, `i18n:check`, lint and format on code pass. No component test for the key press: the project has no DOM testing library. |
 | 2026-12-15 | Batch 12 implemented: RX-17, CX-10, NX-01. `vp check` now also lists the colleague's `docs/backend` files and this file as unformatted, because `/docs` is no longer git-ignored; code files pass. |
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected). |
 

@@ -1,4 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import BrandWordmark from '@/components/brand-wordmark';
 import { DesktopNavigation } from '@/components/public/desktop-navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatDate, toBongabdo } from '@/lib/bangla';
@@ -61,17 +62,6 @@ function MobileNavigationItem({ item }: { item: NavigationItem }) {
                 </ul>
             )}
         </li>
-    );
-}
-
-function Wordmark({ name }: { name: string }) {
-    const match = /^(.*?)(24)$/.exec(name);
-
-    return (
-        <span className="truncate font-serif text-xl leading-tight font-extrabold sm:text-4xl">
-            {match ? match[1] : name}
-            {match && <span className="text-kicker">{match[2]}</span>}
-        </span>
     );
 }
 
@@ -308,7 +298,10 @@ export default function PublicLayout({ children }: Props) {
                                     />
                                 )}
                                 <span className="min-w-0">
-                                    <Wordmark name={publicSite.name} />
+                                    <BrandWordmark
+                                        name={publicSite.name}
+                                        className="h-8 sm:h-11"
+                                    />
                                     {publicSite.tagline && (
                                         <span className="hidden truncate text-sm text-muted-foreground sm:block">
                                             {publicSite.tagline}
@@ -421,14 +414,17 @@ export default function PublicLayout({ children }: Props) {
                         className="hidden border-t-2 border-b border-t-foreground bg-card lg:block"
                     >
                         <div className="mx-auto flex max-w-7xl items-center">
-                            {navStuck && publicSite.logo_url && (
+                            {navStuck && (
                                 <Link
                                     href={publicSite.home_url}
                                     aria-label={publicSite.name}
                                     className="ml-4 shrink-0"
                                 >
                                     <img
-                                        src={publicSite.logo_url}
+                                        src={
+                                            publicSite.logo_url ??
+                                            '/brand/mark.png'
+                                        }
                                         alt=""
                                         className="size-8 rounded-md object-contain"
                                     />
@@ -459,7 +455,10 @@ export default function PublicLayout({ children }: Props) {
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2">
                     <div className="space-y-4">
                         <Link href={publicSite.home_url} className="block">
-                            <Wordmark name={publicSite.name} />
+                            <BrandWordmark
+                                name={publicSite.name}
+                                className="h-10"
+                            />
                         </Link>
                         {publicSite.footer_links.length > 0 && (
                             <nav aria-label="ফুটার নেভিগেশন">

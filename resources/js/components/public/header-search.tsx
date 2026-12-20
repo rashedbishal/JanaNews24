@@ -91,6 +91,12 @@ export function HeaderSearch() {
 
     function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
         if (event.key === 'Escape') {
+            // A search box empties itself on Escape. With the list open, the
+            // first press only closes the list; the next one clears the text.
+            if (open && items.length > 0) {
+                event.preventDefault();
+            }
+
             setOpen(false);
             setActive(-1);
         } else if (

@@ -21,7 +21,7 @@ export default function Password({ passwordRules }: Props) {
     return (
         <>
             <Head title={t('settings.message_240d7ddbae')} />
-            <section className="space-y-6">
+            <section className="max-w-3xl space-y-6">
                 <Heading
                     as="h1"
                     variant="small"

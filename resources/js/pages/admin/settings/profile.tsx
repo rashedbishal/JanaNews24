@@ -30,7 +30,7 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
     return (
         <>
             <Head title={t('settings.message_c3ad4a96f7')} />
-            <div className="space-y-6">
+            <div className="max-w-3xl space-y-6">
                 <Heading
                     as="h1"
                     variant="small"
