@@ -3,6 +3,7 @@
 namespace App\Domains\Settings\Http\Controllers\Admin;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Services\UploadServerDiagnostics;
 use App\Domains\Settings\Actions\UpdateSiteSettings;
 use App\Domains\Settings\Http\Requests\Admin\UpdateSiteSettingsRequest;
 use App\Domains\Settings\Models\SiteSetting;
@@ -13,7 +14,7 @@ use Inertia\Response;
 
 class SiteSettingController
 {
-    public function index(Request $request): Response
+    public function index(Request $request, UploadServerDiagnostics $diagnostics): Response
     {
         $user = $request->user('web');
 
@@ -28,6 +29,8 @@ class SiteSettingController
 
         return Inertia::render('admin/settings/index', [
             'canEdit' => $user->hasPermission('settings.edit'),
+            'canUpload' => $user->hasPermission('media.upload'),
+            'serverUploadLimits' => $diagnostics->inspect(),
             'settings' => [
                 'site' => [
                     'name' => $this->stringValue($settings['site.name'] ?? null, (string) config('app.name')),

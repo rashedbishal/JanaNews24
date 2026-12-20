@@ -3,6 +3,7 @@
 namespace App\Domains\Media\Http\Requests\Admin;
 
 use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Support\IniSize;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,12 +35,17 @@ class MediaUploadRequest extends FormRequest
      */
     public function messages(): array
     {
+        $uploadLimitBytes = IniSize::toBytes(ini_get('upload_max_filesize'));
+        $uploadLimit = $uploadLimitBytes === null
+            ? 'unlimited'
+            : (string) max(1, (int) floor($uploadLimitBytes / 1024 / 1024));
+
         return [
-            'type.required' => 'আপলোডের ধরন নির্বাচন করুন।',
-            'type.in' => 'শুধু ছবি অথবা ভিডিও আপলোড করা যাবে।',
-            'files.required' => 'আপলোডের জন্য অন্তত একটি ফাইল নির্বাচন করুন।',
-            'files.*.uploaded' => 'ফাইলটি আপলোড করা যায়নি। এটি সার্ভারের সর্বোচ্চ আপলোড সীমার চেয়ে বড় হতে পারে।',
-            'files.*.file' => 'নির্বাচিত ফাইলটি বৈধ নয়।',
+            'type.required' => __('media.choose_type'),
+            'type.in' => __('media.unsupported_type'),
+            'files.required' => __('media.choose_file'),
+            'files.*.uploaded' => __('media.php_upload_too_large', ['limit' => $uploadLimit]),
+            'files.*.file' => __('media.invalid_file'),
         ];
     }
 }

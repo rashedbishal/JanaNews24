@@ -19,6 +19,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { update as updateSettings } from '@/routes/admin/settings';
 import { useT } from '@/i18n';
+import { runUploadSelfTest } from '@/lib/chunked-upload';
+import type { MediaUploadLimits } from '@/lib/upload-rules';
 
 type PageKey = 'about' | 'contact' | 'editorial_policy' | 'privacy_policy';
 type GroupKey =
@@ -47,9 +49,55 @@ type SettingsData = {
 
 type SettingsForm = { group: GroupKey; settings: SettingsData };
 type SettingsErrorKey = FormDataKeys<SettingsForm>;
-type Props = { settings: SettingsData; canEdit: boolean };
+type IniLimit = { value: string; bytes: number | null; unlimited: boolean };
+type ServerUploadLimits = {
+    uploadMaxFilesize: IniLimit;
+    postMaxSize: IniLimit;
+    memoryLimit: IniLimit;
+    maxExecutionTime: number;
+    maxFileUploads: number;
+    fileUploads: boolean;
+    uploadTempWritable: boolean;
+    chunkStorageWritable: boolean;
+    chunkBytes: number;
+    singleRequestMaxBytes: number;
+    diskSafetyMarginBytes: number;
+    freeDiskBytes: number | null;
+    staleSessions: number;
+    sessionTableInstalled: boolean;
+    estimatedImageDecodeMb: number;
+};
+type Props = {
+    settings: SettingsData;
+    canEdit: boolean;
+    canUpload: boolean;
+    serverUploadLimits: ServerUploadLimits;
+    uploadLimits: MediaUploadLimits;
+};
 
-export default function SiteSettingsIndex({ settings, canEdit }: Props) {
+function formatBytes(bytes: number | null): string {
+    if (bytes === null) {
+        return '—';
+    }
+
+    if (bytes >= 1024 ** 3) {
+        return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+    }
+
+    if (bytes >= 1024 ** 2) {
+        return `${(bytes / 1024 ** 2).toFixed(0)} MB`;
+    }
+
+    return `${(bytes / 1024).toFixed(0)} KB`;
+}
+
+export default function SiteSettingsIndex({
+    settings,
+    canEdit,
+    canUpload,
+    serverUploadLimits,
+    uploadLimits,
+}: Props) {
     const { t } = useT();
     const groups: { key: GroupKey; label: string }[] = [
         { key: 'site', label: t('settings.group.site') },
@@ -73,6 +121,9 @@ export default function SiteSettingsIndex({ settings, canEdit }: Props) {
     const activeSettings = form.data.settings;
     const [logoPickerOpen, setLogoPickerOpen] = useState(false);
     const [logo, setLogo] = useState<MediaPickerItem | null>(null);
+    const [selfTestState, setSelfTestState] = useState<
+        'idle' | 'running' | 'success' | 'error'
+    >('idle');
     // Saving stores only the open group, so the others can stay unsaved.
     const [savedSettings, setSavedSettings] = useState(settings);
     useTrackUnsavedChanges(
@@ -101,6 +152,16 @@ export default function SiteSettingsIndex({ settings, canEdit }: Props) {
             ...activeSettings,
             site: { ...activeSettings.site, ...patch },
         });
+    }
+
+    async function testUploadConnection(): Promise<void> {
+        setSelfTestState('running');
+        try {
+            await runUploadSelfTest(uploadLimits, t);
+            setSelfTestState('success');
+        } catch {
+            setSelfTestState('error');
+        }
     }
 
     function updateContact(patch: Partial<SettingsData['contact']>): void {
@@ -453,42 +514,351 @@ export default function SiteSettingsIndex({ settings, canEdit }: Props) {
                         )}
 
                         {activeGroup === 'uploads' && (
-                            <section className="grid gap-5 sm:grid-cols-3">
-                                {(
-                                    [
+                            <section className="grid gap-5">
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    {(
                                         [
-                                            'max_image_mb',
-                                            t('settings.message_55248e6eb2'),
-                                        ],
-                                        [
-                                            'max_video_mb',
-                                            t('settings.message_c8a0c858d4'),
-                                        ],
-                                    ] as const
-                                ).map(([key, label]) => (
-                                    <div key={key} className="grid gap-2">
-                                        <Label htmlFor={`upload-${key}`}>
-                                            {label}
-                                        </Label>
-                                        <Input
-                                            id={`upload-${key}`}
-                                            type="number"
-                                            min={1}
-                                            value={activeSettings.uploads[key]}
-                                            onChange={(event) =>
-                                                updateUploads({
-                                                    [key]: event.target.value,
-                                                })
-                                            }
-                                            required
-                                        />
-                                        <InputError
-                                            message={error(
-                                                `settings.uploads.${key}`,
+                                            [
+                                                'max_image_mb',
+                                                t(
+                                                    'settings.message_55248e6eb2',
+                                                ),
+                                            ],
+                                            [
+                                                'max_video_mb',
+                                                t(
+                                                    'settings.message_c8a0c858d4',
+                                                ),
+                                            ],
+                                        ] as const
+                                    ).map(([key, label]) => (
+                                        <div key={key} className="grid gap-2">
+                                            <Label htmlFor={`upload-${key}`}>
+                                                {label}
+                                            </Label>
+                                            <Input
+                                                id={`upload-${key}`}
+                                                type="number"
+                                                min={1}
+                                                max={
+                                                    key === 'max_image_mb'
+                                                        ? uploadLimits.absoluteMaxImageMb
+                                                        : uploadLimits.absoluteMaxVideoMb
+                                                }
+                                                value={
+                                                    activeSettings.uploads[key]
+                                                }
+                                                onChange={(event) =>
+                                                    updateUploads({
+                                                        [key]: event.target
+                                                            .value,
+                                                    })
+                                                }
+                                                required
+                                            />
+                                            <InputError
+                                                message={error(
+                                                    `settings.uploads.${key}`,
+                                                )}
+                                            />
+                                            <p className="text-sm text-muted-foreground">
+                                                {key === 'max_image_mb'
+                                                    ? t(
+                                                          'settings.upload.imageCeiling',
+                                                          {
+                                                              limit: uploadLimits.absoluteMaxImageMb,
+                                                          },
+                                                      )
+                                                    : t(
+                                                          'settings.upload.videoCeiling',
+                                                          {
+                                                              limit: uploadLimits.absoluteMaxVideoMb,
+                                                          },
+                                                      )}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="rounded-lg border p-4">
+                                    <h3 className="font-medium">
+                                        {t('settings.upload.diagnostics')}
+                                    </h3>
+                                    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.cmsLimit')}
+                                            </dt>
+                                            <dd>
+                                                {uploadLimits.imageMb} MB images
+                                                · {uploadLimits.videoMb} MB
+                                                videos
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.chunkSize')}
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    uploadLimits.chunkBytes,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.singleRequestLimit',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    serverUploadLimits.singleRequestMaxBytes,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.phpLimits')}
+                                            </dt>
+                                            <dd>
+                                                upload_max_filesize{' '}
+                                                {
+                                                    serverUploadLimits
+                                                        .uploadMaxFilesize.value
+                                                }
+                                                ; post_max_size{' '}
+                                                {
+                                                    serverUploadLimits
+                                                        .postMaxSize.value
+                                                }
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.memory')}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits
+                                                        .memoryLimit.value
+                                                }{' '}
+                                                · ~
+                                                {
+                                                    serverUploadLimits.estimatedImageDecodeMb
+                                                }{' '}
+                                                MB image decode
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.executionTime',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.maxExecutionTime ===
+                                                0
+                                                    ? t(
+                                                          'settings.upload.unlimited',
+                                                      )
+                                                    : `${serverUploadLimits.maxExecutionTime} s`}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.maxFiles')}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits.maxFileUploads
+                                                }
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.diskSpace')}
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    serverUploadLimits.freeDiskBytes,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.temporaryDirectory',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.uploadTempWritable
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.chunkStorage',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.chunkStorageWritable
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.sessionTable',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.sessionTableInstalled
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.staleSessions',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits.staleSessions
+                                                }
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    <ul className="mt-4 grid gap-2 text-sm text-amber-800 dark:text-amber-300">
+                                        {!serverUploadLimits.uploadTempWritable && (
+                                            <li>
+                                                {t(
+                                                    'settings.upload.tempUnavailable',
+                                                )}
+                                                {!serverUploadLimits.fileUploads && (
+                                                    <li>
+                                                        {t(
+                                                            'settings.upload.fileUploadsDisabled',
+                                                        )}
+                                                    </li>
+                                                )}
+                                            </li>
+                                        )}
+                                        {!serverUploadLimits.chunkStorageWritable && (
+                                            <li>
+                                                {t(
+                                                    'settings.upload.storageUnavailable',
+                                                )}
+                                            </li>
+                                        )}
+                                        {!serverUploadLimits.sessionTableInstalled && (
+                                            <li>
+                                                {t(
+                                                    'settings.upload.tableMissing',
+                                                )}
+                                            </li>
+                                        )}
+                                        {!serverUploadLimits.memoryLimit
+                                            .unlimited &&
+                                            serverUploadLimits.memoryLimit
+                                                .bytes !== null &&
+                                            serverUploadLimits.memoryLimit
+                                                .bytes <
+                                                serverUploadLimits.estimatedImageDecodeMb *
+                                                    2 *
+                                                    1024 *
+                                                    1024 && (
+                                                <li>
+                                                    {t(
+                                                        'settings.upload.memoryLow',
+                                                    )}
+                                                </li>
                                             )}
-                                        />
-                                    </div>
-                                ))}
+                                        {serverUploadLimits.freeDiskBytes !==
+                                            null &&
+                                            serverUploadLimits.freeDiskBytes <
+                                                serverUploadLimits.diskSafetyMarginBytes && (
+                                                <li>
+                                                    {t(
+                                                        'settings.upload.diskLow',
+                                                    )}
+                                                    {serverUploadLimits.singleRequestMaxBytes <
+                                                        Math.min(
+                                                            uploadLimits.chunkBytes,
+                                                            uploadLimits.maxChunkBytes,
+                                                        ) && (
+                                                        <li>
+                                                            {t(
+                                                                'settings.upload.smallUploadLimitLow',
+                                                            )}
+                                                        </li>
+                                                    )}
+                                                </li>
+                                            )}
+                                        <li>
+                                            {t('settings.upload.proxyNote')}
+                                        </li>
+                                    </ul>
+                                    {canUpload &&
+                                        serverUploadLimits.sessionTableInstalled && (
+                                            <div className="mt-4 flex flex-wrap items-center gap-3">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    disabled={
+                                                        selfTestState ===
+                                                        'running'
+                                                    }
+                                                    onClick={() =>
+                                                        void testUploadConnection()
+                                                    }
+                                                >
+                                                    {selfTestState === 'running'
+                                                        ? t(
+                                                              'media.upload.selfTestRunning',
+                                                          )
+                                                        : t(
+                                                              'media.upload.selfTest',
+                                                          )}
+                                                </Button>
+                                                {selfTestState !== 'idle' &&
+                                                    selfTestState !==
+                                                        'running' && (
+                                                        <p
+                                                            role={
+                                                                selfTestState ===
+                                                                'error'
+                                                                    ? 'alert'
+                                                                    : 'status'
+                                                            }
+                                                            className={
+                                                                selfTestState ===
+                                                                'error'
+                                                                    ? 'text-sm text-destructive'
+                                                                    : 'text-sm text-green-700 dark:text-green-300'
+                                                            }
+                                                        >
+                                                            {t(
+                                                                selfTestState ===
+                                                                    'success'
+                                                                    ? 'media.upload.selfTestDone'
+                                                                    : 'media.upload.selfTestFailed',
+                                                            )}
+                                                        </p>
+                                                    )}
+                                            </div>
+                                        )}
+                                </div>
                             </section>
                         )}
 

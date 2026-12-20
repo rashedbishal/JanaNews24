@@ -1,5 +1,4 @@
 import { requestErrorMessage } from '@/lib/request-error';
-import { csrfToken } from '@/lib/csrf';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,7 +18,8 @@ import {
     mediaUploadAccept,
     type UploadableMediaType,
 } from '@/lib/media-validation';
-import { picker, store } from '@/routes/admin/media';
+import { picker } from '@/routes/admin/media';
+import { useMediaUpload } from '@/hooks/use-media-upload';
 import { useT } from '@/i18n';
 
 export type MediaPickerItem = {
@@ -135,37 +135,6 @@ function parseItem(
     };
 }
 
-function responseError(value: unknown): string | null {
-    if (typeof value !== 'object' || value === null) {
-        return null;
-    }
-
-    if (
-        'errors' in value &&
-        typeof value.errors === 'object' &&
-        value.errors !== null
-    ) {
-        const messages = Object.values(value.errors).flatMap((entry) =>
-            typeof entry === 'string'
-                ? [entry]
-                : Array.isArray(entry)
-                  ? entry.filter(
-                        (message): message is string =>
-                            typeof message === 'string',
-                    )
-                  : [],
-        );
-
-        if (messages.length > 0) {
-            return messages.join(' ');
-        }
-    }
-
-    return 'message' in value && typeof value.message === 'string'
-        ? value.message
-        : null;
-}
-
 function TypeIcon({ type }: { type: MediaPickerItem['media_type'] }) {
     if (type === 'video') {
         return (
@@ -189,6 +158,7 @@ export function MediaPicker({
     type,
 }: Props) {
     const { t } = useT();
+    const uploader = useMediaUpload();
     const [items, setItems] = useState<MediaPickerItem[]>([]);
     const [selected, setSelected] = useState<MediaPickerItem[]>([]);
     const [search, setSearch] = useState('');
@@ -335,35 +305,9 @@ export function MediaPicker({
         }
 
         setUploading(true);
-        const formData = new FormData();
-        formData.append('type', type);
-        selectedFiles.forEach((file, index) => {
-            formData.append(`files[${index}]`, file);
-        });
-
         try {
-            const token = csrfToken();
-            const response = await fetch(store.url(), {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    Accept: 'application/json',
-                    ...(token ? { 'X-XSRF-TOKEN': token } : {}),
-                },
-                body: formData,
-            });
-            let result: unknown;
-
-            try {
-                result = await response.json();
-            } catch {
-                throw new Error(t('media.message_cb95e21af7'));
-            }
-
-            if (!response.ok) {
-                throw new Error(
-                    responseError(result) ?? t('media.message_cb95e21af7'),
-                );
+            for (const file of selectedFiles) {
+                await uploader.upload(file, type);
             }
 
             setError(null);
@@ -436,6 +380,17 @@ export function MediaPicker({
                                 <span className="block text-sm text-muted-foreground">
                                     {t('media.message_87d48fa808')}
                                 </span>
+                                <span className="block text-sm text-muted-foreground">
+                                    {t('media.upload.maxSize', {
+                                        limit:
+                                            type === 'image'
+                                                ? uploader.limits.imageMb
+                                                : uploader.limits.videoMb,
+                                    })}
+                                </span>
+                                <span className="block text-sm text-muted-foreground">
+                                    {t('media.upload.resumableHint')}
+                                </span>
                             </span>
                             <input
                                 type="file"
@@ -443,9 +398,10 @@ export function MediaPicker({
                                 disabled={uploading}
                                 accept={mediaUploadAccept(type)}
                                 className="sr-only"
-                                onChange={(event) =>
-                                    uploadFiles(event.currentTarget.files)
-                                }
+                                onChange={(event) => {
+                                    void uploadFiles(event.currentTarget.files);
+                                    event.currentTarget.value = '';
+                                }}
                             />
                         </label>
                         {error && (
@@ -455,6 +411,38 @@ export function MediaPicker({
                             >
                                 {error}
                             </p>
+                        )}
+                        {uploading && (
+                            <div className="space-y-2" aria-live="polite">
+                                <div className="flex items-center justify-between gap-3 text-sm">
+                                    <span>
+                                        {t('media.upload.progress', {
+                                            percent: uploader.percent,
+                                        })}
+                                    </span>
+                                    <span className="text-muted-foreground">
+                                        {t('media.upload.speed', {
+                                            speed: Math.round(
+                                                uploader.bytesPerSecond / 1024,
+                                            ),
+                                        })}
+                                    </span>
+                                </div>
+                                <progress
+                                    className="h-2 w-full accent-primary"
+                                    max={100}
+                                    value={uploader.percent}
+                                    aria-label={t('media.upload.progressLabel')}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={uploader.cancel}
+                                >
+                                    {t('media.upload.cancel')}
+                                </Button>
+                            </div>
                         )}
                     </>
                 ) : (

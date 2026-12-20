@@ -27,6 +27,7 @@ use App\Domains\Media\Http\Controllers\Admin\GalleryItemsController;
 use App\Domains\Media\Http\Controllers\Admin\GalleryStatusController;
 use App\Domains\Media\Http\Controllers\Admin\MediaController;
 use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
+use App\Domains\Media\Http\Controllers\Admin\MediaUploadController;
 use App\Domains\NoticeStrip\Http\Controllers\Admin\NoticeStripController;
 use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
 use App\Domains\Settings\Http\Controllers\Admin\SiteSettingController;
@@ -293,6 +294,27 @@ Route::middleware([
     Route::post('/media', [MediaController::class, 'store'])
         ->middleware('permission:media.upload')
         ->name('media.store');
+    Route::prefix('media/uploads')
+        ->name('media.uploads.')
+        ->middleware('permission:media.upload')
+        ->group(function (): void {
+            Route::post('/', [MediaUploadController::class, 'store'])
+                ->middleware('throttle:60,1')
+                ->name('init');
+            Route::put('/{upload}/chunks/{index}', [MediaUploadController::class, 'chunk'])
+                ->whereNumber('index')
+                ->middleware('throttle:1200,1')
+                ->name('chunk');
+            Route::get('/{upload}', [MediaUploadController::class, 'show'])
+                ->middleware('throttle:1200,1')
+                ->name('show');
+            Route::post('/{upload}/complete', [MediaUploadController::class, 'complete'])
+                ->middleware('throttle:60,1')
+                ->name('complete');
+            Route::delete('/{upload}', [MediaUploadController::class, 'destroy'])
+                ->middleware('throttle:60,1')
+                ->name('destroy');
+        });
     Route::put('/media/{media}', [MediaController::class, 'update'])
         ->middleware('permission:media.edit')
         ->name('media.update');

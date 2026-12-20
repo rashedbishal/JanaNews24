@@ -6,6 +6,7 @@ use App\Domains\Advertising\Services\AdResolver;
 use App\Domains\BreakingNews\Services\BreakingNewsBuilder;
 use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Services\MediaUploadLimits;
 use App\Domains\NoticeStrip\Services\NoticeStripLiveList;
 use App\Domains\Notifications\Services\NotificationBellSummary;
 use App\Domains\Readers\Models\Reader;
@@ -97,6 +98,9 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
             'auth' => $isAdminArea ? Inertia::always($auth) : $auth,
+            ...($isAdminArea ? [
+                'uploadLimits' => app(MediaUploadLimits::class)->sharedProps(),
+            ] : []),
             'notificationFeed' => fn (): ?array => $user instanceof User
                 ? app(NotificationBellSummary::class)->forUser($user)
                 : null,

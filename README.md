@@ -87,6 +87,29 @@ location /media/ {
 }
 ```
 
+### Large upload limits
+
+The admin media library and shared media picker use resumable, three-way
+chunked uploads for files larger than the configured chunk size (512 KiB by
+default). Each part is stored temporarily in private application storage and
+assembled into the existing media-processing pipeline only after all parts are
+verified. The application stores each upload's owner, expiry and received
+parts in `media_upload_sessions`; apply its migration during deployment, not
+from an application request. Expired and failed sessions are cleaned by the
+Laravel scheduler (`php artisan schedule:run`).
+
+The upload settings page controls the CMS image and video size ceilings. The
+hard ceilings default to 100 MiB for images and 2,048 MiB for videos; operators
+can adjust them with `MEDIA_ABSOLUTE_MAX_IMAGE_MB` and
+`MEDIA_ABSOLUTE_MAX_VIDEO_MB`. Chunk sizes default to 512 KiB and are bounded
+by `MEDIA_UPLOAD_MIN_CHUNK_BYTES` (128 KiB) and
+`MEDIA_UPLOAD_MAX_CHUNK_BYTES` (1 MiB). Sessions left in assembly for more than
+`MEDIA_UPLOAD_ASSEMBLY_TIMEOUT_MINUTES` (180 minutes) are treated as abandoned
+and cleaned. Configure PHP memory and temporary
+storage for the image-processing workload. PHP `upload_max_filesize` and
+`post_max_size` are shown in admin diagnostics; reverse-proxy body-size limits
+must be checked separately because PHP cannot report them.
+
 ## Inertia SSR
 
 Build the SSR bundle with:

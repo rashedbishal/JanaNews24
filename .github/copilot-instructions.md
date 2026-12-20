@@ -75,6 +75,9 @@ Shared Inertia props: auth.user, flash, site settings subset.
 - Form Request messages in Bangla for public forms; English is fine for CMS validation messages.
 - TypeScript: no `any`. Shared types in resources/js/types.
 - Tests (Pest 4): every Action, Policy and article state transition gets a feature test.
+- Staff media uploads use the existing single-file processing pipeline; large files may use private resumable
+  chunks stored in MySQL-backed `media_upload_sessions`. Do not expose temporary chunks publicly or bypass
+  MIME, size, image-sanitization, checksum, permission, and cleanup checks.
 - Before finishing any chunk run: `composer lint`, `composer types:check`, `php artisan test`,
   `npm run check`, `npm run types:check`.
 

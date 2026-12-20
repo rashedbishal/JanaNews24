@@ -10,14 +10,13 @@ use App\Domains\Media\Exceptions\InvalidImageContent;
 use App\Domains\Media\Jobs\GenerateImageVariants;
 use App\Domains\Media\Models\Media;
 use App\Domains\Media\Services\ImageSanitizer;
-use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Media\Services\MediaUploadLimits;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use LogicException;
 use RuntimeException;
 use Throwable;
 
@@ -35,7 +34,10 @@ class StoreUploadedMedia
         'video/webm' => ['extensions' => ['webm'], 'media_type' => 'video'],
     ];
 
-    public function __construct(private readonly ImageSanitizer $imageSanitizer) {}
+    public function __construct(
+        private readonly ImageSanitizer $imageSanitizer,
+        private readonly MediaUploadLimits $uploadLimits,
+    ) {}
 
     public function handle(
         UploadedFile $file,
@@ -45,7 +47,7 @@ class StoreUploadedMedia
     ): Media {
         if (! $file->isValid()) {
             throw ValidationException::withMessages([
-                $errorKey => 'ফাইলটি আপলোড করা যায়নি। ফাইলটি খালি অথবা সার্ভারের সর্বোচ্চ আপলোড সীমার চেয়ে বড় হতে পারে।',
+                $errorKey => __('media.file_upload_failed'),
             ]);
         }
 
@@ -53,7 +55,7 @@ class StoreUploadedMedia
 
         if (! is_int($fileSize) || $fileSize <= 0) {
             throw ValidationException::withMessages([
-                $errorKey => 'খালি ফাইল আপলোড করা যাবে না।',
+                $errorKey => __('media.empty_file'),
             ]);
         }
 
@@ -68,7 +70,7 @@ class StoreUploadedMedia
             || ! in_array($clientExtension, $definition['extensions'], true)
         ) {
             throw ValidationException::withMessages([
-                $errorKey => 'ফাইলের এক্সটেনশন ও প্রকৃত MIME ধরন অনুমোদিত নয়।',
+                $errorKey => __('media.unsupported_mime'),
             ]);
         }
 
@@ -76,13 +78,15 @@ class StoreUploadedMedia
 
         if ($mediaType !== $expectedType) {
             throw ValidationException::withMessages([
-                $errorKey => 'নির্বাচিত আপলোডের ধরন ও ফাইলের প্রকৃত ধরন মিলছে না।',
+                $errorKey => __('media.type_mismatch'),
             ]);
         }
 
-        if ($fileSize > $this->maximumBytes($mediaType)) {
+        if ($fileSize > $this->uploadLimits->maximumBytes($mediaType)) {
             throw ValidationException::withMessages([
-                $errorKey => 'ফাইলটি নির্ধারিত সর্বোচ্চ আকারের চেয়ে বড়।',
+                $errorKey => __('media.upload_too_large', [
+                    'limit' => $this->uploadLimits->megabytes($mediaType),
+                ]),
             ]);
         }
 
@@ -102,11 +106,11 @@ class StoreUploadedMedia
                     $this->imageSanitizer->imageDimensions($sourcePath, $detectedMimeType);
                 } catch (ImageDimensionsExceeded $exception) {
                     throw ValidationException::withMessages([
-                        $errorKey => 'ছবিটির রেজোলিউশন নির্ধারিত সীমার চেয়ে বড়।',
+                        $errorKey => __('media.image_resolution_too_large'),
                     ]);
                 } catch (InvalidImageContent $exception) {
                     throw ValidationException::withMessages([
-                        $errorKey => 'ছবির ফাইলটি বৈধ নয় বা পড়া যাচ্ছে না।',
+                        $errorKey => __('media.invalid_image'),
                     ]);
                 }
 
@@ -117,7 +121,7 @@ class StoreUploadedMedia
                     );
                 } catch (InvalidImageContent $exception) {
                     throw ValidationException::withMessages([
-                        $errorKey => 'ছবির ফাইলটি বৈধ নয় বা পড়া যাচ্ছে না।',
+                        $errorKey => __('media.invalid_image'),
                     ]);
                 }
             }
@@ -235,36 +239,6 @@ class StoreUploadedMedia
                 ]);
             }
         }
-    }
-
-    private function maximumBytes(MediaType $type): int
-    {
-        if ($type === MediaType::Document) {
-            throw new LogicException('Documents are not accepted by the media upload endpoint.');
-        }
-
-        $settingKey = match ($type) {
-            MediaType::Image => 'uploads.max_image_mb',
-            MediaType::Video => 'uploads.max_video_mb',
-        };
-        $setting = SiteSetting::query()->where('setting_key', $settingKey)->first();
-
-        if ($setting === null) {
-            throw new LogicException("Required upload setting [{$settingKey}] is missing.");
-        }
-
-        $maximumMegabytes = json_decode(
-            (string) $setting->getRawOriginal('setting_value'),
-            true,
-            512,
-            JSON_THROW_ON_ERROR,
-        );
-
-        if (! is_int($maximumMegabytes) || $maximumMegabytes < 1) {
-            throw new LogicException("Upload setting [{$settingKey}] must be a positive integer.");
-        }
-
-        return $maximumMegabytes * 1024 * 1024;
     }
 
     private function safeOriginalName(string $clientName, string $extension): string

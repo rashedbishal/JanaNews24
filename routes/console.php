@@ -6,6 +6,7 @@ use App\Domains\Editorial\Actions\PublishDueArticles;
 use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Actions\ConvertLegacyMediaToWebp;
+use App\Domains\Media\Actions\PruneMediaUploadSessions;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -58,6 +59,21 @@ Artisan::command('media:convert-legacy-webp {--apply}', function (
 
     $this->info("{$count} legacy image(s) need conversion. No data or files were changed; pass --apply to convert.");
 })->purpose('Safely convert legacy image media to WebP; dry-run unless --apply is supplied');
+
+Artisan::command('media:prune-uploads {--failed-only}', function (
+    PruneMediaUploadSessions $pruner,
+): void {
+    $result = $pruner->handle((bool) $this->option('failed-only'));
+    $this->info("Removed {$result['sessions']} upload session(s) and {$result['directories']} orphan directory(ies).");
+})->purpose('Remove expired and failed private media upload sessions');
+
+Schedule::command('media:prune-uploads')
+    ->daily()
+    ->withoutOverlapping();
+
+Schedule::command('media:prune-uploads --failed-only')
+    ->hourly()
+    ->withoutOverlapping();
 
 Artisan::command('admin:bootstrap-super-admin', function (AuditLogger $auditLogger): int {
     $name = trim((string) $this->ask('Name'));

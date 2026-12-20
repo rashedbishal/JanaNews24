@@ -76,11 +76,14 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (PostTooLargeException $exception, Request $request) {
-            if (! $request->isMethod('post') || ! $request->is('admin/media')) {
+            if (
+                ! in_array($request->method(), ['POST', 'PUT'], true)
+                || ! $request->is('admin/media', 'admin/media/uploads', 'admin/media/uploads/*')
+            ) {
                 return null;
             }
 
-            $message = 'ফাইলটি সার্ভারের সর্বোচ্চ অনুরোধ সীমার চেয়ে বড়। ছোট ফাইল নির্বাচন করুন।';
+            $message = __('media.post_too_large', [], 'bn');
 
             if ($request->expectsJson()) {
                 return response()->json([

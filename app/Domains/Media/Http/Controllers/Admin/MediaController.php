@@ -11,6 +11,7 @@ use App\Domains\Media\Http\Requests\Admin\MediaIndexRequest;
 use App\Domains\Media\Http\Requests\Admin\MediaUpdateRequest;
 use App\Domains\Media\Http\Requests\Admin\MediaUploadRequest;
 use App\Domains\Media\Models\Media;
+use App\Domains\Media\Services\MediaUploadResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -69,6 +70,7 @@ class MediaController
     public function store(
         MediaUploadRequest $request,
         StoreUploadedMedia $storeUploadedMedia,
+        MediaUploadResource $resource,
     ): JsonResponse|RedirectResponse {
         $files = $request->validated('files');
 
@@ -87,6 +89,7 @@ class MediaController
         $type = MediaType::from($request->validated('type'));
         $uploaded = 0;
         $duplicates = 0;
+        $mediaItems = [];
 
         foreach (array_values($files) as $index => $file) {
             if (! $file instanceof UploadedFile) {
@@ -103,6 +106,7 @@ class MediaController
             );
             $uploaded++;
             $duplicates += $media->wasRecentlyCreated ? 0 : 1;
+            $mediaItems[] = $resource->picker($media);
         }
 
         $message = $duplicates === 0
@@ -114,6 +118,7 @@ class MediaController
                 'message' => $message,
                 'uploaded' => $uploaded,
                 'duplicates' => $duplicates,
+                'data' => $mediaItems,
             ]);
         }
 

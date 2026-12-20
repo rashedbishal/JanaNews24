@@ -245,6 +245,72 @@ export const en = {
     'media.error.chooseFile': 'Choose at least one file to upload.',
     'media.error.invalidFileType':
         'Choose files matching the selected media type and file extension.',
+    'media.upload.cancelled': 'Upload cancelled.',
+    'media.upload.progress': 'Uploading… {percent}%',
+    'media.upload.progressLabel': 'Media upload progress',
+    'media.upload.speed': '{speed} KB/s',
+    'media.upload.cancel': 'Cancel upload',
+    'media.upload.resumableHint':
+        'If an upload is interrupted, choose the same file again to resume.',
+    'media.upload.maxSize': 'Maximum file size: {limit} MB',
+    'media.upload.complete': 'Upload complete.',
+    'media.upload.selfTest': 'Test upload connection',
+    'media.upload.selfTestRunning': 'Testing upload connection…',
+    'media.upload.selfTestDone': 'Chunked upload connection is working.',
+    'media.upload.selfTestFailed': 'Upload connection test failed.',
+    'media.upload.error.request': 'The upload request failed.',
+    'media.upload.error.invalidResponse':
+        'The upload server returned an invalid response.',
+    'media.upload.error.csrf':
+        'Could not refresh the session security token. Sign in again and retry.',
+    'media.upload.error.network':
+        'Network connection interrupted during upload.',
+    'media.upload.error.tooLarge':
+        'This file exceeds the configured {limit} MB limit.',
+    'media.upload.error.empty': 'The selected file is empty.',
+    'media.upload.error.tooManyPixels':
+        'This image has more pixels than the server can safely process.',
+    'media.upload.error.invalidImage':
+        'The selected image could not be decoded.',
+    'media.upload.error.resumeUnavailable':
+        'This upload session cannot be resumed. Select the file again to restart.',
+    'media.upload.error.tooManyChunks':
+        'This file requires too many upload parts.',
+    'media.upload.error.selfTestFailed':
+        'The upload server did not confirm the test parts.',
+    'settings.upload.diagnostics': 'Upload server diagnostics',
+    'settings.upload.ready': 'Ready',
+    'settings.upload.unavailable': 'Unavailable',
+    'settings.upload.unlimited': 'Unlimited',
+    'settings.upload.cmsLimit': 'CMS limit',
+    'settings.upload.chunkSize': 'Chunk size',
+    'settings.upload.singleRequestLimit': 'Max single-request upload',
+    'settings.upload.diskSpace': 'Free disk space',
+    'settings.upload.temporaryDirectory': 'PHP temporary directory',
+    'settings.upload.chunkStorage': 'Private chunk storage',
+    'settings.upload.sessionTable': 'Upload session table',
+    'settings.upload.staleSessions': 'Expired or failed sessions',
+    'settings.upload.phpLimits': 'PHP request limits',
+    'settings.upload.memory': 'PHP memory limit',
+    'settings.upload.executionTime': 'PHP execution time',
+    'settings.upload.maxFiles': 'Maximum files per request',
+    'settings.upload.tempUnavailable':
+        'PHP temporary upload directory is not writable.',
+    'settings.upload.fileUploadsDisabled': 'PHP file uploads are disabled.',
+    'settings.upload.smallUploadLimitLow':
+        'PHP limits are below the small-file request threshold; these files will use chunked uploads.',
+    'settings.upload.storageUnavailable':
+        'Private upload storage is not writable.',
+    'settings.upload.tableMissing':
+        'Apply the media upload sessions migration before using chunked uploads.',
+    'settings.upload.memoryLow':
+        'PHP memory is below the estimated image processing requirement.',
+    'settings.upload.diskLow':
+        'Free disk space is below the configured upload safety margin.',
+    'settings.upload.proxyNote':
+        'Reverse-proxy request-body limits cannot be detected here; check your web server configuration if requests return 413.',
+    'settings.upload.imageCeiling': 'Maximum image size: {limit} MB',
+    'settings.upload.videoCeiling': 'Maximum video size: {limit} MB',
     'media.upload.image': 'Image upload',
     'media.upload.choose': 'Choose files',
     'media.upload.noneChosen': 'No file chosen',

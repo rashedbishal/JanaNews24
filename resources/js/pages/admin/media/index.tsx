@@ -1,6 +1,7 @@
 import { CharCounter, countCharacters } from '@/components/admin/char-counter';
 import { textareaClass } from '@/lib/control-styles';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
+import { requestErrorMessage } from '@/lib/request-error';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { FileText, Image, Pencil, Upload, Video } from 'lucide-react';
@@ -25,7 +26,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { index, store, update, destroy } from '@/routes/admin/media';
+import { index, update, destroy } from '@/routes/admin/media';
 import {
     areMediaUploadFilesValid,
     mediaUploadAccept,
@@ -33,6 +34,7 @@ import {
 } from '@/lib/media-validation';
 import type { Paginated } from '@/types';
 import { useT } from '@/i18n';
+import { useMediaUpload } from '@/hooks/use-media-upload';
 
 type MediaItem = {
     id: number;
@@ -84,6 +86,7 @@ export default function MediaIndex({
     canDelete,
 }: Props) {
     const { t } = useT();
+    const uploader = useMediaUpload();
     const filterDefinitions = useMemo<FilterDefinition[]>(
         () => [
             {
@@ -152,14 +155,26 @@ export default function MediaIndex({
         }
 
         setClientUploadError(null);
-        uploadForm.post(store.url(), {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
+        void (async () => {
+            setClientUploadError(null);
+            try {
+                for (const file of uploadForm.data.files) {
+                    await uploader.upload(file, uploadForm.data.type);
+                }
                 uploadForm.reset();
                 setFileInputKey((key) => key + 1);
-            },
-        });
+                toast.success(t('media.upload.complete'));
+                router.reload({ only: ['media'] });
+            } catch (cause) {
+                setClientUploadError(
+                    requestErrorMessage(
+                        cause,
+                        t('media.message_cb95e21af7'),
+                        t('common.error.offline'),
+                    ),
+                );
+            }
+        })();
     }
 
     function edit(item: MediaItem): void {
@@ -276,6 +291,17 @@ export default function MediaIndex({
                                             })}
                                 </span>
                             </div>
+                            <p className="text-sm text-muted-foreground">
+                                {t('media.upload.resumableHint')}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                {t('media.upload.maxSize', {
+                                    limit:
+                                        uploadForm.data.type === 'image'
+                                            ? uploader.limits.imageMb
+                                            : uploader.limits.videoMb,
+                                })}
+                            </p>
                             <Input
                                 key={fileInputKey}
                                 ref={fileInput}
@@ -288,6 +314,7 @@ export default function MediaIndex({
                                     const files = Array.from(
                                         event.currentTarget.files ?? [],
                                     );
+                                    event.currentTarget.value = '';
                                     uploadForm.setData('files', files);
                                     setClientUploadError(
                                         files.length > 0 &&
@@ -299,23 +326,55 @@ export default function MediaIndex({
                                             : null,
                                     );
                                 }}
-                                aria-invalid={Boolean(uploadForm.errors.files)}
+                                aria-invalid={Boolean(uploadError)}
                             />
                             {uploadError && (
                                 <p className="text-sm text-destructive">
                                     {uploadError}
                                 </p>
                             )}
+                            {uploader.uploading && (
+                                <div className="space-y-2" aria-live="polite">
+                                    <div className="flex items-center justify-between gap-3 text-sm">
+                                        <span>
+                                            {t('media.upload.progress', {
+                                                percent: uploader.percent,
+                                            })}
+                                        </span>
+                                        <span className="text-muted-foreground">
+                                            {t('media.upload.speed', {
+                                                speed: Math.round(
+                                                    uploader.bytesPerSecond /
+                                                        1024,
+                                                ),
+                                            })}
+                                        </span>
+                                    </div>
+                                    <progress
+                                        className="h-2 w-full accent-primary"
+                                        max={100}
+                                        value={uploader.percent}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={uploader.cancel}
+                                    >
+                                        {t('media.upload.cancel')}
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                         <Button
                             type="submit"
                             disabled={
-                                uploadForm.processing ||
+                                uploader.uploading ||
                                 uploadForm.data.files.length === 0
                             }
                         >
                             <Upload />
-                            {uploadForm.processing
+                            {uploader.uploading
                                 ? t('media.message_07b050ba63')
                                 : t('media.message_faa9383d4f')}
                         </Button>

@@ -11,8 +11,12 @@ use Illuminate\Support\Facades\DB;
 /**
  * @return array<string, mixed>
  */
-function inertiaDashboardAfterLogin(TestCase $test, User $user): array
+function inertiaDashboardAfterLogin(object $test, User $user): array
 {
+    if (! $test instanceof TestCase) {
+        throw new LogicException('The Inertia login helper requires a Laravel test case.');
+    }
+
     $version = app(HandleInertiaRequests::class)->version(Request::create('/admin/login'));
     $headers = [
         'X-Inertia' => 'true',

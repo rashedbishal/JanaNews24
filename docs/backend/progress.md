@@ -1,7 +1,7 @@
 # JanaNews24 Progress
 
-**Updated:** 2026-12-19
-**Current focus:** Chunk 52 (admin layout after login) is implemented. Chunks 35–38 remain production hardening, performance, CI/full-sweep, and deployment work. Sessions, queues and cache use MySQL-backed drivers; Redis is not required or configured by the application.
+**Updated:** 2026-12-20
+**Current focus:** Chunk 53 (resumable chunked uploads and upload-limit diagnostics) is implemented. Chunks 35–38 remain production hardening, performance, CI/full-sweep, and deployment work. Sessions, queues and cache use MySQL-backed drivers; Redis is not required or configured by the application.
 
 ## Current status
 
@@ -1073,3 +1073,19 @@ The application uses MySQL; no SQLite migration behavior was introduced. The Not
 - Added `docs/remove-2fa-audit.md`; updated security/build documentation and marked the prior Chunk 47 flow as removed.
 - Validation: `composer lint`, `composer types:check`, `php artisan test` (231 tests), `npm run types:check`, `npm run test` (60 tests), `npm run i18n:check` and `npm run build:ssr` passed. `npm run check` remains blocked by formatting issues in 10 Markdown files (six unrelated existing docs and four documentation files touched in this task).
 - `bacon/bacon-qr-code` and `pragmarx/google2fa` remain transitive Fortify dependencies; package manifests were not changed.
+
+## Chunk 53 — Resumable uploads and upload limits
+
+- Added CMS-configured image/video limits with hard environment-configurable ceilings, chunk-size/count limits, private storage, per-user session caps, expiry and free-disk safety checks. Large media uploads use private, resumable sessions; chunk requests stream raw bodies to disk, can safely retry identical parts, and are assembled only after size and completeness checks.
+- Completed uploads still use the existing MIME/extension validation, checksum/deduplication, image dimension checks, sanitization/WebP conversion, media storage and audit pipeline. Upload sessions are owner-checked and guarded by `media.upload`; completed responses can be retried idempotently. Incomplete sessions stay pending, expired/failed sessions and orphan folders are pruned on the Laravel schedule; abandoned assembly sessions are reclaimed after a 180-minute timeout.
+- Replaced the media library and shared media picker direct multipart upload with a shared uploader: PHP-aware small-file selection, three concurrent parts, progress/speed, transient retries with `Retry-After`, CSRF refresh retry, cancellation, resume for the same selected file, and smaller-chunk restart on HTTP 413. The settings page shows CMS/PHP/storage diagnostics and offers a private chunk-path self-test.
+- Added the `media_upload_sessions` migration. It has **not** been run against the developer database. No PHP runtime configuration was changed; the diagnostics page reports current PHP limits and notes that proxy request-size limits must be checked separately.
+- Updated `.env.example`, README, architecture documentation, and this progress record. Environment variables configure the hard media ceilings, chunk bounds/count, active session cap, TTL, stale-assembly timeout, and disk safety margin.
+
+**Files created:** `config/media.php`; `database/migrations/2026_12_20_000001_create_media_upload_sessions_table.php`; `app/Domains/Media/Actions/{CancelMediaUpload,CompleteMediaUpload,InitializeMediaUpload,MediaUploadStatus,PruneMediaUploadSessions,StoreMediaUploadChunk}.php`; `app/Domains/Media/Http/Controllers/Admin/MediaUploadController.php`; `app/Domains/Media/Http/Requests/Admin/InitializeMediaUploadRequest.php`; `app/Domains/Media/Models/MediaUploadSession.php`; `app/Domains/Media/Services/{MediaUploadLimits,MediaUploadResource,MediaUploadStorage,UploadServerDiagnostics}.php`; `app/Domains/Media/Support/IniSize.php`; `lang/{en,bn}/media.php`; `resources/js/hooks/use-media-upload.ts`; `resources/js/lib/{chunked-upload,upload-rules}.ts`; `resources/js/lib/__tests__/upload-rules.test.ts`; and `tests/Feature/Domains/Media/ChunkedMediaUploadTest.php`.
+
+**Files changed:** `app/Domains/Media/Actions/StoreUploadedMedia.php`; media controller, picker controller and upload request; settings controller and request; `app/Http/Middleware/HandleInertiaRequests.php`; `bootstrap/app.php`; `routes/admin.php`; `routes/console.php`; the media picker, media library page and settings page; English/Bangla i18n; `.env.example`; README; `docs/backend/ARCHITECTURE.md`; `.github/copilot-instructions.md`; and this progress file. **Files deleted:** none.
+
+**Validation:** Confirmed `phpunit.xml` targets MySQL `jananews_test`; no manual migration was run. Chunked-upload feature tests passed (8 tests, 60 assertions); full `php artisan test` passed (269 tests, 2,607 assertions); `composer lint` and `composer types:check` passed; `npm run types:check`, all frontend tests (82), `npm run i18n:check`, and `npm run build:ssr` passed. `npm run check` is still blocked by existing Markdown formatting findings in eight documentation files; the changed frontend source files pass formatting/lint and translation parity. The PHPStan optional turbo extension and Vite optional `fontaine` package emit non-fatal environment warnings.
+
+**Deliberately left:** Apply the migration in the target environment, verify web-server/proxy body limits and production PHP memory/temp-disk configuration, and perform manual large image/video uploads in the browser. The PHP configuration and developer database were not modified.

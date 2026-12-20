@@ -49,8 +49,18 @@ class UpdateSiteSettingsRequest extends FormRequest
             ],
             'uploads' => [
                 'settings.uploads' => ['required', 'array'],
-                'settings.uploads.max_image_mb' => ['required', 'integer', 'between:1,1024'],
-                'settings.uploads.max_video_mb' => ['required', 'integer', 'between:1,4096'],
+                'settings.uploads.max_image_mb' => [
+                    'required',
+                    'integer',
+                    'min:1',
+                    'max:'.(int) config('media.absolute_max_image_mb'),
+                ],
+                'settings.uploads.max_video_mb' => [
+                    'required',
+                    'integer',
+                    'min:1',
+                    'max:'.(int) config('media.absolute_max_video_mb'),
+                ],
             ],
             'comments' => [
                 'settings.comments' => ['required', 'array'],
