@@ -1,6 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import InputError from '@/components/input-error';
+import {
+    AuthErrorAlert,
+    AuthFieldError,
+} from '@/components/admin/auth-feedback';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,9 +16,13 @@ export default function ForgotPassword({ status }: { status?: string }) {
     const { t } = useT();
     return (
         <>
-            <Head title={t('auth.message_fccf81a91d')} />
+            <Head title={t('auth.forgotPasswordTitle')} />
             {status && (
-                <p className="text-center text-sm font-medium text-green-600">
+                <p
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-lg border border-green-600/30 bg-green-600/5 p-3 text-sm leading-relaxed text-green-800 dark:text-green-300"
+                >
                     {status}
                 </p>
             )}
@@ -23,8 +30,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">
-                                {t('auth.message_86940c8927')}
+                            <Label
+                                htmlFor="email"
+                                className="text-sm font-medium"
+                            >
+                                {t('auth.emailAddress')}
                             </Label>
                             <Input
                                 id="email"
@@ -32,22 +42,35 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 name="email"
                                 autoComplete="email"
                                 autoFocus
-                                placeholder="name@example.com"
+                                placeholder={t('auth.emailPlaceholder')}
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={
+                                    errors.email ? 'email-error' : undefined
+                                }
+                                className="h-11 rounded-lg placeholder:text-muted-foreground/70"
                             />
-                            <InputError message={errors.email} />
+                            <AuthFieldError
+                                id="email-error"
+                                message={errors.email}
+                            />
                         </div>
-                        <Button className="w-full" disabled={processing}>
+                        <AuthErrorAlert message={errors.error} />
+                        <Button
+                            className="h-11 w-full rounded-lg"
+                            disabled={processing}
+                            aria-busy={processing}
+                        >
                             {processing && (
                                 <LoaderCircle className="size-4 animate-spin" />
                             )}
-                            {t('auth.message_63cbfc0c59')}
+                            {t('auth.sendRecoveryLink')}
                         </Button>
                     </>
                 )}
             </Form>
             <p className="text-center text-sm text-muted-foreground">
-                <TextLink href={login()}>
-                    {t('auth.message_60d124c819')}
+                <TextLink href={login()} className="text-sm leading-relaxed">
+                    {t('auth.backToLogin')}
                 </TextLink>
             </p>
         </>

@@ -5,32 +5,43 @@ import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 import { useT } from '@/i18n';
+import { AuthErrorAlert } from '@/components/admin/auth-feedback';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const { t } = useT();
     return (
         <>
-            <Head title={t('auth.message_cbc0ebe2d1')} />
+            <Head title={t('auth.verifyEmailTitle')} />
             {status === 'verification-link-sent' && (
-                <p className="text-center text-sm font-medium text-green-600">
-                    {t('auth.message_f719b63555')}
+                <p
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-lg border border-green-600/30 bg-green-600/5 p-3 text-sm leading-relaxed text-green-800 dark:text-green-300"
+                >
+                    {t('auth.verificationEmailSent')}
                 </p>
             )}
             <Form {...send.form()} className="space-y-6 text-center">
-                {({ processing }) => (
+                {({ processing, errors }) => (
                     <>
-                        <p className="text-sm text-muted-foreground">
-                            {t('auth.message_09737192f6')}
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            {t('auth.verifyEmailHelp')}
                         </p>
-                        <Button disabled={processing} variant="secondary">
+                        <AuthErrorAlert message={errors.error} />
+                        <Button
+                            disabled={processing}
+                            variant="default"
+                            className="h-11 w-full rounded-lg"
+                            aria-busy={processing}
+                        >
                             {processing && <Spinner />}
-                            {t('auth.message_0623113b62')}
+                            {t('auth.resendVerification')}
                         </Button>
                         <TextLink
                             href={logout()}
                             className="mx-auto block text-sm"
                         >
-                            {t('auth.message_ce4da5d99d')}
+                            {t('auth.logout')}
                         </TextLink>
                     </>
                 )}

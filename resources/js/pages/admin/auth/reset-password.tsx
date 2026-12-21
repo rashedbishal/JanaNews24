@@ -1,5 +1,8 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
+import {
+    AuthErrorAlert,
+    AuthFieldError,
+} from '@/components/admin/auth-feedback';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,29 +27,45 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
     const [password, setPassword] = useState('');
     return (
         <>
-            <Head title={t('auth.message_b5689b3c2f')} />
+            <Head title={t('auth.resetPasswordTitle')} />
             <Form
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
                 resetOnSuccess={['password', 'password_confirmation']}
             >
                 {({ processing, errors }) => (
-                    <div className="grid gap-6">
+                    <div className="grid gap-5">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">
-                                {t('auth.message_86940c8927')}
+                            <Label
+                                htmlFor="email"
+                                className="text-sm font-medium"
+                            >
+                                {t('auth.emailAddress')}
                             </Label>
                             <Input
                                 id="email"
                                 type="email"
                                 value={email}
                                 readOnly
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={
+                                    errors.email
+                                        ? 'reset-email-error'
+                                        : undefined
+                                }
+                                className="h-11 rounded-lg"
                             />
-                            <InputError message={errors.email} />
+                            <AuthFieldError
+                                id="reset-email-error"
+                                message={errors.email}
+                            />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">
-                                {t('auth.message_b5689b3c2f')}
+                            <Label
+                                htmlFor="password"
+                                className="text-sm font-medium"
+                            >
+                                {t('auth.newPassword')}
                             </Label>
                             <PasswordInput
                                 id="password"
@@ -57,31 +76,59 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 onChange={(event) =>
                                     setPassword(event.target.value)
                                 }
-                                placeholder={t('auth.message_b5689b3c2f')}
+                                placeholder={t('auth.newPassword')}
+                                className="h-11 rounded-lg placeholder:text-muted-foreground/70"
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'reset-password-error'
+                                        : undefined
+                                }
                             />
                             <PasswordRulesChecklist
                                 password={password}
                                 rules={passwordRules}
                             />
-                            <InputError message={errors.password} />
+                            <AuthFieldError
+                                id="reset-password-error"
+                                message={errors.password}
+                            />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
-                                {t('auth.message_d2feec02dd')}
+                            <Label
+                                htmlFor="password_confirmation"
+                                className="text-sm font-medium"
+                            >
+                                {t('auth.confirmPassword')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                placeholder={t('auth.message_a532c1fcf1')}
+                                placeholder={t('auth.confirmPassword')}
+                                className="h-11 rounded-lg placeholder:text-muted-foreground/70"
+                                aria-invalid={Boolean(
+                                    errors.password_confirmation,
+                                )}
+                                aria-describedby={
+                                    errors.password_confirmation
+                                        ? 'password-confirmation-error'
+                                        : undefined
+                                }
                             />
-                            <InputError
+                            <AuthFieldError
+                                id="password-confirmation-error"
                                 message={errors.password_confirmation}
                             />
                         </div>
-                        <Button className="w-full" disabled={processing}>
+                        <AuthErrorAlert message={errors.token} />
+                        <Button
+                            className="h-11 w-full rounded-lg"
+                            disabled={processing}
+                            aria-busy={processing}
+                        >
                             {processing && <Spinner />}
-                            {t('auth.message_5a313f5c45')}
+                            {t('auth.changePassword')}
                         </Button>
                     </div>
                 )}

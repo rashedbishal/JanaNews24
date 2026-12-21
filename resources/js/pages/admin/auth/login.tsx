@@ -1,13 +1,15 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
+import {
+    AuthErrorAlert,
+    AuthFieldError,
+} from '@/components/admin/auth-feedback';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { useT } from '@/i18n';
 import login from '@/routes/login';
 import { request } from '@/routes/password';
@@ -23,18 +25,18 @@ export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
             <Head title={t('auth.loginTitle')} />
-            <div className="flex justify-end">
-                <AdminLocaleToggle />
-            </div>
             <Form
                 {...login.store.form()}
                 resetOnSuccess={['password']}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
-                    <div className="grid gap-6">
+                    <div className="grid gap-5">
                         <div className="grid gap-2">
-                            <Label htmlFor="login">
+                            <Label
+                                htmlFor="login"
+                                className="text-sm font-medium"
+                            >
                                 {t('auth.emailOrPhone')}
                             </Label>
                             <Input
@@ -45,19 +47,30 @@ export default function Login({ status, canResetPassword }: Props) {
                                 autoFocus
                                 autoComplete="username"
                                 placeholder={t('auth.emailOrPhone')}
+                                aria-invalid={Boolean(errors.login)}
+                                aria-describedby={
+                                    errors.login ? 'login-error' : undefined
+                                }
+                                className="h-11 rounded-lg placeholder:text-muted-foreground/70"
                             />
-                            <InputError message={errors.login} />
+                            <AuthFieldError
+                                id="login-error"
+                                message={errors.login}
+                            />
                         </div>
 
                         <div className="grid gap-2">
-                            <div className="flex items-center">
-                                <Label htmlFor="password">
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                                <Label
+                                    htmlFor="password"
+                                    className="text-sm font-medium"
+                                >
                                     {t('auth.password')}
                                 </Label>
                                 {canResetPassword && (
                                     <TextLink
                                         href={request()}
-                                        className="ml-auto inline-block py-0.5 text-sm"
+                                        className="text-sm leading-relaxed"
                                     >
                                         {t('auth.forgotPassword')}
                                     </TextLink>
@@ -69,21 +82,40 @@ export default function Login({ status, canResetPassword }: Props) {
                                 required
                                 autoComplete="current-password"
                                 placeholder={t('auth.password')}
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
+                                className="h-11 rounded-lg placeholder:text-muted-foreground/70"
                             />
-                            <InputError message={errors.password} />
+                            <AuthFieldError
+                                id="password-error"
+                                message={errors.password}
+                            />
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <Checkbox id="remember" name="remember" />
-                            <Label htmlFor="remember">
+                        <div className="flex min-h-11 items-center gap-3">
+                            <Checkbox
+                                id="remember"
+                                name="remember"
+                                className="size-5"
+                            />
+                            <Label
+                                htmlFor="remember"
+                                className="flex min-h-11 cursor-pointer items-center py-2 text-sm leading-relaxed"
+                            >
                                 {t('auth.rememberLogin')}
                             </Label>
                         </div>
 
+                        <AuthErrorAlert message={errors.login} />
                         <Button
                             type="submit"
-                            className="w-full"
+                            className="h-11 w-full rounded-lg"
                             disabled={processing}
+                            aria-busy={processing}
                         >
                             {processing && <Spinner />}
                             {t('auth.login')}
@@ -92,7 +124,11 @@ export default function Login({ status, canResetPassword }: Props) {
                 )}
             </Form>
             {status && (
-                <p className="text-center text-sm font-medium text-green-600">
+                <p
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-lg border border-green-600/30 bg-green-600/5 p-3 text-sm leading-relaxed text-green-800 dark:text-green-300"
+                >
                     {status}
                 </p>
             )}
