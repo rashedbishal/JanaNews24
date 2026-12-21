@@ -57,6 +57,10 @@ import ForgotPassword from '@/pages/admin/auth/forgot-password';
 import ResetPassword from '@/pages/admin/auth/reset-password';
 import VerifyEmail from '@/pages/admin/auth/verify-email';
 import AuthSimpleLayout from '@/layouts/auth/auth-simple-layout';
+import {
+    LoginShell,
+    bundledLoginBackground,
+} from '@/components/admin/auth/login-shell';
 import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { useT, t } from '@/i18n';
 import { update as updateAdminLocale } from '@/routes/admin/locale';
@@ -66,7 +70,49 @@ function render(node: ReactNode): string {
 }
 
 describe('admin authentication layout', () => {
-    it('keeps the form shell and its mobile brand strip independent of the photo', () => {
+    it('keeps the form shell available when the background image is missing', () => {
+        pageState.locale = 'en';
+        const markup = render(
+            createElement(
+                LoginShell,
+                {
+                    variant: 'stacked',
+                    background: { ...bundledLoginBackground, url: '' },
+                },
+                createElement('form', null, 'Login form'),
+            ),
+        );
+
+        expect(markup).toContain('Login form');
+        expect(markup).not.toContain('Gemini_Generated_Image');
+    });
+
+    it.each(['split', 'stacked'] as const)(
+        'renders the forced %s auth variant with the focal point',
+        (variant) => {
+            pageState.locale = 'en';
+            const markup = render(
+                createElement(
+                    LoginShell,
+                    {
+                        variant,
+                        background: bundledLoginBackground,
+                    },
+                    createElement('form', null, 'Login form'),
+                ),
+            );
+
+            expect(markup).toContain('Login form');
+            if (variant === 'split') {
+                expect(markup).toContain('object-position:30% 70%');
+            }
+            expect(markup).toContain(
+                variant === 'split' ? 'grid-cols-[55fr_45fr]' : 'flex-col',
+            );
+        },
+    );
+
+    it('keeps the real auth layout independent of the image', () => {
         pageState.locale = 'en';
         const markup = render(
             createElement(
@@ -74,6 +120,7 @@ describe('admin authentication layout', () => {
                 {
                     title: 'Staff login',
                     description: 'Sign in to the newsroom.',
+                    background: { ...bundledLoginBackground, url: '' },
                 },
                 createElement('form', null, 'Login form'),
             ),
@@ -81,10 +128,7 @@ describe('admin authentication layout', () => {
 
         expect(markup).toContain('Login form');
         expect(markup).toContain('Staff login');
-        expect(markup).toContain('media="(min-width: 1024px)"');
-        expect(markup).toContain('max-w-[1344px]');
-        expect(markup).toContain('object-[30%_70%]');
-        expect(markup).not.toContain('rgba(9, 20, 38');
+        expect(markup).not.toContain('Gemini_Generated_Image');
     });
 
     it('sends the existing admin locale PATCH request', () => {

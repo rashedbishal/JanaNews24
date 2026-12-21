@@ -5,6 +5,7 @@ namespace App\Domains\Settings\Actions;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Settings\Services\LoginBackgroundResolver;
 use App\Domains\Settings\Support\SiteSettingValues;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,8 @@ class UpdateSiteSettings
             app(AuditLogger::class)->log('settings.updated', 'site_settings', $oldValues, $newValues);
             Cache::forget('nav:main');
 
+            LoginBackgroundResolver::forgetCache();
+
             return true;
         });
     }
@@ -63,6 +66,20 @@ class UpdateSiteSettings
                 'site.logo_media_id' => SiteSettingValues::normalize(
                     'site.logo_media_id',
                     $settings['site']['logo_media_id'] ?? null,
+                ),
+            ],
+            'appearance' => [
+                'appearance.login_background_media_id' => SiteSettingValues::normalize(
+                    'appearance.login_background_media_id',
+                    $settings['appearance']['login_background_media_id'] ?? null,
+                ),
+                'appearance.login_background_focal_x' => SiteSettingValues::normalize(
+                    'appearance.login_background_focal_x',
+                    $settings['appearance']['login_background_focal_x'] ?? null,
+                ),
+                'appearance.login_background_focal_y' => SiteSettingValues::normalize(
+                    'appearance.login_background_focal_y',
+                    $settings['appearance']['login_background_focal_y'] ?? null,
                 ),
             ],
             'contact' => ['contact' => SiteSettingValues::normalize('contact', $settings['contact'] ?? null)],

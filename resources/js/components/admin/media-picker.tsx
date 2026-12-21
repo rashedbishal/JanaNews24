@@ -33,6 +33,7 @@ export type MediaPickerItem = {
     height: number | null;
     media_type: UploadableMediaType;
     original_name: string;
+    file_size: number;
 };
 
 type Props = {
@@ -97,6 +98,8 @@ function parseItem(
         (value.media_type !== 'image' && value.media_type !== 'video') ||
         !('original_name' in value) ||
         typeof value.original_name !== 'string' ||
+        !('file_size' in value) ||
+        typeof value.file_size !== 'number' ||
         !('width' in value) ||
         (value.width !== null && typeof value.width !== 'number') ||
         !('height' in value) ||
@@ -132,6 +135,7 @@ function parseItem(
         height: value.height,
         media_type: value.media_type,
         original_name: value.original_name,
+        file_size: value.file_size,
     };
 }
 

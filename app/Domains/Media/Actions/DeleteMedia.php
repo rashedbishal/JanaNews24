@@ -53,6 +53,10 @@ class DeleteMedia
             || DB::table('site_settings')
                 ->where('setting_key', 'site.logo_media_id')
                 ->whereJsonContains('setting_value', $id)
+                ->exists()
+            || DB::table('site_settings')
+                ->where('setting_key', 'appearance.login_background_media_id')
+                ->whereJsonContains('setting_value', $id)
                 ->exists();
     }
 }

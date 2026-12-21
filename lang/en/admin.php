@@ -16,6 +16,10 @@ return [
     'locale' => [
         'updated' => 'Language preference updated.',
     ],
+    'settings' => [
+        'updated' => 'Site settings updated.',
+        'unchanged' => 'No changes were made.',
+    ],
     'enums' => [
         'article_status' => [
             'scheduled' => 'Scheduled',

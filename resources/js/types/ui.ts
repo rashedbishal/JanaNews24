@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { BreadcrumbItem } from '@/types/navigation';
 import type { Auth } from '@/types/auth';
+import type { LoginBackground } from '@/types/auth';
 import type { DayPeriod } from '@/types/bangla';
 import type {
     AdPlacements,
@@ -68,4 +69,5 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    background?: LoginBackground;
 };

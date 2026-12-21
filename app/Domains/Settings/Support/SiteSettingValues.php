@@ -13,7 +13,7 @@ final class SiteSettingValues
 
     /**
      * @var array<string, array{
-     *     type: 'string'|'nullable_integer'|'integer'|'boolean'|'array'|'object'|'page',
+     *     type: 'string'|'nullable_integer'|'integer'|'number'|'boolean'|'array'|'object'|'page',
      *     default: mixed,
      *     empty: mixed
      * }>
@@ -22,6 +22,13 @@ final class SiteSettingValues
         'site.name' => ['type' => 'string', 'default' => '', 'empty' => ''],
         'site.tagline' => ['type' => 'string', 'default' => '', 'empty' => ''],
         'site.logo_media_id' => ['type' => 'nullable_integer', 'default' => null, 'empty' => null],
+        'appearance.login_background_media_id' => [
+            'type' => 'nullable_integer',
+            'default' => null,
+            'empty' => null,
+        ],
+        'appearance.login_background_focal_x' => ['type' => 'number', 'default' => 30, 'empty' => 30],
+        'appearance.login_background_focal_y' => ['type' => 'number', 'default' => 70, 'empty' => 70],
         'contact' => [
             'type' => 'object',
             'default' => ['address' => '', 'phone' => '', 'email' => ''],
@@ -63,6 +70,7 @@ final class SiteSettingValues
             'string' => is_string($value) ? $value : $definition['empty'],
             'nullable_integer' => is_numeric($value) ? (int) $value : null,
             'integer' => is_numeric($value) ? (int) $value : $definition['default'],
+            'number' => is_numeric($value) ? round((float) $value, 1) : $definition['default'],
             'boolean' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'array' => is_array($value) ? array_values($value) : $definition['empty'],
             'object' => self::normalizeStringObject($value, $definition['empty']),

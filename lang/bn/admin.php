@@ -16,6 +16,10 @@ return [
     'locale' => [
         'updated' => 'ভাষার পছন্দ হালনাগাদ হয়েছে।',
     ],
+    'settings' => [
+        'updated' => 'সাইট সেটিংস হালনাগাদ হয়েছে।',
+        'unchanged' => 'কোনো পরিবর্তন করা হয়নি।',
+    ],
     'enums' => [
         'article_status' => [
             'scheduled' => 'নির্ধারিত',

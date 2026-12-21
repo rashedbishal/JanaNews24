@@ -21,6 +21,8 @@ import { update as updateSettings } from '@/routes/admin/settings';
 import { useT } from '@/i18n';
 import { runUploadSelfTest } from '@/lib/chunked-upload';
 import type { MediaUploadLimits } from '@/lib/upload-rules';
+import LoginBackgroundSettings from '@/components/admin/login-background-settings';
+import type { LoginBackground } from '@/types/auth';
 
 type PageKey = 'about' | 'contact' | 'editorial_policy' | 'privacy_policy';
 type GroupKey =
@@ -31,7 +33,8 @@ type GroupKey =
     | 'uploads'
     | 'comments'
     | 'display'
-    | 'pages';
+    | 'pages'
+    | 'appearance';
 
 type SettingsData = {
     site: { name: string; tagline: string; logo_media_id: number | null };
@@ -45,6 +48,11 @@ type SettingsData = {
     comments: { enabled: boolean };
     display: { numerals: 'bn' | 'en'; secondary_calendar: boolean };
     pages: Record<PageKey, { title: string; body: JSONContent }>;
+    appearance: {
+        login_background_media_id: number | null;
+        login_background_focal_x: number;
+        login_background_focal_y: number;
+    };
 };
 
 type SettingsForm = { group: GroupKey; settings: SettingsData };
@@ -73,6 +81,8 @@ type Props = {
     canUpload: boolean;
     serverUploadLimits: ServerUploadLimits;
     uploadLimits: MediaUploadLimits;
+    loginBackground: LoginBackground;
+    loginBackgroundMedia: MediaPickerItem | null;
 };
 
 function formatBytes(bytes: number | null): string {
@@ -97,6 +107,8 @@ export default function SiteSettingsIndex({
     canUpload,
     serverUploadLimits,
     uploadLimits,
+    loginBackground,
+    loginBackgroundMedia,
 }: Props) {
     const { t } = useT();
     const groups: { key: GroupKey; label: string }[] = [
@@ -108,6 +120,14 @@ export default function SiteSettingsIndex({
         { key: 'comments', label: t('settings.group.comments') },
         { key: 'display', label: t('settings.group.display') },
         { key: 'pages', label: t('settings.group.pages') },
+        ...(canEdit
+            ? [
+                  {
+                      key: 'appearance' as const,
+                      label: t('settings.group.appearance'),
+                  },
+              ]
+            : []),
     ];
     const pageOptions: { key: PageKey; label: string }[] = [
         { key: 'about', label: t('settings.page.about') },
@@ -259,7 +279,21 @@ export default function SiteSettingsIndex({
                     ))}
                 </div>
 
-                <form onSubmit={submit} className="max-w-4xl space-y-6">
+                {canEdit && (
+                    <div hidden={activeGroup !== 'appearance'}>
+                        <LoginBackgroundSettings
+                            canEdit={canEdit}
+                            settings={activeSettings.appearance}
+                            loginBackground={loginBackground}
+                            loginBackgroundMedia={loginBackgroundMedia}
+                        />
+                    </div>
+                )}
+                <form
+                    onSubmit={submit}
+                    className="max-w-4xl space-y-6"
+                    hidden={activeGroup === 'appearance'}
+                >
                     <fieldset disabled={!canEdit} className="space-y-6">
                         {activeGroup === 'site' && (
                             <section className="grid gap-5 sm:grid-cols-2">

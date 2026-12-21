@@ -44,7 +44,11 @@ return [
     'string' => ':attribute একটি লেখা হতে হবে।',
     'unique' => ':attribute আগে থেকেই ব্যবহৃত হয়েছে।',
     'url' => ':attribute একটি সঠিক URL হতে হবে।',
-    'custom' => [],
+    'custom' => [
+        'settings.appearance.login_background_media_id' => [
+            'exists' => 'লগইন পৃষ্ঠার জন্য বিদ্যমান, মুছে না ফেলা ছবি নির্বাচন করুন।',
+        ],
+    ],
     'attributes' => [
         'name' => 'নাম',
         'email' => 'ইমেইল',
@@ -56,5 +60,8 @@ return [
         'body' => 'মূল লেখা',
         'status' => 'অবস্থা',
         'locale' => 'ভাষা',
+        'settings.appearance.login_background_media_id' => 'লগইন পৃষ্ঠার ছবি',
+        'settings.appearance.login_background_focal_x' => 'ছবির আনুভূমিক কেন্দ্রবিন্দু',
+        'settings.appearance.login_background_focal_y' => 'ছবির উল্লম্ব কেন্দ্রবিন্দু',
     ],
 ];

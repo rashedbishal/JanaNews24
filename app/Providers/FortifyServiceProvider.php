@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Domains\Identity\Models\User;
+use App\Domains\Settings\Services\LoginBackgroundResolver;
 use App\Support\PasswordPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Builder;
@@ -76,20 +77,24 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('admin/auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'loginBackground' => app(LoginBackgroundResolver::class)->resolve(),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('admin/auth/reset-password', [
             'email' => $request->email,
             'token' => $request->route('token'),
             'passwordRules' => PasswordPolicy::describe(),
+            'loginBackground' => app(LoginBackgroundResolver::class)->resolve(),
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('admin/auth/forgot-password', [
             'status' => $request->session()->get('status'),
+            'loginBackground' => app(LoginBackgroundResolver::class)->resolve(),
         ]));
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('admin/auth/verify-email', [
             'status' => $request->session()->get('status'),
+            'loginBackground' => app(LoginBackgroundResolver::class)->resolve(),
         ]));
 
     }

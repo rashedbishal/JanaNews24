@@ -7,6 +7,7 @@ use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
+use App\Domains\Settings\Services\LoginBackgroundResolver;
 use Database\Factories\MediaFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
@@ -204,5 +206,18 @@ class Media extends Model
             'variants' => 'array',
             'media_type' => MediaType::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            Cache::forget(LoginBackgroundResolver::CACHE_KEY);
+        });
+        static::deleted(static function (): void {
+            Cache::forget(LoginBackgroundResolver::CACHE_KEY);
+        });
+        static::restored(static function (): void {
+            Cache::forget(LoginBackgroundResolver::CACHE_KEY);
+        });
     }
 }

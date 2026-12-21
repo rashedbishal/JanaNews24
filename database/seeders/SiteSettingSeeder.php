@@ -15,6 +15,9 @@ class SiteSettingSeeder extends Seeder
         'site.name' => 'JanaNews24',
         'site.tagline' => '',
         'site.logo_media_id' => null,
+        'appearance.login_background_media_id' => null,
+        'appearance.login_background_focal_x' => 30,
+        'appearance.login_background_focal_y' => 70,
         'contact' => [
             'address' => '',
             'phone' => '',

@@ -3,10 +3,15 @@
 namespace App\Domains\Settings\Http\Controllers\Admin;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\Media;
+use App\Domains\Media\Services\MediaUploadResource;
 use App\Domains\Media\Services\UploadServerDiagnostics;
 use App\Domains\Settings\Actions\UpdateSiteSettings;
 use App\Domains\Settings\Http\Requests\Admin\UpdateSiteSettingsRequest;
 use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Settings\Services\LoginBackgroundResolver;
+use App\Domains\Settings\Support\SiteSettingValues;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,8 +19,12 @@ use Inertia\Response;
 
 class SiteSettingController
 {
-    public function index(Request $request, UploadServerDiagnostics $diagnostics): Response
-    {
+    public function index(
+        Request $request,
+        UploadServerDiagnostics $diagnostics,
+        MediaUploadResource $mediaResource,
+        LoginBackgroundResolver $loginBackgroundResolver,
+    ): Response {
         $user = $request->user('web');
 
         abort_unless($user instanceof User, 403);
@@ -26,6 +35,27 @@ class SiteSettingController
                 $setting->setting_key => $setting->setting_value,
             ])
             ->all();
+
+        $appearance = [
+            'login_background_media_id' => SiteSettingValues::normalize(
+                'appearance.login_background_media_id',
+                $settings['appearance.login_background_media_id'] ?? null,
+            ),
+            'login_background_focal_x' => SiteSettingValues::normalize(
+                'appearance.login_background_focal_x',
+                $settings['appearance.login_background_focal_x'] ?? null,
+            ),
+            'login_background_focal_y' => SiteSettingValues::normalize(
+                'appearance.login_background_focal_y',
+                $settings['appearance.login_background_focal_y'] ?? null,
+            ),
+        ];
+        $selectedBackgroundMedia = is_int($appearance['login_background_media_id'])
+            ? Media::query()
+                ->whereKey($appearance['login_background_media_id'])
+                ->where('media_type', MediaType::Image->value)
+                ->first()
+            : null;
 
         return Inertia::render('admin/settings/index', [
             'canEdit' => $user->hasPermission('settings.edit'),
@@ -39,6 +69,7 @@ class SiteSettingController
                         ? (int) $settings['site.logo_media_id']
                         : null,
                 ],
+                'appearance' => $appearance,
                 'contact' => $this->arrayValue($settings['contact'] ?? null, [
                     'address' => '',
                     'phone' => '',
@@ -77,6 +108,10 @@ class SiteSettingController
                     'privacy_policy' => $this->pageValue($settings['pages.privacy_policy'] ?? null),
                 ],
             ],
+            'loginBackground' => $loginBackgroundResolver->resolve(),
+            'loginBackgroundMedia' => $selectedBackgroundMedia instanceof Media
+                ? $mediaResource->picker($selectedBackgroundMedia)
+                : null,
         ]);
     }
 
@@ -95,7 +130,7 @@ class SiteSettingController
         );
 
         return to_route('admin.settings.index')
-            ->with('success', $changed ? 'সাইট সেটিংস হালনাগাদ হয়েছে।' : 'কোনো পরিবর্তন পাওয়া যায়নি।');
+            ->with('success', $changed ? __('admin.settings.updated') : __('admin.settings.unchanged'));
     }
 
     /**

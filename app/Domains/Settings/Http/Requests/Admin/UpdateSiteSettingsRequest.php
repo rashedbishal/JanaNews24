@@ -30,6 +30,29 @@ class UpdateSiteSettingsRequest extends FormRequest
                         ->whereNull('deleted_at'),
                 ],
             ],
+            'appearance' => [
+                'settings.appearance' => ['required', 'array'],
+                'settings.appearance.login_background_media_id' => [
+                    'present',
+                    'nullable',
+                    'integer',
+                    Rule::exists('media', 'id')
+                        ->where('media_type', MediaType::Image->value)
+                        ->whereNull('deleted_at'),
+                ],
+                'settings.appearance.login_background_focal_x' => [
+                    'required',
+                    'numeric',
+                    'min:0',
+                    'max:100',
+                ],
+                'settings.appearance.login_background_focal_y' => [
+                    'required',
+                    'numeric',
+                    'min:0',
+                    'max:100',
+                ],
+            ],
             'contact' => [
                 'settings.contact' => ['required', 'array'],
                 'settings.contact.address' => ['present', 'nullable', 'string', 'max:250'],
@@ -104,7 +127,7 @@ class UpdateSiteSettingsRequest extends FormRequest
         };
 
         return [
-            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,pages'],
+            'group' => ['required', 'string', 'in:site,contact,social,seo,uploads,comments,display,pages,appearance'],
             'settings' => ['required', 'array'],
             ...$groupRules,
         ];

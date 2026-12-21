@@ -12,3 +12,13 @@ export type Auth = {
     role?: 'super_admin' | 'admin' | null;
     permissions?: string[];
 };
+
+export type LoginBackground = {
+    url: string;
+    srcset: string | null;
+    width: number | null;
+    height: number | null;
+    focalX: number;
+    focalY: number;
+    isDefault: boolean;
+};

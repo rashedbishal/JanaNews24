@@ -181,8 +181,8 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
+        'settings.appearance.login_background_media_id' => [
+            'exists' => 'Choose an existing, non-deleted image for the login background.',
         ],
     ],
 
@@ -197,6 +197,10 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'settings.appearance.login_background_media_id' => 'login background image',
+        'settings.appearance.login_background_focal_x' => 'horizontal focal point',
+        'settings.appearance.login_background_focal_y' => 'vertical focal point',
+    ],
 
 ];

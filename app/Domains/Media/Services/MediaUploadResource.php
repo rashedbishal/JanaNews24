@@ -17,7 +17,8 @@ class MediaUploadResource
      *     width: int|null,
      *     height: int|null,
      *     media_type: string,
-     *     original_name: string
+     *     original_name: string,
+     *     file_size: int
      * }
      */
     public function picker(Media $media): array
@@ -33,6 +34,7 @@ class MediaUploadResource
             'height' => $media->height,
             'media_type' => $media->media_type->value,
             'original_name' => $media->original_name,
+            'file_size' => $media->file_size,
         ];
     }
 }
