@@ -4,14 +4,14 @@
 
 No confirmed application-level vulnerability was reproduced by the repository security pass or local smoke tests. The initial security-review pass reported no findings in the reviewed changes. The package audit did find dependency advisories.
 
-| ID | Severity | Status | Finding |
-|---|---|---|---|
-| SEC-001 | High | POTENTIAL | Locked Composer dependencies have security advisories. |
-| SEC-002 | Medium | POTENTIAL | No explicit application security-header middleware was found. |
-| SEC-003 | Medium | POTENTIAL | `.env.example` enables debug mode and uses a localhost URL; production misuse could expose errors. |
-| SEC-004 | Medium | CONFIRMED | Mobile advertisement media is not protected in the central media deletion reference check. |
-| SEC-005 | Low | RECOMMENDATION | HTTPS-only session cookie and production forwarding/trust must be deployment-verified. |
-| SEC-006 | Low | RECOMMENDATION | Public cache middleware removes cookies for anonymous reads, but production CDN behavior is not evidenced. |
+| ID      | Severity | Status         | Finding                                                                                                    |
+| ------- | -------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
+| SEC-001 | High     | POTENTIAL      | Locked Composer dependencies have security advisories.                                                     |
+| SEC-002 | Medium   | POTENTIAL      | No explicit application security-header middleware was found.                                              |
+| SEC-003 | Medium   | POTENTIAL      | `.env.example` enables debug mode and uses a localhost URL; production misuse could expose errors.         |
+| SEC-004 | Medium   | CONFIRMED      | Mobile advertisement media is not protected in the central media deletion reference check.                 |
+| SEC-005 | Low      | RECOMMENDATION | HTTPS-only session cookie and production forwarding/trust must be deployment-verified.                     |
+| SEC-006 | Low      | RECOMMENDATION | Public cache middleware removes cookies for anonymous reads, but production CDN behavior is not evidenced. |
 
 ## SEC-001 — Locked dependency advisories
 

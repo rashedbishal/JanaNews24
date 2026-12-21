@@ -92,6 +92,32 @@ class Category extends Model
     }
 
     /**
+     * @return Collection<int, Category>
+     */
+    public function ancestors(): Collection
+    {
+        if (! $this->exists || $this->getKey() === null) {
+            return new Collection;
+        }
+
+        $categories = self::query()
+            ->get(['id', 'parent_id', 'name', 'slug', 'kind', 'is_active']);
+        $byId = $categories->keyBy(static fn (Category $category): int => (int) $category->getKey());
+        $path = [];
+        $category = $byId->get((int) $this->getKey());
+
+        while ($category instanceof Category) {
+            array_unshift($path, $category);
+            $parentId = $category->getAttribute('parent_id');
+            $category = $parentId === null
+                ? null
+                : $byId->get((int) $parentId);
+        }
+
+        return new Collection($path);
+    }
+
+    /**
      * @return BelongsTo<Media, $this>
      */
     public function image(): BelongsTo

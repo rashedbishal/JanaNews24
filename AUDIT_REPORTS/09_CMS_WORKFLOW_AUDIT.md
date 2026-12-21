@@ -10,13 +10,13 @@ Two staff roles are implemented: super admin and admin. Super admins bypass perm
 
 ## Workflow findings
 
-| ID | Severity | Status | Finding |
-|---|---|---|---|
-| CMS-001 | Medium | CONFIRMED | Mobile advertisement media is omitted from central media deletion protection. |
-| CMS-002 | Medium | POTENTIAL | A live all-role CRUD walkthrough was not possible without staff credentials. |
-| CMS-003 | Medium | POTENTIAL | Unsaved-change, toast, upload, and cancel behavior should be browser-tested across mobile and dark mode. |
-| CMS-004 | Low | RECOMMENDATION | UI success copy is not always server-side localized consistently; direct fallback text remains in some CMS paths. |
-| CMS-005 | Low | RECOMMENDATION | Empty-state and pagination behavior should be browser-tested in every module. |
+| ID      | Severity | Status         | Finding                                                                                                           |
+| ------- | -------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| CMS-001 | Medium   | CONFIRMED      | Mobile advertisement media is omitted from central media deletion protection.                                     |
+| CMS-002 | Medium   | POTENTIAL      | A live all-role CRUD walkthrough was not possible without staff credentials.                                      |
+| CMS-003 | Medium   | POTENTIAL      | Unsaved-change, toast, upload, and cancel behavior should be browser-tested across mobile and dark mode.          |
+| CMS-004 | Low      | RECOMMENDATION | UI success copy is not always server-side localized consistently; direct fallback text remains in some CMS paths. |
+| CMS-005 | Low      | RECOMMENDATION | Empty-state and pagination behavior should be browser-tested in every module.                                     |
 
 ## Article workflow
 

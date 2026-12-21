@@ -20,12 +20,12 @@ Laravel exception handling includes custom 403 Inertia rendering and public 404/
 
 ## Findings
 
-| ID | Severity | Status | Finding |
-|---|---|---|---|
-| ERR-001 | Medium | CONFIRMED | `/search` with no required `q` does not render the search page; validation redirects to the homepage. |
-| ERR-002 | Medium | POTENTIAL | Real user-visible 500 conditions depend on mail, storage, queue, and external video availability. |
-| ERR-003 | Low | POTENTIAL | Public exception logs and monitoring dashboards were not available. |
-| ERR-004 | Low | RECOMMENDATION | Add browser-level retry/network-failure coverage for Inertia submissions and chunked uploads. |
+| ID      | Severity | Status         | Finding                                                                                               |
+| ------- | -------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| ERR-001 | Medium   | CONFIRMED      | `/search` with no required `q` does not render the search page; validation redirects to the homepage. |
+| ERR-002 | Medium   | POTENTIAL      | Real user-visible 500 conditions depend on mail, storage, queue, and external video availability.     |
+| ERR-003 | Low      | POTENTIAL      | Public exception logs and monitoring dashboards were not available.                                   |
+| ERR-004 | Low      | RECOMMENDATION | Add browser-level retry/network-failure coverage for Inertia submissions and chunked uploads.         |
 
 ## Contract observations
 

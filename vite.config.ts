@@ -30,6 +30,9 @@ function lanAddress(): string {
 const devPort = 5173;
 
 export default defineConfig({
+    test: {
+        exclude: ['tests/e2e/**', 'node_modules/**'],
+    },
     plugins: lazyPlugins(() => [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],

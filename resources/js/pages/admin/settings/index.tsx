@@ -23,6 +23,7 @@ import { runUploadSelfTest } from '@/lib/chunked-upload';
 import type { MediaUploadLimits } from '@/lib/upload-rules';
 import LoginBackgroundSettings from '@/components/admin/login-background-settings';
 import type { LoginBackground } from '@/types/auth';
+import { download as downloadBackup } from '@/routes/admin/backups';
 
 type PageKey = 'about' | 'contact' | 'editorial_policy' | 'privacy_policy';
 type GroupKey =
@@ -79,6 +80,7 @@ type Props = {
     settings: SettingsData;
     canEdit: boolean;
     canUpload: boolean;
+    canBackup: boolean;
     serverUploadLimits: ServerUploadLimits;
     uploadLimits: MediaUploadLimits;
     loginBackground: LoginBackground;
@@ -105,6 +107,7 @@ export default function SiteSettingsIndex({
     settings,
     canEdit,
     canUpload,
+    canBackup,
     serverUploadLimits,
     uploadLimits,
     loginBackground,
@@ -395,6 +398,32 @@ export default function SiteSettingsIndex({
                                         )}
                                     />
                                 </div>
+                                {canBackup && (
+                                    <div className="grid gap-3 rounded-lg border p-4 sm:col-span-2">
+                                        <div>
+                                            <h3 className="font-semibold">
+                                                {t('settings.backup.title')}
+                                            </h3>
+                                            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                                {t(
+                                                    'settings.backup.description',
+                                                )}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <Button asChild variant="outline">
+                                                <a
+                                                    href={downloadBackup().url}
+                                                    download
+                                                >
+                                                    {t(
+                                                        'settings.backup.download',
+                                                    )}
+                                                </a>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
                             </section>
                         )}
 

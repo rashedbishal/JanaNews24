@@ -64,31 +64,31 @@ Current handling and gaps:
 
 ## Upload UI entry points
 
-| Surface | Current behavior |
-| --- | --- |
-| Admin media library (`resources/js/pages/admin/media/index.tsx`) | Inertia `useForm` upload; accepts JPEG, PNG, WebP, GIF, MP4, WebM, and PDF; submits only `files`. |
-| Admin media picker (`resources/js/components/admin/media-picker.tsx`) | `fetch` upload; accepts the same formats; submits only `files`. Its `type` prop is optional and is used for library filtering, not upload validation. |
-| Image picker callers | Featured article image, TipTap inline image, gallery cover/items, contributor photo, category image, and external-video thumbnail request images in the library. Their upload tabs still accept every listed format. |
-| Article attachment picker | Omits `type`, so its library can include any media type and its upload tab accepts images, videos, and PDFs. This attachment is persisted in `article_media`. |
-| Video upload | There is no separate video-only upload UI. Video files can currently be uploaded through the media library or an unrestricted picker. External video embeds use a separate provider flow. |
+| Surface                                                               | Current behavior                                                                                                                                                                                                     |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin media library (`resources/js/pages/admin/media/index.tsx`)      | Inertia `useForm` upload; accepts JPEG, PNG, WebP, GIF, MP4, WebM, and PDF; submits only `files`.                                                                                                                    |
+| Admin media picker (`resources/js/components/admin/media-picker.tsx`) | `fetch` upload; accepts the same formats; submits only `files`. Its `type` prop is optional and is used for library filtering, not upload validation.                                                                |
+| Image picker callers                                                  | Featured article image, TipTap inline image, gallery cover/items, contributor photo, category image, and external-video thumbnail request images in the library. Their upload tabs still accept every listed format. |
+| Article attachment picker                                             | Omits `type`, so its library can include any media type and its upload tab accepts images, videos, and PDFs. This attachment is persisted in `article_media`.                                                        |
+| Video upload                                                          | There is no separate video-only upload UI. Video files can currently be uploaded through the media library or an unrestricted picker. External video embeds use a separate provider flow.                            |
 
 No separate image or video upload endpoint was found.
 
 ## Media-ID entry points and current validation
 
-| Reference | Expected type | Current enforcement and UI |
-| --- | --- | --- |
-| `articles.featured_media_id` | Image | Request requires an existing, non-deleted image; article builder checks image type. Admin uses an image picker. |
-| TipTap `body` image node `attrs.mediaId` | Image | Request checks that referenced media exists; article builder additionally checks image type and that `src` matches the media URL. Uses an image picker. |
-| `article_media.media_id` / `attached_media.*.media_id` | Image or video file | Request checks existence and non-deleted status but not media type; the builder snapshots the ID without checking the media record/type. The article attachment picker has no type filter. |
-| `galleries.cover_media_id`, `gallery_items.media_id` | Image | Requests enforce image type and non-deleted status; gallery forms use image pickers. |
-| `contributors.profile_media_id` | Image | Request enforces image type but does not exclude soft-deleted rows; contributor form uses an image picker. |
-| `categories.image_media_id` | Image | Request enforces image type but does not exclude soft-deleted rows; category form uses an image picker. |
-| `external_videos.thumbnail_media_id` | Image | Request enforces image type and non-deleted status; form uses an image picker. |
-| `advertisements.media_id` | Image for image banners | Controller checks image type after request validation; UI accepts a numeric ID rather than using the picker. |
-| `site_settings.site.logo_media_id` | Image | Request checks only that the ID exists; it does not enforce type or exclude soft-deleted rows. UI accepts a numeric ID. No separate OG-image media ID was found. |
-| `readers.avatar_media_id` | Image | Reader request enforces image type and non-deleted status; profile UI accepts a numeric ID and has no media upload/picker path. |
-| `users.avatar_media_id` | Image | Database column exists, but no current staff-avatar form/request or upload path was found. |
+| Reference                                              | Expected type           | Current enforcement and UI                                                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `articles.featured_media_id`                           | Image                   | Request requires an existing, non-deleted image; article builder checks image type. Admin uses an image picker.                                                                            |
+| TipTap `body` image node `attrs.mediaId`               | Image                   | Request checks that referenced media exists; article builder additionally checks image type and that `src` matches the media URL. Uses an image picker.                                    |
+| `article_media.media_id` / `attached_media.*.media_id` | Image or video file     | Request checks existence and non-deleted status but not media type; the builder snapshots the ID without checking the media record/type. The article attachment picker has no type filter. |
+| `galleries.cover_media_id`, `gallery_items.media_id`   | Image                   | Requests enforce image type and non-deleted status; gallery forms use image pickers.                                                                                                       |
+| `contributors.profile_media_id`                        | Image                   | Request enforces image type but does not exclude soft-deleted rows; contributor form uses an image picker.                                                                                 |
+| `categories.image_media_id`                            | Image                   | Request enforces image type but does not exclude soft-deleted rows; category form uses an image picker.                                                                                    |
+| `external_videos.thumbnail_media_id`                   | Image                   | Request enforces image type and non-deleted status; form uses an image picker.                                                                                                             |
+| `advertisements.media_id`                              | Image for image banners | Controller checks image type after request validation; UI accepts a numeric ID rather than using the picker.                                                                               |
+| `site_settings.site.logo_media_id`                     | Image                   | Request checks only that the ID exists; it does not enforce type or exclude soft-deleted rows. UI accepts a numeric ID. No separate OG-image media ID was found.                           |
+| `readers.avatar_media_id`                              | Image                   | Reader request enforces image type and non-deleted status; profile UI accepts a numeric ID and has no media upload/picker path.                                                            |
+| `users.avatar_media_id`                                | Image                   | Database column exists, but no current staff-avatar form/request or upload path was found.                                                                                                 |
 
 ## Read-only database inventory
 
@@ -100,18 +100,18 @@ setting is null. `uploads.max_image_mb` and `uploads.max_video_mb` are present;
 The following non-null media references were checked for a missing, soft-deleted,
 or unexpected-type media row. All checked references were valid:
 
-| Reference | Count | Invalid |
-| --- | ---: | ---: |
-| Advertisements | 11 | 0 |
-| Article media attachments | 1 | 0 |
-| Article featured images | 148 | 0 |
-| Category images | 13 | 0 |
-| Contributor profiles | 8 | 0 |
-| External-video thumbnails | 5 | 0 |
-| Gallery covers | 6 | 0 |
-| Gallery items | 42 | 0 |
-| Reader avatars | 6 | 0 |
-| Staff avatars | 0 | 0 |
+| Reference                 | Count | Invalid |
+| ------------------------- | ----: | ------: |
+| Advertisements            |    11 |       0 |
+| Article media attachments |     1 |       0 |
+| Article featured images   |   148 |       0 |
+| Category images           |    13 |       0 |
+| Contributor profiles      |     8 |       0 |
+| External-video thumbnails |     5 |       0 |
+| Gallery covers            |     6 |       0 |
+| Gallery items             |    42 |       0 |
+| Reader avatars            |     6 |       0 |
+| Staff avatars             |     0 |       0 |
 
 The article-body scan found 49 unique TipTap image media IDs; none were missing,
 soft-deleted, or non-image media.

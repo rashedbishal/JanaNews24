@@ -21,7 +21,7 @@ class SearchController
         PublicListingPage $page,
     ): Response {
         $validated = $request->validate([
-            'q' => ['required', 'string', 'min:1', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
             'category' => [
                 'nullable',
                 'string',
@@ -38,7 +38,7 @@ class SearchController
         $categoryId = $categorySlug === null
             ? null
             : (int) Category::query()->where('slug', $categorySlug)->value('id');
-        $query = trim($validated['q']);
+        $query = trim((string) ($validated['q'] ?? ''));
         $from = $validated['from'] ?? null;
         $to = $validated['to'] ?? null;
         $results = $search->search(

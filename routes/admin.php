@@ -30,6 +30,7 @@ use App\Domains\Media\Http\Controllers\Admin\MediaPickerController;
 use App\Domains\Media\Http\Controllers\Admin\MediaUploadController;
 use App\Domains\NoticeStrip\Http\Controllers\Admin\NoticeStripController;
 use App\Domains\Notifications\Http\Controllers\Admin\NotificationController;
+use App\Domains\Settings\Http\Controllers\Admin\BackupController;
 use App\Domains\Settings\Http\Controllers\Admin\SiteSettingController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryController;
 use App\Domains\Taxonomy\Http\Controllers\Admin\CategoryOrderController;
@@ -87,6 +88,10 @@ Route::middleware([
                 ->middleware('permission:settings.edit')
                 ->name('update');
         });
+
+    Route::get('/backups/download', [BackupController::class, 'download'])
+        ->middleware(['can:manage-admin-accounts', 'throttle:3,60'])
+        ->name('backups.download');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/summary', [NotificationController::class, 'summary'])

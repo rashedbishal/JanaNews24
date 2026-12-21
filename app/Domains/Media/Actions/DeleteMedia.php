@@ -50,6 +50,7 @@ class DeleteMedia
             || DB::table('categories')->where('image_media_id', $id)->exists()
             || DB::table('users')->where('avatar_media_id', $id)->exists()
             || DB::table('advertisements')->where('media_id', $id)->exists()
+            || DB::table('advertisements')->where('mobile_media_id', $id)->exists()
             || DB::table('site_settings')
                 ->where('setting_key', 'site.logo_media_id')
                 ->whereJsonContains('setting_value', $id)

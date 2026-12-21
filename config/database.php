@@ -17,6 +17,7 @@ return [
     */
 
     'default' => env('DB_CONNECTION', 'mysql'),
+    'slow_query_log_ms' => (int) env('DB_SLOW_QUERY_LOG_MS', 0),
 
     /*
     |--------------------------------------------------------------------------

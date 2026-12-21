@@ -2,12 +2,13 @@
 
 ## Execution summary
 
-| Suite | Discovered/Executed | Passed | Failed | Assertions |
-|---|---:|---:|---:|---:|
-| Pest PHP | 279 | 279 | 0 | 2,684 |
-| Frontend Vite/Vitest | 98 | 98 | 0 | — |
-| Composer audit | 33 advisories, 8 packages | — | 33 findings | — |
-| npm production audit | 0 | 0 | 0 | — |
+| Suite                |       Discovered/Executed | Passed |      Failed | Assertions |
+| -------------------- | ------------------------: | -----: | ----------: | ---------: |
+| Pest PHP             |                       279 |    279 |           0 |      2,684 |
+| Frontend Vite/Vitest |                        98 |     98 |           0 |          — |
+| Playwright E2E + axe |                         7 |      7 |           0 |          — |
+| Composer audit       | 33 advisories, 8 packages |      — | 33 findings |          — |
+| npm production audit |                         0 |      0 |           0 |          — |
 
 `phpunit.xml` uses `DB_CONNECTION=mysql` and `DB_DATABASE=jananews_test`. The test run was isolated from the developer database and all tests passed. No migration:fresh or destructive developer-database migration was executed.
 
@@ -34,7 +35,7 @@
 
 ## Missing or inadequate coverage
 
-1. No browser/E2E suite for real Chrome/Firefox behavior, visual regression, keyboard navigation, responsive screenshots, or CSRF.
+1. Playwright E2E coverage now exists for public pages, admin login, CMS sign-in, responsive layout, and WCAG baseline checks. Expanded Firefox/WebKit, visual snapshots, and every CMS mutation remain future coverage.
 2. Limited live MySQL migration rollback/upgrade testing.
 3. Queue worker success/failure/retry tests are not evidenced.
 4. Scheduler execution and timezone edge cases are not evidenced in a real worker environment.

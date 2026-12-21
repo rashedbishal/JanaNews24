@@ -10,6 +10,7 @@
 - 27 frontend test files executed.
 - 279 PHP tests executed successfully.
 - 98 frontend tests executed successfully.
+- 7 Playwright browser and axe accessibility tests executed successfully.
 - Composer and npm dependency audits.
 - Local read-only HTTP smoke tests for major public and guest routes.
 - Static cross-check of frontend, Wayfinder routes, controllers, Actions, requests, permissions, models, migrations, caches, and SEO.

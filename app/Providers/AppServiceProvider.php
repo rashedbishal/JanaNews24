@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -37,10 +38,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureSlowQueryLogging();
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
         Gate::define('manage-admin-accounts', static fn (User $user): bool => $user->is_active
+            && ! $user->trashed()
+            && $user->role === StaffRole::SuperAdmin);
+        Gate::define('viewPulse', static fn (User $user): bool => $user->is_active
             && ! $user->trashed()
             && $user->role === StaffRole::SuperAdmin);
         RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(5)
@@ -48,6 +53,26 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(60)
             ->by(hash_hmac('sha256', $request->ip() ?? 'unknown', (string) config('app.key'))));
 
+    }
+
+    protected function configureSlowQueryLogging(): void
+    {
+        $thresholdMs = max(0, (int) config('database.slow_query_log_ms', 0));
+
+        if ($thresholdMs === 0) {
+            return;
+        }
+
+        DB::listen(static function ($query) use ($thresholdMs): void {
+            if ($query->time < $thresholdMs) {
+                return;
+            }
+
+            Log::warning('Slow database query detected.', [
+                'duration_ms' => $query->time,
+                'sql' => $query->sql,
+            ]);
+        });
     }
 
     /**

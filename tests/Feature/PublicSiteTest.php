@@ -72,6 +72,25 @@ it('does not publicly cache authenticated public-page responses', function (): v
         ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
 });
 
+it('renders the public search page with an empty query instead of a redirect', function (): void {
+    $this->get(route('public.search'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/search')
+            ->where('query', '')
+            ->where('articles.total', 0));
+});
+
+it('adds baseline browser security headers to public responses', function (): void {
+    $this->get(route('public.home'))
+        ->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+        ->assertHeaderMissing('Strict-Transport-Security');
+});
+
 it('provides article metadata and structured data from the published article', function (): void {
     Cache::flush();
     $featuredMedia = Media::factory()->create([

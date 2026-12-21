@@ -19,13 +19,13 @@ JanaNews24 has a strong technical SEO foundation but lacks production verificati
 
 ## Findings
 
-| ID | Severity | Status | Finding |
-|---|---|---|---|
-| SEO-001 | Medium | POTENTIAL | Public search without `q` redirects to the homepage instead of showing an empty search state. |
-| SEO-002 | Medium | POTENTIAL | Real robots/canonical/HTTPS behavior depends on production `APP_URL` and reverse proxy. |
-| SEO-003 | Medium | POTENTIAL | No repository evidence of image CDN, LCP optimization, or Core Web Vitals monitoring. |
-| SEO-004 | Low | RECOMMENDATION | Add explicit robots meta for private/error states if not enforced by routes. |
-| SEO-005 | Low | RECOMMENDATION | Verify hreflang and publisher-logo requirements if separate regional/language sites are planned. |
+| ID      | Severity | Status         | Finding                                                                                          |
+| ------- | -------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| SEO-001 | Medium   | POTENTIAL      | Public search without `q` redirects to the homepage instead of showing an empty search state.    |
+| SEO-002 | Medium   | POTENTIAL      | Real robots/canonical/HTTPS behavior depends on production `APP_URL` and reverse proxy.          |
+| SEO-003 | Medium   | POTENTIAL      | No repository evidence of image CDN, LCP optimization, or Core Web Vitals monitoring.            |
+| SEO-004 | Low      | RECOMMENDATION | Add explicit robots meta for private/error states if not enforced by routes.                     |
+| SEO-005 | Low      | RECOMMENDATION | Verify hreflang and publisher-logo requirements if separate regional/language sites are planned. |
 
 ## News SEO
 

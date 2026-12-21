@@ -319,13 +319,8 @@ class ArticleController
      */
     private function categoryPath(?Category $category): array
     {
-        $path = [];
-
-        while ($category !== null) {
-            $path[] = $category;
-            $category = $category->parent()->first(['id', 'parent_id', 'name', 'slug']);
-        }
-
-        return array_reverse($path);
+        return $category === null
+            ? []
+            : array_values($category->ancestors()->all());
     }
 }

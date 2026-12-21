@@ -2,6 +2,7 @@
 
 namespace App\Domains\Settings\Http\Controllers\Admin;
 
+use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -60,6 +61,7 @@ class SiteSettingController
         return Inertia::render('admin/settings/index', [
             'canEdit' => $user->hasPermission('settings.edit'),
             'canUpload' => $user->hasPermission('media.upload'),
+            'canBackup' => $user->role === StaffRole::SuperAdmin,
             'serverUploadLimits' => $diagnostics->inspect(),
             'settings' => [
                 'site' => [

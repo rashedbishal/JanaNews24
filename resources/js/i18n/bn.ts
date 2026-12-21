@@ -66,6 +66,10 @@ export const bn = {
     'settings.logoRemove': 'লোগো সরান',
     'settings.logoNone': 'কোনো লোগো নির্বাচন করা হয়নি। ডিফল্ট চিহ্ন ব্যবহৃত হচ্ছে।',
     'settings.logoSelected': 'বর্তমান লোগো: ছবি #{id}।',
+    'settings.backup.title': 'সাইট ব্যাকআপ',
+    'settings.backup.description':
+        'MySQL ডেটাবেস ডাম্প এবং সংরক্ষিত সব মিডিয়া সম্বলিত একটি সাধারণ ZIP ডাউনলোড করুন। ফাইলটি সুরক্ষিত রাখুন এবং কেবল অনুমোদিত কর্মীর সঙ্গে ভাগ করুন।',
+    'settings.backup.download': 'ডেটাবেস ও মিডিয়া ব্যাকআপ ডাউনলোড',
     'settings.loginBackground.title': 'লগইন পৃষ্ঠার পটভূমি',
     'settings.loginBackground.defaultName': 'বান্ডেল করা ডিফল্ট ছবি',
     'settings.loginBackground.recommended':

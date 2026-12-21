@@ -12,13 +12,13 @@
 
 ## Findings
 
-| ID | Severity | Status | Finding |
-|---|---|---|---|
-| PERF-001 | Medium | CONFIRMED | Article category breadcrumb traversal performs repeated parent lookups in [ArticleController.php](</home/uzzal/Desktop/Alex's workspace/Works/JanaNews24/app/Domains/Editorial/Http/Controllers/Public/ArticleController.php>). |
-| PERF-002 | Medium | POTENTIAL | Cache invalidation is spread across modules and must be proven complete under every state transition. |
-| PERF-003 | Medium | POTENTIAL | Database-backed cache/session/queue share MySQL, so traffic spikes may increase database load. |
-| PERF-004 | Medium | POTENTIAL | The CDN/asset configuration is unverified for media and public SSR/client assets. |
-| PERF-005 | Low | RECOMMENDATION | Add slow-query and job-duration telemetry. |
+| ID       | Severity | Status         | Finding                                                                                                                                                                                                                         |
+| -------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PERF-001 | Medium   | CONFIRMED      | Article category breadcrumb traversal performs repeated parent lookups in [ArticleController.php](</home/uzzal/Desktop/Alex's workspace/Works/JanaNews24/app/Domains/Editorial/Http/Controllers/Public/ArticleController.php>). |
+| PERF-002 | Medium   | POTENTIAL      | Cache invalidation is spread across modules and must be proven complete under every state transition.                                                                                                                           |
+| PERF-003 | Medium   | POTENTIAL      | Database-backed cache/session/queue share MySQL, so traffic spikes may increase database load.                                                                                                                                  |
+| PERF-004 | Medium   | POTENTIAL      | The CDN/asset configuration is unverified for media and public SSR/client assets.                                                                                                                                               |
+| PERF-005 | Low      | RECOMMENDATION | Add slow-query and job-duration telemetry.                                                                                                                                                                                      |
 
 ## Frontend observations
 

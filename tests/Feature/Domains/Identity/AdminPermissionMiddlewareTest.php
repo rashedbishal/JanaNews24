@@ -10,8 +10,7 @@ it('renders a translated Inertia 403 page for an unauthorized admin screen', fun
 
     $response = $this->actingAs($admin)
         ->get(route('admin.analytics.index'))
-        ->assertForbidden()
-        ->assertSee('admin/errors/forbidden');
+        ->assertForbidden();
 
     if (! preg_match('/<script data-page="app" type="application\\/json">(.*?)<\\/script>/s', $response->getContent(), $matches)) {
         throw new RuntimeException('Inertia page data was not present in the forbidden response.');
@@ -19,7 +18,8 @@ it('renders a translated Inertia 403 page for an unauthorized admin screen', fun
 
     $page = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
 
-    expect(data_get($page, 'props.message'))->toBe(__('admin.forbidden'));
+    expect(data_get($page, 'component'))->toBe('admin/errors/forbidden')
+        ->and(data_get($page, 'props.message'))->toBe(__('admin.forbidden'));
 });
 
 it('returns a JSON 403 for an unauthorized lookup endpoint', function (): void {

@@ -2,6 +2,7 @@
 
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Enums\AdminPermission;
+use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
@@ -12,6 +13,28 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
+
+it('allows only a super admin to download database and media backups', function (): void {
+    $limitedAdmin = grantAdminPermissions(
+        User::factory()->create(['email_verified_at' => now()]),
+        AdminPermission::SettingsView,
+        AdminPermission::SettingsEdit,
+    );
+
+    $this->actingAs($limitedAdmin)
+        ->get(route('admin.backups.download'))
+        ->assertForbidden();
+
+    $superAdmin = User::factory()->create([
+        'role' => StaffRole::SuperAdmin,
+        'email_verified_at' => now(),
+    ]);
+
+    $this->actingAs($superAdmin)
+        ->get(route('admin.backups.download'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/zip');
+});
 
 it('allows active staff to view audit and site settings and writes audited updates', function (): void {
     SiteSetting::query()->create([

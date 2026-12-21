@@ -112,6 +112,24 @@ it('refuses deletion when a live article media pivot references the file', funct
     expect($media->fresh())->not->toBeNull();
 });
 
+it('refuses deletion when a mobile advertisement references the file', function (): void {
+    $media = Media::factory()->create();
+
+    DB::table('advertisements')->insert([
+        'title' => 'Mobile banner',
+        'ad_type' => 'image_banner',
+        'mobile_media_id' => $media->getKey(),
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->delete(route('admin.media.destroy', $media))
+        ->assertSessionHasErrors('media');
+
+    expect($media->fresh())->not->toBeNull();
+});
+
 it('soft-deletes unreferenced media and keeps its stored file', function (): void {
     $media = Media::factory()->create();
     $path = $media->storage_path;

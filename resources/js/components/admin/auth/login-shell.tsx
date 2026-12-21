@@ -111,9 +111,9 @@ export function LoginShell({
                                             : 'opacity-0'
                                     }`}
                                 />
-                                <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent to-black/65" />
                             </>
                         )}
+                        <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent to-black/65" />
                         <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-8 text-white xl:p-12">
                             <AppLogoIcon
                                 className="size-12 shrink-0 brightness-0 invert"

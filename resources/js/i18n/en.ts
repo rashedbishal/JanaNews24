@@ -66,6 +66,10 @@ export const en = {
     'settings.logoRemove': 'Remove logo',
     'settings.logoNone': 'No logo selected. The default mark is used.',
     'settings.logoSelected': 'Image #{id} is the current logo.',
+    'settings.backup.title': 'Site backup',
+    'settings.backup.description':
+        'Download a plain ZIP containing the MySQL database dump and all stored media. Keep the file secure and share it only with authorized staff.',
+    'settings.backup.download': 'Download database and media backup',
     'settings.loginBackground.title': 'Login page background',
     'settings.loginBackground.defaultName': 'Bundled default image',
     'settings.loginBackground.recommended':
