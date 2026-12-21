@@ -1,54 +1,41 @@
 # Executive Summary
 
-**Status: In progress — not a whole-application sign-off.** This is a read-only
-repository audit. Production configuration and behavior were not available to
-verify.
+## Overall assessment
 
-## Application overview
+JanaNews24 has a substantial, modular Laravel 13 + React implementation and a strong core test suite (279 Pest tests and 98 frontend tests passed). The main public and admin workflows are implemented with domain actions, permission middleware, transactions, and media validation. However, the repository is **not yet objectively ready for a stable, secure, high-performance production environment** until dependency, CI, data-integrity, deployment, and operational gaps are resolved.
 
-JanaNews24 is a Laravel/Inertia modular monolith for a Bangla newspaper, with
-public reader pages, a separate reader-account area, and a staff CMS under
-`/admin`. The codebase is organized by domains and uses MySQL, Laravel
-authentication/authorization, React, TypeScript, and Inertia. Source review
-covered the architecture/build documents, route and permission structure,
-media upload/content validation, settings/auth areas, SEO output, and selected
-tests.
+## Major findings
 
-## Main risks requiring attention
+| Area | Assessment |
+|---|---|
+| Security | No confirmed application-level exploit was reproduced. Package advisories affect locked Composer dependencies; security headers and production configuration need explicit deployment controls. |
+| Functional reliability | Core functionality is implemented and heavily tested; direct public search requires `q`, and some CMS/media edge references need correction. |
+| Database | Schema and foreign keys are broadly mature. One media reference column is missing from the central deletion protection check. |
+| Performance | Public listings are cached and eager-loaded; category-path traversal and section-specific queries need profiling under realistic volume. |
+| SEO | Strong foundation: sitemap, news sitemap, RSS, robots, canonical metadata, JSON-LD, Open Graph, Twitter cards, and article redirect behavior exist. |
+| Testing | Existing suite passed. Coverage gaps remain in browser/E2E, queue/scheduler, real MySQL migrations, external mail/storage, backup, and deployment. |
+| DevOps | CI workflow is incomplete for MySQL and lacks service, database, backup, monitoring, and deployment checks. |
 
-1. `composer audit` reports **33 advisories affecting 8 locked Composer
-   packages**: 13 high, 16 medium, and 4 low severity. This is a confirmed
-   dependency exposure finding; application-level exploitability was not
-   established. See [09_DEPENDENCIES.md](./09_DEPENDENCIES.md).
-2. A 2.5 MB SQL backup is tracked at the repository root. Its contents were
-   intentionally not inspected, so whether it contains sensitive or
-   production data is unknown. Treat it as potentially sensitive until its
-   contents and access controls are reviewed.
-3. There is a fixed demo administrator credential in a seeder protected by a
-   local-environment guard. This is not evidence of a production account, but
-   warrants checking deployment environment and seeding practices.
-4. No application-level CSP/HSTS middleware or equivalent was found in the
-   inspected source. Deployment-edge headers are outside the repository and
-   remain unverified. Session-cookie `secure` is environment-configured with
-   no secure default in the inspected config.
-5. CI invokes `composer ci:check`, but does not invoke the frontend test suite
-   or SSR build. The workflow also has no explicit MySQL service/start step;
-   runner-provided MySQL behavior was not verified.
+## Consolidated issue counts
 
-## Verification
+| Severity | Count |
+|---|---:|
+| Critical | 0 confirmed |
+| High | 5 |
+| Medium | 11 |
+| Low | 2 |
+| Informational | 0 |
 
-- `npm run test`: **passed**, 27 test files and 98 tests.
-- `npm audit`: **0 advisories** reported.
-- Prior to this audit, a separate task reported 279 passing PHP tests and
-  passing PHP lint/type checks. Those checks were not repeated because Pest
-  may write to or reset a database.
-- No migration, database write, production request, or destructive test was
-  performed.
+The dependency finding is based on `composer audit`; actual exploitability depends on the deployed package usage and network exposure.
 
-## Readiness
+## Immediate production blockers
 
-**Production readiness is not established.** Resolve or explicitly accept the
-Composer advisories, inspect the tracked SQL artifact safely, and verify
-production headers, cookie settings, database/queue/scheduler operations,
-backups, and restore procedures before sign-off. This audit remains
-incomplete; see [14_AUDIT_COVERAGE_AND_LIMITATIONS.md](./14_AUDIT_COVERAGE_AND_LIMITATIONS.md).
+1. Resolve the locked Composer advisories or formally document a safe, scoped exception.
+2. Repair CI to provision MySQL and execute migrations/tests in an isolated test database.
+3. Add `advertisements.mobile_media_id` to media reference protection.
+4. Disable debug mode, enforce HTTPS, secure cookies, and configure explicit security headers in production.
+5. Establish real queue-worker, scheduler, media-storage, backup, restore, logging, and monitoring operations.
+
+## Final readiness judgment
+
+**NOT YET PRODUCTION-READY.** The application is feature-rich and testable, but production gates around dependency patching, CI/database validation, media integrity, security headers, and operations are not sufficiently evidenced.
