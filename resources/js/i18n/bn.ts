@@ -1,6 +1,12 @@
 import type { TranslationKey } from './en';
 
 export const bn = {
+    'passwordRules.minLength': 'কমপক্ষে {count}টি অক্ষর',
+    'passwordRules.requireLetters': 'অন্তত একটি অক্ষর থাকবে',
+    'passwordRules.requireMixedCase': 'বড়হাতের ও ছোটহাতের অক্ষর থাকবে',
+    'passwordRules.requireNumbers': 'অন্তত একটি সংখ্যা থাকবে',
+    'passwordRules.requireSymbols': 'অন্তত একটি প্রতীক থাকবে',
+    'passwordRules.uncompromised': 'জানা পাসওয়ার্ড ফাঁসের তালিকায় থাকবে না',
     'reader.codeTitle': 'যাচাই কোড',
     'reader.registrationCodeDescription':
         'পাঠক অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।',
@@ -194,6 +200,9 @@ export const bn = {
     'adminUsers.superAdminAllPermissions':
         'সুপার অ্যাডমিনের সব অনুমতি স্বয়ংক্রিয়ভাবে থাকে।',
     'adminUsers.sensitive': 'সংবেদনশীল',
+    'adminUsers.selectAllPermissions': 'সব নির্বাচন',
+    'adminUsers.clearAllPermissions': 'সব মুছুন',
+    'adminUsers.requiresPermissions': 'প্রয়োজন: ',
     'adminUsers.password': 'পাসওয়ার্ড',
     'adminUsers.passwordConfirmation': 'পাসওয়ার্ড নিশ্চিত করুন',
     'adminUsers.resetPassword': 'নতুন পাসওয়ার্ড নির্ধারণ করুন',

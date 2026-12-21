@@ -34,9 +34,8 @@ it('returns a JSON 403 for an unauthorized lookup endpoint', function (): void {
 it('accepts any permission that grants access to a shared lookup endpoint', function (): void {
     $admin = User::factory()->create();
     DB::table('user_permissions')->insert([
-        'user_id' => $admin->getKey(),
-        'permission' => AdminPermission::ArticlesCreate->value,
-        'created_at' => now(),
+        ['user_id' => $admin->getKey(), 'permission' => AdminPermission::ArticlesView->value, 'created_at' => now()],
+        ['user_id' => $admin->getKey(), 'permission' => AdminPermission::ArticlesCreate->value, 'created_at' => now()],
     ]);
 
     $this->actingAs($admin)

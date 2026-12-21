@@ -81,6 +81,20 @@ it('verifies a reader through a signed email link', function (): void {
     expect($reader->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
+it('reader profiles expose no avatar fields or relations', function (): void {
+    $reader = Reader::factory()->create();
+
+    expect(method_exists($reader, 'avatar'))->toBeFalse()
+        ->and($reader->isFillable('avatar_media_id'))->toBeFalse();
+
+    $this->actingAs($reader, 'reader')
+        ->get(route('reader.account'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->missing('reader.avatar_media_id')
+            ->missing('reader.avatar_url'));
+});
+
 it('updates reader profile fields and requires the current password for password changes', function (): void {
     $reader = Reader::factory()->create();
 
@@ -88,7 +102,6 @@ it('updates reader profile fields and requires the current password for password
         ->patch(route('reader.account.update'), [
             'name' => 'হালনাগাদ পাঠক',
             'phone' => '01700000000',
-            'avatar_media_id' => null,
         ])
         ->assertRedirect();
 

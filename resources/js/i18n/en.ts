@@ -1,4 +1,11 @@
 export const en = {
+    'passwordRules.minLength': 'At least {count} characters',
+    'passwordRules.requireLetters': 'Includes a letter',
+    'passwordRules.requireMixedCase':
+        'Includes uppercase and lowercase letters',
+    'passwordRules.requireNumbers': 'Includes a number',
+    'passwordRules.requireSymbols': 'Includes a symbol',
+    'passwordRules.uncompromised': 'Not found in a known password breach',
     'reader.codeTitle': 'Verify code',
     'reader.registrationCodeDescription':
         'Enter the six-digit code sent to your email to activate the reader account.',
@@ -194,6 +201,9 @@ export const en = {
     'adminUsers.superAdminAllPermissions':
         'Super admins have every permission automatically.',
     'adminUsers.sensitive': 'Sensitive',
+    'adminUsers.selectAllPermissions': 'Select all',
+    'adminUsers.clearAllPermissions': 'Clear all',
+    'adminUsers.requiresPermissions': 'Requires: ',
     'adminUsers.password': 'Password',
     'adminUsers.passwordConfirmation': 'Confirm password',
     'adminUsers.resetPassword': 'Set a new password',

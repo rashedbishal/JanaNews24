@@ -180,4 +180,106 @@ enum AdminPermission: string
     {
         return $this === self::SettingsView || $this === self::SettingsEdit;
     }
+
+    /**
+     * @return list<AdminPermission>
+     */
+    public function requires(): array
+    {
+        return match ($this) {
+            self::ArticlesCreate,
+            self::ArticlesEdit,
+            self::ArticlesArchive,
+            self::ArticlesCorrect => [self::ArticlesView],
+
+            self::CategoriesCreate,
+            self::CategoriesEdit,
+            self::CategoriesDelete,
+            self::CategoriesReorder => [self::CategoriesView],
+            self::TagsCreate,
+            self::TagsEdit,
+            self::TagsDelete => [self::TagsView],
+            self::ContributorsCreate,
+            self::ContributorsEdit,
+            self::ContributorsDelete => [self::ContributorsView],
+
+            self::MediaEdit,
+            self::MediaDelete => [self::MediaView, self::MediaUpload],
+            self::GalleriesCreate,
+            self::GalleriesEdit,
+            self::GalleriesDelete,
+            self::GalleriesPublish,
+            self::GalleriesArchive,
+            self::GalleryItemsAdd,
+            self::GalleryItemsEdit,
+            self::GalleryItemsRemove,
+            self::GalleryItemsReorder => [self::GalleriesView],
+            self::VideosCreate,
+            self::VideosEdit,
+            self::VideosDelete => [self::VideosView],
+
+            self::HomepageSectionsCreate,
+            self::HomepageSectionsEdit,
+            self::HomepageSectionsDelete,
+            self::HomepageSectionsReorder,
+            self::HomepageItemsAdd,
+            self::HomepageItemsEdit,
+            self::HomepageItemsRemove,
+            self::HomepageItemsReorder => [self::HomepageView],
+            self::BreakingNewsCreate,
+            self::BreakingNewsEdit,
+            self::BreakingNewsDelete,
+            self::BreakingNewsReorder => [self::BreakingNewsView],
+            self::NoticeStripsCreate,
+            self::NoticeStripsEdit,
+            self::NoticeStripsDelete,
+            self::NoticeStripsToggle,
+            self::NoticeStripsReorder => [self::NoticeStripsView],
+
+            self::CommentsModerate => [self::CommentsView],
+            self::AdvertisingCreate,
+            self::AdvertisingEdit,
+            self::AdvertisingDelete => [self::AdvertisingView],
+            self::NewsletterExport => [self::NewsletterView],
+            self::SettingsEdit => [self::SettingsView],
+            default => [],
+        };
+    }
+
+    /**
+     * @param  list<AdminPermission|string>  $permissions
+     * @return list<string>
+     */
+    public static function withDependencies(array $permissions): array
+    {
+        $pending = [];
+
+        foreach ($permissions as $permission) {
+            $enum = $permission instanceof self
+                ? $permission
+                : self::tryFrom((string) $permission);
+
+            if ($enum instanceof self) {
+                $pending[] = $enum;
+            }
+        }
+
+        $resolved = [];
+
+        while ($pending !== []) {
+            $permission = array_pop($pending);
+
+            if (isset($resolved[$permission->value])) {
+                continue;
+            }
+
+            $resolved[$permission->value] = $permission->value;
+            array_push($pending, ...$permission->requires());
+        }
+
+        $values = array_values($resolved);
+        sort($values, SORT_STRING);
+
+        return $values;
+    }
 }

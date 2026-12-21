@@ -183,7 +183,6 @@ class StoreUploadedMedia
 
                     $media = Media::query()->create([
                         'uploaded_by' => $uploader->getKey(),
-                        'uploaded_by_reader_id' => null,
                         'original_name' => $originalName,
                         'file_name' => $fileName,
                         'disk' => 'media',

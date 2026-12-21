@@ -116,6 +116,19 @@ it('grants permissions only to admins with explicit user permission rows', funct
         ->and(User::query()->findOrFail($admin->getKey())->hasPermission('articles.view'))->toBeTrue();
 });
 
+it('rejects historical permission rows that lack transitive prerequisites', function (): void {
+    $admin = User::factory()->create();
+    DB::table('user_permissions')->insert([
+        'user_id' => $admin->getKey(),
+        'permission' => AdminPermission::ArticlesCreate->value,
+        'created_at' => now(),
+    ]);
+
+    expect($admin->hasPermission(AdminPermission::ArticlesCreate))->toBeFalse()
+        ->and(AdminPermission::withDependencies([AdminPermission::ArticlesCreate]))
+        ->toBe([AdminPermission::ArticlesCreate->value, AdminPermission::ArticlesView->value]);
+});
+
 it('allows an active super admin every known permission without permission rows', function (): void {
     $superAdmin = User::factory()->create();
     $superAdmin->role = StaffRole::SuperAdmin;

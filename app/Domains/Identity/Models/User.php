@@ -34,6 +34,8 @@ use Illuminate\Support\Facades\DB;
 #[UseFactory(UserFactory::class)]
 class User extends Authenticatable implements MustVerifyEmail
 {
+    public const BIO_MAX_LENGTH = 500;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
@@ -113,7 +115,17 @@ class User extends Authenticatable implements MustVerifyEmail
             $this->permissionCache = array_values($permissions);
         }
 
-        return in_array($permission->value, $this->permissionCache, true);
+        if (! in_array($permission->value, $this->permissionCache, true)) {
+            return false;
+        }
+
+        foreach ($permission->requires() as $required) {
+            if (! in_array($required->value, $this->permissionCache, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

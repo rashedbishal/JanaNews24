@@ -244,7 +244,7 @@ class ManageAdminAccounts
     }
 
     /**
-     * @return list<array{value: string, module: string, translation_key: string, sensitive: bool}>
+     * @return list<array{value: string, module: string, translation_key: string, sensitive: bool, requires: list<string>}>
      */
     public function permissionCatalogue(): array
     {
@@ -254,6 +254,10 @@ class ManageAdminAccounts
                 'module' => $permission->module(),
                 'translation_key' => $permission->translationKey(),
                 'sensitive' => $permission->isSensitive(),
+                'requires' => array_map(
+                    static fn (AdminPermission $required): string => $required->value,
+                    $permission->requires(),
+                ),
             ],
             AdminPermission::cases(),
         ));
@@ -293,10 +297,7 @@ class ManageAdminAccounts
             $normalized[$permission] = $permission;
         }
 
-        $normalized = array_values($normalized);
-        sort($normalized, SORT_STRING);
-
-        return $normalized;
+        return AdminPermission::withDependencies(array_values($normalized));
     }
 
     /**

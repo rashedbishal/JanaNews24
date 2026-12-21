@@ -2,13 +2,21 @@ import { Head } from '@inertiajs/react';
 import { AdminAccountForm } from '@/components/admin/admin-account-form';
 import { useT } from '@/i18n';
 import type { AdminPermissionOption, StaffRoleOption } from '@/types';
+import type { PasswordRules } from '@/components/admin/password-rules';
 
 type Props = {
     roles: StaffRoleOption[];
     permissions: AdminPermissionOption[];
+    passwordRules: PasswordRules;
+    bioMaxLength: number;
 };
 
-export default function AdminUsersCreate({ roles, permissions }: Props) {
+export default function AdminUsersCreate({
+    roles,
+    permissions,
+    passwordRules,
+    bioMaxLength,
+}: Props) {
     const { t } = useT();
 
     return (
@@ -22,6 +30,8 @@ export default function AdminUsersCreate({ roles, permissions }: Props) {
                     mode="create"
                     roles={roles}
                     permissions={permissions}
+                    passwordRules={passwordRules}
+                    bioMaxLength={bioMaxLength}
                 />
             </div>
         </>

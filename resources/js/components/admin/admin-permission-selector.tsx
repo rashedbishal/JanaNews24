@@ -26,16 +26,78 @@ export function AdminPermissionSelector({
         groups.set(permission.module, group);
     }
 
+    function expandSelection(
+        values: AdminPermissionName[],
+    ): AdminPermissionName[] {
+        const result = new Set(values);
+        let changed = true;
+
+        while (changed) {
+            changed = false;
+            for (const permission of permissions) {
+                if (result.has(permission.value)) {
+                    for (const required of permission.requires) {
+                        if (!result.has(required)) {
+                            result.add(required);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return [...result];
+    }
+
+    function dependentsOf(
+        permission: AdminPermissionName,
+    ): AdminPermissionName[] {
+        return permissions
+            .filter((option) => option.requires.includes(permission))
+            .map((option) => option.value)
+            .filter((value) => selected.includes(value));
+    }
+
     function toggle(permission: AdminPermissionName, checked: boolean): void {
-        onChange(
-            checked
-                ? [...selected, permission]
-                : selected.filter((item) => item !== permission),
-        );
+        if (checked) {
+            onChange(expandSelection([...selected, permission]));
+            return;
+        }
+
+        const dependents = dependentsOf(permission);
+        if (dependents.length > 0) {
+            return;
+        }
+
+        onChange(selected.filter((item) => item !== permission));
     }
 
     return (
         <div className="space-y-5">
+            <div className="flex gap-2">
+                <button
+                    type="button"
+                    className="rounded border px-3 py-1.5 text-sm"
+                    onClick={() =>
+                        onChange(
+                            expandSelection(
+                                permissions.map(
+                                    (permission) => permission.value,
+                                ),
+                            ),
+                        )
+                    }
+                >
+                    {t('adminUsers.selectAllPermissions')}
+                </button>
+                <button
+                    type="button"
+                    className="rounded border px-3 py-1.5 text-sm"
+                    onClick={() => onChange([])}
+                >
+                    {t('adminUsers.clearAllPermissions')}
+                </button>
+            </div>
             {[...groups.entries()].map(([module, entries]) => (
                 <fieldset
                     key={module}
@@ -56,6 +118,10 @@ export function AdminPermissionSelector({
                                     checked={selected.includes(
                                         permission.value,
                                     )}
+                                    disabled={
+                                        dependentsOf(permission.value).length >
+                                        0
+                                    }
                                     onCheckedChange={(checked) =>
                                         toggle(
                                             permission.value,
@@ -65,6 +131,30 @@ export function AdminPermissionSelector({
                                 />
                                 <span className="text-sm">
                                     {t(permission.translation_key)}
+                                    {permission.requires.length > 0 && (
+                                        <span className="block text-xs text-muted-foreground">
+                                            {t(
+                                                'adminUsers.requiresPermissions',
+                                            )}
+                                            {permission.requires
+                                                .map(
+                                                    (required) =>
+                                                        permissions.find(
+                                                            (option) =>
+                                                                option.value ===
+                                                                required,
+                                                        )?.translation_key,
+                                                )
+                                                .filter(
+                                                    (
+                                                        key,
+                                                    ): key is AdminPermissionOption['translation_key'] =>
+                                                        key !== undefined,
+                                                )
+                                                .map((key) => t(key))
+                                                .join(', ')}
+                                        </span>
+                                    )}
                                     {permission.sensitive && (
                                         <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
                                             {t('adminUsers.sensitive')}

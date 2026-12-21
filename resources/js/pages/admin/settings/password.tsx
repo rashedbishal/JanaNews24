@@ -8,15 +8,21 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { update as updatePassword } from '@/routes/admin/settings/password';
 import { useT } from '@/i18n';
+import {
+    PasswordRulesChecklist,
+    type PasswordRules,
+} from '@/components/admin/password-rules';
+import { useState } from 'react';
 
 type Props = {
-    passwordRules: string;
+    passwordRules: PasswordRules;
 };
 
 export default function Password({ passwordRules }: Props) {
     const { t } = useT();
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+    const [password, setPassword] = useState('');
 
     return (
         <>
@@ -69,7 +75,14 @@ export default function Password({ passwordRules }: Props) {
                                     ref={passwordInput}
                                     name="password"
                                     autoComplete="new-password"
-                                    passwordrules={passwordRules}
+                                    value={password}
+                                    onChange={(event) =>
+                                        setPassword(event.target.value)
+                                    }
+                                />
+                                <PasswordRulesChecklist
+                                    password={password}
+                                    rules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -81,7 +94,6 @@ export default function Password({ passwordRules }: Props) {
                                     id="password_confirmation"
                                     name="password_confirmation"
                                     autoComplete="new-password"
-                                    passwordrules={passwordRules}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}

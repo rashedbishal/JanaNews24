@@ -48,7 +48,7 @@ it('creates an admin with only the selected grants and audits creation', functio
 
     expect($admin->role)->toBe(StaffRole::Admin)
         ->and($admin->hasPermission(AdminPermission::ArticlesCreate))->toBeTrue()
-        ->and($admin->hasPermission(AdminPermission::ArticlesView))->toBeFalse()
+        ->and($admin->hasPermission(AdminPermission::ArticlesView))->toBeTrue()
         ->and($admin->email_verified_at)->not->toBeNull();
 
     $created = AuditLog::query()
@@ -56,10 +56,12 @@ it('creates an admin with only the selected grants and audits creation', functio
         ->where('entity_id', $admin->getKey())
         ->firstOrFail();
 
-    expect($created->new_values['permissions'])->toBe([
-        AdminPermission::ArticlesCreate->value,
-        AdminPermission::CategoriesCreate->value,
-    ])->and($created->new_values)->not->toHaveKey('password');
+    expect($created->new_values['permissions'])->toBe(
+        AdminPermission::withDependencies([
+            AdminPermission::ArticlesCreate,
+            AdminPermission::CategoriesCreate,
+        ]),
+    )->and($created->new_values)->not->toHaveKey('password');
 });
 
 it('audits account edits and permission changes with old and new grant lists', function (): void {
@@ -91,9 +93,11 @@ it('audits account edits and permission changes with old and new grant lists', f
 
     expect($admin->name)->toBe('Updated Desk Admin')
         ->and($admin->hasPermission(AdminPermission::ArticlesEdit))->toBeTrue()
-        ->and($admin->hasPermission(AdminPermission::ArticlesView))->toBeFalse()
+        ->and($admin->hasPermission(AdminPermission::ArticlesView))->toBeTrue()
         ->and($permissionChange->old_values['permissions'])->toBe([AdminPermission::ArticlesView->value])
-        ->and($permissionChange->new_values['permissions'])->toBe([AdminPermission::ArticlesEdit->value])
+        ->and($permissionChange->new_values['permissions'])->toBe(
+            AdminPermission::withDependencies([AdminPermission::ArticlesEdit]),
+        )
         ->and(AuditLog::query()
             ->where('action', 'admin.updated')
             ->where('entity_id', $admin->getKey())

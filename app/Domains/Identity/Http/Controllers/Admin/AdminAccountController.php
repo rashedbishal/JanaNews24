@@ -7,6 +7,7 @@ use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Http\Requests\Admin\AdminAccountSaveRequest;
 use App\Domains\Identity\Http\Requests\Admin\AdminPasswordResetRequest;
 use App\Domains\Identity\Models\User;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -135,7 +136,9 @@ class AdminAccountController
     /**
      * @return array{
      *     roles: list<array{value: string, translation_key: string}>,
-     *     permissions: list<array{value: string, module: string, translation_key: string, sensitive: bool}>
+     *     permissions: list<array{value: string, module: string, translation_key: string, sensitive: bool, requires: list<string>}>,
+     *     passwordRules: array{minLength:int,requireLetters:bool,requireMixedCase:bool,requireNumbers:bool,requireSymbols:bool,uncompromised:bool},
+     *     bioMaxLength: int
      * }
      */
     private function formOptions(ManageAdminAccounts $manager): array
@@ -149,6 +152,8 @@ class AdminAccountController
                 StaffRole::cases(),
             ),
             'permissions' => $manager->permissionCatalogue(),
+            'passwordRules' => PasswordPolicy::describe(),
+            'bioMaxLength' => User::BIO_MAX_LENGTH,
         ];
     }
 

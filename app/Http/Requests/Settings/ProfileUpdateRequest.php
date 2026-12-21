@@ -19,6 +19,13 @@ class ProfileUpdateRequest extends FormRequest
         if (config('fortify.lowercase_usernames') && is_string($this->input('email'))) {
             $this->merge(['email' => Str::lower($this->input('email'))]);
         }
+
+        if ($this->has('bio')) {
+            $bio = $this->input('bio');
+            $this->merge([
+                'bio' => is_string($bio) ? (trim($bio) === '' ? null : trim($bio)) : $bio,
+            ]);
+        }
     }
 
     /**
@@ -35,7 +42,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => ['nullable', 'string', 'email', 'max:191', Rule::unique(User::class)->ignore($userId)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique(User::class)->ignore($userId)],
             'designation' => ['nullable', 'string', 'max:150'],
-            'bio' => ['nullable', 'string', 'max:500'],
+            'bio' => ['nullable', 'string', 'max:'.User::BIO_MAX_LENGTH],
         ];
     }
 

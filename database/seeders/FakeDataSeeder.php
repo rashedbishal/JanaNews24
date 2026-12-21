@@ -240,7 +240,6 @@ class FakeDataSeeder extends Seeder
                 [
                     'name' => "পাঠক {$name}",
                     'password_hash' => bcrypt('password'),
-                    'avatar_media_id' => $this->image('portrait', 400, 400)->getKey(),
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ],

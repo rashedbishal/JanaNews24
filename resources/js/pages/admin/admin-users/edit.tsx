@@ -4,6 +4,10 @@ import { AdminAccountForm } from '@/components/admin/admin-account-form';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import {
+    PasswordRulesChecklist,
+    type PasswordRules,
+} from '@/components/admin/password-rules';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -25,9 +29,17 @@ type Props = {
     admin: ManagedAdmin;
     roles: StaffRoleOption[];
     permissions: AdminPermissionOption[];
+    passwordRules: PasswordRules;
+    bioMaxLength: number;
 };
 
-export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
+export default function AdminUsersEdit({
+    admin,
+    roles,
+    permissions,
+    passwordRules,
+    bioMaxLength,
+}: Props) {
     const { t } = useT();
     const [accountError, setAccountError] = useState<string>();
     const passwordForm = useForm({
@@ -91,6 +103,12 @@ export default function AdminUsersEdit({ admin, roles, permissions }: Props) {
                     admin={admin}
                     roles={roles}
                     permissions={permissions}
+                    passwordRules={passwordRules}
+                    bioMaxLength={bioMaxLength}
+                />
+                <PasswordRulesChecklist
+                    password={passwordForm.data.password}
+                    rules={passwordRules}
                 />
 
                 <section className="space-y-4 rounded-lg border p-5">

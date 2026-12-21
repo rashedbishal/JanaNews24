@@ -2,8 +2,8 @@
 
 namespace App\Domains\Identity\Http\Requests\Admin;
 
+use App\Support\PasswordPolicy;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class AdminPasswordResetRequest extends FormRequest
 {
@@ -18,7 +18,7 @@ class AdminPasswordResetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', Password::default(), 'confirmed'],
+            'password' => PasswordPolicy::rules(),
         ];
     }
 }

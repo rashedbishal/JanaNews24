@@ -54,12 +54,10 @@ function something()
 
 function grantAdminPermissions(User $user, AdminPermission|string ...$permissions): User
 {
-    $values = array_map(
-        static fn (AdminPermission|string $permission): string => $permission instanceof AdminPermission
-            ? $permission->value
-            : $permission,
+    $values = AdminPermission::withDependencies(array_map(
+        static fn (AdminPermission|string $permission): AdminPermission|string => $permission,
         $permissions,
-    );
+    ));
 
     if ($values !== []) {
         DB::table('user_permissions')->insert(

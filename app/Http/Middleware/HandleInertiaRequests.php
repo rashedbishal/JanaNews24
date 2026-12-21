@@ -139,7 +139,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{id: int, name: string, email: string, avatar_url: ?string, email_verified: bool}|null
+     * @return array{id: int, name: string, email: string, email_verified: bool}|null
      */
     private function readerSummary(Request $request): ?array
     {
@@ -153,7 +153,6 @@ class HandleInertiaRequests extends Middleware
             'id' => (int) $reader->getKey(),
             'name' => $reader->name,
             'email' => $reader->email,
-            'avatar_url' => $reader->avatar?->url,
             'email_verified' => $reader->hasVerifiedEmail(),
         ];
     }

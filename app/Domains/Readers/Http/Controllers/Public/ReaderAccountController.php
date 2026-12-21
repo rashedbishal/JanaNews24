@@ -16,7 +16,6 @@ class ReaderAccountController
     {
         $reader = $request->user('reader');
         abort_unless($reader instanceof Reader, 403);
-        $reader->load('avatar');
 
         return Inertia::render('reader/profile', [
             'reader' => [
@@ -24,8 +23,6 @@ class ReaderAccountController
                 'name' => $reader->name,
                 'email' => $reader->email,
                 'phone' => $reader->phone,
-                'avatar_media_id' => $reader->avatar_media_id,
-                'avatar_url' => $reader->avatar?->url,
                 'email_verified' => $reader->hasVerifiedEmail(),
             ],
             'status' => session()->get('status'),
@@ -40,7 +37,6 @@ class ReaderAccountController
         $reader->fill($request->safe()->only([
             'name',
             'phone',
-            'avatar_media_id',
         ]))->save();
 
         return back()->with('status', 'আপনার প্রোফাইল হালনাগাদ হয়েছে।');

@@ -7,15 +7,21 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
 import { useT } from '@/i18n';
+import {
+    PasswordRulesChecklist,
+    type PasswordRules,
+} from '@/components/admin/password-rules';
+import { useState } from 'react';
 
 type Props = {
     token: string;
     email: string;
-    passwordRules: string;
+    passwordRules: PasswordRules;
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     const { t } = useT();
+    const [password, setPassword] = useState('');
     return (
         <>
             <Head title={t('auth.message_b5689b3c2f')} />
@@ -47,8 +53,15 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 name="password"
                                 autoComplete="new-password"
                                 autoFocus
-                                passwordrules={passwordRules}
+                                value={password}
+                                onChange={(event) =>
+                                    setPassword(event.target.value)
+                                }
                                 placeholder={t('auth.message_b5689b3c2f')}
+                            />
+                            <PasswordRulesChecklist
+                                password={password}
+                                rules={passwordRules}
                             />
                             <InputError message={errors.password} />
                         </div>
@@ -60,7 +73,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                passwordrules={passwordRules}
                                 placeholder={t('auth.message_a532c1fcf1')}
                             />
                             <InputError

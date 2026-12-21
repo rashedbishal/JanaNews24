@@ -7,7 +7,6 @@ use App\Domains\Contributors\Models\Contributor;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
-use App\Domains\Readers\Models\Reader as RegisteredReader;
 use Database\Factories\MediaFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,7 +35,6 @@ class Media extends Model
      */
     protected $fillable = [
         'uploaded_by',
-        'uploaded_by_reader_id',
         'original_name',
         'file_name',
         'disk',
@@ -61,14 +59,6 @@ class Media extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
-    }
-
-    /**
-     * @return BelongsTo<RegisteredReader, $this>
-     */
-    public function readerUploader(): BelongsTo
-    {
-        return $this->belongsTo(RegisteredReader::class, 'uploaded_by_reader_id');
     }
 
     /**

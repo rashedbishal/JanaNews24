@@ -18,6 +18,7 @@ beforeEach(function (): void {
 
     $user = User::factory()->create();
     DB::table('user_permissions')->insert([
+        ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaView->value, 'created_at' => now()],
         ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaUpload->value, 'created_at' => now()],
         ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaDelete->value, 'created_at' => now()],
     ]);
@@ -249,9 +250,9 @@ it('stores WebP sizes and the 1024 pixel JPEG fallback when processing an image'
 it('allows active staff to update media metadata and audits the change', function (): void {
     $reporter = User::factory()->create();
     DB::table('user_permissions')->insert([
-        'user_id' => $reporter->getKey(),
-        'permission' => AdminPermission::MediaEdit->value,
-        'created_at' => now(),
+        ['user_id' => $reporter->getKey(), 'permission' => AdminPermission::MediaView->value, 'created_at' => now()],
+        ['user_id' => $reporter->getKey(), 'permission' => AdminPermission::MediaUpload->value, 'created_at' => now()],
+        ['user_id' => $reporter->getKey(), 'permission' => AdminPermission::MediaEdit->value, 'created_at' => now()],
     ]);
     $media = Media::factory()->create(['uploaded_by' => $reporter->getKey()]);
 
@@ -270,9 +271,9 @@ it('allows active staff to update media metadata and audits the change', functio
 it('shows only media actions allowed by the current admin permissions', function (): void {
     $deleteOnly = User::factory()->create();
     DB::table('user_permissions')->insert([
-        'user_id' => $deleteOnly->getKey(),
-        'permission' => AdminPermission::MediaDelete->value,
-        'created_at' => now(),
+        ['user_id' => $deleteOnly->getKey(), 'permission' => AdminPermission::MediaView->value, 'created_at' => now()],
+        ['user_id' => $deleteOnly->getKey(), 'permission' => AdminPermission::MediaUpload->value, 'created_at' => now()],
+        ['user_id' => $deleteOnly->getKey(), 'permission' => AdminPermission::MediaDelete->value, 'created_at' => now()],
     ]);
     Media::factory()->create();
 
@@ -280,7 +281,7 @@ it('shows only media actions allowed by the current admin permissions', function
         ->get(route('admin.media.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('canUpload', false)
+            ->where('canUpload', true)
             ->where('canDelete', true)
             ->where('media.data.0.can_edit', false));
 });

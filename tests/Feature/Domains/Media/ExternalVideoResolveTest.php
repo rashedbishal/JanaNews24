@@ -18,14 +18,20 @@ beforeEach(function (): void {
 
 function grantVideoPermissions(User $user, array $permissions): void
 {
+    $values = AdminPermission::withDependencies(
+        array_map(
+            static fn (AdminPermission $permission): AdminPermission => $permission,
+            $permissions,
+        ),
+    );
     DB::table('user_permissions')->insert(
         array_map(
-            static fn (AdminPermission $permission): array => [
+            static fn (string $permission): array => [
                 'user_id' => $user->getKey(),
-                'permission' => $permission->value,
+                'permission' => $permission,
                 'created_at' => now(),
             ],
-            $permissions,
+            $values,
         ),
     );
 }

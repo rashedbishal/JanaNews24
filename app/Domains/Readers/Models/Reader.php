@@ -4,7 +4,6 @@ namespace App\Domains\Readers\Models;
 
 use App\Domains\Engagement\Models\Bookmark;
 use App\Domains\Engagement\Models\Comment;
-use App\Domains\Media\Models\Media;
 use App\Domains\Readers\Notifications\ReaderPasswordReset;
 use App\Domains\Readers\Notifications\ReaderVerifyEmail;
 use Database\Factories\ReaderFactory;
@@ -12,7 +11,6 @@ use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -34,7 +32,6 @@ class Reader extends Authenticatable implements MustVerifyEmailContract
         'email',
         'phone',
         'password_hash',
-        'avatar_media_id',
         'is_active',
         'email_verified_at',
     ];
@@ -46,14 +43,6 @@ class Reader extends Authenticatable implements MustVerifyEmailContract
         'password_hash',
         'remember_token',
     ];
-
-    /**
-     * @return BelongsTo<Media, $this>
-     */
-    public function avatar(): BelongsTo
-    {
-        return $this->belongsTo(Media::class, 'avatar_media_id');
-    }
 
     /**
      * @return HasMany<Bookmark, $this>
@@ -69,14 +58,6 @@ class Reader extends Authenticatable implements MustVerifyEmailContract
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
-    }
-
-    /**
-     * @return HasMany<Media, $this>
-     */
-    public function uploadedMedia(): HasMany
-    {
-        return $this->hasMany(Media::class, 'uploaded_by_reader_id');
     }
 
     /**

@@ -7,6 +7,10 @@ import PasswordInput from '@/components/password-input';
 import { TextareaField, TextField } from '@/components/admin/form-field';
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { AdminPermissionSelector } from '@/components/admin/admin-permission-selector';
+import {
+    PasswordRulesChecklist,
+    type PasswordRules,
+} from '@/components/admin/password-rules';
 import { useT } from '@/i18n';
 import { index, store, update } from '@/routes/admin/admin-users';
 import type {
@@ -32,6 +36,8 @@ type AccountFormData = {
 type CommonProps = {
     roles: StaffRoleOption[];
     permissions: AdminPermissionOption[];
+    passwordRules: PasswordRules;
+    bioMaxLength: number;
 };
 
 type Props =
@@ -130,7 +136,7 @@ export function AdminAccountForm(props: Props) {
                         name="bio"
                         label={t('adminUsers.bio')}
                         error={form.errors.bio}
-                        maxLength={500}
+                        maxLength={props.bioMaxLength}
                         value={form.data.bio}
                         onChange={(event) =>
                             form.setData('bio', event.target.value)
@@ -206,6 +212,10 @@ export function AdminAccountForm(props: Props) {
                             onChange={(event) =>
                                 form.setData('password', event.target.value)
                             }
+                        />
+                        <PasswordRulesChecklist
+                            password={form.data.password}
+                            rules={props.passwordRules}
                         />
                         <InputError message={form.errors.password} />
                     </div>

@@ -23,6 +23,7 @@ export type AdminPermissionOption = {
     module: AdminPermissionModule;
     translation_key: Extract<TranslationKey, `permissions.${string}`>;
     sensitive: boolean;
+    requires: AdminPermissionName[];
 };
 
 export type StaffRoleOption = {
