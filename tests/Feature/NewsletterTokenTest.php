@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function newsletterTokenSubscriber(array $attributes = []): NewsletterSubscriber
@@ -23,7 +24,7 @@ function newsletterTokenSubscriber(array $attributes = []): NewsletterSubscriber
     ], $attributes));
 }
 
-function assertInvalidNewsletterLink($response): void
+function assertInvalidNewsletterLink(TestResponse $response): void
 {
     $response->assertNotFound()
         ->assertInertia(fn (Assert $page) => $page
