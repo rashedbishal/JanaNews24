@@ -8,10 +8,12 @@ need to be repeated by hand, except for the "Still manual" list below.
 Findings made while building the suite are in
 [FRONTEND_TESTING_RESULTS.md](./FRONTEND_TESTING_RESULTS.md).
 
-## Latest result
+## Recorded automated result
 
-2026-12-23, full run on a reset `jananews_e2e`: **219 passed, 7 skipped (tracked
-gaps below), 0 failed, 0 flaky, 12.8 minutes.** The unit suite has 104 passing tests.
+Historical full run (2026-12-23, before the database guard was added): **219
+passed, 7 skipped (tracked gaps below), 0 failed, 0 flaky, 12.8 minutes.** The
+unit suite has 104 passing tests. The current runner defaults to
+`jananews_e2e_crud` and refuses `jananews_e2e`.
 
 ## Suites
 
@@ -22,6 +24,13 @@ gaps below), 0 failed, 0 flaky, 12.8 minutes.** The unit suite has 104 passing t
 | Gated audits | `RUN_AUDIT_TESTS=1 npm run test` | Source-level identity, content, media, engagement and presentation audits. |
 
 ## Running the browser suite
+
+Playwright uses the disposable `jananews_e2e_crud` database by default. Create
+that database before running browser tests, or provide another dedicated
+database with `E2E_DB_DATABASE`. The runner refuses to target the frontend
+developer's `jananews_e2e` database. Do not point it at the manual test
+database because the Playwright web server intentionally runs `migrate:fresh`
+and reseeds it.
 
 ```bash
 npm run test:e2e                      # builds, resets the e2e database, seeds, serves, tests
@@ -38,15 +47,17 @@ Nothing runs on the developer's own PC. All databases live on the colleague's PC
 | Database | Used for | Reset by tests? |
 | --- | --- | --- |
 | `jananews_test_saadman` | Manual testing and daily development | Never |
-| `jananews_e2e` | The browser suite only | **Yes, on every run** (`migrate:fresh` + `E2eSeeder`) |
+| `jananews_e2e_crud` | Disposable Playwright browser suite | **Yes, on every normal run** (`migrate:fresh` + `E2eSeeder`) |
+| `jananews_e2e` | Frontend developer database | Never; the runner refuses this exact database name |
 | `jananews_test` | The colleague's own work | Never |
 
-`tests/e2e/support/server-env.ts` refuses to start unless the database name ends in
-`_e2e`, so the suite cannot wipe the manual-testing database.
+`tests/e2e/support/server-env.ts` refuses to start unless the database name ends
+in `_e2e` and is not `jananews_e2e`, so the suite cannot wipe either the
+frontend developer's or manual-testing database.
 
 ### Things that matter when running it
 
-- **Stop other runs first.** Two runs against `jananews_e2e` at once reset each
+- **Stop other runs first.** Two runs against `jananews_e2e_crud` at once reset each
   other's data.
 - **`composer dev` may stay running.** `E2E_IGNORE_VITE_HOT` (set only by the
   Playwright server, read in `AppServiceProvider`) makes the e2e server use the
@@ -181,5 +192,5 @@ turn them back on.
   before typing again, or the browser blocks the next submit.
 - Wait for the response of an action (publish, archive, reorder) before checking its
   public effect; a toast from an earlier action can still be on screen.
-- Do not run two Playwright runs at once against `jananews_e2e`, and re-run the
+- Do not run two Playwright runs at once against `jananews_e2e_crud`, and re-run the
   sign-in step after any reseed.

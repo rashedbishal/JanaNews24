@@ -116,7 +116,7 @@ class ArticleController
         $jsonLdAuthors = $jsonLdAuthors === [] ? [$publisher] : $jsonLdAuthors;
 
         $categoryPath = $this->categoryPath($article->category);
-        $breadcrumbs = [['label' => 'প্রচ্ছদ', 'href' => route('public.home')]];
+        $breadcrumbs = [['label' => __('public.pages.home'), 'href' => route('public.home')]];
 
         foreach ($categoryPath as $category) {
             $breadcrumbs[] = $category->is_active
@@ -311,7 +311,7 @@ class ArticleController
     {
         $reader = $comment->getRelationValue('reader');
 
-        return $reader instanceof Reader ? $reader->name : ($comment->guest_name ?? 'পাঠক');
+        return $reader instanceof Reader ? $reader->name : ($comment->guest_name ?? __('public.reader_fallback'));
     }
 
     /**

@@ -28,7 +28,7 @@ class SaveHomepageSectionRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:200'],
             'layout_type' => [
                 'required',
-                Rule::in(['lead', 'grid-4', 'list', 'category-block', 'ticker-list']),
+                Rule::in(['lead', 'grid', 'grid-4', 'list', 'category-block', 'ticker-list']),
             ],
             'source_type' => ['required', Rule::enum(HomepageSourceType::class)],
             'source_category_id' => [
@@ -55,14 +55,14 @@ class SaveHomepageSectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'সেকশনের নাম লিখুন।',
-            'slug.required' => 'সেকশনের স্লাগ লিখুন।',
-            'slug.unique' => 'এই স্লাগটি আগে থেকেই ব্যবহৃত হচ্ছে।',
-            'layout_type.in' => 'একটি বৈধ লেআউট নির্বাচন করুন।',
-            'source_type.enum' => 'একটি বৈধ সেকশন উৎস নির্বাচন করুন।',
-            'source_category_id.required_if' => 'বিভাগ-ভিত্তিক সেকশনের জন্য বিভাগ নির্বাচন করুন।',
-            'source_category_id.exists' => 'নির্বাচিত সক্রিয় সম্পাদকীয় বিভাগটি পাওয়া যায়নি।',
-            'max_items.max' => 'এই লেআউটের সর্বোচ্চ সংবাদসংখ্যা অতিক্রম করা যাবে না।',
+            'name.required' => __('requests.homepage_section.name_required'),
+            'slug.required' => __('requests.homepage_section.slug_required'),
+            'slug.unique' => __('requests.homepage_section.slug_unique'),
+            'layout_type.in' => __('requests.homepage_section.layout_invalid'),
+            'source_type.enum' => __('requests.homepage_section.source_invalid'),
+            'source_category_id.required_if' => __('requests.homepage_section.category_required'),
+            'source_category_id.exists' => __('requests.homepage_section.category_unavailable'),
+            'max_items.max' => __('requests.homepage_section.max_items'),
         ];
     }
 }

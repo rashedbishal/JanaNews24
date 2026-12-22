@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { AdSlot } from '@/components/public/ad-slot';
 import { NewsTimeline } from '@/components/public/news-timeline';
-import { toBanglaDigits } from '@/lib/bangla';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { responsiveImageProps } from '@/lib/responsive-image';
 import { show as articleRoute } from '@/routes/public/articles';
 import { show as categoryRoute } from '@/routes/public/categories';
@@ -176,6 +176,8 @@ function GridArticle({ article, isFeatured }: CardProps) {
 }
 
 function NumberedArticles({ section }: { section: HomepageSection }) {
+    const { digits } = usePublicFormat();
+
     return (
         <ol className="grid gap-x-7 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
             {section.items.map((article, index) => (
@@ -184,7 +186,7 @@ function NumberedArticles({ section }: { section: HomepageSection }) {
                         aria-hidden="true"
                         className="w-8 shrink-0 font-serif text-3xl leading-tight font-extrabold text-primary"
                     >
-                        {toBanglaDigits(index + 1)}
+                        {digits(index + 1)}
                     </span>
                     <div className="min-w-0 space-y-1">
                         <ArticleTitle
@@ -405,7 +407,6 @@ function Hero({
                 <div className="flex-[1_1_18rem]">
                     <NewsTimeline
                         articles={latest.items}
-                        dayPeriods={publicSite.day_periods}
                         serverTime={publicSite.server_time}
                     />
                 </div>

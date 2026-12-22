@@ -1,4 +1,4 @@
-import { formatDate } from '@/lib/bangla';
+import { usePublicFormat } from '@/hooks/use-public-format';
 type Correction = {
     id: number;
     correction_note: string;
@@ -12,6 +12,8 @@ type Props = {
 };
 
 export function ArticleCorrections({ corrections }: Props) {
+    const { formatDate } = usePublicFormat();
+
     if (corrections.length === 0) {
         return null;
     }

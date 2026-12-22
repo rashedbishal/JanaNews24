@@ -116,7 +116,7 @@ class UpdateSiteSettingsRequest extends FormRequest
                         }
 
                         if (! is_array($value)) {
-                            $fail('পৃষ্ঠার লেখা সঠিক ফরম্যাটে নেই।');
+                            $fail(__('requests.site_settings.page_body_invalid'));
 
                             return;
                         }
@@ -124,7 +124,7 @@ class UpdateSiteSettingsRequest extends FormRequest
                         try {
                             app(TipTapSchema::class)->validate($value);
                         } catch (InvalidArgumentException) {
-                            $fail('পৃষ্ঠার লেখায় অসমর্থিত বা অনিরাপদ কনটেন্ট রয়েছে।');
+                            $fail(__('requests.site_settings.page_body_unsafe'));
                         }
                     },
                 ],
@@ -145,11 +145,11 @@ class UpdateSiteSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'settings.site.name.required' => 'সাইটের নাম লিখুন।',
-            'settings.contact.email.email' => 'সঠিক যোগাযোগ ইমেইল লিখুন।',
-            'settings.uploads.*.integer' => 'ফাইলের আকার পূর্ণসংখ্যায় লিখুন।',
-            'settings.display.numerals.in' => 'বাংলা বা ইংরেজি অঙ্ক নির্বাচন করুন।',
-            'settings.pages.*.body.array' => 'পৃষ্ঠার লেখা সঠিক ফরম্যাটে নেই।',
+            'settings.site.name.required' => __('requests.site_settings.site_name_required'),
+            'settings.contact.email.email' => __('requests.site_settings.contact_email_invalid'),
+            'settings.uploads.*.integer' => __('requests.site_settings.upload_size_integer'),
+            'settings.display.numerals.in' => __('requests.site_settings.numerals_invalid'),
+            'settings.pages.*.body.array' => __('requests.site_settings.page_body_invalid'),
         ];
     }
 }

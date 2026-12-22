@@ -7,6 +7,7 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Events\ArticlePublished;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Services\ArticleStateMachine;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Notifications\ScheduledPublishFailed;
 use App\Domains\Notifications\Services\NotificationRecipientResolver;
 use Illuminate\Support\Facades\DB;
@@ -88,7 +89,9 @@ class PublishDueArticles
             ]);
 
             try {
-                Notification::send($this->recipients->activeStaff(), new ScheduledPublishFailed([
+                Notification::send($this->recipients->withPermission(
+                    AdminPermission::ArticlesEdit,
+                ), new ScheduledPublishFailed([
                     'article_id' => $failure['article_id'],
                     'article_title' => $failure['article_title'],
                 ]));

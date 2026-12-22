@@ -21,7 +21,7 @@ class BookmarkController
             ['created_at' => now()],
         );
 
-        return back()->with('success', 'সংবাদটি বুকমার্কে যোগ হয়েছে।');
+        return back()->with('success', __('public.bookmark_added'));
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
@@ -35,6 +35,6 @@ class BookmarkController
             ->where('article_id', $article->getKey())
             ->delete();
 
-        return back()->with('success', 'সংবাদটি বুকমার্ক থেকে সরানো হয়েছে।');
+        return back()->with('success', __('public.bookmark_removed'));
     }
 }

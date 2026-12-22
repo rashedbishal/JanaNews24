@@ -30,6 +30,9 @@ class StoreUploadedMedia
         'image/png' => ['extensions' => ['png'], 'media_type' => 'image'],
         'image/webp' => ['extensions' => ['webp'], 'media_type' => 'image'],
         'image/gif' => ['extensions' => ['gif'], 'media_type' => 'image'],
+        'image/bmp' => ['extensions' => ['bmp'], 'media_type' => 'image'],
+        'image/x-ms-bmp' => ['extensions' => ['bmp'], 'media_type' => 'image'],
+        'image/avif' => ['extensions' => ['avif'], 'media_type' => 'image'],
         'video/mp4' => ['extensions' => ['mp4'], 'media_type' => 'video'],
         'video/webm' => ['extensions' => ['webm'], 'media_type' => 'video'],
     ];
@@ -119,7 +122,7 @@ class StoreUploadedMedia
                         $sourcePath,
                         $clientExtension,
                     );
-                } catch (InvalidImageContent $exception) {
+                } catch (RuntimeException $exception) {
                     throw ValidationException::withMessages([
                         $errorKey => __('media.invalid_image'),
                     ]);

@@ -19,7 +19,7 @@ class GalleryItemsController
     ): RedirectResponse {
         $manageGalleryItems->add($gallery, $request->validated('media_ids'));
 
-        return back()->with('success', 'ছবিগুলো গ্যালারিতে যোগ হয়েছে।');
+        return back()->with('success', __('media.gallery_images_added'));
     }
 
     public function update(
@@ -34,7 +34,7 @@ class GalleryItemsController
             $request->validated('caption'),
         );
 
-        return back()->with('success', 'ছবির ক্যাপশন হালনাগাদ হয়েছে।');
+        return back()->with('success', __('media.gallery_caption_updated'));
     }
 
     public function reorder(
@@ -44,7 +44,7 @@ class GalleryItemsController
     ): RedirectResponse {
         $manageGalleryItems->reorder($gallery, $request->validated('order'));
 
-        return back()->with('success', 'গ্যালারির ছবির ক্রম হালনাগাদ হয়েছে।');
+        return back()->with('success', __('media.gallery_images_reordered'));
     }
 
     public function destroy(
@@ -54,6 +54,6 @@ class GalleryItemsController
     ): RedirectResponse {
         $manageGalleryItems->remove($gallery, $item);
 
-        return back()->with('success', 'ছবিটি গ্যালারি থেকে সরানো হয়েছে।');
+        return back()->with('success', __('media.gallery_image_removed'));
     }
 }

@@ -17,7 +17,7 @@ class ArticlePublishController
     ): RedirectResponse {
         $archiveArticle->handle($article, $this->actor($request));
 
-        return back()->with('success', 'সংবাদটি আর্কাইভ করা হয়েছে।');
+        return back()->with('success', __('admin.flash.article_archived'));
     }
 
     private function actor(Request $request): User

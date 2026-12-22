@@ -1,6 +1,5 @@
-import { toBanglaDigits } from '@/lib/bangla';
 import { PublicPagination } from '@/components/public/pagination';
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { useEffect, useRef, useState } from 'react';
 import { Form } from '@inertiajs/react';
 import CommentController from '@/actions/App/Domains/Engagement/Http/Controllers/Public/CommentController';
@@ -29,6 +28,7 @@ type Props = {
 const COMMENT_LIMIT = 1500;
 
 function CommentBodyField({ id }: { id: string }) {
+    const { digits } = usePublicFormat();
     const [count, setCount] = useState(0);
     const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -62,7 +62,7 @@ function CommentBodyField({ id }: { id: string }) {
                 }
                 aria-hidden="true"
             >
-                {toBanglaDigits(count)}/{toBanglaDigits(COMMENT_LIMIT)}
+                {digits(count)}/{digits(COMMENT_LIMIT)}
             </p>
         </>
     );
@@ -164,7 +164,7 @@ export function ArticleComments({
     enabled,
     reader,
 }: Props) {
-    const formatDateTime = useDateTime();
+    const { digits, formatDateTime } = usePublicFormat();
     const [replyTo, setReplyTo] = useState<number | null>(null);
 
     return (
@@ -173,7 +173,7 @@ export function ArticleComments({
             className="space-y-5 border-t pt-6"
         >
             <h2 id="article-comments-heading" className="text-xl font-bold">
-                পাঠকের মন্তব্য ({toBanglaDigits(comments.total)})
+                পাঠকের মন্তব্য ({digits(comments.total)})
             </h2>
             {enabled && reader && !reader.email_verified ? (
                 <p className="rounded-md bg-muted p-4 text-sm">

@@ -110,19 +110,19 @@ class VideoController
             ]);
 
         return Inertia::render('public/video', [
-            'title' => 'ভিডিও সংবাদ',
+            'title' => __('public.video_title'),
             'articles' => $articles,
             'seo' => [
-                'title' => 'ভিডিও সংবাদ',
+                'title' => __('public.video_title'),
                 'site_name' => $site['name'],
-                'description' => 'প্রকাশিত সংবাদে যুক্ত ভিডিও প্রতিবেদন দেখুন।',
+                'description' => __('public.descriptions.video_index'),
                 'canonical' => route('public.videos'),
                 'type' => 'website',
                 'image' => $site['logo_url'],
                 'json_ld' => [
                     '@context' => 'https://schema.org',
                     '@type' => 'CollectionPage',
-                    'name' => 'ভিডিও সংবাদ',
+                    'name' => __('public.video_title'),
                     'url' => route('public.videos'),
                     'inLanguage' => 'bn-BD',
                 ],

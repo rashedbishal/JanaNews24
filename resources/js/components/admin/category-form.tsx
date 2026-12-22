@@ -60,6 +60,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
         null,
     );
     const isEditing = category !== undefined;
+    const isSystemView = isEditing && category.kind === 'system_view';
     const selectedImageLabel =
         selectedImage?.original_name ??
         imageOptions.find(
@@ -86,6 +87,19 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 (category?.image_media_id ?? null)
                             }
                         />
+                        {isSystemView && (
+                            <div
+                                role="note"
+                                className="flex flex-wrap items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200"
+                            >
+                                <span className="rounded border border-amber-500/40 bg-background px-2 py-0.5 text-xs font-medium">
+                                    {t('categories.systemBadge')}
+                                </span>
+                                <span>
+                                    {t('categories.systemFieldsLocked')}
+                                </span>
+                            </div>
+                        )}
                         <div className="grid gap-4 sm:grid-cols-2">
                             <TextField
                                 id="name"
@@ -116,6 +130,34 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
+                            {isSystemView && (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="slug"
+                                        value={category.slug}
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="kind"
+                                        value={category.kind}
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="parent_id"
+                                        value={
+                                            category.parent_id
+                                                ? String(category.parent_id)
+                                                : ''
+                                        }
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="route_key"
+                                        value={category.route_key ?? ''}
+                                    />
+                                </>
+                            )}
                             <TextField
                                 id="slug"
                                 name="slug"
@@ -123,6 +165,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 required
                                 maxLength={191}
                                 value={slug}
+                                disabled={isSystemView}
                                 error={errors.slug}
                                 onChange={(event) => {
                                     slugWasEdited.current = true;
@@ -135,6 +178,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 label={t('categories.message_23ce3dd042')}
                                 required
                                 defaultValue={category?.kind ?? 'editorial'}
+                                disabled={isSystemView}
                                 options={kindOptions}
                                 error={errors.kind}
                             />
@@ -150,6 +194,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                         ? String(category.parent_id)
                                         : ''
                                 }
+                                disabled={isSystemView}
                                 options={parentOptions.map((option) => ({
                                     value: String(option.id),
                                     label: option.label,
@@ -162,6 +207,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                                 name="route_key"
                                 label={t('categories.message_b345013ac2')}
                                 defaultValue={category?.route_key ?? ''}
+                                disabled={isSystemView}
                                 options={routeKeyOptions}
                                 placeholder={t('categories.message_a014feedab')}
                                 error={errors.route_key}

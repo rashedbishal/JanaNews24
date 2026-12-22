@@ -4,14 +4,19 @@ use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
+use App\Domains\Media\Actions\ReportMediaOrphans;
 use App\Domains\Media\Jobs\GenerateImageVariants;
+use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
+use App\Domains\Media\Models\MediaUploadSession;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     $this->seed(SiteSettingSeeder::class);
@@ -21,6 +26,8 @@ beforeEach(function (): void {
         ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaView->value, 'created_at' => now()],
         ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaUpload->value, 'created_at' => now()],
         ['user_id' => $user->getKey(), 'permission' => AdminPermission::MediaDelete->value, 'created_at' => now()],
+        ['user_id' => $user->getKey(), 'permission' => AdminPermission::VideosView->value, 'created_at' => now()],
+        ['user_id' => $user->getKey(), 'permission' => AdminPermission::VideosDelete->value, 'created_at' => now()],
     ]);
     $this->actingAs($user);
     Storage::fake('media');
@@ -112,6 +119,29 @@ it('refuses deletion when a live article media pivot references the file', funct
     expect($media->fresh())->not->toBeNull();
 });
 
+it('allows deleting media referenced only by a soft-deleted article', function (): void {
+    $media = Media::factory()->create();
+    $article = Article::factory()->create(['featured_media_id' => $media->getKey()]);
+    DB::table('article_media')->insert([
+        'article_id' => $article->getKey(),
+        'media_id' => $media->getKey(),
+        'external_video_id' => null,
+        'display_order' => 0,
+        'created_at' => now(),
+    ]);
+    $article->delete();
+
+    $this->delete(route('admin.media.destroy', $media))
+        ->assertRedirect(route('admin.media.index'));
+
+    expect(Media::withTrashed()->findOrFail($media->getKey())->trashed())
+        ->toBeTrue()
+        ->and(DB::table('article_media')
+            ->where('article_id', $article->getKey())
+            ->where('media_id', $media->getKey())
+            ->exists())->toBeTrue();
+});
+
 it('refuses deletion when a mobile advertisement references the file', function (): void {
     $media = Media::factory()->create();
 
@@ -140,6 +170,58 @@ it('soft-deletes unreferenced media and keeps its stored file', function (): voi
 
     expect(Media::withTrashed()->findOrFail($media->getKey())->trashed())->toBeTrue()
         ->and(Storage::disk('media')->exists($path))->toBeTrue();
+});
+
+it('detaches completed upload sessions when deleting media', function (): void {
+    $media = Media::factory()->create();
+    $uploadId = (string) Str::uuid();
+    MediaUploadSession::query()->create([
+        'id' => $uploadId,
+        'user_id' => Auth::id(),
+        'type' => 'image',
+        'original_name' => 'completed.jpg',
+        'declared_size' => 123,
+        'chunk_size' => 123,
+        'total_chunks' => 1,
+        'received_chunks' => [0],
+        'status' => MediaUploadSession::STATUS_COMPLETED,
+        'media_id' => $media->getKey(),
+        'expires_at' => now()->addHour(),
+    ]);
+
+    $this->delete(route('admin.media.destroy', $media))
+        ->assertRedirect(route('admin.media.index'));
+
+    expect(MediaUploadSession::query()->findOrFail($uploadId)->media_id)->toBeNull();
+
+    $this->getJson(route('admin.media.uploads.show', $uploadId))
+        ->assertOk()
+        ->assertJsonPath('media_id', null)
+        ->assertJsonPath('data', null);
+});
+
+it('blocks deletion of an external video used by a live article', function (): void {
+    $video = ExternalVideo::query()->create([
+        'provider' => 'youtube',
+        'provider_video_id' => 'used_video',
+        'original_url' => 'https://youtu.be/used_video',
+        'embed_url' => 'https://www.youtube-nocookie.com/embed/used_video',
+        'title' => 'Used video',
+        'created_by' => Auth::id(),
+    ]);
+    $article = Article::factory()->create(['title' => 'Article using video']);
+    DB::table('article_media')->insert([
+        'article_id' => $article->getKey(),
+        'media_id' => null,
+        'external_video_id' => $video->getKey(),
+        'display_order' => 0,
+        'created_at' => now(),
+    ]);
+
+    $this->delete(route('admin.external-videos.destroy', $video))
+        ->assertSessionHasErrors('external_video');
+
+    expect($video->fresh())->not->toBeNull();
 });
 
 it('dispatches image variant generation for a new image upload', function (): void {
@@ -244,7 +326,68 @@ it('rejects corrupt and over-limit images before storing them', function (): voi
     expect(Storage::disk('media')->allFiles())->toBe([]);
 });
 
-it('stores WebP sizes and the 1024 pixel JPEG fallback when processing an image', function (): void {
+it('accepts BMP and conditionally accepts AVIF when the installed GD driver can decode it', function (): void {
+    $this->post(route('admin.media.store'), [
+        'type' => 'image',
+        'files' => [
+            UploadedFile::fake()->createWithContent(
+                'bitmap.bmp',
+                bmpBytesForMediaTest(),
+            ),
+        ],
+    ])->assertRedirect();
+
+    expect(Media::query()->where('original_name', 'bitmap.bmp')->exists())->toBeTrue();
+
+    if (function_exists('imageavif') && function_exists('imagecreatefromstring')) {
+        $avif = avifBytesForMediaTest();
+
+        if ($avif !== null) {
+            $response = $this->post(route('admin.media.store'), [
+                'type' => 'image',
+                'files' => [
+                    UploadedFile::fake()->createWithContent('photo.avif', $avif),
+                ],
+            ]);
+
+            $media = Media::query()->where('original_name', 'photo.avif')->first();
+            if ($media instanceof Media) {
+                expect($media->file_extension)->toBe('webp');
+            } else {
+                $response->assertSessionHasErrors('files.0');
+            }
+        }
+    }
+});
+
+it('rejects SVG and text-with-image-header payloads without storing files', function (): void {
+    $this->post(route('admin.media.store'), [
+        'type' => 'image',
+        'files' => [
+            UploadedFile::fake()->createWithContent(
+                'vector.svg',
+                '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>',
+            ),
+        ],
+    ])
+        ->assertSessionHasErrors('files.0');
+
+    $this->post(route('admin.media.store'), [
+        'type' => 'image',
+        'files' => [
+            UploadedFile::fake()->createWithContent(
+                'header.jpg',
+                "\xFF\xD8\xFFnot-an-image",
+            ),
+        ],
+    ])
+        ->assertSessionHasErrors('files.0');
+
+    expect(Media::query()->count())->toBe(0)
+        ->and(Storage::disk('media')->allFiles())->toHaveCount(0);
+});
+
+it('stores WebP sizes without a JPEG fallback when processing an image', function (): void {
     $media = Media::factory()->create([
         'storage_path' => '2026/12/variant-source.jpg',
         'disk' => 'media',
@@ -258,7 +401,8 @@ it('stores WebP sizes and the 1024 pixel JPEG fallback when processing an image'
 
     $variants = $media->fresh()->variants;
 
-    expect($variants)->toHaveKeys(['320', '640', '1024', '1024_jpeg']);
+    expect($variants)->toHaveKeys(['320', '640', '1024'])
+        ->and($variants)->not->toHaveKey('1024_jpeg');
 
     foreach ($variants as $path) {
         expect(Storage::disk('media')->exists($path))->toBeTrue();
@@ -340,7 +484,78 @@ it('returns media picker variants using the media variant URL helper', function 
         'type' => 'image',
     ]))
         ->assertOk()
-        ->assertJsonPath('data.0.variants', $media->variantUrls());
+        ->assertJsonPath('data.0.variants', $media->variantUrls())
+        ->assertJsonMissingPath('data.0.variants.1024_jpeg');
+});
+
+it('purges legacy JPEG variant keys and files only when explicitly applied', function (): void {
+    $media = Media::factory()->create([
+        'storage_path' => '2026/12/purge-source.jpg',
+        'variants' => [
+            '320' => '2026/12/purge-source-320.webp',
+            '1024_jpeg' => '2026/12/purge-source-1024.jpg',
+        ],
+    ]);
+    Storage::disk('media')->put('2026/12/purge-source-320.webp', 'webp');
+    Storage::disk('media')->put('2026/12/purge-source-1024.jpg', 'jpeg');
+
+    expect(Artisan::call('media:purge-jpeg-variants'))->toBe(0)
+        ->and($media->fresh()->variants)->toHaveKey('1024_jpeg')
+        ->and(Storage::disk('media')->exists('2026/12/purge-source-1024.jpg'))->toBeTrue();
+
+    expect(Artisan::call('media:purge-jpeg-variants', ['--apply' => true]))->toBe(0)
+        ->and($media->fresh()->variants)->toBe([
+            '320' => '2026/12/purge-source-320.webp',
+        ])
+        ->and(Storage::disk('media')->exists('2026/12/purge-source-1024.jpg'))->toBeFalse()
+        ->and(Storage::disk('media')->exists('2026/12/purge-source-320.webp'))->toBeTrue();
+});
+
+it('reports soft-deleted media references without changing them', function (): void {
+    $media = Media::factory()->create();
+    $article = Article::factory()->create();
+    DB::table('article_media')->insert([
+        'article_id' => $article->getKey(),
+        'media_id' => $media->getKey(),
+        'external_video_id' => null,
+        'display_order' => 0,
+        'created_at' => now(),
+    ]);
+    $uploadId = (string) Str::uuid();
+    MediaUploadSession::query()->create([
+        'id' => $uploadId,
+        'user_id' => Auth::id(),
+        'type' => 'image',
+        'original_name' => 'orphan.jpg',
+        'declared_size' => 123,
+        'chunk_size' => 123,
+        'total_chunks' => 1,
+        'received_chunks' => [0],
+        'status' => MediaUploadSession::STATUS_COMPLETED,
+        'media_id' => $media->getKey(),
+        'expires_at' => now()->addHour(),
+    ]);
+    $media->delete();
+
+    expect(Artisan::call('media:report-orphans'))->toBe(0);
+
+    $report = app(ReportMediaOrphans::class)->handle();
+    expect($report['article_media'])->toContain([
+        'id' => (int) DB::table('article_media')->where('article_id', $article->getKey())->value('id'),
+        'article_id' => (int) $article->getKey(),
+        'media_id' => (int) $media->getKey(),
+        'external_video_id' => null,
+        'deleted_media' => true,
+        'deleted_video' => false,
+    ])
+        ->and($report['completed_upload_sessions'])->toContain([
+            'id' => $uploadId,
+            'user_id' => (int) Auth::id(),
+            'media_id' => (int) $media->getKey(),
+        ]);
+
+    expect(MediaUploadSession::query()->findOrFail($uploadId)->media_id)
+        ->toBe($media->getKey());
 });
 
 it('dry-runs the legacy conversion command without changing files or records', function (): void {
@@ -416,6 +631,36 @@ function jpegBytesForMediaTestDimensions(int $width, int $height): string
 
     if ($marker === false) {
         throw new RuntimeException('Could not find the JPEG frame header.');
+    }
+
+    function bmpBytesForMediaTest(): string
+    {
+        $image = imagecreatetruecolor(32, 32);
+        ob_start();
+        imagebmp($image, null);
+        $contents = ob_get_clean();
+        imagedestroy($image);
+
+        if (! is_string($contents)) {
+            throw new RuntimeException('Could not generate test BMP bytes.');
+        }
+
+        return $contents;
+    }
+
+    function avifBytesForMediaTest(): ?string
+    {
+        if (! function_exists('imageavif')) {
+            return null;
+        }
+
+        $image = imagecreatetruecolor(32, 32);
+        ob_start();
+        $saved = imageavif($image, null, 60);
+        $contents = ob_get_clean();
+        imagedestroy($image);
+
+        return $saved && is_string($contents) ? $contents : null;
     }
 
     return substr_replace(

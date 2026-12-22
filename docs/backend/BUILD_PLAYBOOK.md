@@ -29,13 +29,13 @@ Purpose: build the whole system with GitHub Copilot, one small chunk at a time, 
 
 1. Export the Architecture Doc as Markdown and save it in the repo as `docs/ARCHITECTURE.md`.
 2. Save this playbook in the repo as `docs/BUILD_PLAYBOOK.md`.
-3. Keep `.github/copilot-instructions.md` edited by hand; it is the project's active instruction file.
-4. Do not generate or overwrite Copilot instructions from another tool. Verify framework behavior against the installed package types and current version-specific documentation.
+3. Keep `Antigravity.md` edited by hand; it is the project's active instruction file.
+4. Do not generate or overwrite `Antigravity.md` from another tool. Verify framework behavior against the installed package types and current version-specific documentation.
 
 **For every chunk**
 
 1. Open a **new** Copilot Chat in **Agent mode** (one chunk = one fresh chat).
-2. Attach context: `#file:.github/copilot-instructions.md`, `#file:docs/ARCHITECTURE.md`, `#file:docs/BUILD_PLAYBOOK.md`, plus any files the chunk lists under "Read first".
+2. Attach context: `#file:Antigravity.md`, `#file:docs/ARCHITECTURE.md`, `#file:docs/BUILD_PLAYBOOK.md`, plus any files the chunk lists under "Read first".
 3. Paste the **Session opener** below, followed by the full text of the chunk.
 4. Let Copilot work. When it stops, check every item under **Done when**. Run the tests.
 5. If anything fails, paste the error back into the same chat and ask it to fix only that.
@@ -47,7 +47,7 @@ Purpose: build the whole system with GitHub Copilot, one small chunk at a time, 
 ```
 You are working on JanaNews, a Bangla news portal built with Laravel 13 + Inertia.js v3 + React 19 (TypeScript) + MySQL 8.
 The installed package versions in composer.json and package.json are fixed: never upgrade, downgrade or replace packages. Verify version-specific APIs against installed package types and current documentation.
-Read .github/copilot-instructions.md, docs/ARCHITECTURE.md and the chunk below before writing any code.
+Read Antigravity.md, docs/ARCHITECTURE.md and the chunk below before writing any code.
 Rules for this session:
 - Do ONLY what this chunk asks. Do not build features from later chunks, even partially.
 - Follow the module structure, naming and conventions exactly as written.
@@ -57,13 +57,13 @@ Rules for this session:
 Here is the chunk:
 ```
 
-**If Copilot drifts** (invents tables, installs packages not listed, uses Blade pages, adds REST APIs, uses PostgreSQL syntax): stop it and paste: _"Stop. Re-read .github/copilot-instructions.md, section Hard rules. Undo the change that violates it."_
+**If Copilot drifts** (invents tables, installs packages not listed, uses Blade pages, adds REST APIs, uses PostgreSQL syntax): stop it and paste: _"Stop. Re-read Antigravity.md, section Hard rules. Undo the change that violates it."_
 
 ---
 
 ## Part 0 — Project context primer
 
-> Keep `.github/copilot-instructions.md` updated by hand when project conventions change.
+> Keep `Antigravity.md` updated by hand when project conventions change.
 
 ```markdown
 # JanaNews — Copilot project instructions
@@ -163,57 +163,57 @@ MediaType: image, video, document
 
 ## Chunk index
 
-| Phase                   | Chunk | Title                                                                   |
-| ----------------------- | ----- | ----------------------------------------------------------------------- |
-| 1 Foundation            | 01    | Project setup, repository skeleton, Copilot instructions                |
-|                         | 02    | Migrations A: identity, readers, media, contributors                    |
-|                         | 03    | Migrations B: taxonomy and geography                                    |
-|                         | 04    | Migrations C: editorial core                                            |
-|                         | 05    | Migrations D: media extras, homepage, breaking, engagement, ads, system |
-|                         | 06    | Enums and Eloquent models with relationships                            |
-|                         | 07    | Seeders: categories, sections, geography, settings                      |
-|                         | 08    | Staff authentication under /admin and admin layout shell                |
-|                         | 09    | Workflow Policies and audit logging service (no RBAC)                   |
-|                         | 10    | User management (single staff access level)                             |
-| 2 Editorial CMS         | 11    | Shared admin UI kit                                                     |
-|                         | 12    | Bangla formatting library (PHP + TypeScript)                            |
-|                         | 13    | Category and tag management                                             |
-|                         | 14    | Contributor management                                                  |
-|                         | 15    | Media library                                                           |
-|                         | 16    | TipTap editor and content utilities                                     |
-|                         | 17    | Article creation and working drafts                                     |
-|                         | 18    | Editorial workflow: submit → claim → review → approve/reject            |
-|                         | 19    | Publish transaction, scheduling, archive and restore                    |
-|                         | 20    | Editing published articles, revision history, corrections, slugs        |
-|                         | 21    | Dashboard and internal notifications                                    |
-| 3 Public portal         | 22    | SSR, public layout, navigation, SEO head                                |
-|                         | 23    | Article page, category, tag, latest, location and contributor pages     |
-|                         | 24    | Homepage rendering and breaking ticker                                  |
-|                         | 25    | Reader accounts and bookmarks                                           |
-| 4 Advanced publishing   | 26    | Homepage curation and breaking-news CMS                                 |
-|                         | 27    | Search and related articles                                             |
-|                         | 28    | SEO: sitemaps, news sitemap, RSS, robots, structured data               |
-|                         | 29    | Galleries and video news                                                |
-| 5 Business & engagement | 30    | Comments and moderation                                                 |
-|                         | 31    | Advertising                                                             |
-|                         | 32    | Newsletter                                                              |
-|                         | 33    | Analytics                                                               |
-|                         | 34    | Audit log viewer, site settings and static pages                        |
-| 6 Production            | 35    | Security hardening                                                      |
-|                         | 36    | Performance and caching                                                 |
-|                         | 37    | Full test sweep                                                         |
-|                         | 38    | Deployment, backups and monitoring                                      |
-| 7 Public communications | 39    | Notice Strip CMS and accessible public marquee                          |
+| Phase                   | Chunk | Title                                                                     |
+| ----------------------- | ----- | ------------------------------------------------------------------------- |
+| 1 Foundation            | 01    | Project setup, repository skeleton, Antigravity instructions              |
+|                         | 02    | Migrations A: identity, readers, media, contributors                      |
+|                         | 03    | Migrations B: taxonomy and geography                                      |
+|                         | 04    | SUPERSEDED — Migrations C: revision-based editorial schema                |
+|                         | 05    | Migrations D: media extras, homepage, breaking, engagement, ads, system   |
+|                         | 06    | SUPERSEDED — Legacy revision/workflow models and enums                    |
+|                         | 07    | SUPERSEDED — Legacy draft/workflow seed data and day-period settings      |
+|                         | 08    | Staff authentication under /admin and admin layout shell                  |
+|                         | 09    | SUPERSEDED — workflow Policies and audit logging service (no RBAC)        |
+|                         | 10    | SUPERSEDED — Legacy single-access user-management instructions            |
+| 2 Editorial CMS         | 11    | Shared admin UI kit                                                       |
+|                         | 12    | Bangla formatting library (PHP + TypeScript)                              |
+|                         | 13    | Category and tag management                                               |
+|                         | 14    | Contributor management                                                    |
+|                         | 15    | Media library                                                             |
+|                         | 16    | TipTap editor and content utilities                                       |
+|                         | 17    | SUPERSEDED — Article creation and working drafts                          |
+|                         | 18    | SUPERSEDED — Editorial workflow: submit → claim → review → approve/reject |
+|                         | 19    | SUPERSEDED — Revision publishing, scheduling, archive and restore         |
+|                         | 20    | SUPERSEDED — Published revisions, classification, history and corrections |
+|                         | 21    | SUPERSEDED — Workflow dashboard and internal notifications                |
+| 3 Public portal         | 22    | SSR, public layout, navigation, SEO head                                  |
+|                         | 23    | Article page, category, tag, latest, location and contributor pages       |
+|                         | 24    | Homepage rendering and breaking ticker                                    |
+|                         | 25    | Reader accounts and bookmarks                                             |
+| 4 Advanced publishing   | 26    | Homepage curation and breaking-news CMS                                   |
+|                         | 27    | Search and related articles                                               |
+|                         | 28    | SEO: sitemaps, news sitemap, RSS, robots, structured data                 |
+|                         | 29    | Galleries and video news                                                  |
+| 5 Business & engagement | 30    | Comments and moderation                                                   |
+|                         | 31    | Advertising                                                               |
+|                         | 32    | Newsletter                                                                |
+|                         | 33    | Analytics                                                                 |
+|                         | 34    | Audit log viewer, site settings and static pages                          |
+| 6 Production            | 35    | Security hardening                                                        |
+|                         | 36    | Performance and caching                                                   |
+|                         | 37    | Full test sweep                                                           |
+|                         | 38    | Deployment, backups and monitoring                                        |
+| 7 Public communications | 39    | Notice Strip CMS and accessible public marquee                            |
 
 ---
 
 # PHASE 1 — FOUNDATION
 
-## Chunk 01 — Project setup, repository skeleton, Copilot instructions
+## Chunk 01 — Project setup, repository skeleton, Antigravity instructions
 
 **Goal:** the existing starter project configured for MySQL-backed sessions, queue, cache and our module structure. No features yet.
 
-**Starting point (already installed — do not change versions):** Laravel 13 React starter kit with Inertia v3, React 19, TypeScript, Tailwind v4, Fortify, Wayfinder, Pest 4, Larastan, Pint and Vite+ (`vp`). `docs/ARCHITECTURE.md`, `docs/BUILD_PLAYBOOK.md` and the hand-maintained `.github/copilot-instructions.md` already exist.
+**Starting point (already installed — do not change versions):** Laravel 13 React starter kit with Inertia v3, React 19, TypeScript, Tailwind v4, Fortify, Wayfinder, Pest 4, Larastan, Pint and Vite+ (`vp`). `docs/ARCHITECTURE.md`, `docs/BUILD_PLAYBOOK.md` and the hand-maintained `Antigravity.md` already exist.
 
 **Build**
 
@@ -229,7 +229,7 @@ MediaType: image, video, document
 10. Frontend tests: add the script `"test": "vp test"` to package.json (Vite+ includes a Vitest-compatible test runner). Add one trivial test in `resources/js/lib/__tests__/smoke.test.ts`. If `vp test` is not available in the installed Vite+ version, stop and ask me.
 11. README: requirements (PHP 8.3+, MySQL 8, Node 20+), setup (`composer setup` adapted for MySQL), dev (`composer dev`), checks (`composer test`, `npm run check`, `npm run types:check`, `npm run test`), SSR command.
 
-**Rules:** no domain tables, models or pages yet. Keep `.github/copilot-instructions.md` hand-maintained and update it directly when project instructions change.
+**Rules:** no domain tables, models or pages yet. Keep `Antigravity.md` hand-maintained and update it directly when project instructions change.
 
 **Done when**
 
@@ -253,7 +253,10 @@ Paste these with each migration chunk.
 - One migration file per table, named so the run order below is preserved. Deferred foreign keys get their own migration.
 - Shorthand below: `FK→table (action)`; `null` = nullable; `uniq` = unique; `idx` = index; `def` = default.
 
-**Migration run order (all chunks)**
+> **SUPERSEDED — historical migration order.** The revision and workflow tables were removed by the direct-posting migration.
+> Do not create `article_revisions`, `article_workflows`, revision pointers, or claim/classification columns from this list.
+
+**Migration run order (historical; see the current migration files)**
 
 1. users (modify starter), readers, reader_password_reset_tokens
 2. media
@@ -349,6 +352,10 @@ contains the legacy table creation migrations followed by a reversible migration
 ---
 
 ## Chunk 04 — Migrations C: editorial core
+
+> **SUPERSEDED — historical, do not implement.** The article revision/workflow schema described here was removed.
+> Current articles store live content directly and use only `scheduled`, `published`, and `archived`; see `Antigravity.md`
+> and the current migrations.
 
 **Read first:** Architecture Doc sections 8, 9 and 19.
 
@@ -520,6 +527,9 @@ contains the legacy table creation migrations followed by a reversible migration
 
 ## Chunk 06 — Enums and Eloquent models with relationships
 
+> **SUPERSEDED — historical model inventory.** Revision, workflow, claim, classification, role and permission model names
+> in this chunk describe retired schema or older access control. Do not recreate them. Use the live domain models and enums.
+
 **Goal:** every table has a model in its module with correct casts and relationships. No business logic yet.
 
 **Build**
@@ -559,6 +569,9 @@ contains the legacy table creation migrations followed by a reversible migration
 ---
 
 ## Chunk 07 — Seeders
+
+> **SUPERSEDED — historical seed-data specification.** Draft articles, review settings, editable day-period settings and
+> legacy access-control guidance below are not current. Keep only seed data that agrees with `Antigravity.md` and the live seeders.
 
 **Build**
 
@@ -602,6 +615,8 @@ contains the legacy table creation migrations followed by a reversible migration
 
 ## Chunk 09 — Workflow Policies and audit logging service (historical RBAC chunk retired)
 
+> **SUPERSEDED — historical, do not implement.** Article review/claim state rules were removed. See the current implementation in `Antigravity.md` and the code.
+
 **Read first:** Architecture Doc §7. This chunk's original RBAC implementation has been removed in Chunk 40.
 
 **Build**
@@ -616,7 +631,10 @@ Audit logging remains independent of staff permissions and records changes in th
 
 ---
 
-## Chunk 10 — User management (single staff access level)
+## Chunk 10 — Staff account management and explicit permission grants
+
+> **SUPERSEDED — historical single-access model.** Only `super_admin` and `admin` exist; admins receive explicit
+> `AdminPermission` grants, and only super admins manage staff accounts and grants. See `Antigravity.md`.
 
 **Routes** (all `admin.` prefix; see Appendix B)
 
@@ -778,6 +796,8 @@ Audit logging remains independent of staff permissions and records changes in th
 
 ## Chunk 17 — Article creation and working drafts
 
+> **SUPERSEDED — historical, do not implement.** Draft revisions and autosave were removed. See the current direct-posting article model in `Antigravity.md` and the code.
+
 **Read first:** Architecture Doc §8.1, §9 (all). This chunk implements ONLY creating and editing the working draft.
 
 **Concepts to implement exactly**
@@ -823,6 +843,8 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 
 ## Chunk 18 — Editorial workflow: submit → claim → review → approve/reject
 
+> **SUPERSEDED — historical, do not implement.** Submission, claims, review, approval and reopen workflows do not exist in the current application.
+
 **Read first:** Architecture Doc §7.5, §8.2, §8.3, §9.3, §9.4, and Appendix C of this playbook.
 
 **State rules (implement exactly)**
@@ -860,6 +882,8 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 
 ## Chunk 19 — Publish transaction, scheduling, archive and restore
 
+> **SUPERSEDED — historical, do not implement.** Revision-based publishing and approval invalidation were removed. Current direct posting, scheduling and archive behavior is documented in `Antigravity.md` and the code.
+
 **Read first:** Architecture Doc §8.4, §9.7.
 
 **Build**
@@ -887,6 +911,8 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ---
 
 ## Chunk 20 — Editing published articles, revision history, corrections, slugs
+
+> **SUPERSEDED — historical, do not implement.** Article revisions, classification and revision history were removed. Corrections remain append-only and attach directly to articles.
 
 **Read first:** Architecture Doc §9.4–§9.8, §11.
 
@@ -928,6 +954,8 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 ---
 
 ## Chunk 21 — Dashboard and internal notifications
+
+> **SUPERSEDED — historical, do not implement.** Review-queue widgets and workflow notifications are retired. Current notification recipients and dashboard behavior are defined by the code and `Antigravity.md`.
 
 **Build**
 
@@ -1223,7 +1251,7 @@ locations_snapshot:  [{"division_id": 3, "district_id": 26, "upazila_id": null, 
 
 **Tests and documentation**
 
-Test staff route access, strict schema and safe links, audited transactional CRUD/toggle/reorder, cache invalidation, live-window ordering, SSR-visible text, copy-width math and pause decisions. Update `docs/ARCHITECTURE.md`, this playbook, and `.github/copilot-instructions.md`.
+Test staff route access, strict schema and safe links, audited transactional CRUD/toggle/reorder, cache invalidation, live-window ordering, SSR-visible text, copy-width math and pause decisions. Update `docs/ARCHITECTURE.md`, this playbook, and `Antigravity.md`.
 
 **Done when:** `composer test`, `npm run check`, `npm run types:check`, `npm run test`, `npm run build:ssr` and `npm run i18n:check` pass.
 
@@ -1350,46 +1378,46 @@ Invariants:
 
 # APPENDIX D — Progress tracker
 
-| Chunk                        | Done | Commit hash | Notes                                                                                              |
-| ---------------------------- | ---- | ----------- | -------------------------------------------------------------------------------------------------- |
-| 01 Setup                     | ☐    |             |                                                                                                    |
-| 02 Migrations A              | ☐    |             |                                                                                                    |
-| 03 Migrations B              | ☐    |             |                                                                                                    |
-| 04 Migrations C              | ☐    |             |                                                                                                    |
-| 05 Migrations D              | ☐    |             |                                                                                                    |
-| 06 Models                    | ☐    |             |                                                                                                    |
-| 07 Seeders                   | ☐    |             |                                                                                                    |
-| 08 Staff auth                | ☐    |             |                                                                                                    |
-| 09 RBAC + audit              | ☐    |             |                                                                                                    |
-| 10 Users & roles             | ☐    |             |                                                                                                    |
-| 11 Admin UI kit              | ☐    |             |                                                                                                    |
-| 12 Bangla formatting         | ☐    |             |                                                                                                    |
-| 13 Categories & tags         | ☐    |             |                                                                                                    |
-| 14 Contributors              | ☐    |             |                                                                                                    |
-| 15 Media library             | ☐    |             |                                                                                                    |
-| 16 TipTap                    | ☐    |             |                                                                                                    |
-| 17 Articles & drafts         | ☐    |             |                                                                                                    |
-| 18 Review workflow           | ☐    |             |                                                                                                    |
-| 19 Publish & schedule        | ☐    |             |                                                                                                    |
-| 20 Published edits           | ☐    |             |                                                                                                    |
-| 21 Dashboard & notifications | ☐    |             |                                                                                                    |
-| 22 SSR & layout              | ☐    |             |                                                                                                    |
-| 23 Public pages              | ☐    |             |                                                                                                    |
-| 24 Homepage & ticker         | ☐    |             |                                                                                                    |
-| 25 Readers                   | ☐    |             |                                                                                                    |
-| 26 Homepage CMS              | ☐    |             |                                                                                                    |
-| 27 Search                    | ☐    |             |                                                                                                    |
-| 28 SEO feeds                 | ☐    |             |                                                                                                    |
-| 29 Galleries & video         | ☐    |             |                                                                                                    |
-| 30 Comments                  | ☐    |             |                                                                                                    |
-| 31 Ads                       | ☐    |             |                                                                                                    |
-| 32 Newsletter                | ☐    |             |                                                                                                    |
-| 33 Analytics                 | ☐    |             |                                                                                                    |
-| 34 Audit, settings, pages    | ☐    |             |                                                                                                    |
-| 35 Security                  | ☐    |             |                                                                                                    |
-| 36 Performance               | ☐    |             |                                                                                                    |
-| 37 Tests & CI                | ☐    |             |                                                                                                    |
-| 38 Deployment                | ☐    |             |                                                                                                    |
-| 39 Notice Strip CMS          | ☑    |             |                                                                                                    |
-| 40 Single staff access level | ☑    |             |                                                                                                    |
-| 41 Direct article posting    | ☑    |             | See `docs/chunk41-progress.md`; destructive schema cleanup migration not run on developer database |
+| Chunk                        | Done       | Commit hash | Notes                                                                                              |
+| ---------------------------- | ---------- | ----------- | -------------------------------------------------------------------------------------------------- |
+| 01 Setup                     | ☐          |             |                                                                                                    |
+| 02 Migrations A              | ☐          |             |                                                                                                    |
+| 03 Migrations B              | ☐          |             |                                                                                                    |
+| 04 Migrations C              | ☐          |             |                                                                                                    |
+| 05 Migrations D              | ☐          |             |                                                                                                    |
+| 06 Models                    | ☐          |             |                                                                                                    |
+| 07 Seeders                   | ☐          |             |                                                                                                    |
+| 08 Staff auth                | ☐          |             |                                                                                                    |
+| 09 RBAC + audit              | SUPERSEDED | —           | Historical workflow/RBAC design; do not implement                                                  |
+| 10 Users & roles             | ☐          |             |                                                                                                    |
+| 11 Admin UI kit              | ☐          |             |                                                                                                    |
+| 12 Bangla formatting         | ☐          |             |                                                                                                    |
+| 13 Categories & tags         | ☐          |             |                                                                                                    |
+| 14 Contributors              | ☐          |             |                                                                                                    |
+| 15 Media library             | ☐          |             |                                                                                                    |
+| 16 TipTap                    | ☐          |             |                                                                                                    |
+| 17 Articles & drafts         | SUPERSEDED | —           | Historical revision-based design; do not implement                                                 |
+| 18 Review workflow           | SUPERSEDED | —           | Historical review/claim design; do not implement                                                   |
+| 19 Publish & schedule        | SUPERSEDED | —           | Historical revision publishing; do not implement                                                   |
+| 20 Published edits           | SUPERSEDED | —           | Historical revision/classification design; do not implement                                        |
+| 21 Dashboard & notifications | SUPERSEDED | —           | Historical workflow notifications; do not implement                                                |
+| 22 SSR & layout              | ☐          |             |                                                                                                    |
+| 23 Public pages              | ☐          |             |                                                                                                    |
+| 24 Homepage & ticker         | ☐          |             |                                                                                                    |
+| 25 Readers                   | ☐          |             |                                                                                                    |
+| 26 Homepage CMS              | ☐          |             |                                                                                                    |
+| 27 Search                    | ☐          |             |                                                                                                    |
+| 28 SEO feeds                 | ☐          |             |                                                                                                    |
+| 29 Galleries & video         | ☐          |             |                                                                                                    |
+| 30 Comments                  | ☐          |             |                                                                                                    |
+| 31 Ads                       | ☐          |             |                                                                                                    |
+| 32 Newsletter                | ☐          |             |                                                                                                    |
+| 33 Analytics                 | ☐          |             |                                                                                                    |
+| 34 Audit, settings, pages    | ☐          |             |                                                                                                    |
+| 35 Security                  | ☐          |             |                                                                                                    |
+| 36 Performance               | ☐          |             |                                                                                                    |
+| 37 Tests & CI                | ☐          |             |                                                                                                    |
+| 38 Deployment                | ☐          |             |                                                                                                    |
+| 39 Notice Strip CMS          | ☑          |             |                                                                                                    |
+| 40 Single staff access level | ☑          |             |                                                                                                    |
+| 41 Direct article posting    | ☑          |             | See `docs/chunk41-progress.md`; destructive schema cleanup migration not run on developer database |

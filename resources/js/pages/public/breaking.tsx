@@ -1,4 +1,4 @@
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { Link } from '@inertiajs/react';
 import { responsiveImageProps } from '@/lib/responsive-image';
 import { SeoHead } from '@/components/public/seo-head';
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export default function Breaking({ seo, items }: Props) {
-    const formatDateTime = useDateTime();
+    const { formatDateTime } = usePublicFormat();
     return (
         <>
             <SeoHead seo={seo} />

@@ -20,7 +20,7 @@ class ContactMessage extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'JanaNews24 যোগাযোগ বার্তা');
+        return new Envelope(subject: __('mail.contact.subject'));
     }
 
     public function content(): Content

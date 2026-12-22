@@ -18,14 +18,14 @@ class CommentController
         CommentsEnabled $commentsEnabled,
         SubmitComment $submitComment,
     ): RedirectResponse {
-        abort_unless($commentsEnabled->isEnabled(), 403, 'মন্তব্য গ্রহণ বন্ধ রয়েছে।');
+        abort_unless($commentsEnabled->isEnabled(), 403, __('public.commenting_disabled'));
 
         $article = Article::query()->publicVisible()->findOrFail($id);
-        abort_unless($article->allow_comments, 403, 'এই সংবাদে মন্তব্য গ্রহণ করা হচ্ছে না।');
+        abort_unless($article->allow_comments, 403, __('public.article_comments_disabled'));
 
         $reader = $request->user('reader');
         if ($reader instanceof Reader && ! $reader->hasVerifiedEmail()) {
-            throw new HttpException(403, 'মন্তব্য করতে আগে আপনার ইমেইল যাচাই করুন।');
+            throw new HttpException(403, __('public.email_verification_required'));
         }
 
         $validated = $request->validated();
@@ -40,6 +40,6 @@ class CommentController
             $request->userAgent(),
         );
 
-        return back()->with('success', 'আপনার মন্তব্যটি পর্যালোচনার জন্য পাঠানো হয়েছে।');
+        return back()->with('success', __('public.comment_submitted'));
     }
 }

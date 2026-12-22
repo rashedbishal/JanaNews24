@@ -153,6 +153,7 @@ Use this block for every finding:
 - Who/what is affected: Deactivated staff accounts; stale session rows remain until the next request or session cleanup.
 
 ### F-20 — Custom Form Request validation messages are not localized
+
 - Module / operation: Cross-cutting / I18N validation
 - Layer: backend
 - What I did: Scanned every Form Request file for Bengali text in custom validation messages and ran the gated 57G test.

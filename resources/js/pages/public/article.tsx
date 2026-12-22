@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { useEffect, useState } from 'react';
 import {
     ArticleBody,
@@ -187,7 +187,7 @@ export default function PublicArticle({
     comments,
     comments_enabled,
 }: Props) {
-    const formatDateTime = useDateTime();
+    const { formatDateTime } = usePublicFormat();
     const [textSize, setTextSize] = useState(18);
     const publishedDate = article.published_at
         ? formatDateTime(article.published_at)

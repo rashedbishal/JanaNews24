@@ -32,7 +32,7 @@ class ManageGalleryItems
 
             if (count($validMediaIds) !== count($mediaIds)) {
                 throw ValidationException::withMessages([
-                    'media_ids' => 'শুধু সক্রিয় ছবি গ্যালারিতে যোগ করা যাবে।',
+                    'media_ids' => __('admin.errors.gallery_active_images_only'),
                 ]);
             }
 
@@ -49,7 +49,7 @@ class ManageGalleryItems
 
             if ($nextOrder + count($newIds) > 65_535) {
                 throw ValidationException::withMessages([
-                    'media_ids' => 'এই গ্যালারিতে আর ছবি যোগ করা যাবে না।',
+                    'media_ids' => __('admin.errors.gallery_image_limit'),
                 ]);
             }
 
@@ -116,7 +116,7 @@ class ManageGalleryItems
 
             if ($expected !== $requested) {
                 throw ValidationException::withMessages([
-                    'order' => 'গ্যালারির সব ছবি একসঙ্গে সাজাতে হবে।',
+                    'order' => __('admin.errors.all_gallery_images_required'),
                 ]);
             }
 
@@ -131,7 +131,7 @@ class ManageGalleryItems
 
                 if (! $item instanceof GalleryItem) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক ছবি এই গ্যালারির অংশ নয়।',
+                        'order' => __('admin.errors.gallery_image_unavailable'),
                     ]);
                 }
 

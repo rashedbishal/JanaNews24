@@ -236,7 +236,8 @@ it('allows every active staff member to moderate comments and audits updates', f
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/comments/index')
             ->where('filters.status', 'pending')
-            ->where('comments.total', 3));
+            ->where('comments.total', 3)
+            ->where('bulk_limit', 200));
 
     $this->patch(route('admin.comments.update', ['comment' => $comment->getKey()]), [
         'status' => 'approved',
@@ -244,7 +245,7 @@ it('allows every active staff member to moderate comments and audits updates', f
     ])->assertRedirect();
 
     $this->post(route('admin.comments.bulk'), [
-        'comment_ids' => $bulkComments->modelKeys(),
+        'ids' => $bulkComments->modelKeys(),
         'status' => 'spam',
         'note' => 'স্প্যাম',
     ])->assertRedirect();
@@ -261,6 +262,95 @@ it('allows every active staff member to moderate comments and audits updates', f
         ->and(AuditLog::query()->where('action', 'comment.moderated')->firstOrFail()->user_id)
         ->toBe($moderator->getKey());
 
+});
+
+it('rejects bulk moderation with any missing comment without changing existing comments', function (): void {
+    $moderator = commentTestModerator();
+    $article = Article::factory()->create();
+    $comment = Comment::factory()->create([
+        'article_id' => $article->getKey(),
+        'status' => CommentStatus::Pending,
+    ]);
+
+    $this->actingAs($moderator)
+        ->post(route('admin.comments.bulk'), [
+            'ids' => [$comment->getKey(), 99999999],
+            'status' => 'approved',
+        ])
+        ->assertSessionHasErrors('ids');
+
+    expect($comment->fresh()->status)->toBe(CommentStatus::Pending)
+        ->and(AuditLog::query()->where('action', 'comment.moderated')->count())->toBe(0);
+});
+
+it('validates bulk selection limits, empty selections, integer ids and statuses', function (): void {
+    $moderator = commentTestModerator();
+    $this->actingAs($moderator);
+
+    $this->post(route('admin.comments.bulk'), [
+        'ids' => range(1, 201),
+        'status' => 'approved',
+    ])->assertSessionHasErrors('ids');
+
+    $this->post(route('admin.comments.bulk'), [
+        'ids' => [],
+        'status' => 'approved',
+    ])->assertSessionHasErrors('ids');
+
+    $this->post(route('admin.comments.bulk'), [
+        'ids' => ['1'],
+        'status' => 'approved',
+    ])->assertSessionHasErrors('ids.0');
+
+    $this->post(route('admin.comments.bulk'), [
+        'ids' => [1],
+        'status' => 'pending',
+    ])->assertSessionHasErrors('status');
+});
+
+it('collapses duplicate selections and skips unchanged comments while using current locked state', function (): void {
+    $moderator = commentTestModerator();
+    $comment = Comment::factory()->create(['status' => CommentStatus::Pending]);
+    $this->actingAs($moderator);
+
+    $payload = ['ids' => [$comment->getKey(), $comment->getKey()], 'status' => 'approved'];
+    $this->post(route('admin.comments.bulk'), $payload)->assertRedirect();
+
+    expect($comment->fresh()->status)->toBe(CommentStatus::Approved)
+        ->and(AuditLog::query()->where('action', 'comment.moderated')->count())->toBe(1);
+
+    $this->post(route('admin.comments.bulk'), $payload)->assertRedirect();
+    expect(AuditLog::query()->where('action', 'comment.moderated')->count())->toBe(1);
+
+    $comment->update(['status' => CommentStatus::Rejected]);
+    $this->post(route('admin.comments.bulk'), [
+        'ids' => [$comment->getKey()],
+        'status' => 'approved',
+    ])->assertRedirect();
+
+    $logs = AuditLog::query()
+        ->where('action', 'comment.moderated')
+        ->where('entity_id', $comment->getKey())
+        ->orderBy('id')
+        ->get();
+    expect($comment->fresh()->status)->toBe(CommentStatus::Approved)
+        ->and($logs)->toHaveCount(2)
+        ->and($logs[1]->old_values['status'])->toBe(CommentStatus::Rejected->value);
+});
+
+it('forbids bulk moderation without the moderation permission', function (): void {
+    $comment = Comment::factory()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('admin.comments.bulk'), [
+            'ids' => [$comment->getKey()],
+            'status' => 'approved',
+        ])
+        ->assertForbidden();
+
+    expect($comment->fresh()->status)->toBe(CommentStatus::Pending)
+        ->and(AuditLog::query()->where('action', 'comment.moderated')->count())->toBe(0);
 });
 
 it('batches notifications to staff with comment moderation permission', function (): void {

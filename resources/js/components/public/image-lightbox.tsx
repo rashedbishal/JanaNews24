@@ -9,7 +9,7 @@ import {
 } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { toBanglaDigits } from '@/lib/bangla';
+import { usePublicFormat } from '@/hooks/use-public-format';
 
 export type LightboxImage = {
     src: string;
@@ -33,6 +33,7 @@ export function ImageLightbox({
     onIndexChange,
     returnFocusTo,
 }: Props) {
+    const { digits } = usePublicFormat();
     const touchStart = useRef<number | null>(null);
     const image = index === null ? null : (images[index] ?? null);
 
@@ -148,8 +149,8 @@ export function ImageLightbox({
                                     aria-live="polite"
                                     className="text-xs text-white/60"
                                 >
-                                    {toBanglaDigits(index + 1)} /{' '}
-                                    {toBanglaDigits(images.length)}
+                                    {digits(index + 1)} /{' '}
+                                    {digits(images.length)}
                                 </p>
                             )}
                         </figure>

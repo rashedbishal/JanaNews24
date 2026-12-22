@@ -1,15 +1,27 @@
 <?php
 
 use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Support\Bangla\BanglaFormatter;
 use App\Support\Bangla\BongabdoCalendar;
 use Carbon\CarbonImmutable;
 use Database\Seeders\SiteSettingSeeder;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @return array{
  *   now: string,
  *   day_periods: list<array{label: string, start: string, end: string}>,
+ *   english_numeral_examples: array{
+ *     date: array{utc: string, expected: string},
+ *     time: array{utc: string, expected: string},
+ *     date_time: array{utc: string, expected: string},
+ *     bongabdo: array{utc: string, expected: string},
+ *     relative: array{utc: string, expected: string},
+ *     digits: array{value: string, expected: string},
+ *     currency: array{amount: float, expected: string},
+ *     weekday: array{utc: string, expected: string}
+ *   },
  *   timestamps: list<array{
  *     utc: string,
  *     date: string,
@@ -33,6 +45,16 @@ function banglaDateFixture(): array
     /** @var array{
      *   now: string,
      *   day_periods: list<array{label: string, start: string, end: string}>,
+     *   english_numeral_examples: array{
+     *     date: array{utc: string, expected: string},
+     *     time: array{utc: string, expected: string},
+     *     date_time: array{utc: string, expected: string},
+     *     bongabdo: array{utc: string, expected: string},
+     *     relative: array{utc: string, expected: string},
+     *     digits: array{value: string, expected: string},
+     *     currency: array{amount: float, expected: string},
+     *     weekday: array{utc: string, expected: string}
+     *   },
      *   timestamps: list<array{
      *     utc: string,
      *     date: string,
@@ -87,23 +109,37 @@ it('formats Bangla dates, times, relative values, currency and Bongabdo from the
             CarbonImmutable::parse('2026-12-10T08:30:00Z'),
             'l, d F Y',
         ))->toBe('বৃহস্পতিবার, ১০ ডিসেম্বর ২০২৬');
+
+        $english = $fixture['english_numeral_examples'];
+        $numerals = SiteSetting::query()->where('setting_key', 'display.numerals')->firstOrFail();
+        $numerals->setting_value = 'en';
+        $numerals->save();
+        Cache::forget(PublicSiteSettings::CACHE_KEY);
+
+        expect($formatter->date(CarbonImmutable::parse($english['date']['utc'])))
+            ->toBe($english['date']['expected'])
+            ->and($formatter->time(CarbonImmutable::parse($english['time']['utc'])))
+            ->toBe($english['time']['expected'])
+            ->and($formatter->date(
+                CarbonImmutable::parse($english['weekday']['utc']),
+                'l',
+            ))->toBe($english['weekday']['expected'])
+            ->and($formatter->relative(CarbonImmutable::parse($english['relative']['utc'])))
+            ->toBe($english['relative']['expected'])
+            ->and($calendar->format(CarbonImmutable::parse($english['bongabdo']['utc'])))
+            ->toBe($english['bongabdo']['expected'])
+            ->and($formatter->digits($english['digits']['value']))
+            ->toBe($english['digits']['expected'])
+            ->and($formatter->currency($english['currency']['amount']))
+            ->toBe($english['currency']['expected']);
     } finally {
         CarbonImmutable::setTestNow();
     }
 });
 
-it('reads day-period ranges from the site setting', function (): void {
+it('uses the configured day-period ranges', function (): void {
     $this->seed(SiteSettingSeeder::class);
 
-    $setting = SiteSetting::query()
-        ->where('setting_key', 'display.day_periods')
-        ->firstOrFail();
-    $setting->setting_value = [
-        ['label' => 'বিশেষ সময়', 'start' => '00:00', 'end' => '23:59'],
-    ];
-    $setting->save();
-
-    expect(app(BanglaFormatter::class)->time(
-        CarbonImmutable::parse('2026-12-10T08:30:00Z'),
-    ))->toBe('বিশেষ সময় ২:৩০ মিনিট');
+    expect(app(BanglaFormatter::class)->dayPeriods())
+        ->toBe(config('jananews.day_periods'));
 });

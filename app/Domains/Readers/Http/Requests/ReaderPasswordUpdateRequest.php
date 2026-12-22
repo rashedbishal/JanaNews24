@@ -31,11 +31,11 @@ class ReaderPasswordUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'current_password.required' => 'বর্তমান পাসওয়ার্ড লিখুন।',
-            'current_password.current_password' => 'বর্তমান পাসওয়ার্ড সঠিক নয়।',
-            'password.required' => 'নতুন পাসওয়ার্ড লিখুন।',
-            'password.confirmed' => 'দুটি পাসওয়ার্ড মিলছে না।',
-            'password_confirmation.required' => 'নতুন পাসওয়ার্ড নিশ্চিত করুন।',
+            'current_password.required' => __('requests.reader_password.current_required'),
+            'current_password.current_password' => __('requests.reader_password.current_invalid'),
+            'password.required' => __('requests.reader_password.password_required'),
+            'password.confirmed' => __('requests.reader_password.password_confirmed'),
+            'password_confirmation.required' => __('requests.reader_password.confirmation_required'),
         ];
     }
 }

@@ -34,6 +34,7 @@ export function Pagination({ links, from, to, total }: Props) {
                             key={`${link.label}-${index}`}
                             href={link.url}
                             preserveScroll
+                            preserveState
                             aria-current={link.active ? 'page' : undefined}
                             className={`rounded border px-3 py-1.5 ${
                                 link.active

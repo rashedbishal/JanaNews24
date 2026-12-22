@@ -1,5 +1,5 @@
-import { toBanglaDigits } from '@/lib/bangla';
 import { PublicPagination } from '@/components/public/pagination';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
 import { show as galleryRoute } from '@/routes/public/gallery';
@@ -25,6 +25,8 @@ type Props = {
 };
 
 export default function Galleries({ seo, galleries }: Props) {
+    const { digits } = usePublicFormat();
+
     return (
         <>
             <SeoHead seo={seo} />
@@ -77,9 +79,7 @@ export default function Galleries({ seo, galleries }: Props) {
                                             </p>
                                         )}
                                         <p className="text-sm text-muted-foreground">
-                                            {toBanglaDigits(
-                                                gallery.image_count,
-                                            )}
+                                            {digits(gallery.image_count)}
                                             টি ছবি
                                         </p>
                                     </div>

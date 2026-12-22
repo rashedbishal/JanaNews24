@@ -27,7 +27,9 @@ it('requires consent and sends double-opt-in confirmation without duplicate subs
         ->and($subscriber->name)->toBe('পাঠক')
         ->and($subscriber->is_active)->toBeFalse()
         ->and($subscriber->consented_at)->not->toBeNull()
-        ->and($subscriber->confirmation_token)->not->toBeNull();
+        ->and(strlen((string) $subscriber->confirmation_token))->toBeGreaterThanOrEqual(40)
+        ->and($subscriber->confirmation_expires_at->timestamp)
+        ->toBe(now()->addDays(7)->timestamp);
     Notification::assertSentOnDemandTimes(NewsletterConfirmation::class, 1);
     Notification::assertSentOnDemand(
         NewsletterConfirmation::class,
@@ -44,17 +46,19 @@ it('requires consent and sends double-opt-in confirmation without duplicate subs
         },
     );
 
+    $firstConfirmationToken = $subscriber->confirmation_token;
     $this->post(route('public.newsletter.subscribe'), [
         'email' => 'reader@example.test',
         'name' => 'পাঠক',
         'consent' => '1',
     ])->assertRedirect();
 
-    expect(NewsletterSubscriber::query()->count())->toBe(1);
+    expect(NewsletterSubscriber::query()->count())->toBe(1)
+        ->and($subscriber->fresh()->confirmation_token)->not->toBe($firstConfirmationToken);
     Notification::assertSentOnDemandTimes(NewsletterConfirmation::class, 2);
 });
 
-it('confirms subscribers and supports one-click unsubscribe and a fresh resubscription', function (): void {
+it('confirms subscribers and requires a post to unsubscribe before fresh resubscription', function (): void {
     Notification::fake();
 
     $this->post(route('public.newsletter.subscribe'), [
@@ -66,13 +70,28 @@ it('confirms subscribers and supports one-click unsubscribe and a fresh resubscr
     $unsubscribeToken = (string) $subscriber->unsubscribe_token;
 
     $this->get(route('public.newsletter.confirm', ['token' => $confirmationToken]))
-        ->assertRedirect(route('public.home'));
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/newsletter-status')
+            ->where('state', 'confirmed'));
     expect($subscriber->fresh()->is_active)->toBeTrue()
         ->and($subscriber->fresh()->confirmed_at)->not->toBeNull()
-        ->and($subscriber->fresh()->confirmation_token)->toBeNull();
+        ->and($subscriber->fresh()->confirmation_token)->toBeNull()
+        ->and($subscriber->fresh()->confirmation_expires_at)->toBeNull();
 
     $this->get(route('public.newsletter.unsubscribe', ['token' => $unsubscribeToken]))
-        ->assertRedirect(route('public.home'));
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/newsletter-status')
+            ->where('state', 'confirm-unsubscribe'));
+    expect($subscriber->fresh()->is_active)->toBeTrue()
+        ->and($subscriber->fresh()->unsubscribed_at)->toBeNull();
+
+    $this->post(route('public.newsletter.unsubscribe', ['token' => $unsubscribeToken]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/newsletter-status')
+            ->where('state', 'unsubscribed'));
     expect($subscriber->fresh()->is_active)->toBeFalse()
         ->and($subscriber->fresh()->unsubscribed_at)->not->toBeNull();
 
@@ -91,11 +110,14 @@ it('confirms subscribers and supports one-click unsubscribe and a fresh resubscr
 });
 
 it('allows every active staff member to view and export subscriber data', function (): void {
+    $confirmationToken = Str::random(64);
+    $unsubscribeToken = Str::random(64);
     $subscriber = NewsletterSubscriber::query()->create([
         'email' => 'active@example.test',
         'name' => 'Active reader',
         'is_active' => true,
-        'unsubscribe_token' => Str::random(64),
+        'confirmation_token' => $confirmationToken,
+        'unsubscribe_token' => $unsubscribeToken,
         'confirmed_at' => now(),
         'consented_at' => now(),
     ]);
@@ -135,7 +157,11 @@ it('allows every active staff member to view and export subscriber data', functi
             ->where('filters.status', 'active')
             ->where('subscribers.total', 2)
             ->where('subscribers.data.0.email', 'unsafe@example.test')
-            ->where('subscribers.data.1.email', $subscriber->email));
+            ->where('subscribers.data.1.email', $subscriber->email)
+            ->missing('subscribers.data.0.confirmation_token')
+            ->missing('subscribers.data.0.unsubscribe_token')
+            ->missing('subscribers.data.1.confirmation_token')
+            ->missing('subscribers.data.1.unsubscribe_token'));
 
     $csv = $this->get(route('admin.newsletter.export', [
         'status' => 'active',
@@ -143,6 +169,9 @@ it('allows every active staff member to view and export subscriber data', functi
 
     expect($csv)->toContain('active@example.test')
         ->toContain("'=HYPERLINK")
+        ->not->toContain($confirmationToken)
+        ->not->toContain($unsubscribeToken)
+        ->not->toContain($subscriber->unsubscribe_token)
         ->not->toContain('pending@example.test');
 
 });

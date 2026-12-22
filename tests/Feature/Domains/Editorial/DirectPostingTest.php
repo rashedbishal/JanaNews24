@@ -11,10 +11,12 @@ use App\Domains\Editorial\Models\Article;
 use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Models\Category;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -84,6 +86,62 @@ it('posts article content and live relations without creating revisions', functi
         ->and(Schema::hasTable('article_revisions'))->toBeFalse();
 
     Event::assertDispatched(ArticlePublished::class);
+});
+
+it('writes body embedded media and videos to live article pivots', function (): void {
+    $actor = directPostingStaff();
+    $category = Category::factory()->create();
+    $contributor = Contributor::factory()->create();
+    $media = Media::factory()->create(['media_type' => MediaType::Image]);
+    $video = ExternalVideo::query()->create([
+        'provider' => 'youtube',
+        'provider_video_id' => 'body_video',
+        'original_url' => 'https://youtu.be/body_video',
+        'embed_url' => 'https://www.youtube-nocookie.com/embed/body_video',
+        'title' => 'Body video',
+        'created_by' => $actor->getKey(),
+    ]);
+    $data = directArticleData($category, $contributor);
+    $data['body'] = [
+        'type' => 'doc',
+        'content' => [
+            [
+                'type' => 'image',
+                'attrs' => [
+                    'mediaId' => (int) $media->getKey(),
+                    'src' => $media->url,
+                    'alt' => null,
+                    'caption' => null,
+                    'credit' => null,
+                ],
+            ],
+            [
+                'type' => 'videoEmbed',
+                'attrs' => [
+                    'externalVideoId' => (int) $video->getKey(),
+                    'provider' => 'youtube',
+                    'providerVideoId' => 'body_video',
+                    'caption' => null,
+                ],
+            ],
+            [
+                'type' => 'relatedLink',
+                'attrs' => [
+                    'articleId' => 123,
+                    'title' => 'Related story',
+                ],
+            ],
+        ],
+    ];
+
+    $article = app(PostArticle::class)->handle($actor, $data);
+
+    expect($article->media()->whereKey($media->getKey())->exists())->toBeTrue()
+        ->and($article->externalVideos()->whereKey($video->getKey())->exists())->toBeTrue()
+        ->and(DB::table('article_media')
+            ->where('article_id', $article->getKey())
+            ->where('external_video_id', $video->getKey())
+            ->exists())->toBeTrue();
 });
 
 it('persists rich article structures and extracts their plain text', function (): void {

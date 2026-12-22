@@ -67,7 +67,7 @@ class NoticeStrip extends Model
                 ->orWhere('starts_at', '<=', $now))
             ->where(fn (Builder $dates): Builder => $dates
                 ->whereNull('ends_at')
-                ->orWhere('ends_at', '>=', $now))
+                ->orWhere('ends_at', '>', $now))
             ->orderBy('display_order')
             ->orderBy('id');
     }
@@ -76,19 +76,19 @@ class NoticeStrip extends Model
     {
         $now ??= CarbonImmutable::now('UTC');
 
-        if ($this->ends_at !== null && $this->ends_at->isBefore($now)) {
-            return NoticeStripStatus::Expired;
-        }
-
         if (! $this->is_active) {
             return NoticeStripStatus::Inactive;
+        }
+
+        if ($this->ends_at !== null && $this->ends_at->lessThanOrEqualTo($now)) {
+            return NoticeStripStatus::Expired;
         }
 
         if ($this->starts_at !== null && $this->starts_at->isAfter($now)) {
             return NoticeStripStatus::Scheduled;
         }
 
-        return NoticeStripStatus::Active;
+        return NoticeStripStatus::Live;
     }
 
     /**

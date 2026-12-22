@@ -42,6 +42,7 @@ type Props = {
     };
     counts: Record<string, number>;
     statuses: { value: CommentStatus; label: string }[];
+    bulk_limit: number;
 };
 
 function ModerationForm({
@@ -129,6 +130,7 @@ export default function CommentsIndex({
     filters,
     counts,
     statuses,
+    bulk_limit,
 }: Props) {
     const { t, formatDateTime, locale } = useT();
     const { hasPermission } = useAdminPermissions();
@@ -152,6 +154,7 @@ export default function CommentsIndex({
     );
     const [bulkStatus, setBulkStatus] = useState<CommentStatus>('approved');
     const [bulkNote, setBulkNote] = useState('');
+    const [bulkError, setBulkError] = useState<string | null>(null);
     useTrackUnsavedChanges(selectedIds.length > 0 && bulkNote !== '');
 
     function applyFilters(event: FormEvent<HTMLFormElement>): void {
@@ -168,18 +171,44 @@ export default function CommentsIndex({
     }
 
     function toggleSelected(commentId: number): void {
-        setSelectedIds((ids) =>
-            ids.includes(commentId)
-                ? ids.filter((id) => id !== commentId)
-                : [...ids, commentId],
+        if (selectedIds.includes(commentId)) {
+            setSelectedIds(selectedIds.filter((id) => id !== commentId));
+            setBulkError(null);
+        } else if (selectedIds.length >= bulk_limit) {
+            setBulkError(
+                t('comments.bulk.limitExceeded', { limit: bulk_limit }),
+            );
+        } else {
+            setSelectedIds([...selectedIds, commentId]);
+            setBulkError(null);
+        }
+    }
+
+    function togglePageSelection(checked: boolean): void {
+        const pageIds = comments.data.map((comment) => comment.id);
+
+        if (!checked) {
+            setSelectedIds(selectedIds.filter((id) => !pageIds.includes(id)));
+            setBulkError(null);
+            return;
+        }
+
+        const additions = pageIds.filter((id) => !selectedIds.includes(id));
+        const nextIds = [...selectedIds, ...additions];
+        setSelectedIds(nextIds.slice(0, bulk_limit));
+        setBulkError(
+            nextIds.length > bulk_limit
+                ? t('comments.bulk.limitExceeded', { limit: bulk_limit })
+                : null,
         );
     }
 
     function moderateSelected(): void {
+        setBulkError(null);
         router.post(
             bulkRoute().url,
             {
-                comment_ids: selectedIds,
+                ids: selectedIds,
                 status: bulkStatus,
                 note: bulkNote,
             },
@@ -188,7 +217,15 @@ export default function CommentsIndex({
                 onSuccess: () => {
                     setSelectedIds([]);
                     setBulkNote('');
+                    setBulkError(null);
                 },
+                onError: (errors) =>
+                    setBulkError(
+                        Object.values(errors).find(
+                            (message): message is string =>
+                                typeof message === 'string',
+                        ) ?? t('comments.bulk.invalid'),
+                    ),
             },
         );
     }
@@ -326,6 +363,14 @@ export default function CommentsIndex({
                                     count: selectedIds.length,
                                 })}
                             </Button>
+                            {bulkError && (
+                                <p
+                                    role="alert"
+                                    className="basis-full text-sm text-destructive"
+                                >
+                                    {bulkError}
+                                </p>
+                            )}
                         </section>
                     )}
 
@@ -343,25 +388,7 @@ export default function CommentsIndex({
                                     )
                                 }
                                 onChange={(event) =>
-                                    setSelectedIds((ids) =>
-                                        event.target.checked
-                                            ? Array.from(
-                                                  new Set([
-                                                      ...ids,
-                                                      ...comments.data.map(
-                                                          (comment) =>
-                                                              comment.id,
-                                                      ),
-                                                  ]),
-                                              )
-                                            : ids.filter(
-                                                  (id) =>
-                                                      !comments.data.some(
-                                                          (comment) =>
-                                                              comment.id === id,
-                                                      ),
-                                              ),
-                                    )
+                                    togglePageSelection(event.target.checked)
                                 }
                             />
                             <Label htmlFor="select-page">

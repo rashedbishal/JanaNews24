@@ -99,20 +99,6 @@ class GenerateImageVariants implements ShouldQueue
                     $writtenPaths[] = $webpPath;
                     $this->writeImage($resized, $webpPath, 'webp', $diskName);
                     $variants[(string) $width] = $webpPath;
-
-                    if ($width === 1024) {
-                        $jpegPath = "{$directory}/{$baseName}-1024.jpg";
-                        $jpeg = $this->makeJpegCanvas($resized);
-
-                        try {
-                            $writtenPaths[] = $jpegPath;
-                            $this->writeImage($jpeg, $jpegPath, 'jpeg', $diskName);
-                        } finally {
-                            imagedestroy($jpeg);
-                        }
-
-                        $variants['1024_jpeg'] = $jpegPath;
-                    }
                 } finally {
                     imagedestroy($resized);
                 }
@@ -140,7 +126,6 @@ class GenerateImageVariants implements ShouldQueue
         ob_start();
         $saved = match ($format) {
             'webp' => imagewebp($image, null, 86),
-            'jpeg' => imagejpeg($image, null, 88),
             default => false,
         };
         $contents = ob_get_clean();
@@ -152,29 +137,5 @@ class GenerateImageVariants implements ShouldQueue
         if (! Storage::disk($diskName)->put($path, $contents, ['visibility' => 'public'])) {
             throw new RuntimeException("Could not save image variant [{$path}].");
         }
-    }
-
-    private function makeJpegCanvas(GdImage $source): GdImage
-    {
-        $width = imagesx($source);
-        $height = imagesy($source);
-        $canvas = imagecreatetruecolor($width, $height);
-
-        if (! $canvas instanceof GdImage) {
-            throw new RuntimeException('Could not allocate a JPEG image canvas.');
-        }
-
-        $white = imagecolorallocate($canvas, 255, 255, 255);
-
-        if ($white === false) {
-            imagedestroy($canvas);
-
-            throw new RuntimeException('Could not allocate the JPEG background color.');
-        }
-
-        imagefill($canvas, 0, 0, $white);
-        imagecopy($canvas, $source, 0, 0, 0, 0, $width, $height);
-
-        return $canvas;
     }
 }

@@ -32,13 +32,13 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ### F-002 — Test database initially lacked usable seeded application data
 
-| Field | Details |
-| --- | --- |
-| Status | Resolved |
-| Severity | Test blocker |
-| Area | Test environment / seed data |
-| Evidence | The application opened, but the tester reported that there was no visible data. Initial row counts were zero for users, articles, categories, media, site settings and readers. |
-| Impact | Public pages, search, media previews and CMS workflows cannot be tested meaningfully without representative data and accounts. |
+| Field      | Details                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status     | Resolved                                                                                                                                                                                       |
+| Severity   | Test blocker                                                                                                                                                                                   |
+| Area       | Test environment / seed data                                                                                                                                                                   |
+| Evidence   | The application opened, but the tester reported that there was no visible data. Initial row counts were zero for users, articles, categories, media, site settings and readers.                |
+| Impact     | Public pages, search, media previews and CMS workflows cannot be tested meaningfully without representative data and accounts.                                                                 |
 | Resolution | The base seeders and `FakeDataSeeder` were run against `jananews_test`. The database now contains synthetic articles, media, readers, galleries, advertisements, categories and site settings. |
 
 ### F-003 — Related-articles sidebar had an internal scrollbar and was covered by the public header
@@ -158,8 +158,10 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Automated testing progress
 
-Last full run: 2026-12-23, `npm run test:e2e` from a freshly reset `jananews_e2e`
-(colleague's MySQL), Chromium on Linux.
+Historical full run: 2026-12-23, `npm run test:e2e`, Chromium on Linux. That
+run predates the current database guard and used `jananews_e2e`; do not repeat it
+against that database. The current runner defaults to the separate
+`jananews_e2e_crud` database and refuses `jananews_e2e`.
 
 | Result | Count |
 | --- | --- |
@@ -172,5 +174,8 @@ Last full run: 2026-12-23, `npm run test:e2e` from a freshly reset `jananews_e2e
 - [x] Unit/component suite passes: 104 passed, 17 intentionally skipped (gated audits).
 - [x] `tsc`, `npm run i18n:check`, `vp check` (code; only the Markdown files under `docs/` are reported as unformatted) and Pint pass.
 - [x] Browser suite covers the public site, reader and staff accounts, every CMS module, accessibility (axe WCAG 2.2 AA, keyboard, focus), network failure and SEO. Map: [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md).
+- [ ] Re-run the browser suite only after the dedicated `jananews_e2e_crud`
+  database is available. The conflict-resolution work did not run browser or
+  database tests.
 - [ ] Still manual: real devices and browsers, screen readers, browser zoom as experienced, subjective visual quality, live e-mail, Core Web Vitals, production CSP (list in the automation document).
 - [ ] The 7 skipped tests become active when their backend items (BE-06 to BE-10) and owner decisions are done.

@@ -170,6 +170,8 @@ export const en = {
     'permissions.articles.edit': 'Edit and schedule articles',
     'permissions.articles.archive': 'Archive and post articles again',
     'permissions.articles.correct': 'Add article corrections',
+    'permissions.articles.delete':
+        'Delete archived articles and restore deleted articles',
     'permissions.categories.view': 'View categories',
     'permissions.categories.create': 'Create categories',
     'permissions.categories.edit': 'Edit categories',
@@ -430,6 +432,17 @@ export const en = {
         'Changes are saved only when you choose Save article.',
     'articles.direct.publicDate': 'Public date',
     'articles.direct.goLiveAt': 'Go live at (Dhaka)',
+    'articles.sort.publishedAt': 'Published',
+    'articles.sort.goLiveAt': 'Go live',
+    'articles.sort.updatedAt': 'Updated',
+    'articles.sort.createdAt': 'Created',
+    'articles.activeTab': 'Articles',
+    'articles.deletedTab': 'Deleted',
+    'articles.delete': 'Delete',
+    'articles.restore': 'Restore to archived',
+    'articles.deleteConfirmTitle': 'Delete this archived article?',
+    'articles.deleteConfirmDescription':
+        'It will be removed from public pages and can be restored later.',
     'articles.direct.saved': 'Article saved.',
     'articles.slug.taken':
         'Another article already uses this title. Change the title a little and save again.',
@@ -499,7 +512,7 @@ export const en = {
     'noticeStrips.invalidLink': 'Enter a valid http, https or mailto URL.',
     'noticeStrips.applyLink': 'Apply link',
     'noticeStrips.removeLink': 'Remove link',
-    'noticeStrips.status.active': 'Active',
+    'noticeStrips.status.live': 'Live',
     'noticeStrips.status.scheduled': 'Scheduled',
     'noticeStrips.status.expired': 'Expired',
     'noticeStrips.status.inactive': 'Disabled',
@@ -871,6 +884,7 @@ export const en = {
         'This record is read-only. It cannot be edited or deleted.',
     'audit.message_e52878cef4': 'Audit log',
     'audit.message_e5fdb66e0a': 'All users',
+    'audit.action.tag.deleted': 'Tag deleted',
     'auth.message_02120782dc': 'Password confirmation',
     'auth.message_0623113b62': 'Resend the verification email',
     'auth.message_09737192f6':
@@ -948,6 +962,11 @@ export const en = {
     'categories.message_ca1cfd9174': 'None (top level)',
     'categories.message_d60ec6994c':
         'A category with subcategories or articles should be disabled, not deleted.',
+    'categories.systemBadge': 'System',
+    'categories.systemReadOnlyHint':
+        'System-view categories are protected generated navigation entries and cannot be deleted or converted.',
+    'categories.systemFieldsLocked':
+        'Kind, route key, parent, and slug are locked for system-view categories.',
     'categories.message_da68738e5e': 'Delete category?',
     'categories.message_e317b331c6': 'Delete category',
     'categories.message_e5d4afecb9': 'Update category',
@@ -956,6 +975,9 @@ export const en = {
     'categories.message_ffd9e2869a': 'English name',
     'comments.message_0770b9b571': '· Reply to comment #{p0}',
     'comments.message_24e97fe5af': 'Selected comments',
+    'comments.bulk.invalid': 'The selected comments could not be moderated.',
+    'comments.bulk.limitExceeded':
+        'You can select no more than {limit} comments at a time.',
     'comments.message_401f4f4a50': 'No comments found for this filter.',
     'comments.message_477bca8d38':
         'Review, approve and manage reader comments.',
@@ -1128,6 +1150,7 @@ export const en = {
     'galleries.noResults': 'No matching galleries.',
     'homepage.message_0936d96d78': 'Feature this article',
     'homepage.message_160bafab70': 'Articles by category',
+    'homepage.sourceCategoryWarning': 'Source category missing or inactive',
     'homepage.message_170462686e': 'Slug',
     'homepage.message_1d9bc10126': 'The article could not be added.',
     'homepage.message_2918987cee': 'Save changes',
@@ -1211,6 +1234,8 @@ export const en = {
     'media.message_cb95e21af7': 'Could not upload file.',
     'media.message_cde51fbabe': 'Choose thumbnail',
     'media.message_ce158dce20': 'Used in {count} articles',
+    'media.external_video_delete_disabled':
+        'Remove the article references before deleting this video.',
     'media.message_d02c1de037': 'Details',
     'media.message_d10b6abf02': 'Next',
     'media.message_d80ff07c93': 'Type',
@@ -1301,6 +1326,8 @@ export const en = {
     'settings.message_8a121853ec': 'Contact email',
     'settings.message_904ca69398': 'Site settings',
     'settings.message_94ca4a28a6': 'Digit type',
+    'settings.numerals_help':
+        'This setting changes readable public-site dates, times and counts; URLs and machine-readable data remain unchanged.',
     'settings.message_a17db48d67': 'Phone number',
     'settings.message_a3cbc7ec1d': 'Appearance settings',
     'settings.message_a5873a70bc': 'Current password',

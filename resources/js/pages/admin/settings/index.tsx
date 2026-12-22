@@ -984,6 +984,9 @@ export default function SiteSettingsIndex({
                                             {t('settings.message_4982e2f333')}
                                         </option>
                                     </select>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('settings.numerals_help')}
+                                    </p>
                                 </div>
                                 <label className="flex items-center gap-3">
                                     <input

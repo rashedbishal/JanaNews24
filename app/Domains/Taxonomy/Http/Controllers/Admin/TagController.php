@@ -49,7 +49,7 @@ class TagController
         $validated = $request->validated();
         $saveTag->handle(null, (string) $validated['name'], (string) $validated['slug']);
 
-        return to_route('admin.tags.index')->with('success', 'ট্যাগ তৈরি হয়েছে।');
+        return to_route('admin.tags.index')->with('success', __('admin.flash.created', ['entity' => __('admin.entities.tag')]));
     }
 
     public function update(TagSaveRequest $request, Tag $tag, SaveTag $saveTag): RedirectResponse
@@ -57,13 +57,13 @@ class TagController
         $validated = $request->validated();
         $saveTag->handle($tag, (string) $validated['name'], (string) $validated['slug']);
 
-        return to_route('admin.tags.index')->with('success', 'ট্যাগ হালনাগাদ হয়েছে।');
+        return to_route('admin.tags.index')->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.tag')]));
     }
 
     public function destroy(Tag $tag, DeleteTag $deleteTag): RedirectResponse
     {
         $deleteTag->handle($tag);
 
-        return to_route('admin.tags.index')->with('success', 'ট্যাগ মুছে ফেলা হয়েছে।');
+        return to_route('admin.tags.index')->with('success', __('admin.flash.deleted', ['entity' => __('admin.entities.tag')]));
     }
 }

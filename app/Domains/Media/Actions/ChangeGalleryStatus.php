@@ -22,7 +22,7 @@ class ChangeGalleryStatus
 
             if (! $hasUsableImages) {
                 throw ValidationException::withMessages([
-                    'gallery' => 'প্রকাশের আগে গ্যালারিতে অন্তত একটি সক্রিয় ছবি যোগ করুন।',
+                    'gallery' => __('admin.errors.gallery_publish_requires_image'),
                 ]);
             }
 

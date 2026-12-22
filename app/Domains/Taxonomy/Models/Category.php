@@ -3,9 +3,12 @@
 namespace App\Domains\Taxonomy\Models;
 
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Services\PublicSeoCache;
 use App\Domains\Taxonomy\Enums\CategoryKind;
+use App\Domains\Taxonomy\Exceptions\ProtectedSystemViewCategoryException;
+use App\Domains\Taxonomy\Services\NavigationBuilder;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
@@ -25,6 +29,41 @@ class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    use SoftDeletes;
+
+    private static bool $bypassSystemGuard = false;
+
+    /**
+     * @template TReturn
+     *
+     * @param  callable(): TReturn  $callback
+     * @return TReturn
+     */
+    public static function withoutSystemGuard(callable $callback): mixed
+    {
+        $previous = self::$bypassSystemGuard;
+        self::$bypassSystemGuard = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$bypassSystemGuard = $previous;
+        }
+    }
+
+    public function isSystemView(): bool
+    {
+        $rawKind = $this->exists
+            ? $this->getRawOriginal('kind')
+            : $this->getAttribute('kind');
+
+        if ($rawKind instanceof CategoryKind) {
+            return $rawKind === CategoryKind::SystemView;
+        }
+
+        return (string) $rawKind === CategoryKind::SystemView->value;
+    }
 
     /**
      * @var list<string>
@@ -151,7 +190,7 @@ class Category extends Model
                 ->exists()
         ) {
             throw ValidationException::withMessages([
-                $field => 'সিস্টেম ভিউ বিভাগে সংবাদ যুক্ত করা যাবে না।',
+                $field => __('admin.categories.system_view_cannot_assign_article'),
             ]);
         }
     }
@@ -171,14 +210,55 @@ class Category extends Model
 
     protected static function booted(): void
     {
+        static::saving(static function (self $category): void {
+            if (self::$bypassSystemGuard || ! $category->exists) {
+                return;
+            }
+
+            if ((string) $category->getRawOriginal('kind') !== CategoryKind::SystemView->value) {
+                return;
+            }
+
+            $originalKind = (string) $category->getRawOriginal('kind');
+            $rawNewKind = $category->getAttribute('kind');
+            $newKind = $rawNewKind instanceof CategoryKind
+                ? $rawNewKind->value
+                : (string) $rawNewKind;
+            $originalRouteKey = $category->getRawOriginal('route_key');
+            $newRouteKey = $category->getAttribute('route_key');
+            $originalParentId = $category->getRawOriginal('parent_id');
+            $newParentId = $category->getAttribute('parent_id');
+
+            $kindChanged = $originalKind !== $newKind;
+            $routeKeyChanged = $originalRouteKey !== $newRouteKey;
+            $parentChanged = ($originalParentId === null ? null : (int) $originalParentId)
+                !== ($newParentId === null ? null : (int) $newParentId);
+
+            if ($kindChanged || $routeKeyChanged || $parentChanged) {
+                throw new ProtectedSystemViewCategoryException(
+                    __('admin.categories.system_view_field_locked'),
+                );
+            }
+        });
+        static::deleting(static function (self $category): void {
+            if (self::$bypassSystemGuard) {
+                return;
+            }
+
+            if ((string) $category->getRawOriginal('kind') === CategoryKind::SystemView->value) {
+                throw new ProtectedSystemViewCategoryException(
+                    __('admin.categories.system_view_cannot_delete'),
+                );
+            }
+        });
         static::saved(static function (self $category): void {
-            Cache::forget('nav:main');
-            Cache::forget('home:v1');
+            Cache::forget(NavigationBuilder::CACHE_KEY);
+            Cache::forget(HomepageBuilder::CACHE_KEY);
             app(PublicSeoCache::class)->invalidate();
         });
         static::deleted(static function (self $category): void {
-            Cache::forget('nav:main');
-            Cache::forget('home:v1');
+            Cache::forget(NavigationBuilder::CACHE_KEY);
+            Cache::forget(HomepageBuilder::CACHE_KEY);
             app(PublicSeoCache::class)->invalidate();
         });
     }

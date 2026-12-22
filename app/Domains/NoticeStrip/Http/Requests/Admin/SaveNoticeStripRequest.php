@@ -52,12 +52,12 @@ class SaveNoticeStripRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'message_json.required' => 'নোটিশের লেখা লিখুন।',
-            'message_json.array' => 'নোটিশের লেখা সঠিক নয়।',
-            'speed.required' => 'স্ক্রলিং গতি নির্বাচন করুন।',
-            'speed.in' => 'নির্বাচিত স্ক্রলিং গতি সঠিক নয়।',
-            'starts_at.date' => 'শুরুর সময়টি সঠিক নয়।',
-            'ends_at.date' => 'শেষের সময়টি সঠিক নয়।',
+            'message_json.required' => __('requests.notice_strip.message_required'),
+            'message_json.array' => __('requests.notice_strip.message_invalid'),
+            'speed.required' => __('requests.notice_strip.speed_required'),
+            'speed.in' => __('requests.notice_strip.speed_invalid'),
+            'starts_at.date' => __('requests.notice_strip.starts_at_invalid'),
+            'ends_at.date' => __('requests.notice_strip.ends_at_invalid'),
         ];
     }
 }

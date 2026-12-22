@@ -26,7 +26,7 @@ class ReaderPasswordController
 
         return back()->with(
             'status',
-            'অ্যাকাউন্ট থাকলে পাসওয়ার্ড পরিবর্তনের নির্দেশনা ইমেইলে পাঠানো হবে।',
+            __('readers.password_reset_sent'),
         );
     }
 
@@ -53,11 +53,11 @@ class ReaderPasswordController
 
         if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('reader.login')
-                ->with('status', 'আপনার পাসওয়ার্ড পরিবর্তন হয়েছে।');
+                ->with('status', __('readers.password_changed'));
         }
 
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => 'পাসওয়ার্ড পরিবর্তনের লিংকটি মেয়াদোত্তীর্ণ বা সঠিক নয়।']);
+            ->withErrors(['email' => __('readers.password_link_invalid')]);
     }
 }

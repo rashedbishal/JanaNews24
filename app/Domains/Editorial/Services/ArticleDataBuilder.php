@@ -30,7 +30,7 @@ class ArticleDataBuilder
 
         if (! is_array($body)) {
             throw ValidationException::withMessages([
-                'body' => 'সংবাদের মূল লেখা সঠিক নয়।',
+                'body' => __('admin.errors.article_body_invalid'),
             ]);
         }
 
@@ -119,7 +119,7 @@ class ArticleDataBuilder
 
                 if ((int) $district->division_id !== $divisionId) {
                     throw ValidationException::withMessages([
-                        'locations' => 'জেলাটি নির্বাচিত বিভাগের অন্তর্ভুক্ত নয়।',
+                        'locations' => __('admin.errors.district_division_mismatch'),
                     ]);
                 }
 
@@ -129,7 +129,7 @@ class ArticleDataBuilder
             if ($upazilaId !== null) {
                 if ($districtId === null) {
                     throw ValidationException::withMessages([
-                        'locations' => 'উপজেলা নির্বাচনের আগে জেলা নির্বাচন করুন।',
+                        'locations' => __('admin.errors.upazila_requires_district'),
                     ]);
                 }
 
@@ -138,7 +138,7 @@ class ArticleDataBuilder
 
                 if ((int) $upazila->district_id !== $districtId) {
                     throw ValidationException::withMessages([
-                        'locations' => 'উপজেলাটি নির্বাচিত জেলার অন্তর্ভুক্ত নয়।',
+                        'locations' => __('admin.errors.upazila_district_mismatch'),
                     ]);
                 }
 
@@ -186,20 +186,20 @@ class ArticleDataBuilder
 
         if ($mediaRecords->count() !== count($references['media_ids'])) {
             throw ValidationException::withMessages([
-                'body' => 'লেখায় ব্যবহৃত একটি ছবি আর উপলভ্য নেই।',
+                'body' => __('admin.errors.article_image_unavailable'),
             ]);
         }
 
         if ($videoRecords->count() !== count($references['external_video_ids'])) {
             throw ValidationException::withMessages([
-                'body' => 'লেখায় ব্যবহৃত একটি ভিডিও আর উপলভ্য নেই।',
+                'body' => __('admin.errors.article_video_unavailable'),
             ]);
         }
 
         foreach ($mediaRecords as $media) {
             if ($media->media_type !== MediaType::Image) {
                 throw ValidationException::withMessages([
-                    'body' => 'লেখার ছবি হিসেবে শুধু ছবি ফাইল ব্যবহার করা যাবে।',
+                    'body' => __('admin.errors.article_image_type'),
                 ]);
             }
         }
@@ -246,7 +246,7 @@ class ArticleDataBuilder
                     || ! in_array($attachedMediaRecord->media_type, [MediaType::Image, MediaType::Video], true)
                 ) {
                     throw ValidationException::withMessages([
-                        'attached_media' => 'সংযুক্ত ফাইল হিসেবে শুধু ছবি বা ভিডিও ব্যবহার করা যাবে।',
+                        'attached_media' => __('admin.errors.attached_media_type'),
                     ]);
                 }
             }
@@ -265,7 +265,7 @@ class ArticleDataBuilder
 
             if ($featuredMedia->media_type !== MediaType::Image) {
                 throw ValidationException::withMessages([
-                    'featured_media_id' => 'প্রচ্ছদ ছবি হিসেবে একটি ছবি নির্বাচন করুন।',
+                    'featured_media_id' => __('admin.errors.featured_image_type'),
                 ]);
             }
         }
@@ -312,7 +312,7 @@ class ArticleDataBuilder
 
             if (! $media instanceof Media || ($attributes['src'] ?? null) !== $media->url) {
                 throw ValidationException::withMessages([
-                    'body' => 'লেখার ছবি মিডিয়া লাইব্রেরি থেকে নির্বাচন করুন।',
+                    'body' => __('admin.errors.article_image_not_library'),
                 ]);
             }
         }
@@ -327,7 +327,7 @@ class ArticleDataBuilder
                 || $video->provider_video_id !== ($attributes['providerVideoId'] ?? null)
             ) {
                 throw ValidationException::withMessages([
-                    'body' => 'ভিডিওটি আগে অনুমোদিত এমবেড লিংক থেকে যোগ করুন।',
+                    'body' => __('admin.errors.article_video_not_library'),
                 ]);
             }
         }

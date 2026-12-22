@@ -130,7 +130,7 @@ class Media extends Model
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int|string, string>
      */
     public function variantUrls(): array
     {
@@ -141,7 +141,11 @@ class Media extends Model
 
         $urls = [];
         foreach ($variants as $width => $path) {
-            if (! is_string($path) || $path === '') {
+            if (
+                ! ctype_digit((string) $width)
+                || ! is_string($path)
+                || $path === ''
+            ) {
                 continue;
             }
 

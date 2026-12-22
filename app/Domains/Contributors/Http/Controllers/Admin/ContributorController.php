@@ -79,7 +79,7 @@ class ContributorController
         $contributor = $saveContributor->handle(null, $request->validated());
 
         return to_route('admin.contributors.edit', $contributor)
-            ->with('success', 'অবদানকারী তৈরি হয়েছে।');
+            ->with('success', __('admin.flash.created', ['entity' => __('admin.entities.contributor')]));
     }
 
     public function edit(Contributor $contributor): Response
@@ -116,14 +116,16 @@ class ContributorController
         $saveContributor->handle($contributor, $request->validated());
 
         return to_route('admin.contributors.edit', $contributor)
-            ->with('success', 'অবদানকারী হালনাগাদ হয়েছে।');
+            ->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.contributor')]));
     }
 
     public function destroy(Contributor $contributor, DeleteContributor $deleteContributor): RedirectResponse
     {
         $deleteContributor->handle($contributor);
 
-        return to_route('admin.contributors.index')->with('success', 'অবদানকারী মুছে ফেলা হয়েছে।');
+        return to_route('admin.contributors.index')->with('success', __('admin.flash.deleted', [
+            'entity' => __('admin.entities.contributor'),
+        ]));
     }
 
     /**

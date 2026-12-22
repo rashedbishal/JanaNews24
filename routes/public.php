@@ -76,12 +76,13 @@ Route::middleware('throttle:6,1')
     ->name('newsletter.subscribe');
 Route::middleware('throttle:30,1')
     ->get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])
-    ->where('token', '[A-Za-z0-9]{64}')
     ->name('newsletter.confirm');
 Route::middleware('throttle:30,1')
     ->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])
-    ->where('token', '[A-Za-z0-9]{64}')
     ->name('newsletter.unsubscribe');
+Route::middleware('throttle:30,1')
+    ->post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribeConfirm'])
+    ->name('newsletter.unsubscribe.confirm');
 Route::post('/t/v/{id}', ViewBeaconController::class)
     ->middleware(['throttle:analytics', VerifyBeaconOrigin::class])
     ->withoutMiddleware([

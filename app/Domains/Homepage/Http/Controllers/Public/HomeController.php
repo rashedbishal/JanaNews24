@@ -35,7 +35,7 @@ class HomeController
 
         return Inertia::render('public/home', [
             'seo' => [
-                'title' => 'প্রচ্ছদ',
+                'title' => __('public.pages.home'),
                 'site_name' => $site['name'],
                 'description' => $site['default_meta_description'],
                 'canonical' => $canonical,

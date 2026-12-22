@@ -12,13 +12,13 @@ class GalleryStatusController
     {
         $changeGalleryStatus->publish($gallery);
 
-        return back()->with('success', 'গ্যালারি প্রকাশিত হয়েছে।');
+        return back()->with('success', __('media.gallery_published'));
     }
 
     public function archive(Gallery $gallery, ChangeGalleryStatus $changeGalleryStatus): RedirectResponse
     {
         $changeGalleryStatus->archive($gallery);
 
-        return back()->with('success', 'গ্যালারি আর্কাইভ করা হয়েছে।');
+        return back()->with('success', __('media.gallery_archived'));
     }
 }

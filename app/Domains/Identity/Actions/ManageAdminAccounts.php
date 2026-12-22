@@ -6,13 +6,17 @@ use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\StaffSessionRevoker;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ManageAdminAccounts
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly StaffSessionRevoker $sessionRevoker,
+    ) {}
 
     /**
      * @param  list<string>  $permissions
@@ -199,6 +203,10 @@ class ManageAdminAccounts
                 ['is_active' => $user->is_active],
             );
 
+            if (! $isActive) {
+                $this->sessionRevoker->revoke((int) $user->getKey());
+            }
+
             return $user;
         });
     }
@@ -227,6 +235,7 @@ class ManageAdminAccounts
             $user->delete();
 
             $this->auditLogger->log('admin.deleted', $user, $snapshot, null);
+            $this->sessionRevoker->revoke((int) $user->getKey());
         });
     }
 
@@ -240,6 +249,7 @@ class ManageAdminAccounts
             $this->auditLogger->log('admin.password_reset', $user, null, [
                 'reset_at' => now()->toIso8601String(),
             ]);
+            $this->sessionRevoker->revoke((int) $user->getKey());
         });
     }
 

@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 /**
  * Environment of the disposable e2e application. Connection details come from
  * `.env` (host, port, user, password); only the database name differs. The
- * name must end in `_e2e` so this suite can never wipe the manual-testing
- * database, because the web server runs `migrate:fresh`.
+ * name must end in `_e2e`, and the frontend developer database is explicitly
+ * refused, because the web server runs `migrate:fresh`.
  */
 /**
  * Reads only the connection keys from `.env`. The file is deliberately not
@@ -36,7 +37,14 @@ const dotenv = readEnvFile([
     'DB_PASSWORD',
 ]);
 
-export const e2eDatabase = process.env.E2E_DB_DATABASE ?? 'jananews_e2e';
+export const e2eDatabase =
+    process.env.E2E_DB_DATABASE ?? 'jananews_e2e_crud';
+
+if (e2eDatabase === 'jananews_e2e') {
+    throw new Error(
+        'Refusing to run: the frontend developer database jananews_e2e is not an E2E target.',
+    );
+}
 
 if (!/_e2e$/.test(e2eDatabase)) {
     throw new Error(
@@ -65,6 +73,12 @@ export const serverEnv: Record<string, string> = {
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'log',
     E2E_IGNORE_VITE_HOT: '1',
+    MEDIA_STORAGE_PATH:
+        process.env.MEDIA_STORAGE_PATH ??
+        resolve(process.cwd(), 'storage/app/media-e2e'),
+    VITE_HOT_FILE:
+        process.env.VITE_HOT_FILE ??
+        resolve(process.cwd(), 'storage/framework/testing/e2e-vite-hot'),
     // PHP's built-in server is single-threaded by default; a slow request would
     // stall every other one and make health checks flaky.
     PHP_CLI_SERVER_WORKERS: '4',

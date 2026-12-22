@@ -16,7 +16,7 @@ class HomepageController
     {
         $sections = HomepageSection::query()
             ->with([
-                'sourceCategory:id,name',
+                'sourceCategory:id,name,is_active,kind',
                 'items' => static fn ($query) => $query
                     ->with('article:id,title,slug,status')
                     ->orderBy('display_order')
@@ -37,6 +37,12 @@ class HomepageController
                         ? null
                         : (int) $section->source_category_id,
                     'source_category_name' => $section->sourceCategory?->name,
+                    'source_category_warning' => $section->source_type === HomepageSourceType::Category
+                        && (
+                            $section->sourceCategory === null
+                            || ! $section->sourceCategory->is_active
+                            || $section->sourceCategory->kind !== CategoryKind::Editorial
+                        ),
                     'display_order' => $section->display_order,
                     'max_items' => $section->max_items,
                     'is_active' => $section->is_active,
@@ -47,7 +53,7 @@ class HomepageController
                         ->map(static fn (HomepageItem $item): array => [
                             'id' => (int) $item->getKey(),
                             'article_id' => (int) $item->article_id,
-                            'title' => $item->article->title ?? 'সংবাদ অনুপলব্ধ',
+                            'title' => $item->article->title ?? __('admin.labels.article_unavailable'),
                             'slug' => $item->article?->slug,
                             'status' => $item->article?->status?->value,
                             'display_order' => $item->display_order,
@@ -76,11 +82,12 @@ class HomepageController
                 ])
                 ->all(),
             'layoutOptions' => [
-                ['value' => 'lead', 'label' => 'প্রধান সংবাদ'],
-                ['value' => 'grid-4', 'label' => 'চার কলামের গ্রিড'],
-                ['value' => 'list', 'label' => 'তালিকা'],
-                ['value' => 'category-block', 'label' => 'বিভাগ ব্লক'],
-                ['value' => 'ticker-list', 'label' => 'শিরোনাম তালিকা'],
+                ['value' => 'lead', 'label' => __('admin.labels.homepage_layout.lead')],
+                ['value' => 'grid', 'label' => __('admin.labels.homepage_layout.grid')],
+                ['value' => 'grid-4', 'label' => __('admin.labels.homepage_layout.grid_4')],
+                ['value' => 'list', 'label' => __('admin.labels.homepage_layout.list')],
+                ['value' => 'category-block', 'label' => __('admin.labels.homepage_layout.category_block')],
+                ['value' => 'ticker-list', 'label' => __('admin.labels.homepage_layout.ticker_list')],
             ],
             'sourceOptions' => array_map(
                 static fn (HomepageSourceType $source): array => [

@@ -2,7 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import BrandWordmark from '@/components/brand-wordmark';
 import { DesktopNavigation } from '@/components/public/desktop-navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { formatDate, toBongabdo } from '@/lib/bangla';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { BreakingTicker } from '@/components/public/breaking-ticker';
 import { HeaderSearch } from '@/components/public/header-search';
 import { NoticeStrip } from '@/components/public/notice-strip';
@@ -204,6 +204,7 @@ export default function PublicLayout({ children }: Props) {
     const [stickyAdClosed, setStickyAdClosed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const { mastheadRef, stickyRef, stuck: navStuck } = useMastheadStuck();
+    const { formatDate, toBongabdo } = usePublicFormat();
     usePublicFlash();
     const scrollingDown = useScrollingDown();
     // Covers the drawer's search form and the browser's back button.

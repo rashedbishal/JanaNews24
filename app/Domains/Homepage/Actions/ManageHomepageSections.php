@@ -73,7 +73,7 @@ class ManageHomepageSections
 
             if ($sections->count() !== count($orderedIds)) {
                 throw ValidationException::withMessages([
-                    'order' => 'এক বা একাধিক হোমপেজ সেকশন আর উপলভ্য নেই।',
+                    'order' => __('admin.errors.homepage_section_unavailable'),
                 ]);
             }
 
@@ -87,7 +87,7 @@ class ManageHomepageSections
 
             if ($expected !== $requested) {
                 throw ValidationException::withMessages([
-                    'order' => 'সব হোমপেজ সেকশন একসঙ্গে সাজাতে হবে।',
+                    'order' => __('admin.errors.all_homepage_sections_required'),
                 ]);
             }
 
@@ -102,7 +102,7 @@ class ManageHomepageSections
 
                 if (! $section instanceof HomepageSection) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক হোমপেজ সেকশন আর উপলভ্য নেই।',
+                        'order' => __('admin.errors.homepage_section_unavailable'),
                     ]);
                 }
 

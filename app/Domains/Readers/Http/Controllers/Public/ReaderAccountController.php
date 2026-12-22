@@ -39,7 +39,7 @@ class ReaderAccountController
             'phone',
         ]))->save();
 
-        return back()->with('status', 'আপনার প্রোফাইল হালনাগাদ হয়েছে।');
+        return back()->with('status', __('readers.profile_updated'));
     }
 
     public function updatePassword(ReaderPasswordUpdateRequest $request): RedirectResponse
@@ -52,6 +52,6 @@ class ReaderAccountController
         ])->save();
         $request->session()->regenerate();
 
-        return back()->with('status', 'আপনার পাসওয়ার্ড হালনাগাদ হয়েছে।');
+        return back()->with('status', __('readers.password_updated'));
     }
 }

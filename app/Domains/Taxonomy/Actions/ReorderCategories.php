@@ -3,6 +3,7 @@
 namespace App\Domains\Taxonomy\Actions;
 
 use App\Domains\Audit\Services\AuditLogger;
+use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,11 +25,35 @@ class ReorderCategories
 
             if ($categories->count() !== count($orderedIds)) {
                 throw ValidationException::withMessages([
-                    'order' => 'এক বা একাধিক বিভাগ আর উপলভ্য নেই।',
+                    'order' => __('admin.errors.category_unavailable'),
                 ]);
             }
 
             $parentId = $categories->first()?->parent_id;
+
+            if ($parentId !== null) {
+                $parent = Category::query()->whereKey($parentId)->lockForUpdate()->first();
+
+                if (
+                    $parent instanceof Category
+                    && (string) $parent->getRawOriginal('kind') === CategoryKind::SystemView->value
+                ) {
+                    throw ValidationException::withMessages([
+                        'order' => __('admin.categories.system_view_cannot_have_children'),
+                    ]);
+                }
+
+                $hasSystemView = $categories->contains(
+                    static fn (Category $category): bool => (string) $category->getRawOriginal('kind') === CategoryKind::SystemView->value,
+                );
+
+                if ($hasSystemView) {
+                    throw ValidationException::withMessages([
+                        'order' => __('admin.categories.system_view_cannot_nest'),
+                    ]);
+                }
+            }
+
             $siblings = Category::query();
 
             if ($parentId === null) {
@@ -50,7 +75,7 @@ class ReorderCategories
 
             if ($currentSet !== $requestedSet) {
                 throw ValidationException::withMessages([
-                    'order' => 'শুধু একই অভিভাবকের সব বিভাগ একসঙ্গে সাজানো যাবে।',
+                    'order' => __('admin.errors.category_siblings_required'),
                 ]);
             }
 
@@ -66,7 +91,7 @@ class ReorderCategories
 
                 if (! $category instanceof Category) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক বিভাগ আর উপলভ্য নেই।',
+                        'order' => __('admin.errors.category_unavailable'),
                     ]);
                 }
 

@@ -25,7 +25,7 @@ class ManageHomepageItems
 
             if (! in_array($section->source_type, [HomepageSourceType::Manual, HomepageSourceType::Category], true)) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'শুধু সম্পাদকের নির্বাচন বা বিভাগ-ভিত্তিক সেকশনে সংবাদ যোগ করা যায়।',
+                    'article_id' => __('admin.errors.homepage_manual_or_category_only'),
                 ]);
             }
 
@@ -37,13 +37,13 @@ class ManageHomepageItems
 
             if (! $article instanceof Article) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'শুধু বর্তমানে প্রকাশিত সংবাদ যোগ করা যাবে।',
+                    'article_id' => __('admin.errors.article_not_published'),
                 ]);
             }
 
             if (HomepageItem::query()->where('section_id', $section->getKey())->where('article_id', $article->getKey())->exists()) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'এই সংবাদটি সেকশনে আগে থেকেই আছে।',
+                    'article_id' => __('admin.errors.homepage_article_duplicate'),
                 ]);
             }
 
@@ -129,7 +129,7 @@ class ManageHomepageItems
 
             if ($items->count() !== count($orderedIds)) {
                 throw ValidationException::withMessages([
-                    'order' => 'এক বা একাধিক হোমপেজ আইটেম এই সেকশনের অংশ নয়।',
+                    'order' => __('admin.errors.homepage_item_not_in_section'),
                 ]);
             }
 
@@ -148,7 +148,7 @@ class ManageHomepageItems
 
             if ($expected !== $requested) {
                 throw ValidationException::withMessages([
-                    'order' => 'এই সেকশনের সব আইটেম একসঙ্গে সাজাতে হবে।',
+                    'order' => __('admin.errors.all_homepage_items_required'),
                 ]);
             }
 
@@ -163,7 +163,7 @@ class ManageHomepageItems
 
                 if (! $item instanceof HomepageItem) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক হোমপেজ আইটেম এই সেকশনের অংশ নয়।',
+                        'order' => __('admin.errors.homepage_item_not_in_section'),
                     ]);
                 }
 
@@ -209,7 +209,7 @@ class ManageHomepageItems
     {
         if ($startsAt !== null && $endsAt !== null && $endsAt->lessThan($startsAt)) {
             throw ValidationException::withMessages([
-                'ends_at' => 'শেষের সময় শুরুর সময়ের পরে হতে হবে।',
+                'ends_at' => __('admin.errors.end_after_start'),
             ]);
         }
     }

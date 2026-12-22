@@ -23,7 +23,7 @@ class HomepageItemController
             'article_id' => (string) $request->validated('article_id'),
         ], $actor);
 
-        return to_route('admin.homepage.index')->with('success', 'সংবাদটি হোমপেজ সেকশনে যোগ হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.homepage_item_added'));
     }
 
     public function update(
@@ -41,14 +41,16 @@ class HomepageItemController
                 : (string) $request->validated('ends_at'),
         ]);
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ আইটেম হালনাগাদ হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.updated', [
+            'entity' => __('admin.entities.homepage_item'),
+        ]));
     }
 
     public function destroy(HomepageItem $item, ManageHomepageItems $manager): RedirectResponse
     {
         $manager->delete($item);
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ থেকে সংবাদটি সরানো হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.homepage_item_removed'));
     }
 
     public function reorder(
@@ -58,6 +60,6 @@ class HomepageItemController
     ): RedirectResponse {
         $manager->reorder($section, $request->validated('order'));
 
-        return to_route('admin.homepage.index')->with('success', 'সেকশনের সংবাদক্রম হালনাগাদ হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.homepage_items_reordered'));
     }
 }

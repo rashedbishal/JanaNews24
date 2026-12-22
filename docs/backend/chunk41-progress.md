@@ -82,7 +82,7 @@ Remaining considerations:
 
 **Status:** Complete.
 
-- Updated `docs/ARCHITECTURE.md`, `docs/BUILD_PLAYBOOK.md`, `.github/copilot-instructions.md`, and `docs/progress.md` to establish direct posting as authoritative and label the old revision/review design as historical.
+- Updated `docs/ARCHITECTURE.md`, `docs/BUILD_PLAYBOOK.md`, `Antigravity.md`, and `docs/progress.md` to establish direct posting as authoritative and label the old revision/review design as historical.
 - Updated the build-playbook route map, enum list, and article lifecycle quick reference.
 - Kept the `docs/` directory local-only/ignored, as requested.
 - Validation passed: `composer lint`, `composer types:check`, `php artisan test` (177 tests / 1,821 assertions), `npm run check`, `npm run types:check`, and `npm run test` (18 tests).

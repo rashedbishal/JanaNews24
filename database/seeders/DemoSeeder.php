@@ -36,8 +36,9 @@ class DemoSeeder extends Seeder
 
         $demoPermissions = array_values(array_filter(
             AdminPermission::cases(),
-            static fn (AdminPermission $permission): bool => ! str_ends_with($permission->value, '.delete')
-                && ! str_ends_with($permission->value, '.remove'),
+            static fn (AdminPermission $permission): bool => $permission === AdminPermission::ArticlesDelete
+                || (! str_ends_with($permission->value, '.delete')
+                    && ! str_ends_with($permission->value, '.remove')),
         ));
         DB::table('user_permissions')->insertOrIgnore(array_map(
             static fn (AdminPermission $permission): array => [

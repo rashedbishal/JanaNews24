@@ -3,6 +3,7 @@
 namespace App\Domains\Taxonomy\Http\Controllers\Admin;
 
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Homepage\Models\HomepageSection;
 use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Actions\CreateCategory;
@@ -33,11 +34,20 @@ class CategoryController
             ->map(static fn (int|string $id): int => (int) $id)
             ->unique()
             ->all();
+        $homepageCategoryIds = HomepageSection::query()
+            ->whereNotNull('source_category_id')
+            ->distinct()
+            ->pluck('source_category_id')
+            ->map(static fn (int|string $id): int => (int) $id)
+            ->unique()
+            ->all();
 
         $categoryItems = [];
 
         foreach ($categories as $category) {
             $kind = CategoryKind::from((string) $category->getRawOriginal('kind'));
+            $isSystem = $kind === CategoryKind::SystemView;
+            $inHomepage = in_array((int) $category->getKey(), $homepageCategoryIds, true);
             $categoryItems[] = [
                 'id' => (int) $category->getKey(),
                 'parent_id' => $category->parent_id === null ? null : (int) $category->parent_id,
@@ -50,7 +60,10 @@ class CategoryController
                 'display_order' => $category->display_order,
                 'show_in_menu' => $category->show_in_menu,
                 'is_active' => $category->is_active,
-                'can_delete' => $category->children_count === 0
+                'is_system' => $isSystem,
+                'can_delete' => ! $isSystem
+                    && ! $inHomepage
+                    && $category->children_count === 0
                     && $category->articles_count === 0
                     && ! in_array((int) $category->getKey(), $articleCategoryIds, true),
             ];
@@ -71,7 +84,7 @@ class CategoryController
         $category = $createCategory->handle($request->validated());
 
         return to_route('admin.categories.edit', $category)
-            ->with('success', 'বিভাগ তৈরি হয়েছে।');
+            ->with('success', __('admin.flash.created', ['entity' => __('admin.entities.category')]));
     }
 
     public function edit(Category $category): Response
@@ -102,14 +115,16 @@ class CategoryController
         $updateCategory->handle($category, $request->validated());
 
         return to_route('admin.categories.edit', $category)
-            ->with('success', 'বিভাগ হালনাগাদ হয়েছে।');
+            ->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.category')]));
     }
 
     public function destroy(Category $category, DeleteCategory $deleteCategory): RedirectResponse
     {
         $deleteCategory->handle($category);
 
-        return to_route('admin.categories.index')->with('success', 'বিভাগ মুছে ফেলা হয়েছে।');
+        return to_route('admin.categories.index')->with('success', __('admin.flash.deleted', [
+            'entity' => __('admin.entities.category'),
+        ]));
     }
 
     /**

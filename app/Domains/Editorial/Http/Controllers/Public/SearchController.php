@@ -57,8 +57,8 @@ class SearchController
         }
 
         $props = $page->props(
-            'সংবাদ অনুসন্ধান',
-            'শিরোনাম ও সংবাদবিবরণে প্রকাশিত খবর খুঁজুন।',
+            __('public.search_title'),
+            __('public.descriptions.search'),
             route('public.search'),
             $results->toArray(),
             [

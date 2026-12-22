@@ -31,7 +31,7 @@ class DeleteContributor
 
             if ($hasPublishedArticles) {
                 throw ValidationException::withMessages([
-                    'contributor' => 'প্রকাশিত সংবাদে যুক্ত অবদানকারীকে মুছবেন না; নিষ্ক্রিয় করুন।',
+                    'contributor' => __('admin.errors.contributor_published_articles'),
                 ]);
             }
 

@@ -4,6 +4,7 @@ namespace App\Domains\Engagement\Http\Controllers\Admin;
 
 use App\Domains\Engagement\Actions\ModerateComments;
 use App\Domains\Engagement\Enums\CommentStatus;
+use App\Domains\Engagement\Http\Requests\Admin\BulkModerateCommentsRequest;
 use App\Domains\Engagement\Models\Comment;
 use App\Domains\Identity\Models\User;
 use App\Domains\Readers\Models\Reader;
@@ -86,6 +87,7 @@ class CommentModerationController
                 'value' => $commentStatus->value,
                 'label' => $commentStatus->label(),
             ], CommentStatus::cases()),
+            'bulk_limit' => (int) config('comments.max_bulk_ids', 200),
         ]);
     }
 
@@ -110,39 +112,34 @@ class CommentModerationController
             $moderator,
         );
 
-        return back()->with('success', 'মন্তব্যের অবস্থা হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.comment_status_updated'));
     }
 
-    public function bulk(Request $request, ModerateComments $moderateComments): RedirectResponse
+    public function bulk(BulkModerateCommentsRequest $request, ModerateComments $moderateComments): RedirectResponse
     {
-        $validated = $request->validate([
-            'comment_ids' => ['required', 'array', 'min:1', 'max:100'],
-            'comment_ids.*' => ['required', 'integer', 'distinct', 'exists:comments,id'],
-            'status' => ['required', 'string', Rule::in([
-                CommentStatus::Approved->value,
-                CommentStatus::Rejected->value,
-                CommentStatus::Spam->value,
-                CommentStatus::Hidden->value,
-            ])],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
         $moderator = $request->user();
         abort_unless($moderator instanceof User, 403);
 
         $updated = $moderateComments->handleMany(
-            array_values(array_map('intval', $validated['comment_ids'])),
+            array_values(array_unique($validated['ids'])),
             CommentStatus::from((string) $validated['status']),
             isset($validated['note']) ? (string) $validated['note'] : null,
             $moderator,
         );
 
-        return back()->with('success', $updated->count().'টি মন্তব্য হালনাগাদ হয়েছে।');
+        return back()->with(
+            'success',
+            $updated->isEmpty()
+                ? __('comments.bulk_unchanged')
+                : __('comments.bulk_updated', ['count' => $updated->count()]),
+        );
     }
 
     private function commenterName(Comment $comment): string
     {
         $reader = $comment->getRelationValue('reader');
 
-        return $reader instanceof Reader ? $reader->name : ($comment->guest_name ?? 'পাঠক');
+        return $reader instanceof Reader ? $reader->name : ($comment->guest_name ?? __('admin.labels.reader'));
     }
 }

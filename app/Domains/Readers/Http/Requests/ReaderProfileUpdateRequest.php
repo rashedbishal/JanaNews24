@@ -7,6 +7,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ReaderProfileUpdateRequest extends FormRequest
 {
+    public const NAME_MAX = 150;
+
+    public const PHONE_MAX = 20;
+
     public function authorize(): bool
     {
         return $this->user('reader') instanceof Reader;
@@ -18,8 +22,8 @@ class ReaderProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:'.self::NAME_MAX],
+            'phone' => ['nullable', 'string', 'max:'.self::PHONE_MAX],
         ];
     }
 
@@ -29,9 +33,9 @@ class ReaderProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'আপনার নাম লিখুন।',
-            'name.max' => 'নাম ১৫০ অক্ষরের মধ্যে হতে হবে।',
-            'phone.max' => 'ফোন নম্বর ২০ অক্ষরের মধ্যে হতে হবে।',
+            'name.required' => __('requests.reader_profile.name_required'),
+            'name.max' => __('requests.reader_profile.name_max', ['max' => self::NAME_MAX]),
+            'phone.max' => __('requests.reader_profile.phone_max', ['max' => self::PHONE_MAX]),
         ];
     }
 }

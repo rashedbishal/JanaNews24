@@ -9,6 +9,7 @@ use App\Domains\Editorial\Models\Correction;
 use App\Domains\Geography\Models\District;
 use App\Domains\Geography\Models\Division;
 use App\Domains\Geography\Models\Upazila;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Models\ExternalVideo;
 use App\Domains\Media\Models\Media;
@@ -33,6 +34,7 @@ class ArticleController
 
         $filters = $request->validate([
             'scope' => ['nullable', Rule::in(['mine', 'all'])],
+            'view' => ['nullable', Rule::in(['active', 'deleted'])],
             'status' => ['nullable', Rule::in([
                 ArticleStatus::Scheduled->value,
                 ArticleStatus::Published->value,
@@ -44,13 +46,32 @@ class ArticleController
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'search' => ['nullable', 'string', 'max:500'],
         ]);
+        $deletedView = ($filters['view'] ?? 'active') === 'deleted';
+        $canDelete = $user->hasPermission(AdminPermission::ArticlesDelete);
+        abort_unless(! $deletedView || $canDelete, 403);
+
+        $sortColumns = [
+            'published_at' => 'published_at',
+            'go_live_at' => 'go_live_at',
+            'updated_at' => 'updated_at',
+            'created_at' => 'created_at',
+            'title' => 'title',
+        ];
+        $requestedSort = $request->query('sort');
+        $requestedDirection = $request->query('direction');
+        $validSort = is_string($requestedSort) && isset($sortColumns[$requestedSort]);
+        $validDirection = is_string($requestedDirection)
+            && in_array($requestedDirection, ['asc', 'desc'], true);
+        $sort = $validSort && $validDirection ? $requestedSort : 'published_at';
+        $direction = $validSort && $validDirection ? $requestedDirection : 'desc';
+
         $scope = $filters['scope'] ?? 'all';
-        $query = Article::query()
-            ->whereIn('status', [
+        $query = ($deletedView ? Article::onlyTrashed() : Article::query())
+            ->when(! $deletedView, fn (Builder $builder): Builder => $builder->whereIn('status', [
                 ArticleStatus::Scheduled->value,
                 ArticleStatus::Published->value,
                 ArticleStatus::Archived->value,
-            ])
+            ]))
             ->with(['author:id,name', 'authors:id,name', 'category:id,name'])
             ->when($scope === 'mine', fn (Builder $builder): Builder => $builder->where('author_id', $user->getKey()))
             ->when(isset($filters['status']), fn (Builder $builder): Builder => $builder->where('status', $filters['status']))
@@ -59,7 +80,7 @@ class ArticleController
             ->when(isset($filters['date_from']), fn (Builder $builder): Builder => $builder->whereDate('published_at', '>=', $filters['date_from']))
             ->when(isset($filters['date_to']), fn (Builder $builder): Builder => $builder->whereDate('published_at', '<=', $filters['date_to']))
             ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $builder): Builder => $builder->where('title', 'like', '%'.$filters['search'].'%'))
-            ->orderByDesc('published_at')
+            ->orderBy($sortColumns[$sort], $direction)
             ->orderByDesc('id');
 
         $articles = $query->paginate(20)->withQueryString();
@@ -71,17 +92,20 @@ class ArticleController
             'author_name' => $article->author?->name,
             'byline' => $article->authors->pluck('name')->implode(' · '),
             'category_name' => $article->category?->name,
-            'updated_at' => $article->updated_at?->toIso8601String(),
             'published_at' => $article->published_at?->toIso8601String(),
             'go_live_at' => $article->go_live_at?->toIso8601String(),
             'content_updated_at' => $article->content_updated_at?->toIso8601String(),
-            'edit_url' => route('admin.articles.edit', $article),
-            'show_url' => route('admin.articles.show', $article),
+            'created_at' => $article->created_at?->toIso8601String(),
+            'updated_at' => $article->updated_at?->toIso8601String(),
+            'deleted_at' => $article->deleted_at?->toIso8601String(),
+            'edit_url' => $article->trashed() ? null : route('admin.articles.edit', $article),
+            'show_url' => $article->trashed() ? null : route('admin.articles.show', $article),
         ]);
 
         return Inertia::render('admin/articles/index', [
             'articles' => $articles,
             'filters' => [
+                'view' => $deletedView ? 'deleted' : 'active',
                 'scope' => $scope,
                 'status' => $filters['status'] ?? '',
                 'category_id' => $filters['category_id'] ?? '',
@@ -89,8 +113,11 @@ class ArticleController
                 'date_from' => $filters['date_from'] ?? '',
                 'date_to' => $filters['date_to'] ?? '',
                 'search' => $filters['search'] ?? '',
+                'sort' => $sort,
+                'direction' => $direction,
             ],
             'canSeeAll' => true,
+            'canDelete' => $canDelete,
             'statusOptions' => array_map(
                 static fn (ArticleStatus $status): array => [
                     'value' => $status->value,
@@ -241,6 +268,7 @@ class ArticleController
             ],
             'canEdit' => Gate::allows('updateDirectly', $article),
             'canCorrect' => Gate::allows('correct', $article),
+            'canDelete' => Gate::allows('delete', $article),
             'corrections' => $article->corrections()
                 ->with('correctedBy:id,name')
                 ->latest('created_at')
@@ -410,7 +438,7 @@ class ArticleController
     }
 
     /**
-     * @return array{id: int, url: string, variants: array<string, string>, alt: string|null, caption: string|null, credit: string|null, width: int|null, height: int|null, media_type: string, original_name: string}|null
+     * @return array{id: int, url: string, variants: array<int|string, string>, alt: string|null, caption: string|null, credit: string|null, width: int|null, height: int|null, media_type: string, original_name: string}|null
      */
     private function featuredMediaData(Article $article): ?array
     {
@@ -488,7 +516,7 @@ class ArticleController
                 ...$attachment,
                 'label' => $source instanceof Media
                     ? $source->original_name
-                    : ($source instanceof ExternalVideo ? $source->title : 'মিডিয়া ফাইল'),
+                    : ($source instanceof ExternalVideo ? $source->title : __('admin.labels.media_file')),
             ];
         }
 

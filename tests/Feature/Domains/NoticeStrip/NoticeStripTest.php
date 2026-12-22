@@ -189,6 +189,43 @@ it('rejects invalid time windows while allowing past end times as expired notice
         ->toBe($past->toIso8601String());
 });
 
+it('derives notice status with inactive, expired, scheduled and live precedence at exact boundaries', function (): void {
+    $now = CarbonImmutable::parse('2026-12-12 12:00:00', 'UTC');
+
+    $status = static fn (array $attributes): NoticeStripStatus => (new NoticeStrip($attributes))->status($now);
+
+    expect($status([
+        'is_active' => false,
+        'starts_at' => $now->addMinute(),
+        'ends_at' => $now,
+    ]))->toBe(NoticeStripStatus::Inactive)
+        ->and($status([
+            'is_active' => true,
+            'starts_at' => $now->addMinute(),
+            'ends_at' => $now,
+        ]))->toBe(NoticeStripStatus::Expired)
+        ->and($status([
+            'is_active' => true,
+            'starts_at' => $now,
+            'ends_at' => $now->addMinute(),
+        ]))->toBe(NoticeStripStatus::Live)
+        ->and($status([
+            'is_active' => true,
+            'starts_at' => $now->addSecond(),
+            'ends_at' => null,
+        ]))->toBe(NoticeStripStatus::Scheduled)
+        ->and($status([
+            'is_active' => true,
+            'starts_at' => null,
+            'ends_at' => null,
+        ]))->toBe(NoticeStripStatus::Live)
+        ->and($status([
+            'is_active' => true,
+            'starts_at' => $now->subMinute(),
+            'ends_at' => $now->subSecond(),
+        ]))->toBe(NoticeStripStatus::Expired);
+});
+
 it('only exposes live notices in display order and caches them briefly', function (): void {
     $now = CarbonImmutable::parse('2026-12-12 12:00:00', 'UTC');
     CarbonImmutable::setTestNow($now);
@@ -234,6 +271,14 @@ it('only exposes live notices in display order and caches them briefly', functio
         'is_active' => true,
         'ends_at' => $now->subMinute(),
         'display_order' => 5,
+    ]);
+    NoticeStrip::query()->create([
+        'message_json' => noticeDocument('ঠিক শেষ সময়'),
+        'plain_text' => 'ঠিক শেষ সময়',
+        'speed' => 'fast',
+        'is_active' => true,
+        'ends_at' => $now,
+        'display_order' => 6,
     ]);
 
     $items = app(NoticeStripLiveList::class)->forPublic();

@@ -1,18 +1,31 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import InputError from '@/components/input-error';
+import { useT } from '@/i18n';
 import { subscribe } from '@/routes/public/newsletter';
 
 export function NewsletterSignup() {
+    const { t } = useT();
+    const [submissionError, setSubmissionError] = useState<string | null>(null);
     const form = useForm({ email: '', name: '', consent: false });
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
+        setSubmissionError(null);
         form.post(subscribe().url, {
             preserveScroll: true,
             onSuccess: () => form.reset(),
+            onHttpException: () => {
+                setSubmissionError(t('common.error.offline'));
+                return false;
+            },
+            onNetworkError: () => {
+                setSubmissionError(t('common.error.offline'));
+                return false;
+            },
         });
     }
 
@@ -55,6 +68,11 @@ export function NewsletterSignup() {
                     required
                 />
                 <InputError message={form.errors.email} />
+                {submissionError && (
+                    <p role="alert" className="text-sm text-destructive">
+                        {submissionError}
+                    </p>
+                )}
                 <label className="flex items-start gap-2 text-sm">
                     <input
                         type="checkbox"

@@ -17,15 +17,15 @@ class LatestController
         PublicListingPage $page,
     ): Response {
         $pageNumber = max(1, $request->integer('page', 1));
-        $description = 'সর্বশেষ প্রকাশিত সংবাদ ও গুরুত্বপূর্ণ খবর।';
+        $description = __('public.descriptions.latest');
         $results = $articles->paginate('latest', $pageNumber, static function (Builder $query): void {});
 
         return Inertia::render('public/listing', $page->props(
-            'সর্বশেষ সংবাদ',
+            __('public.latest_title'),
             $description,
             route('public.latest'),
             $results,
-            ['breadcrumbs' => [['label' => 'প্রচ্ছদ', 'href' => route('public.home')]]],
+            ['breadcrumbs' => [['label' => __('public.pages.home'), 'href' => route('public.home')]]],
         ));
     }
 }

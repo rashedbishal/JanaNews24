@@ -12,7 +12,6 @@ use App\Domains\Notifications\Services\NotificationBellSummary;
 use App\Domains\Readers\Models\Reader;
 use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Taxonomy\Services\NavigationBuilder;
-use App\Support\Bangla\BanglaFormatter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -90,14 +89,10 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'name' => config('app.name'),
             ],
-            'site' => [
-                'settings' => [
-                    'display' => [
-                        'day_periods' => app(BanglaFormatter::class)->dayPeriods(),
-                    ],
-                ],
-            ],
             'auth' => $isAdminArea ? Inertia::always($auth) : $auth,
+            ...($isAdminArea || $request->routeIs('login', 'password.*') ? [
+                'dayPeriods' => config('jananews.day_periods'),
+            ] : []),
             ...($isAdminArea ? [
                 'uploadLimits' => app(MediaUploadLimits::class)->sharedProps(),
             ] : []),

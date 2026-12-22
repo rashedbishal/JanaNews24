@@ -14,6 +14,16 @@ import type { DayPeriod } from '@/types/bangla';
 type BanglaFixture = {
     now: string;
     day_periods: DayPeriod[];
+    english_numeral_examples: {
+        date: { utc: string; expected: string };
+        time: { utc: string; expected: string };
+        date_time: { utc: string; expected: string };
+        bongabdo: { utc: string; expected: string };
+        relative: { utc: string; expected: string };
+        digits: { value: string; expected: string };
+        currency: { amount: number; expected: string };
+        weekday: { utc: string; expected: string };
+    };
     timestamps: {
         utc: string;
         date: string;
@@ -68,6 +78,35 @@ describe('Bangla formatting', () => {
         }
     });
 
+    it('uses ASCII numerals for public human-readable formats when requested', () => {
+        const english = fixture.english_numeral_examples;
+
+        expect(formatDate(english.date.utc, 'd F Y', 'en')).toBe(
+            english.date.expected,
+        );
+        expect(formatTime(english.time.utc, fixture.day_periods, 'en')).toBe(
+            english.time.expected,
+        );
+        expect(
+            formatDateTime(english.date_time.utc, fixture.day_periods, 'en'),
+        ).toBe(english.date_time.expected);
+        expect(toBongabdo(english.bongabdo.utc, 'en')).toBe(
+            english.bongabdo.expected,
+        );
+        expect(formatRelative(english.relative.utc, 'en')).toBe(
+            english.relative.expected,
+        );
+        expect(toBanglaDigits(english.digits.value, 'en')).toBe(
+            english.digits.expected,
+        );
+        expect(formatCurrency(english.currency.amount, 'en')).toBe(
+            english.currency.expected,
+        );
+        expect(formatDate(english.weekday.utc, 'l', 'en')).toBe(
+            english.weekday.expected,
+        );
+    });
+
     it('supports date weekday tokens and configured day periods', () => {
         expect(formatDate('2026-12-10T08:30:00Z', 'l, d F Y')).toBe(
             'বৃহস্পতিবার, ১০ ডিসেম্বর ২০২৬',
@@ -81,15 +120,15 @@ describe('Bangla formatting', () => {
 });
 
 describe('formatDateTime', () => {
-    it('writes the date with the Bangla day period', () => {
-        expect(formatDateTime('2026-12-14T06:28:00Z')).toBe(
-            '১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮',
-        );
+    it('writes the date with the configured Bangla day period', () => {
+        expect(
+            formatDateTime('2026-12-14T06:28:00Z', fixture.day_periods),
+        ).toBe('১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮');
     });
 
-    it('falls back to the default periods when none covers the time', () => {
-        expect(formatDateTime('2026-12-14T06:28:00Z', [])).toBe(
-            '১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮',
+    it('does not silently substitute different day-period definitions', () => {
+        expect(() => formatDateTime('2026-12-14T06:28:00Z', [])).toThrow(
+            'No day-period setting covers',
         );
     });
 });

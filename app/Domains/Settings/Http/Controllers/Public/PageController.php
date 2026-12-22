@@ -10,10 +10,10 @@ use Inertia\Response;
 class PageController
 {
     private const PAGES = [
-        'about' => ['setting' => 'pages.about', 'label' => 'আমাদের সম্পর্কে'],
-        'editorial-policy' => ['setting' => 'pages.editorial_policy', 'label' => 'সম্পাদকীয় নীতিমালা'],
-        'privacy-policy' => ['setting' => 'pages.privacy_policy', 'label' => 'গোপনীয়তা নীতি'],
-        'contact' => ['setting' => 'pages.contact', 'label' => 'যোগাযোগ'],
+        'about' => ['setting' => 'pages.about', 'label' => 'public.pages.about'],
+        'editorial-policy' => ['setting' => 'pages.editorial_policy', 'label' => 'public.pages.editorial_policy'],
+        'privacy-policy' => ['setting' => 'pages.privacy_policy', 'label' => 'public.pages.privacy_policy'],
+        'contact' => ['setting' => 'pages.contact', 'label' => 'public.pages.contact'],
     ];
 
     public function show(string $page, PublicSiteSettings $siteSettings): Response
@@ -31,7 +31,7 @@ class PageController
         $setting = is_array($setting) ? $setting : [];
         $title = is_string($setting['title'] ?? null) && trim($setting['title']) !== ''
             ? $setting['title']
-            : $pageDefinition['label'];
+            : __($pageDefinition['label']);
         $body = $this->bodyValue($setting['body'] ?? null);
         $contact = SiteSetting::query()
             ->where('setting_key', 'contact')

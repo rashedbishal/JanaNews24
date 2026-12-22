@@ -3,9 +3,11 @@
 namespace App\Domains\Taxonomy\Actions;
 
 use App\Domains\Audit\Services\AuditLogger;
+use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CreateCategory
 {
@@ -14,6 +16,12 @@ class CreateCategory
      */
     public function handle(array $attributes): Category
     {
+        if (($attributes['kind'] ?? null) === CategoryKind::SystemView->value) {
+            throw ValidationException::withMessages([
+                'kind' => __('admin.categories.system_view_cannot_create'),
+            ]);
+        }
+
         return DB::transaction(function () use ($attributes): Category {
             $parentId = $attributes['parent_id'] ?? null;
             $siblings = Category::query();

@@ -30,9 +30,9 @@ class SaveHomepageItemRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'article_id.required' => 'প্রকাশিত সংবাদ নির্বাচন করুন।',
-            'starts_at.date' => 'শুরুর সময়টি সঠিক নয়।',
-            'ends_at.date' => 'শেষের সময়টি সঠিক নয়।',
+            'article_id.required' => __('requests.homepage_item.article_required'),
+            'starts_at.date' => __('requests.homepage_item.starts_at_invalid'),
+            'ends_at.date' => __('requests.homepage_item.ends_at_invalid'),
         ];
     }
 }

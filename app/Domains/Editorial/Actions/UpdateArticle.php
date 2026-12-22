@@ -44,7 +44,7 @@ class UpdateArticle
             $prepared = $this->articleData->prepare($data);
             if (blank($prepared['slug'])) {
                 throw ValidationException::withMessages([
-                    'slug' => 'প্রকাশের আগে একটি স্লাগ নির্ধারণ করুন।',
+                    'slug' => __('admin.errors.article_slug_required'),
                 ]);
             }
             $this->articleData->assertUniqueSlug($prepared['slug'], $lockedArticle);
@@ -72,7 +72,7 @@ class UpdateArticle
                     && $dates['published_at']->greaterThan($lockedArticle->go_live_at)
                 ) {
                     throw ValidationException::withMessages([
-                        'published_at' => 'প্রকাশের তারিখ ও সময়, লাইভ হওয়ার সময়ের পরে হতে পারবে না।',
+                        'published_at' => __('admin.errors.published_after_live'),
                     ]);
                 }
 

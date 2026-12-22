@@ -76,7 +76,7 @@ class MediaController
 
         if (! is_array($files)) {
             throw ValidationException::withMessages([
-                'files' => 'আপলোডের জন্য অন্তত একটি ফাইল নির্বাচন করুন।',
+                'files' => __('media.files_required'),
             ]);
         }
 
@@ -94,7 +94,7 @@ class MediaController
         foreach (array_values($files) as $index => $file) {
             if (! $file instanceof UploadedFile) {
                 throw ValidationException::withMessages([
-                    "files.{$index}" => 'আপলোড করা ফাইলটি বৈধ নয়।',
+                    "files.{$index}" => __('media.file_invalid'),
                 ]);
             }
 
@@ -110,8 +110,11 @@ class MediaController
         }
 
         $message = $duplicates === 0
-            ? "{$uploaded}টি মিডিয়া আপলোড হয়েছে।"
-            : "{$uploaded}টি ফাইল প্রক্রিয়া হয়েছে; {$duplicates}টি আগে থেকেই ছিল।";
+            ? __('media.uploaded_count', ['count' => $uploaded])
+            : __('media.processed_with_duplicates', [
+                'uploaded' => $uploaded,
+                'duplicates' => $duplicates,
+            ]);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -158,14 +161,14 @@ class MediaController
             );
         });
 
-        return to_route('admin.media.index')->with('success', 'মিডিয়ার তথ্য হালনাগাদ হয়েছে।');
+        return to_route('admin.media.index')->with('success', __('media.metadata_updated'));
     }
 
     public function destroy(Media $media, DeleteMedia $deleteMedia): RedirectResponse
     {
         $deleteMedia->handle($media);
 
-        return to_route('admin.media.index')->with('success', 'মিডিয়া মুছে ফেলা হয়েছে।');
+        return to_route('admin.media.index')->with('success', __('media.deleted'));
     }
 
     /**
@@ -176,6 +179,10 @@ class MediaController
         $variants = [];
 
         foreach ($media->variants ?? [] as $width => $path) {
+            if (! ctype_digit((string) $width)) {
+                continue;
+            }
+
             $variants[(string) $width] = $media->urlForPath($path);
         }
 

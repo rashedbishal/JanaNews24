@@ -1,17 +1,17 @@
 import { Badge } from '@/components/ui/badge';
 import { useT, type TranslationKey } from '@/i18n';
 
-type Status = 'active' | 'scheduled' | 'expired' | 'inactive';
+type Status = 'live' | 'scheduled' | 'expired' | 'inactive';
 
 const labelKeys = {
-    active: 'noticeStrips.status.active',
+    live: 'noticeStrips.status.live',
     scheduled: 'noticeStrips.status.scheduled',
     expired: 'noticeStrips.status.expired',
     inactive: 'noticeStrips.status.inactive',
 } as const satisfies Record<Status, TranslationKey>;
 
 const colors: Record<Status, string> = {
-    active: 'border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    live: 'border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
     scheduled:
         'border-transparent bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
     expired:

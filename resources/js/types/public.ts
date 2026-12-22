@@ -15,6 +15,7 @@ export type PublicSite = {
     footer_links: { label: string; href: string }[];
     default_meta_description: string;
     secondary_calendar: boolean;
+    numerals: 'bn' | 'en';
     day_periods: { label: string; start: string; end: string }[];
     server_time: string;
 };

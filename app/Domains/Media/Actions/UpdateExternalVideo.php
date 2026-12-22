@@ -34,7 +34,7 @@ class UpdateExternalVideo
 
                 if (! $hasUsableThumbnail) {
                     throw ValidationException::withMessages([
-                        'thumbnail_media_id' => 'শুধু সক্রিয় ছবি থাম্বনেইল হিসেবে নির্বাচন করা যাবে।',
+                        'thumbnail_media_id' => __('admin.errors.active_image_required'),
                     ]);
                 }
             }
@@ -72,19 +72,36 @@ class UpdateExternalVideo
     {
         DB::transaction(function () use ($video): void {
             $video = ExternalVideo::query()->whereKey($video->getKey())->lockForUpdate()->firstOrFail();
-            $articleIds = $video->articles()
-                ->pluck('articles.id')
-                ->map(static fn (int|string $id): int => (int) $id)
-                ->all();
+            $usedArticles = $video->articles()
+                ->select(['articles.id', 'articles.title'])
+                ->orderBy('articles.id')
+                ->get();
+
+            if ($usedArticles->isNotEmpty()) {
+                $titles = $usedArticles
+                    ->take(3)
+                    ->pluck('title')
+                    ->implode(', ');
+                $message = __('media.external_video_in_use', [
+                    'count' => $usedArticles->count(),
+                    'titles' => $titles,
+                ]);
+
+                if ($usedArticles->count() > 3) {
+                    $message .= ' '.__('media.external_video_in_use_more', [
+                        'count' => $usedArticles->count() - 3,
+                    ]);
+                }
+
+                throw ValidationException::withMessages([
+                    'external_video' => $message,
+                ]);
+            }
+
             $oldValues = $this->snapshot($video);
             $video->delete();
 
             app(AuditLogger::class)->log('external_video.deleted', $video, $oldValues, null);
-            DB::afterCommit(function () use ($articleIds): void {
-                foreach ($articleIds as $articleId) {
-                    $this->publicArticleCache->forgetArticle($articleId);
-                }
-            });
         });
     }
 
@@ -124,7 +141,7 @@ class UpdateExternalVideo
             || ($thumbnailMediaId !== null && ! is_int($thumbnailMediaId) && ! is_string($thumbnailMediaId))
         ) {
             throw ValidationException::withMessages([
-                'video' => 'ভিডিওর তথ্য সঠিকভাবে পূরণ করুন।',
+                'video' => __('admin.errors.video_invalid'),
             ]);
         }
 

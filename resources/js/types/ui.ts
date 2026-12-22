@@ -33,7 +33,7 @@ export type PageProps<
     Props extends Record<string, unknown> = Record<string, unknown>,
 > = {
     app: { name: string };
-    site: { settings: { display: { day_periods: DayPeriod[] } } };
+    site: { settings: Record<string, unknown> };
     navigation?: NavigationItem[];
     publicSite?: PublicSite;
     noticeStrips?: NoticeStripItem[];
@@ -42,6 +42,7 @@ export type PageProps<
     auth: Auth;
     flash: Flash;
     sidebarOpen?: boolean;
+    dayPeriods?: DayPeriod[];
 } & Props;
 
 export type Paginated<T> = {

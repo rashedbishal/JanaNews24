@@ -58,7 +58,9 @@ class ResolveExternalVideo
                 'provider_video_id' => $reference['provider_video_id'],
                 'original_url' => $reference['original_url'],
                 'embed_url' => $reference['embed_url'],
-                'title' => $reference['provider']->label().' ভিডিও',
+                'title' => __('media.video_title', [
+                    'provider' => $reference['provider']->label(),
+                ]),
                 'created_by' => $creator->getKey(),
             ]);
             app(AuditLogger::class)->log(
@@ -174,7 +176,7 @@ class ResolveExternalVideo
     private function invalidUrl(): never
     {
         throw ValidationException::withMessages([
-            'url' => 'শুধু বৈধ YouTube বা Facebook ভিডিও লিংক ব্যবহার করুন।',
+            'url' => __('admin.errors.video_url_invalid'),
         ]);
     }
 }

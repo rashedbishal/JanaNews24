@@ -3,11 +3,15 @@
 use App\Domains\Analytics\Actions\AggregateArticleViews;
 use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Editorial\Actions\PublishDueArticles;
+use App\Domains\Engagement\Models\NewsletterSubscriber;
 use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
 use App\Domains\Media\Actions\ConvertLegacyMediaToWebp;
 use App\Domains\Media\Actions\PruneMediaUploadSessions;
+use App\Domains\Media\Actions\PurgeJpegVariants;
+use App\Domains\Media\Actions\ReportMediaOrphans;
 use App\Domains\Notifications\Actions\NotifyCommentModerators;
+use App\Domains\Taxonomy\Actions\RepairSystemViewCategories;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Inspiring;
@@ -60,6 +64,42 @@ Artisan::command('media:convert-legacy-webp {--apply}', function (
     $this->info("{$count} legacy image(s) need conversion. No data or files were changed; pass --apply to convert.");
 })->purpose('Safely convert legacy image media to WebP; dry-run unless --apply is supplied');
 
+Artisan::command('categories:repair-system-views {--dry-run} {--apply}', function (
+    RepairSystemViewCategories $repair,
+): void {
+    $apply = (bool) $this->option('apply');
+    $result = $repair->handle($apply);
+
+    if ($result['missing'] === [] && $result['mismatched'] === []) {
+        $this->info('All 5 system-view categories are present and valid.');
+    } else {
+        foreach ($result['missing'] as $routeKey) {
+            $verb = $apply ? 'Recreated' : 'Missing';
+            $this->warn("{$verb} system-view category: {$routeKey}");
+        }
+
+        foreach ($result['mismatched'] as $item) {
+            $verb = $apply ? 'Repaired' : 'Mismatched';
+            $this->warn("{$verb} category #{$item['id']} ({$item['slug']}): ".implode('; ', $item['reasons']));
+        }
+    }
+
+    if ($result['broken_sections'] === []) {
+        $this->info('No homepage category sections are missing a source category.');
+    } else {
+        foreach ($result['broken_sections'] as $section) {
+            $categoryId = $section['source_category_id'] === null ? 'null' : (string) $section['source_category_id'];
+            $this->warn("Broken homepage section #{$section['id']} ({$section['slug']} — {$section['name']}): source_category_id={$categoryId}");
+        }
+    }
+
+    if ($apply) {
+        $this->info("Summary: created {$result['created']}, repaired {$result['repaired']}.");
+    } else {
+        $this->info('Dry-run complete. No data was changed; pass --apply to repair system-view categories.');
+    }
+})->purpose('Report and optionally repair missing or altered system-view categories; dry-run by default');
+
 Artisan::command('media:prune-uploads {--failed-only}', function (
     PruneMediaUploadSessions $pruner,
 ): void {
@@ -74,6 +114,71 @@ Schedule::command('media:prune-uploads')
 Schedule::command('media:prune-uploads --failed-only')
     ->hourly()
     ->withoutOverlapping();
+
+Artisan::command('newsletter:prune-pending', function (): void {
+    $cutoff = now()->subDays((int) config('newsletter.pending_prune_grace_days', 30));
+    $deleted = NewsletterSubscriber::query()
+        ->whereNull('confirmed_at')
+        ->whereNotNull('confirmation_expires_at')
+        ->where('confirmation_expires_at', '<', $cutoff)
+        ->delete();
+
+    $this->info("Pruned {$deleted} expired pending newsletter subscriber(s).");
+})->purpose('Delete subscribers whose expired confirmation links have been stale beyond the retention period');
+
+Schedule::command('newsletter:prune-pending')
+    ->daily()
+    ->withoutOverlapping();
+
+Artisan::command('media:purge-jpeg-variants {--dry-run} {--apply}', function (
+    PurgeJpegVariants $purger,
+): void {
+    $apply = (bool) $this->option('apply') && ! (bool) $this->option('dry-run');
+    $result = $purger->handle($apply);
+
+    $this->info("JPEG variant candidates: {$result['candidates']}.");
+    $this->info("Skipped unsafe paths: {$result['skipped']}.");
+
+    if ($apply) {
+        $this->info("Removed {$result['removed']} JPEG variant key(s) and {$result['deleted_files']} file(s).");
+
+        return;
+    }
+
+    $this->info('Dry-run complete. No data or files were changed; pass --apply to purge.');
+})->purpose('Remove legacy JPEG variant keys and files; dry-run unless --apply is supplied');
+
+Artisan::command('media:report-orphans', function (
+    ReportMediaOrphans $reporter,
+): void {
+    $result = $reporter->handle();
+
+    $this->table(
+        ['ID', 'Article', 'Media', 'External video', 'Deleted media', 'Deleted video'],
+        array_map(static fn (array $row): array => [
+            $row['id'],
+            $row['article_id'],
+            $row['media_id'] ?? '',
+            $row['external_video_id'] ?? '',
+            $row['deleted_media'] ? 'yes' : 'no',
+            $row['deleted_video'] ? 'yes' : 'no',
+        ], $result['article_media']),
+    );
+
+    $this->table(
+        ['Upload ID', 'User', 'Media'],
+        array_map(static fn (array $row): array => [
+            $row['id'],
+            $row['user_id'],
+            $row['media_id'],
+        ], $result['completed_upload_sessions']),
+    );
+
+    $this->info(
+        'Found '.count($result['article_media']).' article_media orphan(s) and '
+        .count($result['completed_upload_sessions']).' completed upload session orphan(s).',
+    );
+})->purpose('Report soft-deleted media references without changing data');
 
 Artisan::command('admin:bootstrap-super-admin', function (AuditLogger $auditLogger): int {
     $name = trim((string) $this->ask('Name'));

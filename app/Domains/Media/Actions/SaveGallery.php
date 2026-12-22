@@ -36,7 +36,7 @@ class SaveGallery
 
                 if (! $hasUsableCover) {
                     throw ValidationException::withMessages([
-                        'cover_media_id' => 'শুধু সক্রিয় ছবি কভার হিসেবে নির্বাচন করা যাবে।',
+                        'cover_media_id' => __('admin.errors.active_image_required'),
                     ]);
                 }
             }
@@ -103,7 +103,7 @@ class SaveGallery
             || ($coverMediaId !== null && ! is_int($coverMediaId) && ! is_string($coverMediaId))
         ) {
             throw ValidationException::withMessages([
-                'gallery' => 'গ্যালারির তথ্য সঠিকভাবে পূরণ করুন।',
+                'gallery' => __('admin.errors.gallery_invalid'),
             ]);
         }
 

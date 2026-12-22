@@ -39,12 +39,12 @@ class ReaderResetPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'token.required' => 'পাসওয়ার্ড পরিবর্তনের লিংকটি সঠিক নয়।',
-            'email.required' => 'ইমেইল ঠিকানা লিখুন।',
-            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।',
-            'password.required' => 'নতুন পাসওয়ার্ড লিখুন।',
-            'password.confirmed' => 'দুটি পাসওয়ার্ড মিলছে না।',
-            'password_confirmation.required' => 'পাসওয়ার্ড নিশ্চিত করুন।',
+            'token.required' => __('requests.reader_reset_password.token_required'),
+            'email.required' => __('requests.reader_reset_password.email_required'),
+            'email.email' => __('requests.reader_reset_password.email_invalid'),
+            'password.required' => __('requests.reader_reset_password.password_required'),
+            'password.confirmed' => __('requests.reader_reset_password.password_confirmed'),
+            'password_confirmation.required' => __('requests.reader_reset_password.confirmation_required'),
         ];
     }
 }

@@ -7,6 +7,10 @@ use InvalidArgumentException;
 
 class NoticeStripSchema
 {
+    public const TEXT_MIN = 1;
+
+    public const TEXT_MAX = 300;
+
     /**
      * @param  array<string, mixed>  $document
      */
@@ -15,23 +19,23 @@ class NoticeStripSchema
         $this->assertKeys($document, ['type', 'content'], 'document');
 
         if (($document['type'] ?? null) !== 'doc' || ! is_array($document['content'] ?? null)) {
-            throw new InvalidArgumentException('Notice content must be a TipTap document.');
+            throw new InvalidArgumentException(__('requests.notice_strip.document_invalid'));
         }
 
         if (count($document['content']) !== 1 || ! is_array($document['content'][0])) {
-            throw new InvalidArgumentException('Notice content must contain exactly one paragraph.');
+            throw new InvalidArgumentException(__('requests.notice_strip.paragraph_invalid'));
         }
 
         $paragraph = $document['content'][0];
         $this->assertKeys($paragraph, ['type', 'content'], 'paragraph');
 
         if (($paragraph['type'] ?? null) !== 'paragraph' || ! is_array($paragraph['content'] ?? null)) {
-            throw new InvalidArgumentException('Notice content must contain exactly one paragraph.');
+            throw new InvalidArgumentException(__('requests.notice_strip.paragraph_invalid'));
         }
 
         foreach ($paragraph['content'] as $node) {
             if (! is_array($node)) {
-                throw new InvalidArgumentException('Notice content contains an invalid inline node.');
+                throw new InvalidArgumentException(__('requests.notice_strip.inline_invalid'));
             }
 
             $this->validateTextNode($node);
@@ -39,8 +43,13 @@ class NoticeStripSchema
 
         $plainText = trim(TipTapPlainText::extract($document));
 
-        if ($plainText === '' || mb_strlen($plainText) > 300) {
-            throw new InvalidArgumentException('Notice text must contain between 1 and 300 characters.');
+        $length = mb_strlen($plainText);
+
+        if ($length < self::TEXT_MIN || $length > self::TEXT_MAX) {
+            throw new InvalidArgumentException(__('requests.notice_strip.text_length', [
+                'min' => self::TEXT_MIN,
+                'max' => self::TEXT_MAX,
+            ]));
         }
     }
 
@@ -52,7 +61,7 @@ class NoticeStripSchema
         $this->assertKeys($node, ['type', 'text', 'marks'], 'text node');
 
         if (($node['type'] ?? null) !== 'text' || ! is_string($node['text'] ?? null)) {
-            throw new InvalidArgumentException('Notice content may contain text only.');
+            throw new InvalidArgumentException(__('requests.notice_strip.text_only'));
         }
 
         if (! array_key_exists('marks', $node)) {
@@ -60,17 +69,17 @@ class NoticeStripSchema
         }
 
         if (! is_array($node['marks'])) {
-            throw new InvalidArgumentException('Notice text marks must be an array.');
+            throw new InvalidArgumentException(__('requests.notice_strip.marks_invalid'));
         }
 
         foreach ($node['marks'] as $mark) {
             if (! is_array($mark) || ! is_string($mark['type'] ?? null)) {
-                throw new InvalidArgumentException('Notice content contains an invalid mark.');
+                throw new InvalidArgumentException(__('requests.notice_strip.mark_invalid'));
             }
 
             $type = $mark['type'];
             if (! in_array($type, ['bold', 'italic', 'underline', 'link'], true)) {
-                throw new InvalidArgumentException('Notice content contains an unsupported mark.');
+                throw new InvalidArgumentException(__('requests.notice_strip.mark_unsupported'));
             }
 
             if ($type !== 'link') {
@@ -83,14 +92,14 @@ class NoticeStripSchema
             $attributes = $mark['attrs'] ?? null;
 
             if (! is_array($attributes)) {
-                throw new InvalidArgumentException('Notice links must contain a URL.');
+                throw new InvalidArgumentException(__('requests.notice_strip.link_url_required'));
             }
 
             $this->assertKeys($attributes, ['href', 'target', 'rel', 'class'], 'link attribute');
             $href = $attributes['href'] ?? null;
 
             if (! is_string($href) || ! $this->isSafeLink($href)) {
-                throw new InvalidArgumentException('Notice links must use http, https or mailto.');
+                throw new InvalidArgumentException(__('requests.notice_strip.link_url_unsafe'));
             }
 
             foreach (['target', 'rel', 'class'] as $optionalAttribute) {
@@ -98,7 +107,7 @@ class NoticeStripSchema
                     isset($attributes[$optionalAttribute])
                     && ! is_string($attributes[$optionalAttribute])
                 ) {
-                    throw new InvalidArgumentException('Notice link attributes must be text.');
+                    throw new InvalidArgumentException(__('requests.notice_strip.link_attributes_text'));
                 }
             }
         }
@@ -121,7 +130,9 @@ class NoticeStripSchema
     {
         foreach (array_keys($values) as $key) {
             if (! is_string($key) || ! in_array($key, $allowed, true)) {
-                throw new InvalidArgumentException("Notice content contains an unsupported {$label} field.");
+                throw new InvalidArgumentException(__('requests.notice_strip.field_unsupported', [
+                    'label' => $label,
+                ]));
             }
         }
     }

@@ -33,7 +33,9 @@ class ContributorController
         );
         $profileMedia = $contributor->profileMedia;
         $profileImage = $profileMedia instanceof Media ? $profileMedia->url : null;
-        $description = $contributor->bio ?: "{$contributor->name}-এর প্রকাশিত সংবাদ ও প্রতিবেদন।";
+        $description = $contributor->bio ?: __('public.descriptions.contributor_articles', [
+            'contributor' => $contributor->name,
+        ]);
 
         return Inertia::render('public/listing', $page->props(
             $contributor->name,
@@ -42,7 +44,7 @@ class ContributorController
             $results,
             [
                 'breadcrumbs' => [
-                    ['label' => 'প্রচ্ছদ', 'href' => route('public.home')],
+                    ['label' => __('public.pages.home'), 'href' => route('public.home')],
                     ['label' => $contributor->name, 'href' => route('public.contributors.show', ['slug' => $contributor->slug])],
                 ],
                 'profile' => [

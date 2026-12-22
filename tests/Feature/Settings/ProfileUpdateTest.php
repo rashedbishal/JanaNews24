@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Models\User;
 
 test('profile page is displayed', function () {
@@ -36,6 +37,7 @@ test('profile information can be updated', function () {
     expect($user->designation)->toBe('বার্তা সম্পাদক');
     expect($user->bio)->toBe('সম্পাদকীয় পরিচিতি');
     expect($user->email_verified_at)->toBeNull();
+    expect(AuditLog::query()->where('action', 'profile.updated')->exists())->toBeTrue();
 });
 
 test('email is stored in lowercase so the user can still log in', function () {

@@ -13,12 +13,14 @@ use Illuminate\Support\Facades\Route;
  */
 class NavigationBuilder
 {
+    public const CACHE_KEY = 'nav:main';
+
     /**
      * @return list<NavigationNode>
      */
     public function build(): array
     {
-        return Cache::remember('nav:main', now()->addMinutes(15), function (): array {
+        return Cache::remember(self::CACHE_KEY, now()->addMinutes(15), function (): array {
             $categories = Category::query()
                 ->where('is_active', true)
                 ->where('show_in_menu', true)

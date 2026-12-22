@@ -13,10 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class HomepageBuilder
 {
-    private const CACHE_KEY = 'home:v2';
+    public const CACHE_KEY = 'home:v2';
 
     public function __construct(private readonly PublicArticleListings $articleListings) {}
 
@@ -48,8 +49,30 @@ class HomepageBuilder
 
         $displayedArticleIds = [];
         $payload = [];
+        $warnedBrokenCategorySection = false;
 
         foreach ($sections as $section) {
+            if ($section->source_type === HomepageSourceType::Category) {
+                $category = $section->sourceCategory;
+
+                if (
+                    $category === null
+                    || ! $category->is_active
+                    || $category->kind !== CategoryKind::Editorial
+                ) {
+                    if (! $warnedBrokenCategorySection) {
+                        Log::warning('HomepageBuilder skipped a category section because its source category is missing, inactive, or not editorial.', [
+                            'section_id' => (int) $section->getKey(),
+                            'section_slug' => $section->slug,
+                            'source_category_id' => $section->source_category_id,
+                        ]);
+                        $warnedBrokenCategorySection = true;
+                    }
+
+                    continue;
+                }
+            }
+
             $articles = match ($section->source_type) {
                 HomepageSourceType::Manual => $this->manualArticles($section, $displayedArticleIds),
                 HomepageSourceType::Latest => $this->latestArticles($section, $displayedArticleIds),

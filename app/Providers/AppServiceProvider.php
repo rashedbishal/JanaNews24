@@ -38,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (filled($hotFile = config('app.vite_hot_file'))) {
+            Vite::useHotFile($hotFile);
+        }
+
         $this->configureDefaults();
         $this->configureSlowQueryLogging();
         $this->ignoreViteHotFileForBrowserTests();

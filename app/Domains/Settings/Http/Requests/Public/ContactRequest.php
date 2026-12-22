@@ -6,15 +6,21 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ContactRequest extends FormRequest
 {
+    public const NAME_MAX = 150;
+
+    public const EMAIL_MAX = 191;
+
+    public const MESSAGE_MAX = 5000;
+
     /**
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email:rfc', 'max:191'],
-            'message' => ['required', 'string', 'max:5000'],
+            'name' => ['required', 'string', 'max:'.self::NAME_MAX],
+            'email' => ['required', 'email:rfc', 'max:'.self::EMAIL_MAX],
+            'message' => ['required', 'string', 'max:'.self::MESSAGE_MAX],
             'website' => ['nullable', 'prohibited'],
         ];
     }
@@ -25,14 +31,14 @@ class ContactRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'আপনার নাম লিখুন।',
-            'name.max' => 'নাম ১৫০ অক্ষরের মধ্যে লিখুন।',
-            'email.required' => 'আপনার ইমেইল ঠিকানা লিখুন।',
-            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।',
-            'email.max' => 'ইমেইল ১৯১ অক্ষরের মধ্যে লিখুন।',
-            'message.required' => 'আপনার বার্তা লিখুন।',
-            'message.max' => 'বার্তা ৫০০০ অক্ষরের মধ্যে লিখুন।',
-            'website.prohibited' => 'অনুরোধটি গ্রহণ করা যায়নি।',
+            'name.required' => __('requests.contact.name_required'),
+            'name.max' => __('requests.contact.name_max', ['max' => self::NAME_MAX]),
+            'email.required' => __('requests.contact.email_required'),
+            'email.email' => __('requests.contact.email_invalid'),
+            'email.max' => __('requests.contact.email_max', ['max' => self::EMAIL_MAX]),
+            'message.required' => __('requests.contact.message_required'),
+            'message.max' => __('requests.contact.message_max', ['max' => self::MESSAGE_MAX]),
+            'website.prohibited' => __('requests.contact.website_prohibited'),
         ];
     }
 }

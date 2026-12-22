@@ -19,7 +19,7 @@ class EnsureReaderIsVerified
 
         if (! $reader->hasVerifiedEmail()) {
             if ($request->expectsJson()) {
-                abort(403, 'ইমেইল যাচাই করা হয়নি।');
+                abort(403, __('readers.email_unverified'));
             }
 
             return redirect()->route('reader.verification.notice');

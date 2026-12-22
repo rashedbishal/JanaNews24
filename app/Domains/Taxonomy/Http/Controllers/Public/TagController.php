@@ -26,7 +26,7 @@ class TagController
                 $query->whereHas('tags', static fn (Builder $tags): Builder => $tags->where('tags.id', $tag->getKey()));
             },
         );
-        $description = "{$tag->name} বিষয়ক সর্বশেষ সংবাদ।";
+        $description = __('public.descriptions.tag_latest', ['tag' => $tag->name]);
 
         return Inertia::render('public/listing', $page->props(
             $tag->name,
@@ -34,7 +34,7 @@ class TagController
             route('public.tags.show', ['slug' => $tag->slug]),
             $results,
             ['breadcrumbs' => [
-                ['label' => 'প্রচ্ছদ', 'href' => route('public.home')],
+                ['label' => __('public.pages.home'), 'href' => route('public.home')],
                 ['label' => $tag->name, 'href' => route('public.tags.show', ['slug' => $tag->slug])],
             ]],
         ));

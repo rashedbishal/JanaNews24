@@ -21,19 +21,30 @@ class DeleteMedia
 
             if ($this->isReferenced($media)) {
                 throw ValidationException::withMessages([
-                    'media' => 'ব্যবহৃত মিডিয়া মুছে ফেলা যাবে না।',
+                    'media' => __('media.referenced_cannot_delete'),
                 ]);
             }
+
+            $detachedUploadSessions = DB::table('media_upload_sessions')
+                ->where('media_id', $media->getKey())
+                ->update([
+                    'media_id' => null,
+                    'updated_at' => now(),
+                ]);
 
             $oldValues = [
                 'file_name' => $media->file_name,
                 'media_type' => $media->getRawOriginal('media_type'),
                 'checksum' => $media->checksum,
+                'upload_sessions' => $detachedUploadSessions,
             ];
 
             $media->delete();
 
-            $this->auditLogger->log('media.deleted', $media, $oldValues, null);
+            $this->auditLogger->log('media.deleted', $media, $oldValues, [
+                'deleted' => true,
+                'detached_upload_sessions' => $detachedUploadSessions,
+            ]);
         });
     }
 
@@ -41,8 +52,15 @@ class DeleteMedia
     {
         $id = $media->getKey();
 
-        return DB::table('articles')->where('featured_media_id', $id)->exists()
-            || DB::table('article_media')->where('media_id', $id)->exists()
+        return DB::table('articles')
+            ->whereNull('deleted_at')
+            ->where('featured_media_id', $id)
+            ->exists()
+            || DB::table('article_media as article_media')
+                ->join('articles', 'articles.id', '=', 'article_media.article_id')
+                ->whereNull('articles.deleted_at')
+                ->where('article_media.media_id', $id)
+                ->exists()
             || DB::table('galleries')->where('cover_media_id', $id)->exists()
             || DB::table('gallery_items')->where('media_id', $id)->exists()
             || DB::table('external_videos')->where('thumbnail_media_id', $id)->exists()

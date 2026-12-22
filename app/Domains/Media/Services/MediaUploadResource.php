@@ -10,7 +10,7 @@ class MediaUploadResource
      * @return array{
      *     id: int,
      *     url: string,
-     *     variants: array<string, string>,
+     *     variants: array<int|string, string>,
      *     alt: string|null,
      *     caption: string|null,
      *     credit: string|null,

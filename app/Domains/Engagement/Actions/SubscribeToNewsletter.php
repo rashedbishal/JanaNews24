@@ -37,6 +37,9 @@ class SubscribeToNewsletter
                 'name' => $name,
                 'is_active' => false,
                 'confirmation_token' => $confirmationToken,
+                'confirmation_expires_at' => now()->addDays(
+                    (int) config('newsletter.confirmation_ttl_days', 7),
+                ),
                 'confirmed_at' => null,
                 'consented_at' => now(),
                 'unsubscribed_at' => null,

@@ -31,13 +31,13 @@ class ExternalVideoController
 
         if (! is_string($url)) {
             throw ValidationException::withMessages([
-                'url' => 'ভিডিও লিংকটি সঠিক নয়।',
+                'url' => __('media.video_url_invalid'),
             ]);
         }
 
         $resolveExternalVideo->handle($url, $user);
 
-        return back()->with('success', 'ভিডিওটি লাইব্রেরিতে যোগ হয়েছে।');
+        return back()->with('success', __('media.video_added'));
     }
 
     public function index(): Response
@@ -89,7 +89,7 @@ class ExternalVideoController
 
         $updateExternalVideo->handle($externalVideo, $request->validated());
 
-        return back()->with('success', 'ভিডিওর তথ্য হালনাগাদ হয়েছে।');
+        return back()->with('success', __('media.video_updated'));
     }
 
     public function destroy(
@@ -98,6 +98,6 @@ class ExternalVideoController
     ): RedirectResponse {
         $updateExternalVideo->delete($externalVideo);
 
-        return back()->with('success', 'বহিঃস্থ ভিডিওটি সরানো হয়েছে।');
+        return back()->with('success', __('media.video_removed'));
     }
 }

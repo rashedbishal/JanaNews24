@@ -57,6 +57,7 @@ type HomepageSectionData = {
     source_type: 'manual' | 'latest' | 'category';
     source_category_id: number | null;
     source_category_name: string | null;
+    source_category_warning?: boolean;
     display_order: number;
     max_items: number;
     is_active: boolean;
@@ -289,7 +290,19 @@ function SectionEditor({
         <section className="space-y-5 rounded-lg border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold">{section.name}</h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-semibold">
+                            {section.name}
+                        </h2>
+                        {section.source_category_warning && (
+                            <span
+                                role="status"
+                                className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+                            >
+                                {t('homepage.sourceCategoryWarning')}
+                            </span>
+                        )}
+                    </div>
                     <p className="text-sm text-muted-foreground">
                         {section.source_category_name
                             ? t('homepage.message_4e7dadc871', {

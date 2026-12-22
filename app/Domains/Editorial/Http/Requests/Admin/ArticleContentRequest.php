@@ -139,7 +139,7 @@ class ArticleContentRequest extends FormRequest
             if ((int) $categoryId === $primaryId) {
                 $validator->errors()->add(
                     "secondary_category_ids.{$index}",
-                    'প্রাথমিক বিভাগকে আবার অতিরিক্ত বিভাগ হিসেবে নির্বাচন করা যাবে না।',
+                    __('requests.article_content.duplicate_primary_category'),
                 );
             }
         }
@@ -156,7 +156,7 @@ class ArticleContentRequest extends FormRequest
         try {
             app(TipTapSchema::class)->validate($body);
         } catch (InvalidArgumentException) {
-            $validator->errors()->add('body', 'সংবাদের মূল লেখায় অননুমোদিত বা ভুল ফরম্যাটের বিষয়বস্তু রয়েছে।');
+            $validator->errors()->add('body', __('requests.article_content.body_invalid'));
 
             return;
         }
@@ -169,7 +169,7 @@ class ArticleContentRequest extends FormRequest
             ->all();
 
         if (count($availableMediaIds) !== count($references['media_ids'])) {
-            $validator->errors()->add('body', 'লেখায় ব্যবহৃত একটি ছবি আর উপলভ্য নেই।');
+            $validator->errors()->add('body', __('requests.article_content.image_unavailable'));
         }
 
         $availableVideoIds = ExternalVideo::query()
@@ -179,7 +179,7 @@ class ArticleContentRequest extends FormRequest
             ->all();
 
         if (count($availableVideoIds) !== count($references['external_video_ids'])) {
-            $validator->errors()->add('body', 'লেখায় ব্যবহৃত একটি ভিডিও আর উপলভ্য নেই।');
+            $validator->errors()->add('body', __('requests.article_content.video_unavailable'));
         }
     }
 
@@ -202,7 +202,7 @@ class ArticleContentRequest extends FormRequest
             if ($hasMedia === $hasExternalVideo) {
                 $validator->errors()->add(
                     "attached_media.{$index}.media_id",
-                    'একটি ছবি/ভিডিও ফাইল অথবা একটি এমবেড ভিডিও নির্বাচন করুন।',
+                    __('requests.article_content.attachment_choice'),
                 );
 
                 continue;
@@ -217,7 +217,7 @@ class ArticleContentRequest extends FormRequest
                 ) {
                     $validator->errors()->add(
                         "attached_media.{$index}.media_id",
-                        'সংযুক্ত ফাইল হিসেবে শুধু ছবি বা ভিডিও ব্যবহার করা যাবে।',
+                        __('requests.article_content.attachment_type'),
                     );
                 }
             }
@@ -247,7 +247,7 @@ class ArticleContentRequest extends FormRequest
                 if ($district !== null && (int) $district->division_id !== $divisionId) {
                     $validator->errors()->add(
                         "locations.{$index}.district_id",
-                        'জেলাটি নির্বাচিত বিভাগের অন্তর্ভুক্ত নয়।',
+                        __('requests.article_content.district_division_mismatch'),
                     );
                 }
             }
@@ -256,7 +256,7 @@ class ArticleContentRequest extends FormRequest
                 if ($districtId === null) {
                     $validator->errors()->add(
                         "locations.{$index}.upazila_id",
-                        'উপজেলা নির্বাচনের আগে জেলা নির্বাচন করুন।',
+                        __('requests.article_content.upazila_requires_district'),
                     );
 
                     continue;
@@ -267,7 +267,7 @@ class ArticleContentRequest extends FormRequest
                 if ($upazila !== null && (int) $upazila->district_id !== $districtId) {
                     $validator->errors()->add(
                         "locations.{$index}.upazila_id",
-                        'উপজেলাটি নির্বাচিত জেলার অন্তর্ভুক্ত নয়।',
+                        __('requests.article_content.upazila_district_mismatch'),
                     );
                 }
             }

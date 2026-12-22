@@ -7,6 +7,7 @@ import {
 } from '@/lib/bangla';
 import { bn } from './bn';
 import { en, type TranslationKey } from './en';
+import type { DayPeriod } from '@/types/bangla';
 
 export type { TranslationKey } from './en';
 export type Locale = 'bn' | 'en';
@@ -74,7 +75,22 @@ function formatEnglishTime(value: Date | string): string {
 }
 
 export function useT() {
-    const locale = usePage().props.adminLocale ?? 'bn';
+    const { adminLocale, dayPeriods } = usePage<{
+        adminLocale?: Locale;
+        dayPeriods?: DayPeriod[];
+    }>().props;
+    const locale = adminLocale ?? 'bn';
+
+    const formatConfiguredBanglaTime = (value: Date | string) => {
+        if (!dayPeriods) {
+            throw new Error(
+                'Admin formatting requires configured day periods.',
+            );
+        }
+
+        return formatBanglaTime(value, dayPeriods);
+    };
+
     const translate = (key: TranslationKey, params?: TranslationParams) =>
         t(key, params, locale);
     const setLocale = (nextLocale: Locale) => {
@@ -95,11 +111,11 @@ export function useT() {
                 : formatEnglishDate(value),
         formatTime: (value: Date | string) =>
             locale === 'bn'
-                ? formatBanglaTime(value)
+                ? formatConfiguredBanglaTime(value)
                 : formatEnglishTime(value),
         formatDateTime: (value: Date | string) =>
             locale === 'bn'
-                ? `${formatBanglaDate(value)} ${formatBanglaTime(value)}`
+                ? `${formatBanglaDate(value)} ${formatConfiguredBanglaTime(value)}`
                 : `${formatEnglishDate(value)}, ${formatEnglishTime(value)}`,
         formatNumber: (value: number, options?: Intl.NumberFormatOptions) => {
             if (!Number.isFinite(value)) {

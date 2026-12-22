@@ -21,8 +21,8 @@ class DirectArticleController
 
         return to_route('admin.articles.index')
             ->with('success', $article->status === ArticleStatus::Scheduled
-                ? 'সংবাদটির প্রকাশের সময় নির্ধারিত হয়েছে।'
-                : 'সংবাদটি প্রকাশিত হয়েছে।');
+                ? __('admin.flash.article_scheduled')
+                : __('admin.flash.article_published'));
     }
 
     public function update(
@@ -32,7 +32,7 @@ class DirectArticleController
     ): RedirectResponse {
         $updateArticle->handle($article, $this->actor($request), $request->validated());
 
-        return back()->with('success', 'সংবাদের তথ্য সংরক্ষণ হয়েছে।');
+        return back()->with('success', __('admin.flash.article_content_saved'));
     }
 
     public function repost(
@@ -42,7 +42,7 @@ class DirectArticleController
     ): RedirectResponse {
         $postArchivedArticle->handle($article, $this->actor($request), $request->validated());
 
-        return back()->with('success', 'সংবাদটি পুনরায় পোস্ট করা হয়েছে।');
+        return back()->with('success', __('admin.flash.article_reposted'));
     }
 
     public function publishNow(
@@ -52,7 +52,7 @@ class DirectArticleController
     ): RedirectResponse {
         $publishScheduledArticle->handle($article, $this->actor($request));
 
-        return back()->with('success', 'সংবাদটি প্রকাশিত হয়েছে।');
+        return back()->with('success', __('admin.flash.article_published'));
     }
 
     private function actor(Request $request): User

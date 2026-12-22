@@ -59,13 +59,13 @@ class PostArticleRequest extends ArticleContentRequest
                 );
 
             if ($goLiveAt === null) {
-                $validator->errors()->add('go_live_at', 'তারিখ ও সময়ের বিন্যাস সঠিক নয়।');
+                $validator->errors()->add('go_live_at', __('requests.post_article.go_live_invalid'));
 
                 return;
             }
 
             if ($status === ArticleStatus::Scheduled->value && $goLiveAt->lessThanOrEqualTo(now('Asia/Dhaka'))) {
-                $validator->errors()->add('go_live_at', 'প্রকাশের সময় ভবিষ্যতের হতে হবে।');
+                $validator->errors()->add('go_live_at', __('requests.post_article.go_live_future'));
 
                 return;
             }
@@ -81,7 +81,7 @@ class PostArticleRequest extends ArticleContentRequest
                 if ($publishedAt === null || $publishedAt->greaterThan($goLiveAt)) {
                     $validator->errors()->add(
                         'published_at',
-                        'প্রকাশের তারিখ ও সময়, লাইভ হওয়ার সময়ের পরে হতে পারবে না।',
+                        __('requests.post_article.published_after_live'),
                     );
                 }
             }

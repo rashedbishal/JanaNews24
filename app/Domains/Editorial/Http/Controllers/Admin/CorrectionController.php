@@ -25,6 +25,6 @@ class CorrectionController
             'is_public' => (bool) $data['is_public'],
         ]);
 
-        return back()->with('success', 'সংশোধনী নথিভুক্ত হয়েছে।');
+        return back()->with('success', __('admin.flash.correction_recorded'));
     }
 }

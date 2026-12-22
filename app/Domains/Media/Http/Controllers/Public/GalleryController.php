@@ -35,16 +35,16 @@ class GalleryController
         return Inertia::render('public/galleries', [
             'galleries' => $galleries,
             'seo' => [
-                'title' => 'ছবির গ্যালারি',
+                'title' => __('public.gallery_title'),
                 'site_name' => $site['name'],
-                'description' => 'প্রকাশিত ছবির গ্যালারিগুলো দেখুন।',
+                'description' => __('public.descriptions.gallery_index'),
                 'canonical' => route('public.photos'),
                 'type' => 'website',
                 'image' => $site['logo_url'],
                 'json_ld' => [
                     '@context' => 'https://schema.org',
                     '@type' => 'CollectionPage',
-                    'name' => 'ছবির গ্যালারি',
+                    'name' => __('public.gallery_title'),
                     'url' => route('public.photos'),
                     'inLanguage' => 'bn-BD',
                 ],
@@ -103,7 +103,7 @@ class GalleryController
             'seo' => [
                 'title' => $gallery->title,
                 'site_name' => $site['name'],
-                'description' => $gallery->description ?: 'ছবির গ্যালারি দেখুন।',
+                'description' => $gallery->description ?: __('public.descriptions.gallery_detail'),
                 'canonical' => $canonical,
                 'type' => 'article',
                 'image' => $gallery->cover?->url ?: $site['logo_url'],

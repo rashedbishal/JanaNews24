@@ -32,4 +32,19 @@ describe('MediaImage', () => {
         expect(markup).not.toContain('<source');
         expect(markup).not.toContain('srcSet=');
     });
+
+    it('ignores legacy JPEG variant keys', () => {
+        const markup = renderToStaticMarkup(
+            <MediaImage
+                src="/storage/original.jpg"
+                variants={{
+                    '1024_jpeg': '/storage/image-1024.jpg',
+                }}
+            />,
+        );
+
+        expect(markup).toContain('src="/storage/original.jpg"');
+        expect(markup).not.toContain('image-1024.jpg');
+        expect(markup).not.toContain('<source');
+    });
 });

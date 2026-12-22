@@ -114,28 +114,41 @@ function ExternalVideoEditor({ video }: { video: Video }) {
                         {t('media.message_067111f523')}
                     </a>
                 </div>
-                {hasPermission('videos.delete') && (
-                    <ConfirmDialog
-                        trigger={
-                            <Button
-                                type="button"
-                                variant="destructive-outline"
-                                size="sm"
-                            >
-                                {t('media.message_8fe6f2ab05')}
-                            </Button>
-                        }
-                        title={t('media.message_e6602b7a36')}
-                        description={t('media.message_dd56c42f03')}
-                        confirmLabel={t('media.message_3b9ded0d60')}
-                        onConfirm={() =>
-                            router.delete(
-                                deleteVideo.url({ externalVideo: video.id }),
-                                { preserveScroll: true },
-                            )
-                        }
-                    />
-                )}
+                {hasPermission('videos.delete') &&
+                    (video.articles_count > 0 ? (
+                        <Button
+                            type="button"
+                            variant="destructive-outline"
+                            size="sm"
+                            disabled
+                            title={t('media.external_video_delete_disabled')}
+                        >
+                            {t('media.message_8fe6f2ab05')}
+                        </Button>
+                    ) : (
+                        <ConfirmDialog
+                            trigger={
+                                <Button
+                                    type="button"
+                                    variant="destructive-outline"
+                                    size="sm"
+                                >
+                                    {t('media.message_8fe6f2ab05')}
+                                </Button>
+                            }
+                            title={t('media.message_e6602b7a36')}
+                            description={t('media.message_dd56c42f03')}
+                            confirmLabel={t('media.message_3b9ded0d60')}
+                            onConfirm={() =>
+                                router.delete(
+                                    deleteVideo.url({
+                                        externalVideo: video.id,
+                                    }),
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                    ))}
             </div>
             {hasPermission('videos.edit') && (
                 <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">

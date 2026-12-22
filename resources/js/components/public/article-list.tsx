@@ -1,5 +1,5 @@
 import { PublicPagination } from '@/components/public/pagination';
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { Link } from '@inertiajs/react';
 import { responsiveImageProps } from '@/lib/responsive-image';
 import { Fragment, type ReactNode } from 'react';
@@ -23,7 +23,7 @@ type Props = {
 };
 
 export function ArticleList({ articles, afterFirstRow }: Props) {
-    const formatDateTime = useDateTime();
+    const { formatDateTime } = usePublicFormat();
     if (articles.data.length === 0) {
         return (
             <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">

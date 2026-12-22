@@ -42,15 +42,6 @@ const BONGABDO_MONTHS = [
     'চৈত্র',
 ] as const;
 
-export const DEFAULT_DAY_PERIODS: DayPeriod[] = [
-    { label: 'ভোর', start: '04:00', end: '05:59' },
-    { label: 'সকাল', start: '06:00', end: '11:59' },
-    { label: 'দুপুর', start: '12:00', end: '14:59' },
-    { label: 'বিকেল', start: '15:00', end: '17:59' },
-    { label: 'সন্ধ্যা', start: '18:00', end: '19:59' },
-    { label: 'রাত', start: '20:00', end: '03:59' },
-];
-
 const dhakaDateTime = new Intl.DateTimeFormat('en-GB', {
     timeZone: TIMEZONE,
     year: 'numeric',
@@ -114,11 +105,22 @@ function pad(value: number, length = 2): string {
     return String(value).padStart(length, '0');
 }
 
-export function toBanglaDigits(value: string | number): string {
-    return String(value).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
+export type Numerals = 'bn' | 'en';
+
+export function toBanglaDigits(
+    value: string | number,
+    numerals: Numerals = 'bn',
+): string {
+    return numerals === 'en'
+        ? String(value)
+        : String(value).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
 }
 
-export function formatDate(value: Date | string, format = 'd F Y'): string {
+export function formatDate(
+    value: Date | string,
+    format = 'd F Y',
+    numerals: Numerals = 'bn',
+): string {
     const parts = getDateParts(value);
     const monthName = MONTHS[parts.month - 1];
     const weekdayName = WEEKDAYS[parts.weekday];
@@ -155,7 +157,7 @@ export function formatDate(value: Date | string, format = 'd F Y'): string {
         formatted += tokens[token] ?? token;
     }
 
-    return toBanglaDigits(formatted);
+    return toBanglaDigits(formatted, numerals);
 }
 
 function clockMinutes(value: string): number {
@@ -189,7 +191,8 @@ function periodAt(
 /** The day period (in Dhaka time) and the 12-hour clock of a timestamp. */
 export function toDayPeriodTime(
     value: Date | string,
-    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+    dayPeriods: readonly DayPeriod[],
+    numerals: Numerals = 'bn',
 ): { period: string; clock: string } {
     const parts = getDateParts(value);
     const period = periodAt(parts.hour * 60 + parts.minute, dayPeriods);
@@ -202,15 +205,19 @@ export function toDayPeriodTime(
 
     return {
         period: period.label,
-        clock: toBanglaDigits(`${parts.hour % 12 || 12}:${pad(parts.minute)}`),
+        clock: toBanglaDigits(
+            `${parts.hour % 12 || 12}:${pad(parts.minute)}`,
+            numerals,
+        ),
     };
 }
 
 export function formatTime(
     value: Date | string,
-    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+    dayPeriods: readonly DayPeriod[],
+    numerals: Numerals = 'bn',
 ): string {
-    const { period, clock } = toDayPeriodTime(value, dayPeriods);
+    const { period, clock } = toDayPeriodTime(value, dayPeriods, numerals);
 
     return `${period} ${clock} মিনিট`;
 }
@@ -218,27 +225,24 @@ export function formatTime(
 /** "১৪ ডিসেম্বর ২০২৬, দুপুর ১২:২৮" — the one date and time style of the site. */
 export function formatDateTime(
     value: Date | string,
-    dayPeriods: readonly DayPeriod[] = DEFAULT_DAY_PERIODS,
+    dayPeriods: readonly DayPeriod[],
+    numerals: Numerals = 'bn',
 ): string {
-    let time: { period: string; clock: string };
+    const time = toDayPeriodTime(value, dayPeriods, numerals);
 
-    try {
-        time = toDayPeriodTime(value, dayPeriods);
-    } catch {
-        // Configured periods may leave a gap; a date must still render.
-        time = toDayPeriodTime(value);
-    }
-
-    return `${formatDate(value, 'j F Y')}, ${time.period} ${time.clock}`;
+    return `${formatDate(value, 'j F Y', numerals)}, ${time.period} ${time.clock}`;
 }
 
-export function formatRelative(value: Date | string): string {
+export function formatRelative(
+    value: Date | string,
+    numerals: Numerals = 'bn',
+): string {
     const timestamp = parseDate(value).getTime();
     const difference = timestamp - Date.now();
     const seconds = Math.floor(Math.abs(difference) / 1000);
 
     if (seconds >= 86400) {
-        return formatDate(value);
+        return formatDate(value, 'd F Y', numerals);
     }
 
     if (seconds < 60) {
@@ -250,30 +254,39 @@ export function formatRelative(value: Date | string): string {
             ? [Math.floor(seconds / 60), 'মিনিট']
             : [Math.floor(seconds / 3600), 'ঘণ্টা'];
 
-    return `${toBanglaDigits(amount)} ${unit}${difference > 0 ? ' পরে' : ' আগে'}`;
+    return `${toBanglaDigits(amount, numerals)} ${unit}${difference > 0 ? ' পরে' : ' আগে'}`;
 }
 
-export function formatCurrency(amount: number): string {
+export function formatCurrency(
+    amount: number,
+    numerals: Numerals = 'bn',
+): string {
     if (!Number.isFinite(amount)) {
         throw new RangeError('Currency amount must be a finite number.');
     }
 
-    const formatted = new Intl.NumberFormat('en-IN', {
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2,
-        numberingSystem: 'latn',
-        useGrouping: true,
-    }).format(Math.abs(amount));
+    const formatted = new Intl.NumberFormat(
+        numerals === 'en' ? 'en-US' : 'en-IN',
+        {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 2,
+            numberingSystem: 'latn',
+            useGrouping: true,
+        },
+    ).format(Math.abs(amount));
     const sign = amount < 0 ? '-' : '';
 
-    return `৳ ${toBanglaDigits(`${sign}${formatted}`)}`;
+    return `৳ ${toBanglaDigits(`${sign}${formatted}`, numerals)}`;
 }
 
 function isLeapYear(year: number): boolean {
     return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
-export function toBongabdo(value: Date | string): string {
+export function toBongabdo(
+    value: Date | string,
+    numerals: Numerals = 'bn',
+): string {
     const { year, month, day } = getDateParts(value);
     const gregorianStartYear =
         month > 4 || (month === 4 && day >= 14) ? year : year - 1;
@@ -300,7 +313,7 @@ export function toBongabdo(value: Date | string): string {
         const monthLength = monthLengths[index];
 
         if (daysSinceYearStart < monthLength) {
-            return `${toBanglaDigits(daysSinceYearStart + 1)} ${BONGABDO_MONTHS[index]} ${toBanglaDigits(banglaYear)}`;
+            return `${toBanglaDigits(daysSinceYearStart + 1, numerals)} ${BONGABDO_MONTHS[index]} ${toBanglaDigits(banglaYear, numerals)}`;
         }
 
         daysSinceYearStart -= monthLength;

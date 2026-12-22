@@ -27,7 +27,7 @@ class LocationController
                 $query->whereHas('locations', static fn (Builder $locations): Builder => $locations->where('division_id', $division->getKey()));
             },
         );
-        $description = "{$division->name} বিভাগের সর্বশেষ সংবাদ।";
+        $description = __('public.descriptions.division_latest', ['division' => $division->name]);
 
         return Inertia::render('public/listing', $page->props(
             $division->name,
@@ -35,7 +35,7 @@ class LocationController
             route('public.divisions.show', ['slug' => $division->slug]),
             $results,
             ['breadcrumbs' => [
-                ['label' => 'প্রচ্ছদ', 'href' => route('public.home')],
+                ['label' => __('public.pages.home'), 'href' => route('public.home')],
                 ['label' => $division->name, 'href' => route('public.divisions.show', ['slug' => $division->slug])],
             ]],
         ));
@@ -55,7 +55,7 @@ class LocationController
                 $query->whereHas('locations', static fn (Builder $locations): Builder => $locations->where('district_id', $district->getKey()));
             },
         );
-        $description = "{$district->name} জেলার সর্বশেষ সংবাদ।";
+        $description = __('public.descriptions.district_latest', ['district' => $district->name]);
 
         return Inertia::render('public/listing', $page->props(
             $district->name,
@@ -63,7 +63,7 @@ class LocationController
             route('public.districts.show', ['slug' => $district->slug]),
             $results,
             ['breadcrumbs' => [
-                ['label' => 'প্রচ্ছদ', 'href' => route('public.home')],
+                ['label' => __('public.pages.home'), 'href' => route('public.home')],
                 [
                     'label' => $district->division->name,
                     'href' => route('public.divisions.show', ['slug' => $district->division->slug]),

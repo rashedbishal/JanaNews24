@@ -23,7 +23,7 @@ class BreakingNewsController
             ->map(static fn (BreakingNews $item): array => [
                 'id' => (int) $item->getKey(),
                 'article_id' => (int) $item->article_id,
-                'article_title' => $item->article->title ?? 'সংবাদ অনুপলব্ধ',
+                'article_title' => $item->article->title ?? __('admin.labels.article_unavailable'),
                 'article_slug' => $item->article?->slug,
                 'article_status' => $item->article?->status?->value,
                 'headline_override' => $item->headline_override,
@@ -46,7 +46,7 @@ class BreakingNewsController
         abort_unless($actor instanceof User, 401);
         $manager->save(null, $request->validated(), $actor);
 
-        return to_route('admin.breaking-news.index')->with('success', 'ব্রেকিং নিউজ যোগ হয়েছে।');
+        return to_route('admin.breaking-news.index')->with('success', __('admin.flash.breaking_news_added'));
     }
 
     public function update(
@@ -58,14 +58,18 @@ class BreakingNewsController
         abort_unless($actor instanceof User, 401);
         $manager->save($breakingNews, $request->validated(), $actor);
 
-        return to_route('admin.breaking-news.index')->with('success', 'ব্রেকিং নিউজ হালনাগাদ হয়েছে।');
+        return to_route('admin.breaking-news.index')->with('success', __('admin.flash.updated', [
+            'entity' => __('admin.entities.breaking_news'),
+        ]));
     }
 
     public function destroy(BreakingNews $breakingNews, ManageBreakingNews $manager): RedirectResponse
     {
         $manager->delete($breakingNews);
 
-        return to_route('admin.breaking-news.index')->with('success', 'ব্রেকিং নিউজ মুছে ফেলা হয়েছে।');
+        return to_route('admin.breaking-news.index')->with('success', __('admin.flash.deleted', [
+            'entity' => __('admin.entities.breaking_news'),
+        ]));
     }
 
     public function reorder(
@@ -74,6 +78,6 @@ class BreakingNewsController
     ): RedirectResponse {
         $manager->reorder($request->validated('order'));
 
-        return to_route('admin.breaking-news.index')->with('success', 'ব্রেকিং নিউজের ক্রম হালনাগাদ হয়েছে।');
+        return to_route('admin.breaking-news.index')->with('success', __('admin.flash.breaking_news_reordered'));
     }
 }

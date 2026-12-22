@@ -14,7 +14,9 @@ class HomepageSectionController
     {
         $manager->save(null, $request->validated());
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ সেকশন তৈরি হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.created', [
+            'entity' => __('admin.entities.homepage_section'),
+        ]));
     }
 
     public function update(
@@ -24,20 +26,26 @@ class HomepageSectionController
     ): RedirectResponse {
         $manager->save($section, $request->validated());
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ সেকশন হালনাগাদ হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.updated', [
+            'entity' => __('admin.entities.homepage_section'),
+        ]));
     }
 
     public function destroy(HomepageSection $section, ManageHomepageSections $manager): RedirectResponse
     {
         $manager->delete($section);
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ সেকশন মুছে ফেলা হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.deleted', [
+            'entity' => __('admin.entities.homepage_section'),
+        ]));
     }
 
     public function reorder(ReorderHomepageRequest $request, ManageHomepageSections $manager): RedirectResponse
     {
         $manager->reorder($request->validated('order'));
 
-        return to_route('admin.homepage.index')->with('success', 'হোমপেজ সেকশনের ক্রম হালনাগাদ হয়েছে।');
+        return to_route('admin.homepage.index')->with('success', __('admin.flash.reordered', [
+            'entity' => __('admin.entities.homepage_section'),
+        ]));
     }
 }

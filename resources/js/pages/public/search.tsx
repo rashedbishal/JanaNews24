@@ -1,5 +1,5 @@
 import { PublicPagination } from '@/components/public/pagination';
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { SeoHead } from '@/components/public/seo-head';
 import { Link, router } from '@inertiajs/react';
 import type { FormEvent } from 'react';
@@ -81,7 +81,7 @@ export default function SearchPage({
     highlight_terms,
     articles,
 }: Props) {
-    const formatDateTime = useDateTime();
+    const { digits, formatDateTime } = usePublicFormat();
     // An Inertia visit adds one history entry; the native submit added two.
     // The action and method remain for readers without JavaScript.
     function submit(event: FormEvent<HTMLFormElement>): void {
@@ -175,7 +175,7 @@ export default function SearchPage({
                 </form>
 
                 <p aria-live="polite" className="text-sm text-muted-foreground">
-                    মোট {articles.total.toLocaleString('bn-BD')}টি সংবাদ
+                    মোট {digits(articles.total.toLocaleString('en-IN'))}টি সংবাদ
                 </p>
 
                 {articles.data.length === 0 ? (

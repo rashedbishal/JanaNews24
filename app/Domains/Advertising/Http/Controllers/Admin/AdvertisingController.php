@@ -117,7 +117,7 @@ class AdvertisingController
         $validated = $request->validate($this->campaignRules());
         $manager->saveCampaign(null, $this->campaignData($validated), $this->userId($request));
 
-        return back()->with('success', 'বিজ্ঞাপন ক্যাম্পেইন তৈরি হয়েছে।');
+        return back()->with('success', __('admin.flash.created', ['entity' => __('admin.entities.campaign')]));
     }
 
     public function updateCampaign(Request $request, AdCampaign $campaign, ManageAdvertising $manager): RedirectResponse
@@ -125,28 +125,28 @@ class AdvertisingController
         $validated = $request->validate($this->campaignRules());
         $manager->saveCampaign($campaign, $this->campaignData($validated), $this->userId($request));
 
-        return back()->with('success', 'বিজ্ঞাপন ক্যাম্পেইন হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.campaign')]));
     }
 
     public function storeNetwork(Request $request, ManageAdvertising $manager): RedirectResponse
     {
         $manager->saveNetwork(null, $this->networkData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন নেটওয়ার্ক তৈরি হয়েছে।');
+        return back()->with('success', __('admin.flash.created', ['entity' => __('admin.entities.network')]));
     }
 
     public function updateNetwork(Request $request, AdNetwork $network, ManageAdvertising $manager): RedirectResponse
     {
         $manager->saveNetwork($network, $this->networkData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন নেটওয়ার্ক হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.network')]));
     }
 
     public function storeAdvertisement(Request $request, ManageAdvertising $manager): RedirectResponse
     {
         $manager->saveAdvertisement(null, $this->advertisementData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন তৈরি হয়েছে।');
+        return back()->with('success', __('admin.flash.created', ['entity' => __('admin.entities.advertisement')]));
     }
 
     public function updateAdvertisement(
@@ -156,14 +156,14 @@ class AdvertisingController
     ): RedirectResponse {
         $manager->saveAdvertisement($advertisement, $this->advertisementData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.advertisement')]));
     }
 
     public function storePlacement(Request $request, ManageAdvertising $manager): RedirectResponse
     {
         $manager->savePlacement(null, $this->placementData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন প্লেসমেন্ট তৈরি হয়েছে।');
+        return back()->with('success', __('admin.flash.created', ['entity' => __('admin.entities.placement')]));
     }
 
     public function updatePlacement(
@@ -173,35 +173,35 @@ class AdvertisingController
     ): RedirectResponse {
         $manager->savePlacement($placement, $this->placementData($request));
 
-        return back()->with('success', 'বিজ্ঞাপন প্লেসমেন্ট হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.updated', ['entity' => __('admin.entities.placement')]));
     }
 
     public function destroyCampaign(AdCampaign $campaign, ManageAdvertising $manager): RedirectResponse
     {
         $manager->delete($campaign);
 
-        return back()->with('success', 'বিজ্ঞাপন ক্যাম্পেইন মুছে ফেলা হয়েছে।');
+        return back()->with('success', __('admin.flash.deleted', ['entity' => __('admin.entities.campaign')]));
     }
 
     public function destroyNetwork(AdNetwork $network, ManageAdvertising $manager): RedirectResponse
     {
         $manager->delete($network);
 
-        return back()->with('success', 'বিজ্ঞাপন নেটওয়ার্ক মুছে ফেলা হয়েছে।');
+        return back()->with('success', __('admin.flash.deleted', ['entity' => __('admin.entities.network')]));
     }
 
     public function destroyAdvertisement(Advertisement $advertisement, ManageAdvertising $manager): RedirectResponse
     {
         $manager->delete($advertisement);
 
-        return back()->with('success', 'বিজ্ঞাপন মুছে ফেলা হয়েছে।');
+        return back()->with('success', __('admin.flash.deleted', ['entity' => __('admin.entities.advertisement')]));
     }
 
     public function destroyPlacement(AdPlacement $placement, ManageAdvertising $manager): RedirectResponse
     {
         $manager->delete($placement);
 
-        return back()->with('success', 'বিজ্ঞাপন প্লেসমেন্ট মুছে ফেলা হয়েছে।');
+        return back()->with('success', __('admin.flash.deleted', ['entity' => __('admin.entities.placement')]));
     }
 
     /**
@@ -296,23 +296,25 @@ class AdvertisingController
             $media = isset($validated['media_id']) ? Media::query()->find($validated['media_id']) : null;
             if (! $media instanceof Media || $media->media_type !== MediaType::Image) {
                 throw ValidationException::withMessages([
-                    'media_id' => 'ছবির ব্যানারের জন্য একটি সক্রিয় ছবি নির্বাচন করুন।',
+                    'media_id' => __('admin.errors.advertisement_image_invalid'),
                 ]);
             }
         }
         if ($type === AdType::HtmlCode && trim((string) ($validated['html_code'] ?? '')) === '') {
-            throw ValidationException::withMessages(['html_code' => 'HTML বিজ্ঞাপনের কোড লিখুন।']);
+            throw ValidationException::withMessages([
+                'html_code' => __('admin.errors.advertisement_html_required'),
+            ]);
         }
         if ($type === AdType::NetworkUnit) {
             if (! isset($validated['ad_network_id']) || ! isset($validated['network_slot_code'])) {
                 throw ValidationException::withMessages([
-                    'ad_network_id' => 'নেটওয়ার্ক বিজ্ঞাপনের জন্য নেটওয়ার্ক ও স্লট কোড নির্বাচন করুন।',
+                    'ad_network_id' => __('admin.errors.advertisement_network_required'),
                 ]);
             }
             $network = AdNetwork::query()->whereKey($validated['ad_network_id'])->first();
             if (! $network instanceof AdNetwork || ! $network->is_active || $network->provider !== 'google_adsense' || ! $network->publisher_id) {
                 throw ValidationException::withMessages([
-                    'ad_network_id' => 'একটি সক্রিয় Google AdSense নেটওয়ার্ক নির্বাচন করুন।',
+                    'ad_network_id' => __('admin.errors.advertisement_network_invalid'),
                 ]);
             }
         }

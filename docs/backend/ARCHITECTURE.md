@@ -6,7 +6,7 @@ Version 1.1 · 13 December 2026 · Updated for the implemented direct-posting ar
 
 This document is the single authoritative reference for the Bangla News Portal. The current implementation decisions below supersede the original article review/revision design retained in sections 8 and 9 and its related entries in section 19. Those sections are historical design context only and must not be used to add article revisions, editorial review queues or workflow tables back to the application.
 
-The installed implementation uses the Laravel 13 / Inertia v3 / React 19 / MySQL 8 stack described in `.github/copilot-instructions.md`.
+The installed implementation uses the Laravel 13 / Inertia v3 / React 19 / MySQL 8 stack described in [Antigravity.md](../../Antigravity.md).
 
 ### Current article model — Chunk 41
 
@@ -17,6 +17,15 @@ The installed implementation uses the Laravel 13 / Inertia v3 / React 19 / MySQL
 - Corrections attach to the article, not a revision. Corrections, slug history and audit logs remain append-only. Historical workflow notification records remain readable, but no new review notifications are dispatched.
 - Migration `2026_12_13_000003_remove_article_review_workflow.php` maps old pre-publication states to archived, backfills live pivots from available snapshots, then removes revision/workflow tables and obsolete columns. Its `down()` restores empty legacy schema only; it cannot recover removed editorial history.
 - Do not run this destructive migration against the developer database without an explicit request and a verified backup. Migration tests use the isolated test database.
+- `articles.delete` is a sensitive grant requiring `articles.view`. It soft-deletes archived articles only; deletion and restore-to-archived are transactional, audited, and invalidate public caches. Deleted articles are excluded from public reads, redirects, feeds, sitemaps and search.
+- The article index accepts only `published_at`, `go_live_at`, `updated_at`, `created_at` or `title` as sort keys and `asc`/`desc` as direction. Invalid input falls back to `published_at DESC`; `id DESC` is always the stable tie-breaker.
+- System-view categories cannot be converted or deleted. `categories:repair-system-views` reports repairs by default and requires `--apply` to write.
+- Image variants are WebP-only. `media:purge-jpeg-variants` and `media:report-orphans` are dry-run-first maintenance commands.
+- Staff deactivation revokes that staff member's database sessions. Comment-moderation notifications go only to active, non-deleted staff with `comments.moderate`.
+- Newsletter confirmation tokens expire after `newsletter.confirmation_ttl_days` (7 days by default). A valid confirmation clears its token; invalid and expired links share a generic 404. Unsubscribe GET only renders confirmation; POST is idempotent, and resubscription rotates the unsubscribe token and requires double opt-in. The daily `newsletter:prune-pending` command removes unconfirmed subscribers whose expiry is older than the configured retention period.
+- Public validation is always Bangla; admin validation follows the staff-selected English or Bangla locale. Custom request messages and attributes are in `lang/{en,bn}`; numeric limits use placeholders populated from the same constants as validation rules.
+- Public `display.numerals` is `bn` by default and may be `en`. It controls human-readable output only; machine values (including ISO dates, feeds, structured data, URLs and IDs) keep ASCII digits. Day-period boundaries are code configuration in `config/jananews.php`, not editable site settings.
+- `config/audit.php` maps every mutating admin route to its audit action or explicit exemption.
 
 ## 2. Project summary
 
@@ -322,7 +331,9 @@ Corrections are recorded separately in the corrections table with the correction
 
 Categories form an unlimited-depth tree through `parent_id`, with `display_order` and `is_active`. Subcategories are child categories. Primary navigation is built from the category tree and configured in the CMS. The initial seeded categories are: প্রচ্ছদ, সর্বশেষ, ব্রেকিং নিউজ, বাংলাদেশ, সারাদেশ, রাজনীতি, আন্তর্জাতিক, অর্থনীতি, খেলাধুলা, বিনোদন, প্রযুক্তি, শিক্ষা, স্বাস্থ্য, জীবনযাপন, মতামত, ছবি, ভিডিও, বিশেষ প্রতিবেদন. Navigation entries such as প্রচ্ছদ, সর্বশেষ, ব্রেকিং নিউজ, ছবি and ভিডিও are generated views rather than categories that articles are filed under; categories carry a `kind` flag (`editorial` or `system_view`) so the menu can hold both.
 
-Each article has exactly one primary category (`articles.category_id`) and any number of secondary categories. `article_categories` holds all of them with `is_primary`. Rules: article\_id + category\_id is unique; exactly one row per article has `is_primary = true`; that row matches `articles.category_id`. MySQL cannot express "exactly one" directly, so the rule is enforced in the publish transaction and backed by a unique index on (article\_id, primary\_marker), where `primary_marker` is a generated column equal to 1 when primary and NULL otherwise.
+System-view categories represent generated public pages and are immutable in kind and route key and cannot be deleted. `categories:repair-system-views` is the dry-run-first repair path for missing or inconsistent seeded views.
+
+Each article has exactly one primary category (`articles.category_id`) and any number of secondary categories. `article_categories` holds all of them with `is_primary`. Rules: article\_id + category\_id is unique; exactly one row per article has `is_primary = true`; that row matches `articles.category_id`. MySQL cannot express "exactly one" directly, so the rule is enforced in the direct-posting transaction and backed by a unique index on (article\_id, primary\_marker), where `primary_marker` is a generated column equal to 1 when primary and NULL otherwise.
 
 Tags are flat, with unique slugs.
 
@@ -340,11 +351,11 @@ Every public article provides a unique title, meta description, canonical URL, O
 
 ## 12. Media and video
 
-Files are stored on the server's persistent disk under date-based paths with generated file names; MySQL stores metadata, path, checksum and dimensions. Uploads are validated by real MIME type and extension against an allow-list, size-limited, stripped of EXIF location data, and never executable. A queued job creates responsive image variants (for example 320, 640, 1024 and 1600 pixels wide, in WebP with a JPEG fallback), recorded in a `variants` JSON column. Duplicate uploads are detected by checksum.
+Files are stored on the server's persistent disk under date-based paths with generated file names; MySQL stores metadata, path, checksum and dimensions. Uploads are validated by real MIME type and extension against an allow-list, size-limited, stripped of EXIF location data, and never executable. A queued job creates responsive WebP-only image variants (for example 320, 640, 1024 and 1600 pixels wide), recorded in a `variants` JSON column. Duplicate uploads are detected by checksum. The `media:purge-jpeg-variants` command reports legacy JPEG variants without writing unless `--apply` is passed.
 
 The admin media library and shared media picker use resumable chunk sessions for larger images and videos. Session metadata and received chunk indexes are stored in `media_upload_sessions`; temporary chunks live under private application storage, are streamed during assembly, and are deleted after completion, cancellation or expiry. Failed sessions and assemblies abandoned beyond their configured timeout are cleaned by the scheduler. The browser retries transient failures, resumes a matching selection after interruption, and reduces chunk size after a rejected request. The final file still passes through the same MIME, size, image-sanitization, checksum and media-storage pipeline as a single-request upload. CMS size limits are bounded by `config/media.php`; server diagnostics report PHP limits and storage health, while reverse-proxy request limits require separate operator configuration.
 
-Media may be uploaded by staff (`uploaded_by`) or, for avatars only, by readers (`uploaded_by_reader_id`). Media is soft-deleted, and media referenced by a published article or a revision cannot be hard-deleted.
+Media may be uploaded by staff (`uploaded_by`). Media is soft-deleted, and media referenced by a non-deleted article cannot be deleted. The `media:report-orphans` command is read-only and reports missing backing files and orphaned records.
 
 Video uses a hybrid model. `external_videos` stores YouTube and Facebook videos: provider, provider video ID, original URL, embed URL, title, description, thumbnail, duration, caption and credit. Limited self-hosted video is stored as media with `media_type = video`, subject to a size limit in site settings, with no transcoding or streaming infrastructure in version 1. `article_media` can attach either a media item or an external video (exactly one of the two per row). The TipTap editor offers image, embedded-video and caption blocks drawing from the same library.
 
@@ -362,11 +373,11 @@ The homepage is built from `homepage_sections`, each with a name, slug, layout t
 
 ## 14. Reader engagement
 
-Comments belong to an article and may reply to another comment (`parent_id`), displayed two levels deep. A comment comes either from a registered reader (`reader_id`) or a guest (`guest_name` and `guest_email`), never both, enforced by a check constraint. Statuses: `pending`, `approved`, `rejected`, `spam`, `hidden`. Every comment starts as `pending` and appears publicly only after approval. Moderation records the moderator, time and note. Comment submission is rate-limited and stores a hashed IP for abuse control, not a raw IP. Articles with `allow_comments = false` accept none.
+Comments belong to an article and may reply to another comment (`parent_id`), displayed two levels deep. A comment comes either from a registered reader (`reader_id`) or a guest (`guest_name` and `guest_email`), never both, enforced by a check constraint. Statuses: `pending`, `approved`, `rejected`, `spam`, `hidden`. Every comment starts as `pending` and appears publicly only after approval. Moderation records the moderator, time and note. Comment submission is rate-limited and stores a hashed IP for abuse control, not a raw IP. Articles with `allow_comments = false` accept none. Bulk moderation accepts at most the configured number of distinct IDs, validates the whole selection before writing, and updates in bounded chunks transactionally.
 
 Bookmarks belong to readers, unique per reader and article.
 
-Newsletter subscribers record email, name, consent time and unsubscribe time, with double opt-in confirmation and a one-click unsubscribe link. Sending is a queued job; the delivery provider is chosen at implementation time.
+Newsletter subscribers record email, name, consent time and unsubscribe time, with double opt-in confirmation. Confirmation tokens have a configurable lifetime, are cleared on success and are backfilled with a fresh expiry for pending subscribers during migration. Invalid and expired tokens receive the same generic 404 response. Unsubscribe links use GET-to-confirm and POST-to-act; repeat POST is idempotent, and a resubscription rotates the unsubscribe token and requires double opt-in again. `newsletter:prune-pending` runs daily and removes subscribers whose confirmation expired beyond the configured retention period. Sending is a queued job; the delivery provider is chosen at implementation time.
 
 ## 15. Advertising
 
@@ -374,25 +385,25 @@ Advertising is kept fully separate from editorial content.
 
 `ad_campaigns` hold the advertiser, dates, status and budget in BDT. `advertisements` belong optionally to a campaign and have an `ad_type`: `image_banner`, `html_code`, `network_unit` or `video` (reserved for later). Network units reference `ad_networks`, which store the provider (for example Google AdSense), publisher identifier, configuration JSON and active flag. `ad_placements` map an advertisement to a placement key (for example `home_top`, `article_inline_1`, `sidebar_1`) and page type, with dates, order and active flag.
 
-Sponsored content is an article with `is_sponsored = true` and a sponsor name. It goes through the normal editorial workflow and is always labelled visibly as sponsored (বিজ্ঞাপন / স্পনসর্ড) on cards, article pages and structured data. Ad slots reserve their space to avoid layout shift, and ad-network scripts are loaded only from allow-listed domains in the content security policy.
+Sponsored content is an article with `is_sponsored = true` and a sponsor name. It uses the same direct-posting lifecycle and is labelled visibly as sponsored (বিজ্ঞাপন / স্পনসর্ড) on cards, article pages and structured data. Ad slots reserve their space to avoid layout shift, and ad-network scripts are loaded only from allow-listed domains in the content security policy.
 
 ## 16. Notifications, audit, settings and analytics
 
-Internal notifications use Laravel's native database notifications table. Current notifications cover publication, failed scheduled publishing and new comments awaiting moderation. Historical review notification records remain readable but are not newly dispatched.
+Internal notifications use Laravel's native database notifications table. Current notifications cover publication, failed scheduled publishing and new comments awaiting moderation. Comment moderators are resolved from active, non-deleted staff with `comments.moderate`; historical review notification records remain readable but are not newly dispatched.
 
-`audit_logs` record actor, action, entity type and ID, old and new values (JSON), IP address and user agent. They are append-only: the application exposes no update or delete for them. Approval, publishing, scheduling, archiving, restoring, correction, permission changes, role assignments, user activation and settings changes are always audited.
+`audit_logs` record actor, action, entity type and ID, old and new values (JSON), IP address and user agent. They are append-only: the application exposes no update or delete for them. Every mutating admin route must be represented in `config/audit.php` with its audit action or a documented exemption; transactional actions write their audit records in the same transaction.
 
-`site_settings` are key-value pairs with JSON values, cached and invalidated on change, covering site identity, contact details, social links, robots rules, upload limits, comment rules, date display preferences and the material-change threshold.
+`site_settings` are key-value pairs with JSON values, cached and invalidated on change, covering site identity, contact details, social links, robots rules, upload limits, comment rules, the public numeral preference and other editable display preferences. Day-period boundaries are not editable settings; they live in `config/jananews.php`.
 
 `article_views` record article, time, a visitor hash, referrer domain and device type. The visitor hash is a one-way hash of IP and user agent salted with a daily-rotating key, so no raw IP is stored. Views are written through the queue. If volume grows, a daily aggregate table is added; the raw table can then be pruned.
 
 ## 17. Bangla display conventions
 
-Public dates and numbers display in Bangla by default: Bangla numerals (০১২৩৪৫৬৭৮৯), Bangla Gregorian month names (জানুয়ারি … ডিসেম্বর), the Asia/Dhaka timezone and the ৳ currency sign. Example: ১০ ডিসেম্বর ২০২৬.
+Public human-readable dates and numbers use Bangla numerals by default (`display.numerals = bn`); setting it to `en` uses ASCII digits while retaining Bangla month, weekday and day-period names. Machine values (ISO dates, sitemap/feed timestamps, structured data, URLs and IDs) always use ASCII digits. Both modes use Bangla Gregorian month names, Asia/Dhaka display time and the ৳ currency sign. Examples: ১০ ডিসেম্বর ২০২৬ and 10 ডিসেম্বর 2026.
 
 The optional secondary calendar is বঙ্গাব্দ using the revised Bangladesh calendar (2019 revision): the year starts on 14 April; বৈশাখ to আশ্বিন have 31 days; ফাল্গুন has 29 days, or 30 in a Gregorian leap year; the rest have 30. Under this calendar 10 December 2026 is ২৫ অগ্রহায়ণ ১৪৩৩, and 16 December is always ১ পৌষ.
 
-Times use the 12-hour clock with day-period labels: ভোর (04:00–05:59), সকাল (06:00–11:59), দুপুর (12:00–14:59), বিকেল (15:00–17:59), সন্ধ্যা (18:00–19:59), রাত (20:00–03:59). Example: দুপুর ২:৩০ মিনিট. The ranges and the numeral and calendar preferences are site settings.
+Times use the 12-hour clock with day-period labels configured in `config/jananews.php`: ভোর (04:00–05:59), সকাল (06:00–11:59), দুপুর (12:00–14:59), বিকেল (15:00–17:59), সন্ধ্যা (18:00–19:59), রাত (20:00–03:59). Example: দুপুর ২:৩০ মিনিট or দুপুর 2:30. Day-period ranges are code configuration, not editable site settings.
 
 The formatting logic is implemented once in PHP (for SSR metadata, RSS, sitemaps and emails) and once in TypeScript (for React), with a shared test fixture of dates so both produce identical output. Machine-readable values (structured data, sitemaps, `datetime` attributes) always use ISO 8601 with ASCII digits.
 
@@ -408,30 +419,28 @@ The articles and article\_revisions tables reference each other (version pointer
 
 ## 19. Final table inventory
 
-| Module                 | Tables                                                                                                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity               | users                                                                                                                                                       |
-| Readers                | readers (plus reader password resets and sessions through Laravel)                                                                                          |
-| Contributors           | contributors                                                                                                                                                |
-| Editorial              | articles, article\_revisions, article\_workflows, article\_authors, article\_categories, article\_tags, article\_media, article\_slug\_history, corrections |
-| Taxonomy               | categories, tags                                                                                                                                            |
-| Geography              | divisions, districts, upazilas, article\_locations                                                                                                          |
-| Media                  | media, galleries, gallery\_items, external\_videos                                                                                                          |
-| Homepage               | homepage\_sections, homepage\_items                                                                                                                         |
-| Breaking news          | breaking\_news                                                                                                                                              |
-| Notice strips          | notice\_strips                                                                                                                                              |
-| Engagement             | comments, bookmarks, newsletter\_subscribers                                                                                                                |
-| Advertising            | ad\_campaigns, advertisements, ad\_placements, ad\_networks                                                                                                 |
-| Notifications          | notifications                                                                                                                                               |
-| System                 | audit\_logs, site\_settings                                                                                                                                 |
-| Analytics              | article\_views                                                                                                                                              |
-| Laravel infrastructure | sessions, password\_reset\_tokens, jobs, job\_batches, failed\_jobs, cache, cache\_locks                                                                    |
+| Module                 | Tables                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Identity               | users                                                                                                               |
+| Readers                | readers (plus reader password resets and sessions through Laravel)                                                  |
+| Contributors           | contributors                                                                                                        |
+| Editorial              | articles, article\_authors, article\_categories, article\_tags, article\_media, article\_slug\_history, corrections |
+| Taxonomy               | categories, tags                                                                                                    |
+| Geography              | divisions, districts, upazilas, article\_locations                                                                  |
+| Media                  | media, galleries, gallery\_items, external\_videos                                                                  |
+| Homepage               | homepage\_sections, homepage\_items                                                                                 |
+| Breaking news          | breaking\_news                                                                                                      |
+| Notice strips          | notice\_strips                                                                                                      |
+| Engagement             | comments, bookmarks, newsletter\_subscribers                                                                        |
+| Advertising            | ad\_campaigns, advertisements, ad\_placements, ad\_networks                                                         |
+| Notifications          | notifications                                                                                                       |
+| System                 | audit\_logs, site\_settings                                                                                         |
+| Analytics              | article\_views                                                                                                      |
+| Laravel infrastructure | sessions, password\_reset\_tokens, jobs, job\_batches, failed\_jobs, cache, cache\_locks                            |
 
 Columns for the tables changed or added by the decisions:
 
-**articles**: id, author\_id, category\_id, assigned\_editor\_id, claimed\_at, review\_deadline\_at, current\_version\_id, published\_version\_id, pending\_revision\_id, approved\_by, approved\_at, title, slug, subtitle, summary, body (JSON), body\_plain\_text, featured\_media\_id, featured\_image\_caption, featured\_image\_credit, meta\_title, meta\_description, canonical\_url, is\_sponsored, sponsor\_name, status, priority, is\_featured, allow\_comments, published\_at, content\_updated\_at, scheduled\_at, created\_at, updated\_at, deleted\_at.
-
-**article\_revisions**: id, article\_id, version\_number, based\_on\_revision\_id, status, change\_type, auto\_flagged\_material, flag\_reasons (JSON), classified\_by, classified\_at, classification\_remarks, edited\_by, title, slug, subtitle, summary, body (JSON), body\_plain\_text, category\_id, featured\_media\_id, featured\_image\_caption, featured\_image\_credit, meta\_title, meta\_description, canonical\_url, is\_sponsored, sponsor\_name, categories\_snapshot, tags\_snapshot, authors\_snapshot, media\_snapshot, locations\_snapshot (all JSON), change\_summary, submitted\_at, approved\_by, approved\_at, scheduled\_at, published\_by, published\_at, created\_at, updated\_at. Unique: article\_id + version\_number. Content columns are writable only while status is `draft`.
+**articles**: the live article content and state are stored directly on this table. Its lifecycle fields include `status` (`scheduled`, `published`, `archived`), `published_at` (public date), `go_live_at` (visibility date), timestamps and `deleted_at`; content and relation pivots are persisted directly by transactional Actions. Current columns are defined by the migrations; revision/workflow pointers do not exist.
 
 **article\_authors**: article\_id, contributor\_id, author\_order, contribution. Unique: article\_id + contributor\_id.
 
@@ -441,7 +450,7 @@ Columns for the tables changed or added by the decisions:
 
 **article\_media**: id, article\_id, media\_id (nullable), external\_video\_id (nullable), display\_order, caption\_override, created\_at. Exactly one of media\_id and external\_video\_id is set.
 
-**corrections**: id, article\_id, revision\_id, corrected\_by, correction\_note, previous\_text, corrected\_text, is\_public, created\_at.
+**corrections**: id, article\_id, corrected\_by, correction\_note, previous\_text, corrected\_text, is\_public, created\_at.
 
 **contributors**: id, user\_id (nullable, unique), name, name\_en, slug (unique), designation, bio, profile\_media\_id, contributor\_type, is\_active, created\_at, updated\_at, deleted\_at.
 
@@ -467,23 +476,23 @@ All other tables keep the columns from the original specification, with `updated
 
 ## 20. Security
 
-Staff and readers authenticate through separate guards, sessions and password-reset flows; a reader session can never reach `/admin`. Staff sign in with email or phone and a password. Reader email verification remains a signed verification link sent after registration or for an unverified login. Passwords use Laravel's default hashing.
+Staff and readers authenticate through separate guards, sessions and password-reset flows; a reader session can never reach `/admin`. Staff sign in with email or phone and a password. Deactivating a staff account removes that account's database sessions. Reader email verification remains a signed verification link sent after registration or for an unverified login. Passwords use Laravel's default hashing.
 
 Two-factor authentication, emailed login/registration codes, OTP settings, and recovery codes were removed in Chunk 50. There are no 2FA requirements or `security.*` authentication settings.
 
 The application relies on Laravel's CSRF protection, Eloquent parameter binding against SQL injection, and escaping by React. TipTap JSON is rendered through an allow-list of node and mark types, links are sanitized, and embeds accept only approved providers. Advertisement HTML is the only raw HTML rendered, and only for holders of advertisements.manage.
 
-Login, registration, password reset, comment, search and newsletter endpoints are rate-limited. Uploads are validated as in section 12 and served from a directory with script execution disabled. Sessions are secure, HTTP-only and same-site. The site runs over HTTPS with HSTS and a content security policy. Server file permissions are restricted. The database is backed up automatically every day with point-in-time binary logs, media is backed up off-server, and restores are tested periodically.
+Login, registration, password reset, comment, search and newsletter endpoints are rate-limited. Public validation is Bangla-only; admin validation follows the selected admin locale, with messages and attributes stored in both `lang/en` and `lang/bn`. Uploads are validated as in section 12 and served from a directory with script execution disabled. Sessions are secure, HTTP-only and same-site. The site runs over HTTPS with HSTS and a content security policy. Server file permissions are restricted. The database is backed up automatically every day with point-in-time binary logs, media is backed up off-server, and restores are tested periodically.
 
 ## 21. Non-functional requirements
 
 Mobile-first responsive UI; SSR for public pages; fast loading on low-bandwidth connections through responsive images, lazy loading, a small JavaScript bundle on public pages and Bangla web fonts subset and served with font-display swap; full Bangla Unicode support; CDN-compatible cache headers and asset URLs; MySQL-backed page-fragment and query caching with event-driven invalidation; reliable scheduled publishing; error monitoring and log aggregation; and deployment that can scale horizontally behind a load balancer later, with media moved to shared storage at that point.
 
-Automated tests cover staff authentication, every workflow transition and its state constraints, the publish transaction, version invariants, scheduled publishing, slug redirects, comment moderation and Bangla date formatting.
+Automated tests cover staff authentication and permissions, direct article posting/sorting/deletion, scheduled publishing, slug redirects, comment moderation, newsletter token lifecycle, localization, display formatting and Bangla date formatting.
 
 ## 22. Clarifications made in this document
 
-These points were not stated in the decision documents and were settled here. Each can be changed before the schema is written.
+These points are retained as historical design decisions and do not override the current implementation summary in section 1.
 
 1. Request revision marks the frozen revision `rejected`, with the action recorded in the workflow log, and creates a new working draft.
 2. A writer may withdraw a submission back to `draft` while it is still unclaimed.

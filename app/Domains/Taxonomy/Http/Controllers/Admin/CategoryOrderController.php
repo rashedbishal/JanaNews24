@@ -12,6 +12,8 @@ class CategoryOrderController
     {
         $reorderCategories->handle($request->validated('order'));
 
-        return to_route('admin.categories.index')->with('success', 'বিভাগের ক্রম হালনাগাদ হয়েছে।');
+        return to_route('admin.categories.index')->with('success', __('admin.flash.reordered', [
+            'entity' => __('admin.entities.category'),
+        ]));
     }
 }

@@ -21,16 +21,16 @@ class BreakingController
 
         return Inertia::render('public/breaking', [
             'seo' => [
-                'title' => 'ব্রেকিং নিউজ',
+                'title' => __('public.breaking_title'),
                 'site_name' => $site['name'],
-                'description' => 'এই মুহূর্তের সর্বশেষ ব্রেকিং নিউজ।',
+                'description' => __('public.descriptions.breaking'),
                 'canonical' => $canonical,
                 'type' => 'website',
                 'image' => $site['logo_url'],
                 'json_ld' => [
                     '@context' => 'https://schema.org',
                     '@type' => 'CollectionPage',
-                    'name' => 'ব্রেকিং নিউজ',
+                    'name' => __('public.breaking_title'),
                     'url' => $canonical,
                     'inLanguage' => 'bn-BD',
                 ],

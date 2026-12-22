@@ -79,7 +79,9 @@ class NoticeStripController
         abort_unless($actor instanceof User, 401);
         $manager->save(null, $request->validated(), $actor);
 
-        return to_route('admin.notice-strips.index')->with('success', 'নোটিশ স্ট্রিপ তৈরি হয়েছে।');
+        return to_route('admin.notice-strips.index')->with('success', __('admin.flash.created', [
+            'entity' => __('admin.entities.notice_strip'),
+        ]));
     }
 
     public function update(
@@ -91,7 +93,9 @@ class NoticeStripController
         abort_unless($actor instanceof User, 401);
         $manager->save($noticeStrip, $request->validated(), $actor);
 
-        return to_route('admin.notice-strips.index')->with('success', 'নোটিশ স্ট্রিপ হালনাগাদ হয়েছে।');
+        return to_route('admin.notice-strips.index')->with('success', __('admin.flash.updated', [
+            'entity' => __('admin.entities.notice_strip'),
+        ]));
     }
 
     public function toggle(
@@ -103,14 +107,18 @@ class NoticeStripController
         abort_unless($actor instanceof User, 401);
         $manager->toggle($noticeStrip, $request->boolean('is_active'), $actor);
 
-        return back()->with('success', 'নোটিশ স্ট্রিপের অবস্থা হালনাগাদ হয়েছে।');
+        return back()->with('success', __('admin.flash.status_updated', [
+            'entity' => __('admin.entities.notice_strip'),
+        ]));
     }
 
     public function destroy(NoticeStrip $noticeStrip, ManageNoticeStrips $manager): RedirectResponse
     {
         $manager->delete($noticeStrip);
 
-        return to_route('admin.notice-strips.index')->with('success', 'নোটিশ স্ট্রিপ মুছে ফেলা হয়েছে।');
+        return to_route('admin.notice-strips.index')->with('success', __('admin.flash.deleted', [
+            'entity' => __('admin.entities.notice_strip'),
+        ]));
     }
 
     public function reorder(
@@ -119,7 +127,9 @@ class NoticeStripController
     ): RedirectResponse {
         $manager->reorder($request->validated('order'));
 
-        return to_route('admin.notice-strips.index')->with('success', 'নোটিশের ক্রম হালনাগাদ হয়েছে।');
+        return to_route('admin.notice-strips.index')->with('success', __('admin.flash.reordered', [
+            'entity' => __('admin.entities.notice_strip'),
+        ]));
     }
 
     /**

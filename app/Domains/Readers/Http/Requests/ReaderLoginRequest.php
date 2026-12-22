@@ -37,9 +37,9 @@ class ReaderLoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'ইমেইল ঠিকানা লিখুন।',
-            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।',
-            'password.required' => 'পাসওয়ার্ড লিখুন।',
+            'email.required' => __('requests.reader_login.email_required'),
+            'email.email' => __('requests.reader_login.email_invalid'),
+            'password.required' => __('requests.reader_login.password_required'),
         ];
     }
 }

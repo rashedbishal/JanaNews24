@@ -23,14 +23,14 @@ class NewsletterConfirmation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('JanaNews24 নিউজলেটার সাবস্ক্রিপশন নিশ্চিত করুন')
-            ->greeting('প্রিয় পাঠক,')
-            ->line('JanaNews24-এর নিউজলেটার পেতে আপনার ইমেইল ঠিকানাটি নিশ্চিত করুন।')
-            ->action('সাবস্ক্রিপশন নিশ্চিত করুন', route('public.newsletter.confirm', [
+            ->subject(__('newsletter.mail.subject'))
+            ->greeting(__('newsletter.mail.greeting'))
+            ->line(__('newsletter.mail.confirmation_intro'))
+            ->action(__('newsletter.mail.confirm_action'), route('public.newsletter.confirm', [
                 'token' => $this->confirmationToken,
             ]))
-            ->line('আপনি সাবস্ক্রিপশন না করে থাকলে এই ইমেইলটি উপেক্ষা করুন অথবা নিচের লিংকে ক্লিক করে সাবস্ক্রিপশন বাতিল করুন।')
+            ->line(__('newsletter.mail.ignore_or_unsubscribe'))
             ->line(route('public.newsletter.unsubscribe', ['token' => $this->unsubscribeToken]))
-            ->salutation('ধন্যবাদ, JanaNews24');
+            ->salutation(__('newsletter.mail.salutation'));
     }
 }

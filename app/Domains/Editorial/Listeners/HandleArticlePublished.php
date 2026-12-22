@@ -8,6 +8,7 @@ use App\Domains\Editorial\Jobs\RefreshArticleSitemap;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Editorial\Services\PublicArticleCache;
 use App\Domains\Homepage\Services\HomepageBuilder;
+use App\Domains\Taxonomy\Services\NavigationBuilder;
 
 class HandleArticlePublished
 {
@@ -24,7 +25,7 @@ class HandleArticlePublished
         $this->publicArticleCache->invalidateLists();
         $this->homepageBuilder->invalidate();
         $this->breakingNewsBuilder->invalidate();
-        cache()->forget('nav:main');
+        cache()->forget(NavigationBuilder::CACHE_KEY);
 
         foreach ($article->categories as $category) {
             cache()->forget("category:{$category->getKey()}");

@@ -21,7 +21,7 @@ class ContactController
         abort_unless(
             is_string($recipient) && filter_var($recipient, FILTER_VALIDATE_EMAIL),
             503,
-            'যোগাযোগ ইমেইলটি এখনো কনফিগার করা হয়নি।',
+            __('public.contact_not_configured'),
         );
 
         $message = $request->validated();
@@ -31,6 +31,6 @@ class ContactController
             (string) $message['message'],
         ));
 
-        return to_route('public.contact')->with('success', 'আপনার বার্তাটি পাঠানো হয়েছে। ধন্যবাদ।');
+        return to_route('public.contact')->with('success', __('public.contact_sent'));
     }
 }

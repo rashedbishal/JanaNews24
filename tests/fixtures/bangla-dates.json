@@ -8,6 +8,28 @@
         { "label": "সন্ধ্যা", "start": "18:00", "end": "19:59" },
         { "label": "রাত", "start": "20:00", "end": "03:59" }
     ],
+    "english_numeral_examples": {
+        "date": {
+            "utc": "2026-12-10T08:30:00Z",
+            "expected": "10 ডিসেম্বর 2026"
+        },
+        "time": { "utc": "2026-12-10T08:30:00Z", "expected": "দুপুর 2:30 মিনিট" },
+        "date_time": {
+            "utc": "2026-12-10T08:30:00Z",
+            "expected": "10 ডিসেম্বর 2026, দুপুর 2:30"
+        },
+        "bongabdo": {
+            "utc": "2026-12-10T08:30:00Z",
+            "expected": "25 অগ্রহায়ণ 1433"
+        },
+        "relative": {
+            "utc": "2026-12-10T08:25:00Z",
+            "expected": "5 মিনিট আগে"
+        },
+        "digits": { "value": "ID 123/45", "expected": "ID 123/45" },
+        "currency": { "amount": 1234567.89, "expected": "৳ 1,234,567.89" },
+        "weekday": { "utc": "2026-12-10T08:30:00Z", "expected": "বৃহস্পতিবার" }
+    },
     "timestamps": [
         {
             "utc": "2026-12-09T21:59:00Z",

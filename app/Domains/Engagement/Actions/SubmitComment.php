@@ -41,7 +41,7 @@ class SubmitComment
                     || $parent->parent_id !== null
                 ) {
                     throw ValidationException::withMessages([
-                        'parent_id' => 'শুধু প্রকাশিত মন্তব্যের সরাসরি উত্তর দেওয়া যাবে।',
+                        'parent_id' => __('comments.parent_not_public'),
                     ]);
                 }
             }

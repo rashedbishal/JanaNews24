@@ -35,8 +35,8 @@ class ReaderForgotPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'ইমেইল ঠিকানা লিখুন।',
-            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।',
+            'email.required' => __('requests.reader_forgot_password.email_required'),
+            'email.email' => __('requests.reader_forgot_password.email_invalid'),
         ];
     }
 }

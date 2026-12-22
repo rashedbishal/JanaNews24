@@ -121,7 +121,7 @@ class ManageNoticeStrips
 
             if ($items->count() !== count($orderedIds) || $expected !== $requested) {
                 throw ValidationException::withMessages([
-                    'order' => 'সব নোটিশ একসঙ্গে সাজাতে হবে।',
+                    'order' => __('admin.errors.all_notice_strips_required'),
                 ]);
             }
 
@@ -136,7 +136,7 @@ class ManageNoticeStrips
 
                 if (! $item instanceof NoticeStrip) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক নোটিশ আর উপলভ্য নেই।',
+                        'order' => __('admin.errors.notice_strip_unavailable'),
                     ]);
                 }
 
@@ -163,7 +163,7 @@ class ManageNoticeStrips
     {
         if ($startsAt !== null && $endsAt !== null && $endsAt->lessThan($startsAt)) {
             throw ValidationException::withMessages([
-                'ends_at' => 'শেষের সময় শুরুর সময়ের পরে হতে হবে।',
+                'ends_at' => __('admin.errors.end_after_start'),
             ]);
         }
     }

@@ -36,7 +36,7 @@ class ReaderAuthController
         $request->session()->regenerate();
 
         return redirect()->route('reader.verification.notice')
-            ->with('status', 'আপনার ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে।');
+            ->with('status', __('readers.verification_sent'));
     }
 
     public function loginForm(): Response
@@ -53,7 +53,7 @@ class ReaderAuthController
             || ! $reader->is_active
             || ! Hash::check($request->validated('password'), $reader->password_hash)) {
             throw ValidationException::withMessages([
-                'email' => 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।',
+                'email' => __('readers.login_invalid'),
             ]);
         }
 
@@ -63,7 +63,7 @@ class ReaderAuthController
             $request->session()->regenerate();
 
             return redirect()->route('reader.verification.notice')
-                ->with('status', 'আপনার ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে।');
+                ->with('status', __('readers.verification_sent'));
         }
 
         Auth::guard('reader')->login($reader, $request->boolean('remember'));
@@ -80,6 +80,6 @@ class ReaderAuthController
         $request->session()->regenerateToken();
 
         return redirect()->route('public.home')
-            ->with('success', 'আপনি পাঠক অ্যাকাউন্ট থেকে লগআউট করেছেন।');
+            ->with('success', __('readers.logged_out'));
     }
 }

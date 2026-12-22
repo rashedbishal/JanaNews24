@@ -46,7 +46,7 @@ class CategoryController
             $ancestors[] = $ancestor;
             $ancestor = $ancestor->parent()->first(['id', 'parent_id', 'name', 'slug']);
         }
-        $breadcrumbs = [['label' => 'প্রচ্ছদ', 'href' => route('public.home')]];
+        $breadcrumbs = [['label' => __('public.pages.home'), 'href' => route('public.home')]];
         foreach (array_reverse($ancestors) as $ancestor) {
             $breadcrumbs[] = [
                 'label' => $ancestor->name,
@@ -62,7 +62,9 @@ class CategoryController
                 'name' => $child->name,
                 'slug' => $child->slug,
             ])->all();
-        $description = $category->description ?: "{$category->name} বিভাগের সর্বশেষ সংবাদ।";
+        $description = $category->description ?: __('public.descriptions.category_latest', [
+            'category' => $category->name,
+        ]);
 
         return Inertia::render('public/listing', $page->props(
             $category->name,

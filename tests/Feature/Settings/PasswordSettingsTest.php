@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -32,6 +33,8 @@ test('password can be updated using the current password', function () {
         ->assertRedirect(route('admin.settings.password.edit'));
 
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    expect(AuditLog::query()->where('action', 'profile.password_changed')->exists())
+        ->toBeTrue();
 });
 
 test('password update requires the correct current password', function () {

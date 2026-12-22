@@ -146,7 +146,9 @@ class AnalyticsReport
     {
         $rows = DB::table('article_views')
             ->where('viewed_at', '>=', $since)
-            ->selectRaw("COALESCE(referrer_domain, 'সরাসরি') AS name, COUNT(*) AS views")
+            ->selectRaw('COALESCE(referrer_domain, ?) AS name, COUNT(*) AS views', [
+                __('admin.analytics.direct'),
+            ])
             ->groupBy('referrer_domain')
             ->orderByDesc('views')
             ->limit(20)

@@ -3,6 +3,7 @@
 namespace App\Domains\Homepage\Models;
 
 use App\Domains\Editorial\Models\Article;
+use App\Domains\Homepage\Services\HomepageBuilder;
 use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -92,7 +93,7 @@ class HomepageItem extends Model
 
     protected static function booted(): void
     {
-        static::saved(static fn (): bool => Cache::forget('home:v1'));
-        static::deleted(static fn (): bool => Cache::forget('home:v1'));
+        static::saved(static fn (): bool => Cache::forget(HomepageBuilder::CACHE_KEY));
+        static::deleted(static fn (): bool => Cache::forget(HomepageBuilder::CACHE_KEY));
     }
 }

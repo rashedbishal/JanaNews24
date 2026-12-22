@@ -28,7 +28,7 @@ class ReaderVerificationController
 
         $reader->sendEmailVerificationNotification();
 
-        return back()->with('status', 'যাচাইকরণ লিংকটি ইমেইলে পাঠানো হয়েছে।');
+        return back()->with('status', __('readers.verification_sent'));
     }
 
     public function verify(Request $request, int $id, string $hash): RedirectResponse
@@ -53,6 +53,6 @@ class ReaderVerificationController
             : 'reader.login';
 
         return redirect()->route($destination)
-            ->with('status', 'আপনার ইমেইল ঠিকানা যাচাই হয়েছে।');
+            ->with('status', __('readers.email_verified'));
     }
 }

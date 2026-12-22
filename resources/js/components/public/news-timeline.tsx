@@ -1,18 +1,17 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { formatDate, toDayPeriodTime } from '@/lib/bangla';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { latest as latestRoute } from '@/routes/public';
 import { show as articleRoute } from '@/routes/public/articles';
-import type { DayPeriod } from '@/types/bangla';
 import type { PublicArticleCard } from '@/types/public';
 
 type Props = {
     articles: PublicArticleCard[];
-    dayPeriods: DayPeriod[];
     serverTime: string;
 };
 
-export function NewsTimeline({ articles, dayPeriods, serverTime }: Props) {
+export function NewsTimeline({ articles, serverTime }: Props) {
+    const { dayPeriods, formatDate, toDayPeriodTime } = usePublicFormat();
     const [selected, setSelected] = useState<string | null>(null);
     const today = formatDate(serverTime, 'j F');
     const entries = articles.map((article) => {
@@ -20,10 +19,7 @@ export function NewsTimeline({ articles, dayPeriods, serverTime }: Props) {
             return { article, period: null, when: '' };
         }
 
-        const { period, clock } = toDayPeriodTime(
-            article.published_at,
-            dayPeriods,
-        );
+        const { period, clock } = toDayPeriodTime(article.published_at);
         const day = formatDate(article.published_at, 'j F');
 
         return {

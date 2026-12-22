@@ -20,13 +20,13 @@ class ArticlePublicationDates
             ArticleStatus::Published => $now,
             ArticleStatus::Scheduled => $this->parse($data['go_live_at'] ?? null, 'go_live_at'),
             default => throw ValidationException::withMessages([
-                'status' => 'সংবাদটি প্রকাশিত অথবা নির্ধারিত সময়ে প্রকাশিত হতে হবে।',
+                'status' => __('admin.errors.article_status_invalid'),
             ]),
         };
 
         if ($status === ArticleStatus::Scheduled && $goLiveAt->lessThanOrEqualTo($now)) {
             throw ValidationException::withMessages([
-                'go_live_at' => 'প্রকাশের সময় ভবিষ্যতের হতে হবে।',
+                'go_live_at' => __('admin.errors.publication_must_be_future'),
             ]);
         }
 
@@ -36,7 +36,7 @@ class ArticlePublicationDates
 
         if ($publishedAt->greaterThan($goLiveAt)) {
             throw ValidationException::withMessages([
-                'published_at' => 'প্রকাশের তারিখ ও সময়, লাইভ হওয়ার সময়ের পরে হতে পারবে না।',
+                'published_at' => __('admin.errors.published_after_live'),
             ]);
         }
 
@@ -50,7 +50,7 @@ class ArticlePublicationDates
     {
         if (! is_string($value) || trim($value) === '') {
             throw ValidationException::withMessages([
-                $field => 'তারিখ ও সময় আবশ্যক।',
+                $field => __('admin.errors.date_required'),
             ]);
         }
 
@@ -58,7 +58,7 @@ class ArticlePublicationDates
 
         if ($date === null) {
             throw ValidationException::withMessages([
-                $field => 'তারিখ ও সময়ের বিন্যাস সঠিক নয়।',
+                $field => __('admin.errors.date_invalid'),
             ]);
         }
 

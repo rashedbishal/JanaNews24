@@ -2,7 +2,7 @@
 
 namespace App\Support\Bangla;
 
-use App\Domains\Settings\Models\SiteSetting;
+use App\Domains\Settings\Services\PublicSiteSettings;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
@@ -43,25 +43,17 @@ class BanglaFormatter
         'শনিবার',
     ];
 
-    /**
-     * @var list<array{label: string, start: string, end: string}>
-     */
-    private const DEFAULT_DAY_PERIODS = [
-        ['label' => 'ভোর', 'start' => '04:00', 'end' => '05:59'],
-        ['label' => 'সকাল', 'start' => '06:00', 'end' => '11:59'],
-        ['label' => 'দুপুর', 'start' => '12:00', 'end' => '14:59'],
-        ['label' => 'বিকেল', 'start' => '15:00', 'end' => '17:59'],
-        ['label' => 'সন্ধ্যা', 'start' => '18:00', 'end' => '19:59'],
-        ['label' => 'রাত', 'start' => '20:00', 'end' => '03:59'],
-    ];
-
     private const ASCII_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
     private const BANGLA_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
-    public function digits(string|int $value): string
+    public function digits(string|int $value, ?string $numerals = null): string
     {
-        return str_replace(self::ASCII_DIGITS, self::BANGLA_DIGITS, (string) $value);
+        $numerals ??= app(PublicSiteSettings::class)->get()['numerals'];
+
+        return $numerals === 'en'
+            ? (string) $value
+            : str_replace(self::ASCII_DIGITS, self::BANGLA_DIGITS, (string) $value);
     }
 
     public function date(CarbonInterface $utc, string $format = 'd F Y'): string
@@ -137,10 +129,16 @@ class BanglaFormatter
             throw new InvalidArgumentException('Currency amount must be finite.');
         }
 
-        $formatted = number_format(abs($amount), 2, '.', '');
+        $numerals = app(PublicSiteSettings::class)->get()['numerals'];
+        $formatted = number_format(
+            abs($amount),
+            2,
+            '.',
+            $numerals === 'en' ? ',' : '',
+        );
         [$integer, $fraction] = explode('.', $formatted, 2);
 
-        if (strlen($integer) > 3) {
+        if ($numerals === 'bn' && strlen($integer) > 3) {
             $lastThree = substr($integer, -3);
             $remaining = substr($integer, 0, -3);
             $groups = [];
@@ -159,7 +157,7 @@ class BanglaFormatter
 
         $sign = $amount < 0 ? '-' : '';
 
-        return '৳ '.$this->digits($sign.$integer.'.'.$fraction);
+        return '৳ '.$this->digits($sign.$integer.'.'.$fraction, $numerals);
     }
 
     /**
@@ -167,17 +165,10 @@ class BanglaFormatter
      */
     public function dayPeriods(): array
     {
-        $configuredPeriods = SiteSetting::query()
-            ->where('setting_key', 'display.day_periods')
-            ->first()
-            ?->setting_value;
-
-        if ($configuredPeriods === null) {
-            return self::DEFAULT_DAY_PERIODS;
-        }
+        $configuredPeriods = config('jananews.day_periods');
 
         if (! is_array($configuredPeriods)) {
-            throw new UnexpectedValueException('The [display.day_periods] setting must be an array.');
+            throw new UnexpectedValueException('The [jananews.day_periods] configuration must be an array.');
         }
 
         $periods = [];
@@ -192,7 +183,7 @@ class BanglaFormatter
                 || ! $this->isValidClockTime($period['start'])
                 || ! $this->isValidClockTime($period['end'])
             ) {
-                throw new UnexpectedValueException('The [display.day_periods] setting contains an invalid period.');
+                throw new UnexpectedValueException('The [jananews.day_periods] configuration contains an invalid period.');
             }
 
             $periods[] = [
@@ -203,7 +194,7 @@ class BanglaFormatter
         }
 
         if ($periods === []) {
-            throw new UnexpectedValueException('The [display.day_periods] setting must contain at least one period.');
+            throw new UnexpectedValueException('The [jananews.day_periods] configuration must contain at least one period.');
         }
 
         return $periods;

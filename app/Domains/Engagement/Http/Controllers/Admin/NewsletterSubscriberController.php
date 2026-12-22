@@ -38,8 +38,10 @@ class NewsletterSubscriberController
                     ? 'unsubscribed'
                     : ($subscriber->is_active ? 'active' : 'pending'),
                 'status_label' => $subscriber->unsubscribed_at !== null
-                    ? 'বাতিল'
-                    : ($subscriber->is_active ? 'সক্রিয়' : 'নিশ্চিতকরণ অপেক্ষমাণ'),
+                    ? __('admin.newsletter.status.unsubscribed')
+                    : ($subscriber->is_active
+                        ? __('admin.newsletter.status.active')
+                        : __('admin.newsletter.status.pending')),
                 'consented_at' => $subscriber->consented_at?->toIso8601String(),
                 'confirmed_at' => $subscriber->confirmed_at?->toIso8601String(),
                 'unsubscribed_at' => $subscriber->unsubscribed_at?->toIso8601String(),

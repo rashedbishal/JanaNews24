@@ -1,14 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArticleBody,
     type ArticleBodyContent,
 } from '@/components/public/article-body';
 import { PageHeader } from '@/components/admin/page-header';
+import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { ArticlePublicationPanel } from '@/components/admin/article-publication-panel';
 import { Button } from '@/components/ui/button';
 import { ArticleCorrectionForm } from '@/components/admin/article-correction-form';
-import { edit, index } from '@/routes/admin/articles';
+import { destroy, edit, index } from '@/routes/admin/articles';
 import type { ArticleStatus } from '@/types';
 import { useT } from '@/i18n';
 import { useAdminPermissions } from '@/hooks/use-admin-permissions';
@@ -59,6 +60,7 @@ type Props = {
     };
     canEdit: boolean;
     canCorrect: boolean;
+    canDelete: boolean;
     corrections: {
         id: number;
         correction_note: string;
@@ -82,6 +84,7 @@ export default function ShowArticle({
     content,
     canEdit,
     canCorrect,
+    canDelete,
     corrections,
     publication,
 }: Props) {
@@ -115,6 +118,32 @@ export default function ShowArticle({
                                 hasPermission('articles.correct') && (
                                     <ArticleCorrectionForm
                                         articleId={article.id}
+                                    />
+                                )}
+                            {article.status === 'archived' &&
+                                canDelete &&
+                                hasPermission('articles.delete') && (
+                                    <ConfirmDialog
+                                        trigger={
+                                            <Button
+                                                type="button"
+                                                variant="destructive-outline"
+                                            >
+                                                {t('articles.delete')}
+                                            </Button>
+                                        }
+                                        title={t('articles.deleteConfirmTitle')}
+                                        description={t(
+                                            'articles.deleteConfirmDescription',
+                                        )}
+                                        confirmLabel={t('articles.delete')}
+                                        onConfirm={() =>
+                                            router.delete(
+                                                destroy.url({
+                                                    article: article.id,
+                                                }),
+                                            )
+                                        }
                                     />
                                 )}
                             <StatusBadge

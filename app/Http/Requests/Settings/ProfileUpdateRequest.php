@@ -50,7 +50,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             if (blank($this->input('email')) && blank($this->input('phone'))) {
-                $validator->errors()->add('email', 'ইমেইল অথবা ফোন নম্বর দিতে হবে।');
+                $validator->errors()->add('email', __('requests.staff_profile.email_or_phone_required'));
             }
         });
     }

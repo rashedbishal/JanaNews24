@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\Process\Process;
 
 beforeEach(function (): void {
     $this->seed(SiteSettingSeeder::class);
@@ -68,6 +69,69 @@ it('stores resumable chunks and restricts session access to its owner', function
 
     expect(MediaUploadSession::query()->whereKey($uploadId)->exists())->toBeFalse()
         ->and(is_dir(app(MediaUploadStorage::class)->directory($uploadId)))->toBeFalse();
+});
+
+it('records parallel chunk writes without losing indexes', function (): void {
+    if (! function_exists('proc_open')) {
+        $this->markTestSkipped('proc_open is unavailable.');
+    }
+
+    $chunkSize = (int) config('media.min_chunk_bytes');
+    $uploadId = (string) Str::uuid();
+    $userId = (int) Auth::id();
+    MediaUploadSession::query()->create([
+        'id' => $uploadId,
+        'user_id' => $userId,
+        'type' => 'video',
+        'original_name' => 'parallel.mp4',
+        'declared_size' => $chunkSize * 3,
+        'chunk_size' => $chunkSize,
+        'total_chunks' => 3,
+        'received_chunks' => [],
+        'status' => MediaUploadSession::STATUS_PENDING,
+        'expires_at' => now()->addHour(),
+    ]);
+    app(MediaUploadStorage::class)->ensureSessionDirectory($uploadId);
+    DB::commit();
+
+    $processes = [];
+    foreach ([0, 1, 2] as $index) {
+        $process = new Process(
+            [
+                PHP_BINARY,
+                base_path('tests/Support/store-media-chunk.php'),
+                $uploadId,
+                (string) $userId,
+                (string) $index,
+            ],
+            base_path(),
+            [
+                'APP_ENV' => 'testing',
+                'DB_CONNECTION' => 'mysql',
+                'DB_DATABASE' => 'jananews_test',
+                'CACHE_STORE' => 'array',
+                'SESSION_DRIVER' => 'array',
+            ],
+            str_repeat((string) $index, $chunkSize),
+            30,
+        );
+        $process->start();
+        $processes[] = $process;
+    }
+
+    foreach ($processes as $process) {
+        $process->wait();
+        expect($process->isSuccessful())->toBeTrue($process->getErrorOutput());
+    }
+
+    expect(MediaUploadSession::query()->findOrFail($uploadId)->received_chunks)
+        ->toBe([0, 1, 2]);
+
+    MediaUploadSession::query()->whereKey($uploadId)->delete();
+    DB::table('user_permissions')->where('user_id', $userId)->delete();
+    DB::table('users')->where('id', $userId)->delete();
+    DB::table('site_settings')->delete();
+    DB::beginTransaction();
 });
 
 it('denies staff without media upload permission and rejects conflicting retries', function (): void {

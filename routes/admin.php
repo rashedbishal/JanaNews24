@@ -10,6 +10,7 @@ use App\Domains\Editorial\Http\Controllers\Admin\ArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\ArticlePublishController;
 use App\Domains\Editorial\Http\Controllers\Admin\CorrectionController;
 use App\Domains\Editorial\Http\Controllers\Admin\DashboardController;
+use App\Domains\Editorial\Http\Controllers\Admin\DeletedArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\DirectArticleController;
 use App\Domains\Editorial\Http\Controllers\Admin\SlugController;
 use App\Domains\Engagement\Http\Controllers\Admin\CommentModerationController;
@@ -50,8 +51,6 @@ Route::middleware([
     'auth',
     EnsureStaffEmailIsVerified::class,
 ])->group(function (): void {
-    Route::patch('/locale', LocaleController::class)->name('locale.update');
-
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::prefix('admin-users')
@@ -341,7 +340,7 @@ Route::middleware([
             ->middleware('permission:articles.edit')
             ->name('publish-now');
         Route::get('/', [ArticleController::class, 'index'])
-            ->middleware('permission:articles.view,articles.create,articles.edit,articles.archive,articles.correct')
+            ->middleware('permission:articles.view,articles.create,articles.edit,articles.archive,articles.correct,articles.delete')
             ->name('index');
         Route::get('/create', [ArticleController::class, 'create'])
             ->middleware('permission:articles.create')
@@ -352,6 +351,12 @@ Route::middleware([
         Route::post('/{article}/corrections', [CorrectionController::class, 'store'])
             ->middleware('permission:articles.correct')
             ->name('corrections.store');
+        Route::delete('/{article}', [DeletedArticleController::class, 'destroy'])
+            ->middleware('permission:articles.delete')
+            ->name('destroy');
+        Route::post('/{article}/restore-deleted', [DeletedArticleController::class, 'restore'])
+            ->middleware('permission:articles.delete')
+            ->name('restore-deleted');
         Route::get('/{article}', [ArticleController::class, 'show'])
             ->middleware('permission:articles.view,articles.edit,articles.archive,articles.correct')
             ->name('show');
@@ -440,3 +445,5 @@ Route::middleware([
         return to_route('admin._kit')->with('success', 'পুনর্বিন্যাসের ডেমো অনুরোধ গ্রহণ করা হয়েছে।');
     })->name('_kit.reorder');
 });
+
+Route::patch('/locale', LocaleController::class)->name('locale.update');

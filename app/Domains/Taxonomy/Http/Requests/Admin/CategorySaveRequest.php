@@ -76,45 +76,57 @@ class CategorySaveRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $category = $this->route('category');
             $parentId = $this->input('parent_id');
+            $normalizedParentId = $parentId === null || $parentId === '' ? null : (int) $parentId;
+            $isExistingSystemView = $category instanceof Category
+                && CategoryKind::from((string) $category->getRawOriginal('kind')) === CategoryKind::SystemView;
 
-            if ($parentId !== null) {
-                $parentId = (int) $parentId;
-                $parent = Category::query()->find($parentId);
+            if ($normalizedParentId !== null) {
+                $parent = Category::query()->find($normalizedParentId);
 
                 if (
                     $parent !== null
                         && CategoryKind::from((string) $parent->getRawOriginal('kind')) === CategoryKind::SystemView
                 ) {
-                    $validator->errors()->add('parent_id', 'সিস্টেম ভিউ বিভাগের অধীনে বিভাগ রাখা যাবে না।');
+                    $validator->errors()->add('parent_id', __('admin.categories.system_view_cannot_have_children'));
                 }
 
                 if ($category instanceof Category) {
-                    if ($category->getKey() === $parentId) {
-                        $validator->errors()->add('parent_id', 'একটি বিভাগ নিজেই নিজের অভিভাবক হতে পারে না।');
-                    } elseif ($category->descendants()->contains('id', $parentId)) {
-                        $validator->errors()->add('parent_id', 'কোনো অধস্তন বিভাগকে অভিভাবক করা যাবে না।');
+                    if ($category->getKey() === $normalizedParentId) {
+                        $validator->errors()->add('parent_id', __('requests.category.parent_self'));
+                    } elseif ($category->descendants()->contains('id', $normalizedParentId)) {
+                        $validator->errors()->add('parent_id', __('requests.category.parent_descendant'));
                     }
                 }
             }
 
-            if ($this->input('kind') !== CategoryKind::SystemView->value) {
+            if ($isExistingSystemView) {
+                if ((string) $this->input('kind') !== CategoryKind::SystemView->value) {
+                    $validator->errors()->add('kind', __('admin.categories.system_view_field_locked'));
+                }
+
+                if ($this->input('route_key') !== $category->route_key) {
+                    $validator->errors()->add('route_key', __('admin.categories.system_view_field_locked'));
+                }
+
+                $originalParentId = $category->parent_id === null ? null : (int) $category->parent_id;
+                if ($normalizedParentId !== $originalParentId) {
+                    $validator->errors()->add('parent_id', __('admin.categories.system_view_field_locked'));
+                }
+
+                if ((string) $this->input('slug') !== (string) $category->slug) {
+                    $validator->errors()->add('slug', __('admin.categories.system_view_field_locked'));
+                }
+
                 return;
             }
 
-            if ($parentId !== null) {
-                $validator->errors()->add('parent_id', 'সিস্টেম ভিউ বিভাগ অন্য বিভাগের অধীনে রাখা যাবে না।');
-            }
-
-            if (! $category instanceof Category) {
-                return;
-            }
-
-            if ($category->children()->exists()) {
-                $validator->errors()->add('kind', 'সন্তান বিভাগ থাকলে এই বিভাগকে সিস্টেম ভিউ করা যাবে না।');
-            }
-
-            if ($category->hasArticleUsage()) {
-                $validator->errors()->add('kind', 'সংবাদে ব্যবহৃত বিভাগকে সিস্টেম ভিউ করা যাবে না।');
+            if ($this->input('kind') === CategoryKind::SystemView->value) {
+                $validator->errors()->add(
+                    'kind',
+                    $category instanceof Category
+                        ? __('admin.categories.system_view_cannot_convert')
+                        : __('admin.categories.system_view_cannot_create'),
+                );
             }
         });
     }

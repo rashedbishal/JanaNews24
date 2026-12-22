@@ -4,6 +4,7 @@ namespace App\Domains\Notifications\Actions;
 
 use App\Domains\Engagement\Enums\CommentStatus;
 use App\Domains\Engagement\Models\Comment;
+use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Notifications\CommentAwaitingModeration;
 use App\Domains\Notifications\Services\NotificationRecipientResolver;
 use Illuminate\Support\Facades\Notification;
@@ -24,7 +25,9 @@ class NotifyCommentModerators
             return 0;
         }
 
-        $recipients = $this->recipients->activeStaff();
+        $recipients = $this->recipients->withPermission(
+            AdminPermission::CommentsModerate,
+        );
         if ($recipients->isEmpty()) {
             return 0;
         }

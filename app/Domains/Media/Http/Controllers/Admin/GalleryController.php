@@ -65,7 +65,7 @@ class GalleryController
         $gallery = $saveGallery->handle(null, $request->validated(), $user);
 
         return to_route('admin.galleries.edit', ['gallery' => $gallery])
-            ->with('success', 'গ্যালারি তৈরি হয়েছে।');
+            ->with('success', __('media.gallery_created'));
     }
 
     public function edit(Gallery $gallery): Response
@@ -117,13 +117,13 @@ class GalleryController
 
         $saveGallery->handle($gallery, $request->validated(), $user);
 
-        return back()->with('success', 'গ্যালারি হালনাগাদ হয়েছে।');
+        return back()->with('success', __('media.gallery_updated'));
     }
 
     public function destroy(Gallery $gallery, SaveGallery $saveGallery): RedirectResponse
     {
         $saveGallery->delete($gallery);
 
-        return to_route('admin.galleries.index')->with('success', 'গ্যালারি মুছে ফেলা হয়েছে।');
+        return to_route('admin.galleries.index')->with('success', __('media.gallery_deleted'));
     }
 }

@@ -23,8 +23,6 @@ export function MediaImage({
     const webpSrcSet = sources
         .map(([width, url]) => `${url} ${width}w`)
         .join(', ');
-    const jpeg = variants['1024_jpeg'];
-    const jpegFallback = jpeg && isUrl(jpeg) ? jpeg : undefined;
 
     return (
         <picture>
@@ -32,8 +30,7 @@ export function MediaImage({
                 <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
             )}
             <img
-                src={jpegFallback ?? src}
-                srcSet={jpegFallback ? `${jpegFallback} 1024w` : undefined}
+                src={src}
                 sizes={sizes}
                 loading="lazy"
                 className={className}

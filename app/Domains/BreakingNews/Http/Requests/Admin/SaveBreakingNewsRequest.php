@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class SaveBreakingNewsRequest extends FormRequest
 {
+    public const HEADLINE_MAX = 120;
+
     /**
      * @return array<string, mixed>
      */
@@ -30,7 +32,7 @@ class SaveBreakingNewsRequest extends FormRequest
 
         return [
             'article_id' => ['required', 'integer', $articleRule, $uniqueArticle],
-            'headline_override' => ['nullable', 'string', 'max:120'],
+            'headline_override' => ['nullable', 'string', 'max:'.self::HEADLINE_MAX],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
@@ -43,11 +45,13 @@ class SaveBreakingNewsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'article_id.required' => 'প্রকাশিত সংবাদ নির্বাচন করুন।',
-            'article_id.exists' => 'শুধু বর্তমানে প্রকাশিত সংবাদ ব্রেকিং নিউজে যোগ করা যাবে।',
-            'headline_override.max' => 'বিকল্প শিরোনাম ৫০০ অক্ষরের মধ্যে হতে হবে।',
-            'starts_at.date' => 'শুরুর সময়টি সঠিক নয়।',
-            'ends_at.date' => 'শেষের সময়টি সঠিক নয়।',
+            'article_id.required' => __('requests.breaking_news.article_required'),
+            'article_id.exists' => __('requests.breaking_news.article_exists'),
+            'headline_override.max' => __('requests.breaking_news.headline_max', [
+                'max' => self::HEADLINE_MAX,
+            ]),
+            'starts_at.date' => __('requests.breaking_news.starts_at_date'),
+            'ends_at.date' => __('requests.breaking_news.ends_at_date'),
         ];
     }
 }

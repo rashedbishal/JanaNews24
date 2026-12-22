@@ -131,7 +131,10 @@ test('notification summary endpoint returns the current bell data as JSON', func
 });
 
 test('comment moderation notices batch new pending comments to moderators', function (): void {
-    $moderator = notificationDashboardUser();
+    $moderator = grantAdminPermissions(
+        notificationDashboardUser(),
+        AdminPermission::CommentsModerate,
+    );
     $otherStaff = notificationDashboardUser();
     Comment::factory()->count(2)->create();
 
@@ -143,7 +146,7 @@ test('comment moderation notices batch new pending comments to moderators', func
         ->and(DB::table('notifications')
             ->where('notifiable_id', $otherStaff->getKey())
             ->where('data->action', 'comments_awaiting_moderation')
-            ->exists())->toBeTrue();
+            ->exists())->toBeFalse();
 });
 
 test('a notification leads to its page, in the bell and on the notifications page', function (): void {

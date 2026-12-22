@@ -49,7 +49,7 @@ return [
 
         'media' => [
             'driver' => 'local',
-            'root' => storage_path('app/media'),
+            'root' => env('MEDIA_STORAGE_PATH', storage_path('app/media')),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/media',
             'visibility' => 'public',
             'throw' => false,

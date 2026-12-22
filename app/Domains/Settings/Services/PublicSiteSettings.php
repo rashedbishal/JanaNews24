@@ -5,10 +5,13 @@ namespace App\Domains\Settings\Services;
 use App\Domains\Media\Models\Media;
 use App\Domains\Settings\Models\SiteSetting;
 use App\Support\Bangla\BanglaFormatter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 class PublicSiteSettings
 {
+    public const CACHE_KEY = 'public-site-settings:v1';
+
     /**
      * @return array{
      *     name: string,
@@ -19,11 +22,37 @@ class PublicSiteSettings
      *     footer_links: list<array{label: string, href: string}>,
      *     default_meta_description: string,
      *     secondary_calendar: bool,
+     *     numerals: 'bn'|'en',
      *     day_periods: list<array{label: string, start: string, end: string}>,
      *     server_time: string
      * }
      */
     public function get(): array
+    {
+        $settings = Cache::remember(
+            self::CACHE_KEY,
+            now()->addHour(),
+            fn (): array => $this->build(),
+        );
+
+        return [...$settings, 'server_time' => now()->toIso8601String()];
+    }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     tagline: string,
+     *     logo_url: string|null,
+     *     home_url: string,
+     *     social_links: list<array{label: string, href: string}>,
+     *     footer_links: list<array{label: string, href: string}>,
+     *     default_meta_description: string,
+     *     secondary_calendar: bool,
+     *     numerals: 'bn'|'en',
+     *     day_periods: list<array{label: string, start: string, end: string}>
+     * }
+     */
+    private function build(): array
     {
         $settings = SiteSetting::query()
             ->whereIn('setting_key', [
@@ -33,6 +62,7 @@ class PublicSiteSettings
                 'social',
                 'seo.default_meta_description',
                 'display.secondary_calendar',
+                'display.numerals',
             ])
             ->get(['setting_key', 'setting_value'])
             ->mapWithKeys(static fn (SiteSetting $setting): array => [
@@ -61,10 +91,10 @@ class PublicSiteSettings
             'footer_links' => $this->footerLinks(),
             'default_meta_description' => array_key_exists('seo.default_meta_description', $settings)
                 ? $this->stringValue($settings['seo.default_meta_description'])
-                : 'বাংলাদেশ ও বিশ্বের সর্বশেষ সংবাদ, রাজনীতি, অর্থনীতি, খেলাধুলা, বিনোদন ও গুরুত্বপূর্ণ খবর পড়ুন JanaNews24-এ।',
+                : __('public.default_meta_description'),
             'secondary_calendar' => filter_var($settings['display.secondary_calendar'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'numerals' => ($settings['display.numerals'] ?? null) === 'en' ? 'en' : 'bn',
             'day_periods' => app(BanglaFormatter::class)->dayPeriods(),
-            'server_time' => now()->toIso8601String(),
         ];
     }
 
@@ -78,9 +108,9 @@ class PublicSiteSettings
         }
 
         $labels = [
-            'facebook' => 'ফেসবুক',
-            'youtube' => 'ইউটিউব',
-            'x' => 'এক্স',
+            'facebook' => __('public.social.facebook'),
+            'youtube' => __('public.social.youtube'),
+            'x' => __('public.social.x'),
         ];
         $links = [];
 
@@ -101,10 +131,10 @@ class PublicSiteSettings
     private function footerLinks(): array
     {
         $pages = [
-            ['route' => 'public.about', 'label' => 'আমাদের সম্পর্কে'],
-            ['route' => 'public.editorial-policy', 'label' => 'সম্পাদকীয় নীতিমালা'],
-            ['route' => 'public.privacy-policy', 'label' => 'গোপনীয়তা নীতি'],
-            ['route' => 'public.contact', 'label' => 'যোগাযোগ'],
+            ['route' => 'public.about', 'label' => __('public.pages.about')],
+            ['route' => 'public.editorial-policy', 'label' => __('public.pages.editorial_policy')],
+            ['route' => 'public.privacy-policy', 'label' => __('public.pages.privacy_policy')],
+            ['route' => 'public.contact', 'label' => __('public.pages.contact')],
         ];
 
         if (! Route::has('public.about')) {

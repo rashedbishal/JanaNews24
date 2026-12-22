@@ -27,7 +27,7 @@ type Item = {
     starts_at: string | null;
     ends_at: string | null;
     display_order: number;
-    status: 'active' | 'scheduled' | 'expired' | 'inactive';
+    status: 'live' | 'scheduled' | 'expired' | 'inactive';
 };
 
 type Props = {
@@ -173,8 +173,8 @@ export default function NoticeStripsIndex({ items, filters }: Props) {
                             type: 'select',
                             options: [
                                 {
-                                    value: 'active',
-                                    label: t('noticeStrips.status.active'),
+                                    value: 'live',
+                                    label: t('noticeStrips.status.live'),
                                 },
                                 {
                                     value: 'scheduled',

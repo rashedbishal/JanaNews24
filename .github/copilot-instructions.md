@@ -1,4 +1,6 @@
-# JanaNews — Copilot project instructions
+> **DEPRECATED:** This file is retained as a historical snapshot only. The current project instructions are in the repository-root [Antigravity.md](../../Antigravity.md). Do not use or update this file.
+
+# JanaNews — Copilot project instructions (deprecated)
 
 ## What we are building
 A full-fledged Bangla digital newspaper for Bangladesh, in ONE Laravel application with two interfaces:

@@ -9,6 +9,7 @@ enum AdminPermission: string
     case ArticlesEdit = 'articles.edit';
     case ArticlesArchive = 'articles.archive';
     case ArticlesCorrect = 'articles.correct';
+    case ArticlesDelete = 'articles.delete';
 
     case CategoriesView = 'categories.view';
     case CategoriesCreate = 'categories.create';
@@ -92,7 +93,8 @@ enum AdminPermission: string
             self::ArticlesCreate,
             self::ArticlesEdit,
             self::ArticlesArchive,
-            self::ArticlesCorrect => 'articles',
+            self::ArticlesCorrect,
+            self::ArticlesDelete => 'articles',
 
             self::CategoriesView,
             self::CategoriesCreate,
@@ -178,7 +180,11 @@ enum AdminPermission: string
 
     public function isSensitive(): bool
     {
-        return $this === self::SettingsView || $this === self::SettingsEdit;
+        return in_array($this, [
+            self::ArticlesDelete,
+            self::SettingsView,
+            self::SettingsEdit,
+        ], true);
     }
 
     /**
@@ -190,7 +196,8 @@ enum AdminPermission: string
             self::ArticlesCreate,
             self::ArticlesEdit,
             self::ArticlesArchive,
-            self::ArticlesCorrect => [self::ArticlesView],
+            self::ArticlesCorrect,
+            self::ArticlesDelete => [self::ArticlesView],
 
             self::CategoriesCreate,
             self::CategoriesEdit,

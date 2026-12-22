@@ -1,4 +1,4 @@
-import { useDateTime } from '@/hooks/use-date-time';
+import { usePublicFormat } from '@/hooks/use-public-format';
 import { PublicPagination } from '@/components/public/pagination';
 import { Link } from '@inertiajs/react';
 import { SeoHead } from '@/components/public/seo-head';
@@ -48,7 +48,7 @@ type Props = {
 };
 
 export default function PublicVideos({ seo, title, articles }: Props) {
-    const formatDateTime = useDateTime();
+    const { formatDateTime } = usePublicFormat();
 
     return (
         <>

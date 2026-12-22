@@ -29,7 +29,7 @@ class SaveArticleData
 
         if ($query->exists()) {
             throw ValidationException::withMessages([
-                'slug' => 'এই স্লাগটি অন্য একটি সংবাদের জন্য ব্যবহৃত হয়েছে।',
+                'slug' => __('admin.errors.article_slug_in_use'),
             ]);
         }
     }

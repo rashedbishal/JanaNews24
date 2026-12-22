@@ -5,6 +5,8 @@ use App\Domains\Editorial\Enums\ArticleStatus;
 use App\Domains\Editorial\Models\Article;
 use App\Domains\Homepage\Models\HomepageItem;
 use App\Domains\Homepage\Models\HomepageSection;
+use App\Domains\Media\Enums\MediaType;
+use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -208,6 +210,129 @@ it('prioritizes the featured manual placement and exposes it only when included 
             ->where('sections.0.featured_article_id', $featured->getKey())
             ->has('sections.0.items', 1)
             ->where('sections.0.items.0.id', $featured->getKey()));
+});
+
+it('keeps empty sections safe and filters placements by article state, window, duplicates and item limits', function (): void {
+    Cache::flush();
+    $emptySection = HomepageSection::query()->create([
+        'name' => 'Empty section',
+        'slug' => 'empty-section-test',
+        'layout_type' => 'list',
+        'source_type' => 'manual',
+        'display_order' => 1,
+        'max_items' => 2,
+        'is_active' => true,
+    ]);
+    $manualSection = HomepageSection::query()->create([
+        'name' => 'Manual section',
+        'slug' => 'manual-section-test',
+        'layout_type' => 'list',
+        'source_type' => 'manual',
+        'display_order' => 2,
+        'max_items' => 2,
+        'is_active' => true,
+    ]);
+    $latestSection = HomepageSection::query()->create([
+        'name' => 'Latest section',
+        'slug' => 'latest-section-test',
+        'layout_type' => 'grid-4',
+        'source_type' => 'latest',
+        'display_order' => 3,
+        'max_items' => 2,
+        'is_active' => true,
+    ]);
+    $longTitle = str_repeat('দীর্ঘ শিরোনাম ', 30);
+    $noImage = Article::factory()->create([
+        'title' => $longTitle,
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinutes(5),
+        'featured_media_id' => null,
+    ]);
+    $missingImage = Media::factory()->create([
+        'media_type' => MediaType::Image,
+        'storage_path' => 'missing/homepage-image.webp',
+        'disk' => 'public',
+    ]);
+    $withMissingFile = Article::factory()->create([
+        'title' => 'Image path is missing',
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinutes(4),
+        'featured_media_id' => $missingImage->getKey(),
+    ]);
+    $manualOverflow = Article::factory()->create([
+        'title' => 'Manual overflow',
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinutes(3),
+    ]);
+    $archived = Article::factory()->create(['status' => ArticleStatus::Archived]);
+    $deleted = Article::factory()->create(['status' => ArticleStatus::Archived]);
+    $deleted->delete();
+    $notStarted = Article::factory()->create([
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinute(),
+    ]);
+    $expired = Article::factory()->create([
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subMinute(),
+    ]);
+    $latestOne = Article::factory()->create([
+        'title' => 'Latest one',
+        'status' => ArticleStatus::Published,
+        'published_at' => now(),
+    ]);
+    $latestTwo = Article::factory()->create([
+        'title' => 'Latest two',
+        'status' => ArticleStatus::Published,
+        'published_at' => now()->subSecond(),
+    ]);
+
+    foreach ([
+        [$noImage, null, null],
+        [$withMissingFile, null, null],
+        [$manualOverflow, null, null],
+        [$archived, null, null],
+        [$deleted, null, null],
+        [$notStarted, now()->addMinute(), null],
+        [$expired, null, now()->subMinute()],
+    ] as [$article, $startsAt, $endsAt]) {
+        HomepageItem::query()->create([
+            'section_id' => $manualSection->getKey(),
+            'article_id' => $article->getKey(),
+            'display_order' => HomepageItem::query()
+                ->where('section_id', $manualSection->getKey())->count() + 1,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+        ]);
+    }
+
+    $this->get(route('public.home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/home')
+            ->has('sections', 3)
+            ->where('sections.0.id', $emptySection->getKey())
+            ->has('sections.0.items', 0)
+            ->has('sections.1.items', 2)
+            ->where('sections.1.items.0.id', $noImage->getKey())
+            ->where('sections.1.items.1.id', $withMissingFile->getKey())
+            ->where('sections.1.items.0.title', $longTitle)
+            ->where('sections.1.items.0.featured_image', null)
+            ->where('sections.1.items.1.featured_image.url', $missingImage->url)
+            ->has('sections.2.items', 2)
+            ->where('sections.2.items.0.id', $latestOne->getKey())
+            ->where('sections.2.items.1.id', $latestTwo->getKey())
+            ->missing('sections.2.items.2'));
+    expect($manualOverflow->getKey())->not->toBe($latestOne->getKey());
+});
+
+it('renders the public home page with no configured sections', function (): void {
+    Cache::flush();
+
+    $this->get(route('public.home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/home')
+            ->has('sections', 0));
 });
 
 it('shares ordered live breaking news across public pages and lists it at a 30-second cache age', function (): void {

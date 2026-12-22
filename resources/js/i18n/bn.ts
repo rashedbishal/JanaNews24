@@ -169,6 +169,8 @@ export const bn = {
     'permissions.articles.edit': 'সংবাদ সম্পাদনা ও সময় নির্ধারণ করুন',
     'permissions.articles.archive': 'সংবাদ আর্কাইভ ও পুনরায় প্রকাশ করুন',
     'permissions.articles.correct': 'সংবাদে সংশোধনী যোগ করুন',
+    'permissions.articles.delete':
+        'আর্কাইভ করা সংবাদ মুছুন ও মুছে ফেলা সংবাদ ফিরিয়ে আনুন',
     'permissions.categories.view': 'বিভাগ দেখুন',
     'permissions.categories.create': 'বিভাগ তৈরি করুন',
     'permissions.categories.edit': 'বিভাগ সম্পাদনা করুন',
@@ -419,6 +421,17 @@ export const bn = {
         'সংবাদ সংরক্ষণ করুন নির্বাচন করলেই পরিবর্তনগুলো সংরক্ষিত হবে।',
     'articles.direct.publicDate': 'প্রকাশের তারিখ',
     'articles.direct.goLiveAt': 'লাইভ হওয়ার সময় (ঢাকা)',
+    'articles.sort.publishedAt': 'প্রকাশিত',
+    'articles.sort.goLiveAt': 'লাইভ হওয়ার সময়',
+    'articles.sort.updatedAt': 'হালনাগাদ',
+    'articles.sort.createdAt': 'তৈরি',
+    'articles.activeTab': 'সংবাদ',
+    'articles.deletedTab': 'মুছে ফেলা',
+    'articles.delete': 'মুছুন',
+    'articles.restore': 'আর্কাইভে ফিরিয়ে আনুন',
+    'articles.deleteConfirmTitle': 'আর্কাইভ করা সংবাদটি মুছবেন?',
+    'articles.deleteConfirmDescription':
+        'সংবাদটি পাবলিক পেজ থেকে সরানো হবে এবং পরে ফিরিয়ে আনা যাবে।',
     'articles.direct.saved': 'সংবাদ সংরক্ষণ হয়েছে।',
     'articles.slug.taken':
         'এই শিরোনামে আরেকটি সংবাদ আগেই আছে। শিরোনাম একটু বদলে আবার সংরক্ষণ করুন।',
@@ -485,7 +498,7 @@ export const bn = {
     'noticeStrips.invalidLink': 'সঠিক http, https অথবা mailto URL দিন।',
     'noticeStrips.applyLink': 'লিংক প্রয়োগ',
     'noticeStrips.removeLink': 'লিংক সরান',
-    'noticeStrips.status.active': 'সক্রিয়',
+    'noticeStrips.status.live': 'চলমান',
     'noticeStrips.status.scheduled': 'নির্ধারিত',
     'noticeStrips.status.expired': 'মেয়াদোত্তীর্ণ',
     'noticeStrips.status.inactive': 'নিষ্ক্রিয়',
@@ -841,6 +854,7 @@ export const bn = {
         'এই রেকর্ডটি কেবল দেখার জন্য; এটি সম্পাদনা বা মুছে ফেলা যায় না।',
     'audit.message_e52878cef4': 'অডিট লগ',
     'audit.message_e5fdb66e0a': 'সব ব্যবহারকারী',
+    'audit.action.tag.deleted': 'ট্যাগ মুছে ফেলা হয়েছে',
     'auth.message_02120782dc': 'পাসওয়ার্ড নিশ্চিতকরণ',
     'auth.message_0623113b62': 'যাচাইকরণ ইমেইল আবার পাঠান',
     'auth.message_09737192f6': 'ইমেইলে পাঠানো লিংকে ক্লিক করে আপনার ঠিকানা যাচাই করুন।',
@@ -915,6 +929,11 @@ export const bn = {
     'categories.message_ca1cfd9174': 'মূল বিভাগ',
     'categories.message_d60ec6994c':
         'সন্তান বা সংবাদ থাকলে বিভাগ মুছবেন না; নিষ্ক্রিয় করুন।',
+    'categories.systemBadge': 'সিস্টেম',
+    'categories.systemReadOnlyHint':
+        'সিস্টেম ভিউ বিভাগগুলো সুরক্ষিত নেভিগেশন এন্ট্রি; এগুলো মুছে ফেলা বা রূপান্তর করা যাবে না।',
+    'categories.systemFieldsLocked':
+        'সিস্টেম ভিউ বিভাগের ধরন, রুট কী, অভিভাবক ও স্লাগ পরিবর্তন করা যাবে না।',
     'categories.message_da68738e5e': 'বিভাগ মুছে ফেলবেন?',
     'categories.message_e317b331c6': 'বিভাগ মুছুন',
     'categories.message_e5d4afecb9': 'বিভাগ হালনাগাদ করুন',
@@ -923,6 +942,9 @@ export const bn = {
     'categories.message_ffd9e2869a': 'ইংরেজি নাম',
     'comments.message_0770b9b571': '· মন্তব্য #{p0}-এর উত্তর',
     'comments.message_24e97fe5af': 'নির্বাচিত মন্তব্য',
+    'comments.bulk.invalid': 'নির্বাচিত মন্তব্যগুলো মডারেট করা যায়নি।',
+    'comments.bulk.limitExceeded':
+        'একবারে সর্বোচ্চ {limit}টি মন্তব্য নির্বাচন করা যাবে।',
     'comments.message_401f4f4a50': 'এই ফিল্টারে কোনো মন্তব্য পাওয়া যায়নি।',
     'comments.message_477bca8d38': 'পাঠকের মন্তব্য যাচাই, অনুমোদন ও পরিচালনা করুন।',
     'comments.message_528c8838b3': 'খুঁজুন',
@@ -1089,6 +1111,7 @@ export const bn = {
     'galleries.noResults': 'মিলে যাওয়া কোনো গ্যালারি নেই।',
     'homepage.message_0936d96d78': 'বিশেষ সংবাদ হিসেবে দেখান',
     'homepage.message_160bafab70': 'বিভাগভিত্তিক সংবাদ',
+    'homepage.sourceCategoryWarning': 'উৎস বিভাগ অনুপস্থিত বা নিষ্ক্রিয়',
     'homepage.message_170462686e': 'স্লাগ',
     'homepage.message_1d9bc10126': 'সংবাদটি যোগ করা যায়নি।',
     'homepage.message_2918987cee': 'পরিবর্তন সংরক্ষণ',
@@ -1170,6 +1193,8 @@ export const bn = {
     'media.message_cb95e21af7': 'ফাইল আপলোড করা যায়নি।',
     'media.message_cde51fbabe': 'থাম্বনেইল নির্বাচন',
     'media.message_ce158dce20': '{count}টি সংবাদের সঙ্গে যুক্ত',
+    'media.external_video_delete_disabled':
+        'ভিডিওটি মুছে ফেলার আগে সংবাদ থেকে রেফারেন্স সরান।',
     'media.message_d02c1de037': 'তথ্য',
     'media.message_d10b6abf02': 'পরের',
     'media.message_d80ff07c93': 'ধরন',
@@ -1257,6 +1282,8 @@ export const bn = {
     'settings.message_8a121853ec': 'যোগাযোগের ইমেইল',
     'settings.message_904ca69398': 'সাইট সেটিংস',
     'settings.message_94ca4a28a6': 'অঙ্কের ধরন',
+    'settings.numerals_help':
+        'এই সেটিংয়ে সাইটের তারিখ, সময় ও গণনায় ব্যবহৃত অঙ্ক বদলাবে; URL এবং যন্ত্র-পাঠযোগ্য তথ্য বদলাবে না।',
     'settings.message_a17db48d67': 'ফোন নম্বর',
     'settings.message_a3cbc7ec1d': 'দৃশ্যমানতা সেটিংস',
     'settings.message_a5873a70bc': 'বর্তমান পাসওয়ার্ড',

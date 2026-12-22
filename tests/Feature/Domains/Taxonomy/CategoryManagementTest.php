@@ -8,6 +8,7 @@ use App\Domains\Media\Models\Media;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
+use App\Domains\Taxonomy\Services\NavigationBuilder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -106,11 +107,31 @@ it('refuses to delete categories with children or article usage', function (): v
     expect($usedCategory->fresh())->not->toBeNull();
 });
 
+it('allows deleting a category referenced only by a soft-deleted article without losing its stored category ids', function (): void {
+    $category = Category::factory()->create();
+    $article = Article::factory()->create(['category_id' => $category->getKey()]);
+    $article->categories()->attach($category->getKey(), ['is_primary' => true]);
+    $article->delete();
+
+    $this->delete(route('admin.categories.destroy', $category))
+        ->assertRedirect(route('admin.categories.index'));
+
+    expect(Category::withTrashed()->findOrFail($category->getKey())->trashed())
+        ->toBeTrue()
+        ->and($article->fresh()->trashed())->toBeTrue()
+        ->and(Article::withTrashed()->findOrFail($article->getKey())->category_id)
+        ->toBe($category->getKey())
+        ->and(DB::table('article_categories')
+            ->where('article_id', $article->getKey())
+            ->where('category_id', $category->getKey())
+            ->exists())->toBeTrue();
+});
+
 it('persists category reordering and audits the change', function (): void {
     $first = Category::factory()->create(['display_order' => 1]);
     $second = Category::factory()->create(['display_order' => 2]);
     $third = Category::factory()->create(['display_order' => 3]);
-    Cache::put('nav:main', ['cached'], 60);
+    Cache::put(NavigationBuilder::CACHE_KEY, ['cached'], 60);
 
     $this->post(route('admin.categories.reorder'), [
         'order' => [$third->id, $first->id, $second->id],
@@ -118,7 +139,7 @@ it('persists category reordering and audits the change', function (): void {
 
     expect(Category::query()->orderBy('display_order')->pluck('id')->all())
         ->toBe([$third->id, $first->id, $second->id])
-        ->and(Cache::has('nav:main'))->toBeFalse()
+        ->and(Cache::has(NavigationBuilder::CACHE_KEY))->toBeFalse()
         ->and(AuditLog::query()->where('action', 'category.reordered')->exists())
         ->toBeTrue();
 });

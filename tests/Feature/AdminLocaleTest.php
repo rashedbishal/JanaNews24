@@ -16,11 +16,12 @@ it('persists an authenticated staff locale and returns a localized flash message
     expect($user->fresh()->ui_locale)->toBe('en');
 });
 
-it('requires staff authentication to update the locale preference', function (): void {
+it('allows a guest to choose the staff login locale without persisting an account preference', function (): void {
     $this->from(route('login'))
         ->patch(route('admin.locale.update'), ['locale' => 'en'])
         ->assertRedirect(route('login'))
-        ->assertCookieMissing('admin_locale');
+        ->assertCookie('admin_locale', 'en')
+        ->assertSessionHas('success', 'Language preference updated.');
 });
 
 it('rejects locale values other than Bangla and English', function (): void {
@@ -40,7 +41,9 @@ it('prefers the staff account locale to the guest locale cookie', function (): v
     $this->actingAs($user)
         ->withCookie('admin_locale', 'bn')
         ->get(route('admin.dashboard'))
-        ->assertInertia(fn ($page) => $page->where('adminLocale', 'en'));
+        ->assertInertia(fn ($page) => $page
+            ->where('adminLocale', 'en')
+            ->where('dayPeriods', config('jananews.day_periods')));
 });
 
 it('uses the guest cookie on staff login and ignores it on the public site', function (): void {

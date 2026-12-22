@@ -198,6 +198,17 @@ return [
     */
 
     'attributes' => [
+        'name' => 'name',
+        'email' => 'email',
+        'phone' => 'phone',
+        'password' => 'password',
+        'login' => 'login',
+        'title' => 'title',
+        'slug' => 'slug',
+        'summary' => 'summary',
+        'body' => 'body',
+        'status' => 'status',
+        'locale' => 'locale',
         'settings.appearance.login_background_media_id' => 'login background image',
         'settings.appearance.login_background_focal_x' => 'horizontal focal point',
         'settings.appearance.login_background_focal_y' => 'vertical focal point',

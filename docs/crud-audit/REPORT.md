@@ -1,132 +1,134 @@
-# Chunk 57G — Cross-Cutting Audit and Final Report
+# CRUD Audit Report — 57G Baseline and 58G Final Results
+
+> The initial sections below preserve the original 57G audit baseline. The current final status, per-item evidence, owner follow-up and command sequence are in the 58G addendum at the end.
 
 ## Scope and method
 
-This report consolidates the audit-only work for chunks 57B–57G. It does not change application behavior. The audit used existing feature tests, gated Pest audit tests, gated frontend source tests, static source scans, MySQL test-database checks, route inventory, translation-key comparison, query logging, `EXPLAIN`, and normal frontend/backend validation commands.
+The historical 57G baseline consolidated audit-only work for chunks 57B–57G and did not change application behavior. It used existing feature tests, gated Pest audit tests, gated frontend source tests, static source scans, MySQL test-database checks, route inventory, translation-key comparison, query logging, `EXPLAIN`, and normal frontend/backend validation commands.
 
 The dedicated test database is `jananews_test` through `phpunit.xml`. The audit gate is `RUN_AUDIT_TESTS=1`. No application code was modified.
 
 ## Result counts
 
-| Chunk | PASS | FAIL | NOT VERIFIED | Total |
-| --- | ---: | ---: | ---: | ---: |
-| 57B | 10 | 5 | 2 | 17 |
-| 57C | 8 | 3 | 5 | 16 |
-| 57D | 11 | 4 | 5 | 20 |
-| 57E | 11 | 3 | 4 | 18 |
-| 57F | 8 | 1 | 1 | 10 |
-| 57G | 9 | 2 | 0 | 11 |
-| **Overall** | **57** | **18** | **17** | **92** |
+| Chunk       |   PASS |   FAIL | NOT VERIFIED |  Total |
+| ----------- | -----: | -----: | -----------: | -----: |
+| 57B         |     10 |      5 |            2 |     17 |
+| 57C         |      8 |      3 |            5 |     16 |
+| 57D         |     11 |      4 |            5 |     20 |
+| 57E         |     11 |      3 |            4 |     18 |
+| 57F         |      8 |      1 |            1 |     10 |
+| 57G         |      9 |      2 |            0 |     11 |
+| **Overall** | **57** | **18** |       **17** | **92** |
 
 Findings: 20 total. Per module:
 
-| Module | Findings |
-| --- | --- |
-| Documentation | F-1 |
-| Articles | F-2, F-6 |
-| Taxonomy | F-3, F-4, F-5 |
-| Media | F-7, F-8, F-9 |
+| Module                       | Findings                     |
+| ---------------------------- | ---------------------------- |
+| Documentation                | F-1                          |
+| Articles                     | F-2, F-6                     |
+| Taxonomy                     | F-3, F-4, F-5                |
+| Media                        | F-7, F-8, F-9                |
 | Site presentation / homepage | F-10, F-11, F-12, F-13, F-14 |
-| Engagement / newsletter | F-15, F-16, F-17, F-18 |
-| Identity | F-19 |
-| Cross-cutting i18n | F-20 |
+| Engagement / newsletter      | F-15, F-16, F-17, F-18       |
+| Identity                     | F-19                         |
+| Cross-cutting i18n           | F-20                         |
 
 ## Complete operation matrix
 
-| Chunk | Module / operation | Status | Finding |
-| --- | --- | --- | --- |
-| 57B | Articles — Read / list, filters, pagination | FAIL | F-6 |
-| 57B | Articles — Create / post now and scheduled | PASS | — |
-| 57B | Articles — Update / live edit and live pivots | PASS | — |
-| 57B | Articles — Schedule / publish-now / scheduler | PASS | — |
-| 57B | Articles — Archive / repost | PASS | — |
-| 57B | Articles — Delete | FAIL | F-2 |
-| 57B | Articles — Corrections create/list/public visibility | NOT VERIFIED | — |
-| 57B | Articles — Frontend form/index/show/403/unsaved behavior | NOT VERIFIED | F-6 partial |
-| 57B | Categories — Read / tree and list | PASS | — |
-| 57B | Categories — Create | PASS | — |
-| 57B | Categories — Update / system-view kind and route key | FAIL | F-3 |
-| 57B | Categories — Delete | FAIL | F-4 |
-| 57B | Categories — Reorder | PASS | — |
-| 57B | Tags — Create/Update/Delete | FAIL | F-5 |
-| 57B | Tags — Search endpoint | PASS | — |
-| 57B | Contributors — Create/Update/Read | PASS | — |
-| 57B | Contributors — Delete / published protection | PASS | — |
-| 57C | Media — Library list/filter/picker | PASS | — |
-| 57C | Media — Single-request upload and metadata | PASS | — |
-| 57C | Media — Delete protection / completed upload session | FAIL | F-7 |
-| 57C | Media — Exhaustive format matrix | NOT VERIFIED | — |
-| 57C | Media — WebP conversion and duplicate detection | PASS | — |
-| 57C | Media — Variant job | FAIL | F-9 |
-| 57C | Media — Chunked upload core / ownership / idempotency / prune | PASS | — |
-| 57C | Media — Chunked parallel lost-update / adaptive frontend retry | NOT VERIFIED | — |
-| 57C | Media — Chunked CSRF 419 / 413 behavior | NOT VERIFIED | — |
-| 57C | Galleries — Create/edit/delete/status/items/reorder | PASS | — |
-| 57C | Galleries — Cross-gallery item IDOR | PASS | — |
-| 57C | External videos — URL parsing and restore | PASS | — |
-| 57C | External videos — Delete used by article | FAIL | F-8 |
-| 57C | Editor media — TipTap image/video/related references | NOT VERIFIED | — |
-| 57C | Frontend media — Upload math, picker modes and raw-path exposure | PASS | — |
-| 57C | Frontend media — Drag/drop, leave-mid-upload, error boundary and broken-image behavior | NOT VERIFIED | — |
-| 57D | Homepage — Sections create/reorder | PASS | — |
-| 57D | Homepage — Section update/delete permission | NOT VERIFIED | — |
-| 57D | Homepage — Category used by a section | FAIL | F-10 |
-| 57D | Homepage — Items add/remove/reorder/feature/windows | PASS | — |
-| 57D | Homepage — Cache invalidation | FAIL | F-11, F-14 |
-| 57D | Homepage — Published-article search | PASS | — |
-| 57D | Homepage — Empty homepage/public layouts | NOT VERIFIED | — |
-| 57D | Breaking news — Create/update/delete/reorder | NOT VERIFIED | — |
-| 57D | Breaking news — Headline validation message | FAIL | F-12 |
-| 57D | Breaking news — Public ticker/page/cache | PASS | — |
-| 57D | Notice strips — Create/update/toggle/delete/reorder/schema | PASS | — |
-| 57D | Notice strips — Exact start/end boundaries and zero-live state | PASS | — |
-| 57D | Notice strips — Status precedence for inactive past-end notices | NOT VERIFIED | — |
-| 57D | Site settings — Every tab optional-empty save/audit | PASS | — |
-| 57D | Site settings — `display.numerals` | FAIL | F-13 |
-| 57D | Site settings — `display.day_periods` read-only key | NOT VERIFIED | — |
-| 57D | Site settings — Login background resolver and preview | PASS | — |
-| 57D | Site settings — Permissions and backup | PASS | — |
-| 57D | Frontend presentation — Dhaka-to-UTC datetime conversion | PASS | — |
-| 57D | Frontend presentation — Settings dirty/preview/focal UI | PASS | — |
-| 57E | Comments — Public submit and validation | FAIL | F-15 |
-| 57E | Comments — Moderation list/single/bulk | PASS | — |
-| 57E | Comments — Moderator notifications | FAIL | F-16 |
-| 57E | Comments — Public approved-only visibility | PASS | — |
-| 57E | Newsletter — Subscribe/confirm/unsubscribe tokens | FAIL | F-17, F-18 |
-| 57E | Newsletter — Admin list/filter/export | PASS | — |
-| 57E | Advertising — CRUD, types, resolver and HTML sandbox | PASS | — |
-| 57E | Advertising — Delete campaign/network cascade | PASS | — |
-| 57E | Analytics — Beacon, aggregate, prune and report | PASS | — |
-| 57E | Dashboard — Permission-aware widget counts | PASS | — |
-| 57E | Notifications — List/summary/read/read-all/unknown types | PASS | — |
-| 57E | Audit logs — Read/detail/append-only | PASS | — |
-| 57E | Reader-side forms — Registration/login/profile/bookmarks/contact/comment | PASS | — |
-| 57E | Frontend engagement — Static source checks | PASS | — |
-| 57E | Frontend engagement — Full browser interaction and 419/500/offline handling | NOT VERIFIED | — |
-| 57E | Comments — Bulk mixed IDs / huge selections | NOT VERIFIED | — |
-| 57E | Analytics — Large-data query-count and EXPLAIN | NOT VERIFIED | — |
-| 57E | Audit logs — Mutation coverage cross-check for every 57B-57D operation | NOT VERIFIED | — |
-| 57F | Admin accounts — List/create/update/delete/reset/activate/deactivate | PASS | — |
-| 57F | Admin accounts — Super-admin escalation and permission grants | PASS | — |
-| 57F | Own profile/password — Update and mass-assignment protection | PASS | — |
-| 57F | Staff login/sessions — Email/phone login, inactive, logout, locale and first Inertia response | PASS | — |
-| 57F | Staff sessions — Deactivation removes database sessions | FAIL | F-19 |
-| 57F | Permission sweep — Every admin route | PASS | — |
-| 57F | Permission dependencies — Every permission prerequisite | PASS | — |
-| 57F | Frontend access UX — Resolver, shell, auth props and error fallback | PASS | — |
-| 57F | Nested-route IDOR — Galleries, homepage, placements, comments and chunks | PASS | — |
-| 57F | Password policy — UI rules vs server rules | NOT VERIFIED | — |
-| 57G | I18N — English/Bangla key parity and used/missing keys | PASS | — |
-| 57G | I18N — Custom Form Request validation messages | FAIL | F-20 |
-| 57G | Frontend health — Normal check/types/test/i18n/build | PASS | — |
-| 57G | Backend health — Composer lint/types | PASS | — |
-| 57G | Backend health — Full gated Audit suite | FAIL | F-3-F-19 |
-| 57G | Performance — 501-row admin/public list counts and EXPLAIN | PASS | — |
-| 57G | Data consistency — Removed columns, seed idempotency and schema references | PASS | — |
-| 57G | Scheduled tasks/jobs — Registry and queue-job registration | PASS | — |
-| 57G | Route/page correspondence — Inertia components and frontend files | PASS | — |
-| 57G | Source health — any, ts-ignore, console.log, debug and hard-coded English | PASS | — |
-| 57G | Report — Final report and manual script | PASS | — |
+| Chunk | Module / operation                                                                            | Status       | Finding     |
+| ----- | --------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| 57B   | Articles — Read / list, filters, pagination                                                   | FAIL         | F-6         |
+| 57B   | Articles — Create / post now and scheduled                                                    | PASS         | —           |
+| 57B   | Articles — Update / live edit and live pivots                                                 | PASS         | —           |
+| 57B   | Articles — Schedule / publish-now / scheduler                                                 | PASS         | —           |
+| 57B   | Articles — Archive / repost                                                                   | PASS         | —           |
+| 57B   | Articles — Delete                                                                             | FAIL         | F-2         |
+| 57B   | Articles — Corrections create/list/public visibility                                          | NOT VERIFIED | —           |
+| 57B   | Articles — Frontend form/index/show/403/unsaved behavior                                      | NOT VERIFIED | F-6 partial |
+| 57B   | Categories — Read / tree and list                                                             | PASS         | —           |
+| 57B   | Categories — Create                                                                           | PASS         | —           |
+| 57B   | Categories — Update / system-view kind and route key                                          | FAIL         | F-3         |
+| 57B   | Categories — Delete                                                                           | FAIL         | F-4         |
+| 57B   | Categories — Reorder                                                                          | PASS         | —           |
+| 57B   | Tags — Create/Update/Delete                                                                   | FAIL         | F-5         |
+| 57B   | Tags — Search endpoint                                                                        | PASS         | —           |
+| 57B   | Contributors — Create/Update/Read                                                             | PASS         | —           |
+| 57B   | Contributors — Delete / published protection                                                  | PASS         | —           |
+| 57C   | Media — Library list/filter/picker                                                            | PASS         | —           |
+| 57C   | Media — Single-request upload and metadata                                                    | PASS         | —           |
+| 57C   | Media — Delete protection / completed upload session                                          | FAIL         | F-7         |
+| 57C   | Media — Exhaustive format matrix                                                              | NOT VERIFIED | —           |
+| 57C   | Media — WebP conversion and duplicate detection                                               | PASS         | —           |
+| 57C   | Media — Variant job                                                                           | FAIL         | F-9         |
+| 57C   | Media — Chunked upload core / ownership / idempotency / prune                                 | PASS         | —           |
+| 57C   | Media — Chunked parallel lost-update / adaptive frontend retry                                | NOT VERIFIED | —           |
+| 57C   | Media — Chunked CSRF 419 / 413 behavior                                                       | NOT VERIFIED | —           |
+| 57C   | Galleries — Create/edit/delete/status/items/reorder                                           | PASS         | —           |
+| 57C   | Galleries — Cross-gallery item IDOR                                                           | PASS         | —           |
+| 57C   | External videos — URL parsing and restore                                                     | PASS         | —           |
+| 57C   | External videos — Delete used by article                                                      | FAIL         | F-8         |
+| 57C   | Editor media — TipTap image/video/related references                                          | NOT VERIFIED | —           |
+| 57C   | Frontend media — Upload math, picker modes and raw-path exposure                              | PASS         | —           |
+| 57C   | Frontend media — Drag/drop, leave-mid-upload, error boundary and broken-image behavior        | NOT VERIFIED | —           |
+| 57D   | Homepage — Sections create/reorder                                                            | PASS         | —           |
+| 57D   | Homepage — Section update/delete permission                                                   | NOT VERIFIED | —           |
+| 57D   | Homepage — Category used by a section                                                         | FAIL         | F-10        |
+| 57D   | Homepage — Items add/remove/reorder/feature/windows                                           | PASS         | —           |
+| 57D   | Homepage — Cache invalidation                                                                 | FAIL         | F-11, F-14  |
+| 57D   | Homepage — Published-article search                                                           | PASS         | —           |
+| 57D   | Homepage — Empty homepage/public layouts                                                      | NOT VERIFIED | —           |
+| 57D   | Breaking news — Create/update/delete/reorder                                                  | NOT VERIFIED | —           |
+| 57D   | Breaking news — Headline validation message                                                   | FAIL         | F-12        |
+| 57D   | Breaking news — Public ticker/page/cache                                                      | PASS         | —           |
+| 57D   | Notice strips — Create/update/toggle/delete/reorder/schema                                    | PASS         | —           |
+| 57D   | Notice strips — Exact start/end boundaries and zero-live state                                | PASS         | —           |
+| 57D   | Notice strips — Status precedence for inactive past-end notices                               | NOT VERIFIED | —           |
+| 57D   | Site settings — Every tab optional-empty save/audit                                           | PASS         | —           |
+| 57D   | Site settings — `display.numerals`                                                            | FAIL         | F-13        |
+| 57D   | Site settings — `display.day_periods` read-only key                                           | NOT VERIFIED | —           |
+| 57D   | Site settings — Login background resolver and preview                                         | PASS         | —           |
+| 57D   | Site settings — Permissions and backup                                                        | PASS         | —           |
+| 57D   | Frontend presentation — Dhaka-to-UTC datetime conversion                                      | PASS         | —           |
+| 57D   | Frontend presentation — Settings dirty/preview/focal UI                                       | PASS         | —           |
+| 57E   | Comments — Public submit and validation                                                       | FAIL         | F-15        |
+| 57E   | Comments — Moderation list/single/bulk                                                        | PASS         | —           |
+| 57E   | Comments — Moderator notifications                                                            | FAIL         | F-16        |
+| 57E   | Comments — Public approved-only visibility                                                    | PASS         | —           |
+| 57E   | Newsletter — Subscribe/confirm/unsubscribe tokens                                             | FAIL         | F-17, F-18  |
+| 57E   | Newsletter — Admin list/filter/export                                                         | PASS         | —           |
+| 57E   | Advertising — CRUD, types, resolver and HTML sandbox                                          | PASS         | —           |
+| 57E   | Advertising — Delete campaign/network cascade                                                 | PASS         | —           |
+| 57E   | Analytics — Beacon, aggregate, prune and report                                               | PASS         | —           |
+| 57E   | Dashboard — Permission-aware widget counts                                                    | PASS         | —           |
+| 57E   | Notifications — List/summary/read/read-all/unknown types                                      | PASS         | —           |
+| 57E   | Audit logs — Read/detail/append-only                                                          | PASS         | —           |
+| 57E   | Reader-side forms — Registration/login/profile/bookmarks/contact/comment                      | PASS         | —           |
+| 57E   | Frontend engagement — Static source checks                                                    | PASS         | —           |
+| 57E   | Frontend engagement — Full browser interaction and 419/500/offline handling                   | NOT VERIFIED | —           |
+| 57E   | Comments — Bulk mixed IDs / huge selections                                                   | NOT VERIFIED | —           |
+| 57E   | Analytics — Large-data query-count and EXPLAIN                                                | NOT VERIFIED | —           |
+| 57E   | Audit logs — Mutation coverage cross-check for every 57B-57D operation                        | NOT VERIFIED | —           |
+| 57F   | Admin accounts — List/create/update/delete/reset/activate/deactivate                          | PASS         | —           |
+| 57F   | Admin accounts — Super-admin escalation and permission grants                                 | PASS         | —           |
+| 57F   | Own profile/password — Update and mass-assignment protection                                  | PASS         | —           |
+| 57F   | Staff login/sessions — Email/phone login, inactive, logout, locale and first Inertia response | PASS         | —           |
+| 57F   | Staff sessions — Deactivation removes database sessions                                       | FAIL         | F-19        |
+| 57F   | Permission sweep — Every admin route                                                          | PASS         | —           |
+| 57F   | Permission dependencies — Every permission prerequisite                                       | PASS         | —           |
+| 57F   | Frontend access UX — Resolver, shell, auth props and error fallback                           | PASS         | —           |
+| 57F   | Nested-route IDOR — Galleries, homepage, placements, comments and chunks                      | PASS         | —           |
+| 57F   | Password policy — UI rules vs server rules                                                    | NOT VERIFIED | —           |
+| 57G   | I18N — English/Bangla key parity and used/missing keys                                        | PASS         | —           |
+| 57G   | I18N — Custom Form Request validation messages                                                | FAIL         | F-20        |
+| 57G   | Frontend health — Normal check/types/test/i18n/build                                          | PASS         | —           |
+| 57G   | Backend health — Composer lint/types                                                          | PASS         | —           |
+| 57G   | Backend health — Full gated Audit suite                                                       | FAIL         | F-3-F-19    |
+| 57G   | Performance — 501-row admin/public list counts and EXPLAIN                                    | PASS         | —           |
+| 57G   | Data consistency — Removed columns, seed idempotency and schema references                    | PASS         | —           |
+| 57G   | Scheduled tasks/jobs — Registry and queue-job registration                                    | PASS         | —           |
+| 57G   | Route/page correspondence — Inertia components and frontend files                             | PASS         | —           |
+| 57G   | Source health — any, ts-ignore, console.log, debug and hard-coded English                     | PASS         | —           |
+| 57G   | Report — Final report and manual script                                                       | PASS         | —           |
 
 ## What was not verified and why
 
@@ -444,3 +446,112 @@ RUN_AUDIT_TESTS=1 npm run test -- resources/js/__audit__/audit-gate.test.ts
 - [FINDINGS.md](./FINDINGS.md)
 - [MATRIX.md](./MATRIX.md)
 - [REPORT.md](./REPORT.md)
+
+---
+
+## 58G — Final status, verification and owner actions
+
+Only sub-chunk 58G was executed in this final pass. Documentation now marks retired revision/review chunks as historical, current implementation summaries reflect direct posting and current permissions, and deterministic audit regressions run in the default suites. Playwright runs against the isolated `jananews_e2e` database. No git commit was created, per owner instruction.
+
+### Counts
+
+- **Fixed:** 28 (F-1–F-20, NV-1, NV-8–NV-12, NV-14, NV-15).
+- **Verified OK:** 6 (NV-4–NV-6, NV-16–NV-17).
+- **Changed by decision:** 4 resolved findings are included in those totals: F-2/D1 (archived-only delete/restore), F-18/D8 (idempotent unsubscribe), NV-11/D12 (status precedence), and NV-12/D11 (code-configured day periods). D14 chose Playwright; D16 moved deterministic tests into normal suites.
+- **Still open/partial:** 3 (NV-2 article browser interactions are partial; NV-3 exhaustive image formats; NV-7 media browser interactions).
+
+### Per-item result register
+
+All commits are **— (uncommitted per owner request)**. For every fixed or verified item, the owner follow-up is the ordered deployment runbook below; do not skip the backup or review dry-run output. The open/partial rows include their additional verification.
+
+| Item  | Final status       | Evidence                                                                                                                                  | Owner follow-up                                                                   |
+| ----- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| F-1   | Fixed              | Superseded banners in `BUILD_PLAYBOOK.md`; current summary in `progress.md`; behavior in `ARCHITECTURE.md` and `Antigravity.md`.          | Run deployment runbook.                                                           |
+| F-2   | Fixed (D1)         | `ArticleDeleteAndSortTest`.                                                                                                               | Run deployment runbook.                                                           |
+| F-3   | Fixed              | `CategoryIntegrityTest`.                                                                                                                  | Run deployment runbook.                                                           |
+| F-4   | Fixed              | `CategoryIntegrityTest`, `categories-integrity.test.tsx`.                                                                                 | Run deployment runbook.                                                           |
+| F-5   | Fixed              | `TagAuditTest`.                                                                                                                           | Run deployment runbook.                                                           |
+| F-6   | Fixed              | `ArticleDeleteAndSortTest`, `ArticlesIndex` SSR checks, article-list Playwright smoke.                                                    | Run deployment runbook.                                                           |
+| F-7   | Fixed              | `MediaLibraryTest`.                                                                                                                       | Run deployment runbook.                                                           |
+| F-8   | Fixed              | `MediaLibraryTest`.                                                                                                                       | Run deployment runbook.                                                           |
+| F-9   | Fixed              | `MediaLibraryTest`, WebP maintenance command coverage.                                                                                    | Run deployment runbook.                                                           |
+| F-10  | Fixed              | `CategoryIntegrityTest`.                                                                                                                  | Run deployment runbook.                                                           |
+| F-11  | Fixed              | `CategoryIntegrityTest`, shared cache-key assertions.                                                                                     | Run deployment runbook.                                                           |
+| F-12  | Fixed              | `I18nValidationTest`.                                                                                                                     | Run deployment runbook.                                                           |
+| F-13  | Fixed              | `I18nValidationTest`, shared Bangla date fixture.                                                                                         | Run deployment runbook.                                                           |
+| F-14  | Fixed              | `HomepageAndBreakingNewsAdminTest`.                                                                                                       | Run deployment runbook.                                                           |
+| F-15  | Fixed              | `I18nValidationTest`.                                                                                                                     | Run deployment runbook.                                                           |
+| F-16  | Fixed              | `NotificationRecipientTest`.                                                                                                              | Run deployment runbook.                                                           |
+| F-17  | Fixed              | `NewsletterTokenTest`.                                                                                                                    | Run deployment runbook.                                                           |
+| F-18  | Fixed (D8=A)       | `NewsletterTokenTest`.                                                                                                                    | Run deployment runbook.                                                           |
+| F-19  | Fixed              | `StaffSessionRevokerTest`.                                                                                                                | Run deployment runbook.                                                           |
+| F-20  | Fixed              | `I18nValidationTest`.                                                                                                                     | Run deployment runbook.                                                           |
+| NV-1  | Fixed              | `CorrectionFeatureTest`.                                                                                                                  | Run deployment runbook.                                                           |
+| NV-2  | Partially verified | `tests/e2e/admin.spec.ts`: shell/403, edit warning, save, sorting, delete/restore, public 404.                                            | Still verify every posting-date and archive/repost interaction in a real browser. |
+| NV-3  | Open               | Media tests cover the supported upload matrix; animated GIF, EXIF rotation and PNG-alpha remain unverified.                               | Complete those format cases before marking verified.                              |
+| NV-4  | Verified OK        | `ChunkedMediaUploadTest`, `chunked-upload.test.ts`.                                                                                       | Run deployment runbook.                                                           |
+| NV-5  | Verified OK        | `chunked-upload.test.ts`.                                                                                                                 | Run deployment runbook.                                                           |
+| NV-6  | Verified OK        | `DirectPostingTest`, article-body tests.                                                                                                  | Run deployment runbook.                                                           |
+| NV-7  | Open               | Existing `MediaImage` legacy-key test; browser drag/drop, beforeunload, error-boundary and picker cases remain.                           | Complete the remaining media browser checks.                                      |
+| NV-8  | Fixed              | `HomepageAndBreakingNewsAdminTest`.                                                                                                       | Run deployment runbook.                                                           |
+| NV-9  | Fixed              | `HomepageAndBreakingNewsTest`, `homepage-sections.test.tsx`.                                                                              | Run deployment runbook.                                                           |
+| NV-10 | Fixed              | `HomepageAndBreakingNewsAdminTest`.                                                                                                       | Run deployment runbook.                                                           |
+| NV-11 | Fixed (D12)        | `NoticeStripTest`.                                                                                                                        | Run deployment runbook.                                                           |
+| NV-12 | Fixed (D11)        | `config/jananews.php`, removal migration, formatter tests.                                                                                | Run deployment runbook.                                                           |
+| NV-13 | Verified OK        | `tests/e2e/public.spec.ts`, `tests/e2e/admin.spec.ts`: validation/pending, newsletter, bulk cap, offline/500 and upload 419/413 recovery. | Run deployment runbook.                                                           |
+| NV-14 | Fixed              | `CommentWorkflowTest`, bulk-selection Playwright smoke.                                                                                   | Run deployment runbook.                                                           |
+| NV-15 | Fixed              | `AnalyticsScaleTest` (50,000 rows, query counts and EXPLAIN).                                                                             | Run deployment runbook.                                                           |
+| NV-16 | Verified OK        | `AuditCoverageTest`, `AUDIT_COVERAGE.md`.                                                                                                 | Run deployment runbook.                                                           |
+| NV-17 | Verified OK        | `PasswordPolicyTest`.                                                                                                                     | Run deployment runbook.                                                           |
+
+### Final verification
+
+- `composer lint` — passed.
+- `composer types:check` — passed with zero errors; PHP emitted the known non-fatal PHPStan turbo-extension loading warning.
+- `php artisan test` — **389 passed, 4,549 assertions, 77.1 seconds; one risky test reported, no failures.**
+- `RUN_AUDIT_TESTS=1 php artisan test tests/Audit` — **3 passed, 51 assertions, 7.4 seconds**. Only 501-row and 50,000-row performance tests plus the gate check remain gated.
+- `npm run check` — passed; includes formatting, lint and translation checks.
+- `npm run types:check` — passed.
+- `npm run test` — **39 files, 125 tests passed**.
+- `npm run i18n:check` — passed.
+- `npm run build:ssr` — client and SSR bundles passed; only the existing optional Fontaine warning was emitted.
+- `npm run e2e` — **15 browser tests passed in 21.1 seconds**, using the throwaway E2E database.
+
+There are no remaining failing tests. During iteration, the frontend suite exposed a stale source assertion expecting the old inline comment limit; it now verifies the shared `BODY_MAX` constant. Browser verification also exposed a nonfunctional guest login language toggle; the locale-only route now permits a validated cookie preference without requiring or changing an account, and `AdminLocaleTest` plus Playwright cover it. The one risky PHP test was reported by the suite but did not fail.
+
+### Manual smoke list
+
+1. Sign in as super admin and limited admin; switch English/Bangla on login and inside admin; confirm a forbidden route leaves the shell visible.
+2. Edit an article, verify unsaved warning appears only after edits and clears after save; check scheduled/public-date validation, sorting, archive/repost and delete/restore.
+3. Upload a PDF to an image field and an oversized image (both rejected before upload); upload a small image and confirm WebP; inspect 419/413 recovery.
+4. Submit a guest comment with a missing field, confirm field-level feedback and pending state; subscribe to newsletter; test moderation selection at the 200 cap.
+5. View public home/article pages with Bangla and English numerals; confirm month/day names remain Bangla.
+6. After backup, review system-view repair and media orphan/JPEG dry-run output before deciding whether to apply.
+
+### Ordered deployment runbook
+
+Set `DB_DATABASE` to the intended production database and provide MySQL credentials through the approved secure mechanism. Back up first; run each migration only if it is still pending.
+
+```bash
+mysqldump --single-transaction --routines --triggers --databases "$DB_DATABASE" > "jananews24-pre-58A-58F-$(date +%Y%m%d-%H%M%S).sql"
+
+php artisan migrate --path=database/migrations/2026_12_21_104752_create_pulse_tables.php
+php artisan migrate --path=database/migrations/2026_12_22_000001_add_confirmation_expires_at_to_newsletter_subscribers.php
+php artisan migrate --path=database/migrations/2026_12_22_000002_remove_day_periods_site_setting.php
+php artisan migrate --path=database/migrations/2026_12_22_000003_add_soft_deletes_to_categories.php
+php artisan migrate --path=database/migrations/2026_12_22_000004_add_analytics_breakdown_indexes.php
+
+php artisan categories:repair-system-views
+# Review dry-run output; only if repairs are reported and approved:
+php artisan categories:repair-system-views --apply
+php artisan media:report-orphans
+php artisan media:purge-jpeg-variants
+# Review dry-run output and backup; only then apply:
+php artisan media:purge-jpeg-variants --apply
+
+php artisan cache:clear
+php artisan optimize:clear
+npm run build:ssr
+php artisan queue:restart
+# Restart the deployment-configured Inertia SSR service; its service name is deployment-specific.
+```

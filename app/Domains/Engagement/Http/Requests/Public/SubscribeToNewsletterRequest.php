@@ -6,6 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SubscribeToNewsletterRequest extends FormRequest
 {
+    public const EMAIL_MAX = 191;
+
+    public const NAME_MAX = 150;
+
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -20,8 +24,8 @@ class SubscribeToNewsletterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'max:191'],
-            'name' => ['nullable', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:'.self::EMAIL_MAX],
+            'name' => ['nullable', 'string', 'max:'.self::NAME_MAX],
             'consent' => ['accepted'],
         ];
     }
@@ -32,11 +36,11 @@ class SubscribeToNewsletterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'আপনার ইমেইল ঠিকানাটি লিখুন।',
-            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।',
-            'email.max' => 'ইমেইল ঠিকানা ১৯১ অক্ষরের মধ্যে হতে হবে।',
-            'name.max' => 'নাম ১৫০ অক্ষরের মধ্যে হতে হবে।',
-            'consent.accepted' => 'নিউজলেটার পেতে আপনার সম্মতি দিতে হবে।',
+            'email.required' => __('newsletter.validation.email_required'),
+            'email.email' => __('newsletter.validation.email_invalid'),
+            'email.max' => __('newsletter.validation.email_max', ['max' => self::EMAIL_MAX]),
+            'name.max' => __('newsletter.validation.name_max', ['max' => self::NAME_MAX]),
+            'consent.accepted' => __('newsletter.validation.consent_required'),
         ];
     }
 }

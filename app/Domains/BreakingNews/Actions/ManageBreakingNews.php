@@ -34,7 +34,7 @@ class ManageBreakingNews
 
             if (! $article instanceof Article) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'শুধু বর্তমানে প্রকাশিত সংবাদ ব্রেকিং নিউজে যোগ করা যাবে।',
+                    'article_id' => __('admin.errors.breaking_article_not_public'),
                 ]);
             }
 
@@ -43,7 +43,7 @@ class ManageBreakingNews
 
             if ((! $sameArticle || $values['is_active']) && ! $isPublic) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'শুধু বর্তমানে প্রকাশিত সংবাদ সক্রিয় ব্রেকিং নিউজে রাখা যাবে।',
+                    'article_id' => __('admin.errors.breaking_article_not_active'),
                 ]);
             }
 
@@ -55,7 +55,7 @@ class ManageBreakingNews
 
             if ($duplicate) {
                 throw ValidationException::withMessages([
-                    'article_id' => 'এই সংবাদটি ব্রেকিং নিউজে আগে থেকেই আছে।',
+                    'article_id' => __('admin.errors.breaking_article_duplicate'),
                 ]);
             }
 
@@ -120,7 +120,7 @@ class ManageBreakingNews
 
             if ($items->count() !== count($orderedIds)) {
                 throw ValidationException::withMessages([
-                    'order' => 'এক বা একাধিক ব্রেকিং নিউজ আর উপলভ্য নেই।',
+                    'order' => __('admin.errors.breaking_item_unavailable'),
                 ]);
             }
 
@@ -134,7 +134,7 @@ class ManageBreakingNews
 
             if ($expected !== $requested) {
                 throw ValidationException::withMessages([
-                    'order' => 'সব ব্রেকিং নিউজ একসঙ্গে সাজাতে হবে।',
+                    'order' => __('admin.errors.all_breaking_items_required'),
                 ]);
             }
 
@@ -149,7 +149,7 @@ class ManageBreakingNews
 
                 if (! $item instanceof BreakingNews) {
                     throw ValidationException::withMessages([
-                        'order' => 'এক বা একাধিক ব্রেকিং নিউজ আর উপলভ্য নেই।',
+                        'order' => __('admin.errors.breaking_item_unavailable'),
                     ]);
                 }
 
@@ -177,7 +177,7 @@ class ManageBreakingNews
     {
         if ($startsAt !== null && $endsAt !== null && $endsAt->lessThan($startsAt)) {
             throw ValidationException::withMessages([
-                'ends_at' => 'শেষের সময় শুরুর সময়ের পরে হতে হবে।',
+                'ends_at' => __('admin.errors.end_after_start'),
             ]);
         }
     }

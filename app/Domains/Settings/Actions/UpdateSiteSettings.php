@@ -6,7 +6,9 @@ use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Domains\Settings\Models\SiteSetting;
 use App\Domains\Settings\Services\LoginBackgroundResolver;
+use App\Domains\Settings\Services\PublicSiteSettings;
 use App\Domains\Settings\Support\SiteSettingValues;
+use App\Domains\Taxonomy\Services\NavigationBuilder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -45,7 +47,8 @@ class UpdateSiteSettings
             }
 
             app(AuditLogger::class)->log('settings.updated', 'site_settings', $oldValues, $newValues);
-            Cache::forget('nav:main');
+            Cache::forget(NavigationBuilder::CACHE_KEY);
+            Cache::forget(PublicSiteSettings::CACHE_KEY);
 
             LoginBackgroundResolver::forgetCache();
 

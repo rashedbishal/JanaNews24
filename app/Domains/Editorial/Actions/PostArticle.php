@@ -34,14 +34,14 @@ class PostArticle
 
             if (! in_array($status, [ArticleStatus::Published, ArticleStatus::Scheduled], true)) {
                 throw ValidationException::withMessages([
-                    'status' => 'সংবাদটি এখনই প্রকাশ করুন অথবা প্রকাশের সময় নির্ধারণ করুন।',
+                    'status' => __('admin.errors.article_status_invalid'),
                 ]);
             }
 
             $prepared = $this->articleData->prepare($data);
             if (blank($prepared['slug'])) {
                 throw ValidationException::withMessages([
-                    'slug' => 'প্রকাশের আগে একটি স্লাগ নির্ধারণ করুন।',
+                    'slug' => __('admin.errors.article_slug_required'),
                 ]);
             }
             $this->articleData->assertUniqueSlug($prepared['slug']);

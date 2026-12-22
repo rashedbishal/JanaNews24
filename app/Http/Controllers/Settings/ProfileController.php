@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,17 +40,38 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
+    public function update(
+        ProfileUpdateRequest $request,
+        AuditLogger $auditLogger,
+    ): RedirectResponse {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+        $oldValues = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'designation' => $user->designation,
+            'bio' => $user->bio,
+        ];
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        DB::transaction(function () use ($request, $user, $oldValues, $auditLogger): void {
+            $user->fill($request->validated());
 
-        $request->user()->save();
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+            $auditLogger->log('profile.updated', $user, $oldValues, [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'designation' => $user->designation,
+                'bio' => $user->bio,
+            ]);
+        });
 
         return to_route('admin.settings.profile.edit')
-            ->with('success', 'প্রোফাইল হালনাগাদ হয়েছে।');
+            ->with('success', __('admin.flash.profile_updated'));
     }
 }

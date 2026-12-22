@@ -13,6 +13,7 @@ it('defines exactly the delegated permission catalogue with the expected group a
         'articles.edit',
         'articles.archive',
         'articles.correct',
+        'articles.delete',
         'categories.view',
         'categories.create',
         'categories.edit',
@@ -83,6 +84,9 @@ it('defines exactly the delegated permission catalogue with the expected group a
         ->and(AdminPermission::GalleriesView->module())->toBe('galleries')
         ->and(AdminPermission::SettingsEdit->translationKey())->toBe('permissions.settings.edit')
         ->and(AdminPermission::SettingsEdit->isSensitive())->toBeTrue()
+        ->and(AdminPermission::ArticlesDelete->module())->toBe('articles')
+        ->and(AdminPermission::ArticlesDelete->isSensitive())->toBeTrue()
+        ->and(AdminPermission::ArticlesDelete->requires())->toBe([AdminPermission::ArticlesView])
         ->and(AdminPermission::ArticlesView->isSensitive())->toBeFalse()
         ->and(array_column(StaffRole::cases(), 'value'))->toBe(['super_admin', 'admin']);
 });
