@@ -22,6 +22,7 @@ type Props = {
     headerAction?: ReactNode;
     onBackgroundError?: () => void;
     fullHeight?: boolean;
+    showImageImmediately?: boolean;
 };
 
 export function LoginShell({
@@ -31,6 +32,7 @@ export function LoginShell({
     headerAction,
     onBackgroundError,
     fullHeight = true,
+    showImageImmediately = false,
 }: Props) {
     const { t } = useT();
     const siteName = t('auth.siteName');
@@ -61,7 +63,7 @@ export function LoginShell({
 
     return (
         <div
-            className={`${fullHeight ? 'min-h-svh' : 'min-h-full'} bg-background text-foreground ${
+            className={`${fullHeight ? 'min-h-svh' : 'h-full min-h-full'} bg-background text-foreground ${
                 variant === 'split'
                     ? 'grid grid-cols-[55fr_45fr]'
                     : 'flex flex-col'
@@ -70,7 +72,7 @@ export function LoginShell({
             {variant === 'split' && (
                 <aside
                     aria-label={t('auth.brandPanel')}
-                    className={`relative ${fullHeight ? 'min-h-svh' : 'min-h-full'} overflow-hidden bg-muted`}
+                    className={`relative ${fullHeight ? 'min-h-svh' : 'h-full min-h-full'} overflow-hidden bg-muted`}
                 >
                     <div
                         className="absolute inset-0 size-full"
@@ -105,6 +107,7 @@ export function LoginShell({
                                     }}
                                     className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-150 motion-reduce:transition-none ${
                                         imageLoaded
+                                            || showImageImmediately
                                             ? 'opacity-100'
                                             : 'opacity-0'
                                     }`}
@@ -131,7 +134,7 @@ export function LoginShell({
             )}
 
             <section
-                className={`flex ${fullHeight ? 'min-h-svh' : 'min-h-full'} flex-col bg-background ${
+                className={`flex ${fullHeight ? 'min-h-svh' : 'h-full min-h-full'} flex-col bg-background ${
                     variant === 'stacked' ? 'w-full' : ''
                 }`}
             >

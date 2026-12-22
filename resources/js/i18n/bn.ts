@@ -84,14 +84,14 @@ export const bn = {
     'settings.loginBackground.cropHelp':
         'ছবিটি টেনে অবস্থান ঠিক করুন। জুম নিয়ন্ত্রণ ব্যবহার করে প্রদর্শনের অনুপাত ঠিক রেখে ক্রপ বড় বা ছোট করুন।',
     'settings.loginBackground.cropKeyboardLabel':
-        'ক্রপের প্রিভিউ। ছবিটি সরাতে অ্যারো কী ব্যবহার করুন; বড় ধাপে সরাতে Shift ধরে রাখুন।',
+        'ক্রপের প্রিভিউ। ছবিটি সরাতে অ্যারো কী ব্যবহার করুন।',
     'settings.loginBackground.zoom': 'জুম',
     'settings.loginBackground.zoomOut': 'জুম কমান',
     'settings.loginBackground.zoomIn': 'জুম বাড়ান',
     'settings.loginBackground.pinHelp':
         'ছবির কোন অংশ দৃশ্যমান থাকবে তা ঠিক করতে পিনে ক্লিক করুন বা টেনে নিন।',
     'settings.loginBackground.pinLabel':
-        'কেন্দ্রবিন্দু আনুভূমিক {x}% এবং উল্লম্ব {y}% স্থানে। সরাতে অ্যারো কী ব্যবহার করুন; Shift ও অ্যারোতে ৫% সরবে।',
+        'কেন্দ্রবিন্দু আনুভূমিক {x}% এবং উল্লম্ব {y}% স্থানে। সরাতে অ্যারো কী ব্যবহার করুন।',
     'settings.loginBackground.fallbackNotice':
         'নির্বাচিত ছবিটি লোড করা যায়নি। এর বদলে বান্ডেল করা ডিফল্ট ছবি দেখানো হচ্ছে।',
     'settings.loginBackground.focalX': 'আনুভূমিক অবস্থান (X)',
@@ -108,8 +108,7 @@ export const bn = {
     'settings.loginBackground.position.bottom': 'নিচের মাঝখান',
     'settings.loginBackground.position.bottom-right': 'নিচের ডান',
     'settings.loginBackground.keyboardHelp':
-        'অ্যারো কীতে ১% এবং Shift ও অ্যারো কীতে ৫% করে সরবে।',
-    'settings.loginBackground.reset': 'অবস্থান রিসেট',
+        'ছবিটি সরাতে অ্যারো কী ব্যবহার করুন।',
     'settings.loginBackground.previewTitle': 'ডিভাইসে সরাসরি প্রিভিউ',
     'settings.loginBackground.previewHelp':
         'এগুলো আসল লগইন পৃষ্ঠার একই লেআউট ব্যবহার করে।',

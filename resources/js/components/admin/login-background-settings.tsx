@@ -5,7 +5,6 @@ import {
     type FormEvent,
     type KeyboardEvent,
     type PointerEvent,
-    type WheelEvent,
 } from 'react';
 import { useForm } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
@@ -233,6 +232,7 @@ function DevicePreview({
                                 headerAction={<StaticLocaleSwitch />}
                                 onBackgroundError={onBackgroundError}
                                 fullHeight={false}
+                                showImageImmediately
                             >
                                 <StaticLoginForm />
                             </LoginShell>
@@ -307,6 +307,11 @@ export default function LoginBackgroundSettings({
     const focalImageUrl = focalImageFailed
         ? bundledLoginBackground.url
         : (selectedMedia?.url ?? loginBackground.url);
+    const livePreviewBackground: LoginBackground = {
+        ...background,
+        url: focalImageUrl,
+        srcset: null,
+    };
     function updateFocalPoint(point: FocalPoint): void {
         form.setData('settings', {
             appearance: {
@@ -352,7 +357,7 @@ export default function LoginBackgroundSettings({
         }
 
         event.preventDefault();
-        updateFocalPoint(moveFocalPoint(focal, event.key, event.shiftKey));
+        updateFocalPoint(moveFocalPoint(focal, event.key));
     }
 
     function handlePointer(event: PointerEvent<HTMLDivElement>): void {
@@ -385,11 +390,6 @@ export default function LoginBackgroundSettings({
                 ((event.clientY - dragging.current.clientY) / rect.height) *
                     (100 / zoom),
         });
-    }
-
-    function handleWheel(event: WheelEvent<HTMLDivElement>): void {
-        event.preventDefault();
-        updateZoom(zoom - Math.sign(event.deltaY) * ZOOM_STEP);
     }
 
     function save(event: FormEvent<HTMLFormElement>): void {
@@ -539,8 +539,8 @@ export default function LoginBackgroundSettings({
                         />
                     </section>
 
-                    <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-                        <div className="space-y-3">
+                    <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)]">
+                        <div className="w-full max-w-2xl space-y-3">
                             <h3 className="font-medium">
                                 {t('settings.loginBackground.cropTitle')}
                             </h3>
@@ -554,7 +554,6 @@ export default function LoginBackgroundSettings({
                                 onPointerMove={handlePointer}
                                 onPointerUp={handlePointer}
                                 onPointerCancel={handlePointer}
-                                onWheel={handleWheel}
                             >
                                 <img
                                     src={focalImageUrl}
@@ -647,16 +646,6 @@ export default function LoginBackgroundSettings({
                                 <p className="text-sm text-muted-foreground">
                                     {t('settings.loginBackground.keyboardHelp')}
                                 </p>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => {
-                                        updateFocalPoint(DEFAULT_FOCAL_POINT);
-                                        updateZoom(DEFAULT_ZOOM);
-                                    }}
-                                >
-                                    {t('settings.loginBackground.reset')}
-                                </Button>
                             </div>
                             <InputError
                                 message={
@@ -673,7 +662,7 @@ export default function LoginBackgroundSettings({
                             />
                         </div>
 
-                        <div className="space-y-3">
+                        <div className="min-w-0 space-y-3">
                             <div>
                                 <h3 className="font-medium">
                                     {t('settings.loginBackground.previewTitle')}
@@ -715,32 +704,26 @@ export default function LoginBackgroundSettings({
                                     </button>
                                 ))}
                             </div>
-                        </div>
-                        {previewFailed && (
-                            <p
-                                role="status"
-                                className="text-sm text-muted-foreground lg:col-span-2"
-                            >
-                                {t('settings.loginBackground.fallbackNotice')}
-                            </p>
-                        )}
-                        <div
-                            className={`grid min-w-0 gap-4 ${
-                                previewTab === 'all'
-                                    ? 'sm:grid-cols-[2fr_2fr_0.8fr]'
-                                    : ''
-                            }`}
-                        >
-                            {visibleDevices.map((device) => (
-                                <DevicePreview
-                                    key={device.key}
-                                    device={device}
-                                    background={background}
-                                    onBackgroundError={() =>
-                                        setPreviewFailed(true)
-                                    }
-                                />
-                            ))}
+                            {previewFailed && (
+                                <p
+                                    role="status"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    {t('settings.loginBackground.fallbackNotice')}
+                                </p>
+                            )}
+                            <div className="grid min-w-0 gap-4">
+                                {visibleDevices.map((device) => (
+                                    <DevicePreview
+                                        key={device.key}
+                                        device={device}
+                                        background={livePreviewBackground}
+                                        onBackgroundError={() =>
+                                            setPreviewFailed(true)
+                                        }
+                                    />
+                                ))}
+                            </div>
                         </div>
                     </section>
 

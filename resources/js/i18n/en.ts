@@ -84,14 +84,14 @@ export const en = {
     'settings.loginBackground.cropHelp':
         'Drag the image to reposition it. Use the zoom control to enlarge or shrink the crop while keeping the display ratio.',
     'settings.loginBackground.cropKeyboardLabel':
-        'Crop preview. Use arrow keys to move the image; hold Shift for larger steps.',
+        'Crop preview. Use arrow keys to move the image.',
     'settings.loginBackground.zoom': 'Zoom',
     'settings.loginBackground.zoomOut': 'Zoom out',
     'settings.loginBackground.zoomIn': 'Zoom in',
     'settings.loginBackground.pinHelp':
         'Click or drag the pin to choose which part of the image stays visible.',
     'settings.loginBackground.pinLabel':
-        'Focal point at {x}% horizontally and {y}% vertically. Use arrow keys to move; Shift plus arrow moves 5%.',
+        'Focal point at {x}% horizontally and {y}% vertically. Use arrow keys to move.',
     'settings.loginBackground.fallbackNotice':
         'The selected image could not be loaded. The bundled default is shown instead.',
     'settings.loginBackground.focalX': 'Horizontal position (X)',
@@ -108,8 +108,7 @@ export const en = {
     'settings.loginBackground.position.bottom': 'Bottom center',
     'settings.loginBackground.position.bottom-right': 'Bottom right',
     'settings.loginBackground.keyboardHelp':
-        'Use arrow keys for 1% steps, or Shift + arrow for 5%.',
-    'settings.loginBackground.reset': 'Reset position',
+        'Use arrow keys to move the image.',
     'settings.loginBackground.previewTitle': 'Live device previews',
     'settings.loginBackground.previewHelp':
         'These use the same auth layout as the real login page.',
