@@ -80,6 +80,14 @@ export const en = {
     'settings.loginBackground.smallWarning':
         'This image is smaller than 1600 × 900 px or is portrait; it may look blurry or zoomed on large screens.',
     'settings.loginBackground.focalTitle': 'Image focal point',
+    'settings.loginBackground.cropTitle': 'Choose the visible area',
+    'settings.loginBackground.cropHelp':
+        'Drag the image to reposition it. Use the zoom control to enlarge or shrink the crop while keeping the display ratio.',
+    'settings.loginBackground.cropKeyboardLabel':
+        'Crop preview. Use arrow keys to move the image; hold Shift for larger steps.',
+    'settings.loginBackground.zoom': 'Zoom',
+    'settings.loginBackground.zoomOut': 'Zoom out',
+    'settings.loginBackground.zoomIn': 'Zoom in',
     'settings.loginBackground.pinHelp':
         'Click or drag the pin to choose which part of the image stays visible.',
     'settings.loginBackground.pinLabel':

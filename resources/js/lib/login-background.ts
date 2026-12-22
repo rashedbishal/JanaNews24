@@ -6,6 +6,7 @@ export type LoginBackgroundSettingsValues = {
     login_background_media_id: number | null;
     login_background_focal_x: number;
     login_background_focal_y: number;
+    login_background_zoom: number;
 };
 export type FocalPreset =
     | 'top-left'
@@ -19,6 +20,10 @@ export type FocalPreset =
     | 'bottom-right';
 
 export const DEFAULT_FOCAL_POINT: FocalPoint = { x: 30, y: 70 };
+export const DEFAULT_ZOOM = 1;
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 3;
+export const ZOOM_STEP = 0.1;
 
 export const FOCAL_PRESETS: Record<FocalPreset, FocalPoint> = {
     'top-left': { x: 0, y: 0 },
@@ -149,6 +154,13 @@ export function moveFocalPoint(
     return { x: clamp(next.x), y: clamp(next.y) };
 }
 
+export function clampZoom(value: number): number {
+    return Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, Math.round(value * 10) / 10),
+    );
+}
+
 export function getImageSizeWarning(
     width: number | null,
     height: number | null,
@@ -180,7 +192,8 @@ export function loginBackgroundSettingsAreDirty(
     return (
         current.login_background_media_id !== saved.login_background_media_id ||
         current.login_background_focal_x !== saved.login_background_focal_x ||
-        current.login_background_focal_y !== saved.login_background_focal_y
+        current.login_background_focal_y !== saved.login_background_focal_y ||
+        current.login_background_zoom !== saved.login_background_zoom
     );
 }
 
@@ -203,6 +216,7 @@ export function backgroundFromMedia(
     media: MediaPickerItem,
     focalX: number,
     focalY: number,
+    zoom = DEFAULT_ZOOM,
 ): LoginBackground {
     const srcset = Object.entries(media.variants)
         .filter(([width]) => /^\d+$/.test(width))
@@ -217,6 +231,7 @@ export function backgroundFromMedia(
         height: media.height,
         focalX,
         focalY,
+        zoom,
         isDefault: false,
     };
 }

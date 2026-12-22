@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function loginBackgroundPayload(?int $mediaId, mixed $focalX = 30, mixed $focalY = 70): array
+function loginBackgroundPayload(?int $mediaId, mixed $focalX = 30, mixed $focalY = 70, mixed $zoom = 1): array
 {
     return [
         'group' => 'appearance',
@@ -24,6 +24,7 @@ function loginBackgroundPayload(?int $mediaId, mixed $focalX = 30, mixed $focalY
                 'login_background_media_id' => $mediaId,
                 'login_background_focal_x' => $focalX,
                 'login_background_focal_y' => $focalY,
+                'login_background_zoom' => $zoom,
             ],
         ],
     ];
@@ -82,6 +83,7 @@ it('saves an image and focal point, audits the change, and exposes only the reso
                     'height',
                     'focalX',
                     'focalY',
+                    'zoom',
                     'isDefault',
                 ])
                     ->and(
@@ -92,6 +94,7 @@ it('saves an image and focal point, audits the change, and exposes only the reso
                     ->and($resolved['srcset'])->not->toContain($media->storage_path)
                     ->and($resolved['focalX'])->toBe(31.3)
                     ->and($resolved['focalY'])->toBe(69.9)
+                    ->and($resolved['zoom'])->toBe(1)
                     ->and($resolved['isDefault'])->toBeFalse();
 
                 return true;
@@ -136,16 +139,18 @@ it('rejects invalid media and focal values without saving any appearance setting
     $image = Media::factory()->create();
 
     foreach ([
-        [$video->getKey(), 30, 70],
-        [999999, 30, 70],
-        [$deletedImage->getKey(), 30, 70],
-        [$image->getKey(), -1, 70],
-        [$image->getKey(), 30, 101],
-        [$image->getKey(), 'not-a-number', 70],
-        [$image->getKey(), 30, 'not-a-number'],
-    ] as [$mediaId, $focalX, $focalY]) {
+        [$video->getKey(), 30, 70, 1],
+        [999999, 30, 70, 1],
+        [$deletedImage->getKey(), 30, 70, 1],
+        [$image->getKey(), -1, 70, 1],
+        [$image->getKey(), 30, 101, 1],
+        [$image->getKey(), 'not-a-number', 70, 1],
+        [$image->getKey(), 30, 'not-a-number', 1],
+        [$image->getKey(), 30, 70, 0.9],
+        [$image->getKey(), 30, 70, 3.1],
+    ] as [$mediaId, $focalX, $focalY, $zoom]) {
         $this->actingAs($admin)
-            ->put(route('admin.settings.update'), loginBackgroundPayload($mediaId, $focalX, $focalY))
+            ->put(route('admin.settings.update'), loginBackgroundPayload($mediaId, $focalX, $focalY, $zoom))
             ->assertSessionHasErrors();
     }
 

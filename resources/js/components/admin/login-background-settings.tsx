@@ -5,6 +5,7 @@ import {
     type FormEvent,
     type KeyboardEvent,
     type PointerEvent,
+    type WheelEvent,
 } from 'react';
 import { useForm } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
@@ -28,24 +29,26 @@ import type { LoginBackground } from '@/types/auth';
 import {
     backgroundFromMedia,
     DEFAULT_FOCAL_POINT,
-    FOCAL_PRESETS,
+    DEFAULT_ZOOM,
     formatFileSize,
-    focalPointInContainer,
     getImageSizeWarning,
     getPreviewScale,
     loginBackgroundSettingsAreDirty,
     loginBackgroundUpdatePayload,
+    MAX_ZOOM,
+    MIN_ZOOM,
+    ZOOM_STEP,
+    clampZoom,
     moveFocalPoint,
-    pointerToFocalPoint,
     removeLoginBackgroundImage,
     type FocalPoint,
-    type FocalPreset,
 } from '@/lib/login-background';
 
 type AppearanceSettings = {
     login_background_media_id: number | null;
     login_background_focal_x: number;
     login_background_focal_y: number;
+    login_background_zoom: number;
 };
 
 type FormData = {
@@ -72,6 +75,11 @@ const PREVIEW_DEVICES: PreviewDevice[] = [
     { key: 'laptop', width: 1366, height: 768, variant: 'split' },
     { key: 'phone', width: 390, height: 844, variant: 'stacked' },
 ];
+
+const CROP_ASPECT_RATIOS = {
+    desktop: (1920 * 0.55) / 756,
+    laptop: (1366 * 0.55) / 756,
+};
 
 type PreviewTab = 'all' | PreviewDevice['key'];
 
@@ -255,7 +263,11 @@ export default function LoginBackgroundSettings({
     const [previewTab, setPreviewTab] = useState<PreviewTab>('all');
     const [previewFailed, setPreviewFailed] = useState(false);
     const [focalImageFailed, setFocalImageFailed] = useState(false);
-    const dragging = useRef(false);
+    const dragging = useRef<{
+        clientX: number;
+        clientY: number;
+        focal: FocalPoint;
+    } | null>(null);
     const form = useForm<FormData>({
         group: 'appearance',
         settings: { appearance: settings },
@@ -265,22 +277,29 @@ export default function LoginBackgroundSettings({
         x: current.login_background_focal_x,
         y: current.login_background_focal_y,
     };
+    const zoom = current.login_background_zoom;
     const dirty = loginBackgroundSettingsAreDirty(current, baseline);
 
     useTrackUnsavedChanges(dirty && !form.processing);
 
     const background =
         current.login_background_media_id === baseline.login_background_media_id
-            ? { ...loginBackground, focalX: focal.x, focalY: focal.y }
+            ? {
+                  ...loginBackground,
+                  focalX: focal.x,
+                  focalY: focal.y,
+                  zoom,
+              }
             : current.login_background_media_id === null
               ? {
                     ...bundledLoginBackground,
                     focalX: focal.x,
                     focalY: focal.y,
+                    zoom,
                 }
               : selectedMedia?.id === current.login_background_media_id
-                ? backgroundFromMedia(selectedMedia, focal.x, focal.y)
-                : { ...loginBackground, focalX: focal.x, focalY: focal.y };
+                ? backgroundFromMedia(selectedMedia, focal.x, focal.y, zoom)
+                : { ...loginBackground, focalX: focal.x, focalY: focal.y, zoom };
     useEffect(() => {
         setPreviewFailed(false);
     }, [background.url]);
@@ -288,20 +307,21 @@ export default function LoginBackgroundSettings({
     const focalImageUrl = focalImageFailed
         ? bundledLoginBackground.url
         : (selectedMedia?.url ?? loginBackground.url);
-    const pinPosition = focalPointInContainer(
-        focal,
-        16,
-        9,
-        background.width ?? 1344,
-        background.height ?? 756,
-    );
-
     function updateFocalPoint(point: FocalPoint): void {
         form.setData('settings', {
             appearance: {
                 ...current,
-                login_background_focal_x: point.x,
-                login_background_focal_y: point.y,
+                login_background_focal_x: Math.max(0, Math.min(100, point.x)),
+                login_background_focal_y: Math.max(0, Math.min(100, point.y)),
+            },
+        });
+    }
+
+    function updateZoom(value: number): void {
+        form.setData('settings', {
+            appearance: {
+                ...current,
+                login_background_zoom: clampZoom(value),
             },
         });
     }
@@ -311,7 +331,13 @@ export default function LoginBackgroundSettings({
         setFocalImageFailed(false);
         form.setData('settings', {
             appearance: media
-                ? { ...current, login_background_media_id: media.id }
+                ? {
+                      ...current,
+                      login_background_media_id: media.id,
+                      login_background_focal_x: DEFAULT_FOCAL_POINT.x,
+                      login_background_focal_y: DEFAULT_FOCAL_POINT.y,
+                      login_background_zoom: DEFAULT_ZOOM,
+                  }
                 : removeLoginBackgroundImage(current),
         });
     }
@@ -331,28 +357,39 @@ export default function LoginBackgroundSettings({
 
     function handlePointer(event: PointerEvent<HTMLDivElement>): void {
         if (event.type === 'pointerdown') {
-            dragging.current = true;
+            dragging.current = {
+                clientX: event.clientX,
+                clientY: event.clientY,
+                focal,
+            };
             event.currentTarget.setPointerCapture(event.pointerId);
         } else if (
             event.type === 'pointerup' ||
             event.type === 'pointercancel'
         ) {
-            dragging.current = false;
+            dragging.current = null;
 
             return;
         } else if (!dragging.current) {
             return;
         }
 
-        updateFocalPoint(
-            pointerToFocalPoint(
-                event.clientX,
-                event.clientY,
-                event.currentTarget.getBoundingClientRect(),
-                background.width ?? 1344,
-                background.height ?? 756,
-            ),
-        );
+        const rect = event.currentTarget.getBoundingClientRect();
+        updateFocalPoint({
+            x:
+                dragging.current.focal.x -
+                ((event.clientX - dragging.current.clientX) / rect.width) *
+                    (100 / zoom),
+            y:
+                dragging.current.focal.y -
+                ((event.clientY - dragging.current.clientY) / rect.height) *
+                    (100 / zoom),
+        });
+    }
+
+    function handleWheel(event: WheelEvent<HTMLDivElement>): void {
+        event.preventDefault();
+        updateZoom(zoom - Math.sign(event.deltaY) * ZOOM_STEP);
     }
 
     function save(event: FormEvent<HTMLFormElement>): void {
@@ -393,6 +430,10 @@ export default function LoginBackgroundSettings({
         previewTab === 'all'
             ? PREVIEW_DEVICES
             : PREVIEW_DEVICES.filter((device) => device.key === previewTab);
+    const cropAspectRatio =
+        previewTab === 'laptop'
+            ? CROP_ASPECT_RATIOS.laptop
+            : CROP_ASPECT_RATIOS.desktop;
 
     return (
         <>
@@ -501,37 +542,43 @@ export default function LoginBackgroundSettings({
                     <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
                         <div className="space-y-3">
                             <h3 className="font-medium">
-                                {t('settings.loginBackground.focalTitle')}
+                                {t('settings.loginBackground.cropTitle')}
                             </h3>
                             <p className="text-sm leading-relaxed text-muted-foreground">
-                                {t('settings.loginBackground.pinHelp')}
+                                {t('settings.loginBackground.cropHelp')}
                             </p>
                             <div
-                                className="relative aspect-video touch-none overflow-hidden rounded-lg border bg-muted"
+                                className="relative touch-none overflow-hidden rounded-lg border bg-muted"
+                                style={{ aspectRatio: cropAspectRatio }}
                                 onPointerDown={handlePointer}
                                 onPointerMove={handlePointer}
                                 onPointerUp={handlePointer}
                                 onPointerCancel={handlePointer}
+                                onWheel={handleWheel}
                             >
                                 <img
                                     src={focalImageUrl}
                                     alt=""
                                     draggable={false}
                                     onError={() => setFocalImageFailed(true)}
-                                    className="size-full object-contain select-none"
+                                    className="absolute inset-0 size-full object-cover select-none"
+                                    style={{
+                                        objectPosition: `${focal.x}% ${focal.y}%`,
+                                        transform: `scale(${zoom})`,
+                                        transformOrigin: `${focal.x}% ${focal.y}%`,
+                                    }}
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 border-2 border-white/90 shadow-[inset_0_0_0_9999px_rgb(0_0_0_/_0.18)]"
                                 />
                                 <button
                                     type="button"
                                     aria-label={t(
-                                        'settings.loginBackground.pinLabel',
-                                        { x: focal.x, y: focal.y },
+                                        'settings.loginBackground.cropKeyboardLabel',
                                     )}
                                     onKeyDown={handlePinKeyDown}
-                                    className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary shadow-sm ring-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    style={{
-                                        left: `${pinPosition.x}%`,
-                                        top: `${pinPosition.y}%`,
-                                    }}
+                                    className="absolute inset-0 cursor-grab touch-none bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing"
                                 />
                             </div>
                             {focalImageFailed && (
@@ -544,98 +591,72 @@ export default function LoginBackgroundSettings({
                                     )}
                                 </p>
                             )}
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {(['x', 'y'] as const).map((axis) => (
-                                    <label
-                                        key={axis}
-                                        className="grid gap-2 text-sm font-medium"
-                                    >
-                                        <span>
-                                            {t(
-                                                axis === 'x'
-                                                    ? 'settings.loginBackground.focalX'
-                                                    : 'settings.loginBackground.focalY',
-                                            )}{' '}
-                                            {t(
-                                                'settings.loginBackground.percent',
-                                                {
-                                                    value: focal[axis],
-                                                },
-                                            )}
-                                        </span>
-                                        <input
-                                            type="range"
-                                            min={0}
-                                            max={100}
-                                            step={0.1}
-                                            value={focal[axis]}
-                                            aria-label={t(
-                                                axis === 'x'
-                                                    ? 'settings.loginBackground.focalX'
-                                                    : 'settings.loginBackground.focalY',
-                                            )}
-                                            onChange={(event) =>
-                                                updateFocalPoint({
-                                                    ...focal,
-                                                    [axis]: Number(
-                                                        event.currentTarget
-                                                            .value,
-                                                    ),
-                                                })
-                                            }
-                                            className="w-full accent-primary focus-visible:outline-2 focus-visible:outline-ring"
-                                        />
-                                    </label>
-                                ))}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-3">
-                                <div
-                                    role="group"
-                                    aria-label={t(
-                                        'settings.loginBackground.positionGrid',
-                                    )}
-                                    className="grid size-24 grid-cols-3 gap-1"
-                                >
-                                    {(
-                                        Object.keys(
-                                            FOCAL_PRESETS,
-                                        ) as FocalPreset[]
-                                    ).map((preset) => (
-                                        <button
-                                            key={preset}
-                                            type="button"
-                                            aria-label={t(
-                                                `settings.loginBackground.position.${preset}`,
-                                            )}
-                                            onClick={() =>
-                                                updateFocalPoint(
-                                                    FOCAL_PRESETS[preset],
-                                                )
-                                            }
-                                            className="rounded border bg-background text-xs hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                                        >
-                                            <span aria-hidden="true">•</span>
-                                        </button>
-                                    ))}
-                                </div>
-                                <div className="space-y-2">
-                                    <p className="text-sm text-muted-foreground">
-                                        {t(
-                                            'settings.loginBackground.keyboardHelp',
-                                        )}
-                                    </p>
+                            <label className="grid gap-2 text-sm font-medium">
+                                <span className="flex items-center justify-between gap-3">
+                                    {t('settings.loginBackground.zoom')}
+                                    <span className="text-muted-foreground">
+                                        {zoom.toFixed(1)}×
+                                    </span>
+                                </span>
+                                <div className="flex items-center gap-3">
                                     <Button
                                         type="button"
                                         variant="outline"
+                                        size="icon"
+                                        aria-label={t(
+                                            'settings.loginBackground.zoomOut',
+                                        )}
                                         onClick={() =>
-                                            updateFocalPoint(
-                                                DEFAULT_FOCAL_POINT,
-                                            )
+                                            updateZoom(zoom - ZOOM_STEP)
                                         }
                                     >
-                                        {t('settings.loginBackground.reset')}
+                                        −
+                                    </Button>
+                                    <input
+                                        type="range"
+                                        min={MIN_ZOOM}
+                                        max={MAX_ZOOM}
+                                        step={ZOOM_STEP}
+                                        value={zoom}
+                                        aria-label={t(
+                                            'settings.loginBackground.zoom',
+                                        )}
+                                        onChange={(event) =>
+                                            updateZoom(
+                                                Number(event.currentTarget.value),
+                                            )
+                                        }
+                                        className="w-full accent-primary focus-visible:outline-2 focus-visible:outline-ring"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        aria-label={t(
+                                            'settings.loginBackground.zoomIn',
+                                        )}
+                                        onClick={() =>
+                                            updateZoom(zoom + ZOOM_STEP)
+                                        }
+                                    >
+                                        +
                                     </Button>
                                 </div>
+                            </label>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <p className="text-sm text-muted-foreground">
+                                    {t('settings.loginBackground.keyboardHelp')}
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => {
+                                        updateFocalPoint(DEFAULT_FOCAL_POINT);
+                                        updateZoom(DEFAULT_ZOOM);
+                                    }}
+                                >
+                                    {t('settings.loginBackground.reset')}
+                                </Button>
                             </div>
                             <InputError
                                 message={
@@ -644,6 +665,9 @@ export default function LoginBackgroundSettings({
                                     ] ??
                                     form.errors[
                                         'settings.appearance.login_background_focal_y'
+                                    ] ??
+                                    form.errors[
+                                        'settings.appearance.login_background_zoom'
                                     ]
                                 }
                             />

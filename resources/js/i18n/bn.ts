@@ -80,6 +80,14 @@ export const bn = {
     'settings.loginBackground.smallWarning':
         'ছবিটি ১৬০০ × ৯০০ পিক্সেলের চেয়ে ছোট অথবা লম্বালম্বি; বড় পর্দায় ঝাপসা বা বেশি জুম দেখা যেতে পারে।',
     'settings.loginBackground.focalTitle': 'ছবির কেন্দ্রবিন্দু',
+    'settings.loginBackground.cropTitle': 'দৃশ্যমান অংশ বেছে নিন',
+    'settings.loginBackground.cropHelp':
+        'ছবিটি টেনে অবস্থান ঠিক করুন। জুম নিয়ন্ত্রণ ব্যবহার করে প্রদর্শনের অনুপাত ঠিক রেখে ক্রপ বড় বা ছোট করুন।',
+    'settings.loginBackground.cropKeyboardLabel':
+        'ক্রপের প্রিভিউ। ছবিটি সরাতে অ্যারো কী ব্যবহার করুন; বড় ধাপে সরাতে Shift ধরে রাখুন।',
+    'settings.loginBackground.zoom': 'জুম',
+    'settings.loginBackground.zoomOut': 'জুম কমান',
+    'settings.loginBackground.zoomIn': 'জুম বাড়ান',
     'settings.loginBackground.pinHelp':
         'ছবির কোন অংশ দৃশ্যমান থাকবে তা ঠিক করতে পিনে ক্লিক করুন বা টেনে নিন।',
     'settings.loginBackground.pinLabel':

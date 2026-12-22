@@ -11,6 +11,7 @@ export const bundledLoginBackground: LoginBackground = {
     height: 756,
     focalX: 30,
     focalY: 70,
+    zoom: 1,
     isDefault: true,
 };
 
@@ -72,12 +73,7 @@ export function LoginShell({
                     className={`relative ${fullHeight ? 'min-h-svh' : 'min-h-full'} overflow-hidden bg-muted`}
                 >
                     <div
-                        className="absolute inset-x-0 top-1/2 mx-auto w-full max-w-[1344px] -translate-y-1/2"
-                        style={{
-                            height: fullHeight
-                                ? 'min(100svh, 756px)'
-                                : 'min(100%, 756px)',
-                        }}
+                        className="absolute inset-0 size-full"
                     >
                         {imageUrl && (
                             <>
@@ -104,6 +100,8 @@ export function LoginShell({
                                     onError={handleImageError}
                                     style={{
                                         objectPosition: `${background.focalX}% ${background.focalY}%`,
+                                        transform: `scale(${background.zoom})`,
+                                        transformOrigin: `${background.focalX}% ${background.focalY}%`,
                                     }}
                                     className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-150 motion-reduce:transition-none ${
                                         imageLoaded

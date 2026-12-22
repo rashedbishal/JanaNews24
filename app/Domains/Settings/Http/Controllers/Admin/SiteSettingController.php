@@ -50,6 +50,10 @@ class SiteSettingController
                 'appearance.login_background_focal_y',
                 $settings['appearance.login_background_focal_y'] ?? null,
             ),
+            'login_background_zoom' => SiteSettingValues::normalize(
+                'appearance.login_background_zoom',
+                $settings['appearance.login_background_zoom'] ?? null,
+            ),
         ];
         $selectedBackgroundMedia = is_int($appearance['login_background_media_id'])
             ? Media::query()

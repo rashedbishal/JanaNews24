@@ -20,5 +20,6 @@ export type LoginBackground = {
     height: number | null;
     focalX: number;
     focalY: number;
+    zoom: number;
     isDefault: boolean;
 };

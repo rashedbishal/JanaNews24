@@ -21,6 +21,7 @@ class LoginBackgroundResolver
      *     height: int|null,
      *     focalX: int|float,
      *     focalY: int|float,
+     *     zoom: int|float,
      *     isDefault: bool
      * }
      */
@@ -32,6 +33,7 @@ class LoginBackgroundResolver
                     'appearance.login_background_media_id',
                     'appearance.login_background_focal_x',
                     'appearance.login_background_focal_y',
+                    'appearance.login_background_zoom',
                 ])
                 ->get(['setting_key', 'setting_value'])
                 ->mapWithKeys(static fn (SiteSetting $setting): array => [
@@ -46,6 +48,10 @@ class LoginBackgroundResolver
             $focalY = SiteSettingValues::normalize(
                 'appearance.login_background_focal_y',
                 $settings['appearance.login_background_focal_y'] ?? null,
+            );
+            $zoom = SiteSettingValues::normalize(
+                'appearance.login_background_zoom',
+                $settings['appearance.login_background_zoom'] ?? null,
             );
             $mediaId = SiteSettingValues::normalize(
                 'appearance.login_background_media_id',
@@ -88,12 +94,13 @@ class LoginBackgroundResolver
                         'height' => $media->height,
                         'focalX' => $focalX,
                         'focalY' => $focalY,
+                        'zoom' => $zoom,
                         'isDefault' => false,
                     ];
                 }
             }
 
-            return $this->bundledDefault($focalX, $focalY);
+            return $this->bundledDefault($focalX, $focalY, $zoom);
         });
     }
 
@@ -110,10 +117,11 @@ class LoginBackgroundResolver
      *     height: int,
      *     focalX: int|float,
      *     focalY: int|float,
+     *     zoom: int|float,
      *     isDefault: true
      * }
      */
-    private function bundledDefault(int|float $focalX, int|float $focalY): array
+    private function bundledDefault(int|float $focalX, int|float $focalY, int|float $zoom): array
     {
         return [
             'url' => asset('/Gemini_Generated_Image_d0da5d43ba130c6e%20copy.jpg.jpeg'),
@@ -122,6 +130,7 @@ class LoginBackgroundResolver
             'height' => 756,
             'focalX' => $focalX,
             'focalY' => $focalY,
+            'zoom' => $zoom,
             'isDefault' => true,
         ];
     }

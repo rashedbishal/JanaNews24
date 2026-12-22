@@ -29,6 +29,7 @@ final class SiteSettingValues
         ],
         'appearance.login_background_focal_x' => ['type' => 'number', 'default' => 30, 'empty' => 30],
         'appearance.login_background_focal_y' => ['type' => 'number', 'default' => 70, 'empty' => 70],
+        'appearance.login_background_zoom' => ['type' => 'number', 'default' => 1, 'empty' => 1],
         'contact' => [
             'type' => 'object',
             'default' => ['address' => '', 'phone' => '', 'email' => ''],

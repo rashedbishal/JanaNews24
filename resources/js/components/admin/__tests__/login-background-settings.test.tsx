@@ -46,6 +46,7 @@ describe('login background settings section', () => {
                     login_background_media_id: 12,
                     login_background_focal_x: 30,
                     login_background_focal_y: 70,
+                    login_background_zoom: 1,
                 },
                 loginBackground: {
                     url: '/media/login.webp',
@@ -54,6 +55,7 @@ describe('login background settings section', () => {
                     height: 1300,
                     focalX: 30,
                     focalY: 70,
+                    zoom: 1,
                     isDefault: false,
                 },
                 loginBackgroundMedia: {

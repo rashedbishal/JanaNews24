@@ -52,6 +52,12 @@ class UpdateSiteSettingsRequest extends FormRequest
                     'min:0',
                     'max:100',
                 ],
+                'settings.appearance.login_background_zoom' => [
+                    'required',
+                    'numeric',
+                    'min:1',
+                    'max:3',
+                ],
             ],
             'contact' => [
                 'settings.contact' => ['required', 'array'],

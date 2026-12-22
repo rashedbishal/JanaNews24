@@ -81,6 +81,10 @@ class UpdateSiteSettings
                     'appearance.login_background_focal_y',
                     $settings['appearance']['login_background_focal_y'] ?? null,
                 ),
+                'appearance.login_background_zoom' => SiteSettingValues::normalize(
+                    'appearance.login_background_zoom',
+                    $settings['appearance']['login_background_zoom'] ?? null,
+                ),
             ],
             'contact' => ['contact' => SiteSettingValues::normalize('contact', $settings['contact'] ?? null)],
             'social' => ['social' => SiteSettingValues::normalize('social', $settings['social'] ?? null)],

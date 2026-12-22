@@ -18,6 +18,7 @@ class SiteSettingSeeder extends Seeder
         'appearance.login_background_media_id' => null,
         'appearance.login_background_focal_x' => 30,
         'appearance.login_background_focal_y' => 70,
+        'appearance.login_background_zoom' => 1,
         'contact' => [
             'address' => '',
             'phone' => '',

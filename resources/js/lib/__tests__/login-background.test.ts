@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
     DEFAULT_FOCAL_POINT,
+    DEFAULT_ZOOM,
     FOCAL_PRESETS,
     backgroundFromMedia,
+    clampZoom,
     focalPointInContainer,
     getImageSizeWarning,
     getPreviewScale,
@@ -63,6 +65,12 @@ describe('login background controls', () => {
         expect(DEFAULT_FOCAL_POINT).toEqual({ x: 30, y: 70 });
     });
 
+    it('clamps zoom to the supported crop range', () => {
+        expect(clampZoom(0.2)).toBe(1);
+        expect(clampZoom(1.46)).toBe(1.5);
+        expect(clampZoom(4)).toBe(3);
+    });
+
     it('scales preview stages to fit without enlarging and preserves their ratio', () => {
         const scale = getPreviewScale(1920, 960);
 
@@ -85,8 +93,9 @@ describe('login background controls', () => {
             login_background_media_id: 17,
             login_background_focal_x: 30,
             login_background_focal_y: 70,
+            login_background_zoom: DEFAULT_ZOOM,
         };
-        const changed = { ...saved, login_background_focal_x: 42.5 };
+        const changed = { ...saved, login_background_focal_x: 42.5, login_background_zoom: 1.6 };
 
         expect(loginBackgroundSettingsAreDirty(saved, saved)).toBe(false);
         expect(loginBackgroundSettingsAreDirty(changed, saved)).toBe(true);
@@ -94,6 +103,7 @@ describe('login background controls', () => {
             login_background_media_id: null,
             login_background_focal_x: 42.5,
             login_background_focal_y: 70,
+            login_background_zoom: 1.6,
         });
         expect(loginBackgroundUpdatePayload(changed)).toEqual({
             group: 'appearance',
@@ -130,6 +140,7 @@ describe('login background controls', () => {
         expect(background).toMatchObject({
             focalX: 25,
             focalY: 80,
+            zoom: 1,
             isDefault: false,
         });
     });

@@ -53,6 +53,7 @@ type SettingsData = {
         login_background_media_id: number | null;
         login_background_focal_x: number;
         login_background_focal_y: number;
+        login_background_zoom: number;
     };
 };
 
