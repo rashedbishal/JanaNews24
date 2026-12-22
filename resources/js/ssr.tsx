@@ -1,7 +1,9 @@
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
@@ -41,6 +43,12 @@ createServer((page) =>
 
             return attachAdminLayout(name, page, AdminLayout);
         },
-        setup: ({ App, props }) => <App {...props} />,
+        setup: ({ App, props }) => (
+            <TooltipProvider delayDuration={0}>
+                <StrictMode>
+                    <App {...props} />
+                </StrictMode>
+            </TooltipProvider>
+        ),
     }),
 );

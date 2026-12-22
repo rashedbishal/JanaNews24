@@ -6,15 +6,15 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
-- **Implementation (as of 2026-12-20, evening):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08, RK-08, the logo and favicon (UX-05) and the phone layout fixes are committed and pushed on `main` (`55c8c83`), on top of the colleague's roles and permissions, chunked uploads and CMS rework. See the [approval ledger](#13-decisions-and-approval-ledger).
+- **Implementation (as of 2026-12-22):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08, RK-08, the logo and favicon (UX-05), phone layout fixes, the responsive login background cropper and the live login preview fixes are committed and pushed on `main` (`7d82c59`), on top of the colleague's roles and permissions, chunked uploads and CMS rework. See the [approval ledger](#13-decisions-and-approval-ledger).
 - **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
 - **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
 
 ## Where we left off (2026-12-20, evening)
 
-**Update 2026-12-22:** `main` is now ahead of `55c8c83`. The colleague's commits `f22fa03` (password rules, admin bio, permission view fixes), `694e88b` (login page redesign), `7e46ba1` (login background image controller in the CMS), `d6bf6d9` (reports), `9f67594` (backend fixes found by AI, including a new Content-Security-Policy) and `c09af32` (crud-audit) have **not been reviewed in a browser** by the frontend audit, and the checks were not re-run. `f22fa03` looks like it covers AA-04, AA-05 and AA-07; confirm in code. `composer.lock` has uncommitted changes that are not ours. See the change history row for the CSP fix.
+**Update 2026-12-22:** `main` is at `7d82c59` and is synchronized with `origin/main`. The colleague's commits `f22fa03` (password rules, admin bio, permission view fixes), `694e88b` (login page redesign), `7e46ba1` (login background image controller in the CMS), `d6bf6d9` (reports), `9f67594` (backend fixes found by AI, including a new Content-Security-Policy) and `c09af32` (crud-audit) have **not been reviewed in a complete browser pass** by the frontend audit. The login background cropper and live previews were implemented in `1a08329` and refined in `7d82c59`; the owner has reported the cropper behavior, but a final browser pass after the preview fixes is still needed. `composer.lock` has uncommitted changes that are not ours. See the change history rows for the CSP and cropper fixes.
 
-**State:** `origin/main` is at `55c8c83`; everything is committed and pushed. The owner ran `php artisan migrate` on the shared database, set `APP_URL` in the local `.env` to the LAN address (change it if the IP changes), and confirmed `/latest` is fixed on the phone.
+**State:** `origin/main` is at `7d82c59`; all frontend changes are committed and pushed. The owner ran `php artisan migrate` on the shared database, set `APP_URL` in the local `.env` to the LAN address (change it if the IP changes), and confirmed `/latest` is fixed on the phone.
 
 **Admin review of the colleague's new pages (done 2026-12-20, private test copy):** permissions are enforced (pages outside an admin's grants return 403, the sidebar hides them, view-only screens hide actions), uploads work including the resumable path, the CMS logo is intact, and no script errors were seen. AA-01 to AA-06 were fixed the same evening:
 
@@ -34,6 +34,8 @@ The central reference for frontend work on this project. Read it before changing
 **Decided 2026-12-20:** pictures on static pages open full screen (done); below `lg`, scrolling down leaves only the breaking bar (done); the logo colour will be looked at later.
 
 **Done after those decisions:** the above, "Remove logo" in Site settings, and a solid outline on keyboard-focused menu items.
+
+**Login background cropper (implemented 2026-12-22):** Site settings now stores a normalized zoom value alongside the focal point. The cropper supports drag positioning, arrow-key positioning, plus/minus and slider zoom, responsive desktop/laptop framing, and live device previews using the currently selected image and crop state. The preview column stacks on the right at large widths. Modifier-wheel zoom and the reset button were removed; ordinary wheel scrolling remains ordinary page scrolling. The login image panel now fills its responsive column so browser zoom cannot reveal side gaps. Automated validation after the final changes: direct TypeScript compilation, `i18n:check`, and `git diff --check` pass. A final browser pass of the live uploaded-image previews is still required.
 
 **English CMS shows Bangla names (checked, not changed):** the homepage Layout options are written in Bangla in `HomepageController` (around line 79), and ad placement and page type names in `config/ads.php`. Fix in the backend, or translate by key in the frontend.
 
@@ -56,13 +58,45 @@ The central reference for frontend work on this project. Read it before changing
 
 **Browser testing notes:** headless Chrome with mobile emulation (driven over its debugging port) is more reliable than the extension, and is the only way here to see a phone zoom out. Block `*/media/*` to test failed pictures.
 
-### Next session (planned 2026-12-21)
+### Current handoff (2026-12-22)
 
-**Assistant, each needs the owner's go-ahead:**
+#### Remaining development work
 
-1. Item 9: correct the two paths in `.github/copilot-instructions.md` (`docs/backend/ARCHITECTURE.md`, `docs/backend/BUILD_PLAYBOOK.md`) and remove the pause control sentence about notice strips in ARCHITECTURE. Shared files: tell the colleague.
-2. Bangla names in the English CMS: translate by key in the frontend, or leave to the colleague (not decided).
-3. Act on the owner's test results.
+- AA-07: test and resolve what an admin with `create` or `edit` permission but no `view` permission can see. The server currently accepts that grant combination and the behavior is not verified.
+- Backend follow-ups: enforce the 500-character admin bio limit, provide the password-rules prop from `AdminAccountController`, review `SearchSuggestionController`, and remove unused reader avatar data if the backend owner agrees.
+- Decide whether to correct the Bangla homepage layout, ad placement and page-type names shown in the English CMS. The current names come from backend values and were not changed.
+- Decide whether to correct the outdated paths in `.github/copilot-instructions.md` and the stale pause-control sentence in `docs/backend/ARCHITECTURE.md`. These are documentation issues, not frontend runtime blockers.
+- Re-run the complete frontend and PHP suites in the properly rebuilt private test environment. The current sandbox cannot start Vite+/Vitest because `uv_interface_addresses` fails, and the configured MySQL test database is partially migrated.
+
+#### Owner/browser testing still required
+
+Run `composer dev` and use the LAN `APP_URL`. Record browser/device and a screenshot for failures.
+
+- Login background cropper: in `/admin/settings` → Appearance/Login page, choose an uploaded image; confirm it appears in the cropper and in the desktop, laptop and phone previews; drag the image; use arrow keys; use the slider and plus/minus zoom controls; save; reload `/admin/login`; confirm the same framing appears.
+- Login background responsive safety: check `/admin/login` at 1366×768, 1440×900, 1920×1080, 125% and 200% browser zoom, and a narrow viewport. Confirm the image covers the full left panel with no blank sides and the focal area stays visible.
+- Login preview layout: confirm previews are stacked in the right column on desktop/laptop and move below the cropper on narrow CMS widths. Confirm the uploaded image—not a blank panel—is visible in every preview.
+- NVDA: submit a wrong password three times on `/admin/login` and `/account/login`; verify the error is announced every time.
+- NVDA: exceed the article title limit on `/admin/articles/create`; pause and verify the remaining-character announcement.
+- NVDA analytics: on `/admin/analytics`, press `T`, then `Ctrl+Alt+arrows`; verify the dates/views table is navigable.
+- Slow network: use DevTools Slow 4G; reload home and an article; verify text appears first without large layout jumps.
+- Picker retry: take the cover-picture picker offline, restore the connection, press Try again; verify the error and retry flow.
+- Phone header and breaking bar: scroll/swipe down and up; verify the intended sticky behavior, drag behavior and tap-to-open behavior.
+- Photos: test article, gallery and static-page image lightboxes with swipe, close, keyboard and focus return.
+- Layout: test `/latest` and `/search` upright and sideways on a real phone; verify no horizontal page scroll.
+- Media: test video upload, interrupted upload reload/resume, failed-image picker retry and upload size limits.
+- Accounts: create, deactivate, reactivate and delete a test staff account; verify login access changes correctly.
+- Logo: choose, save, verify, remove, save again and verify the default state.
+- Browser coverage: Firefox, Safari, NVDA, slow network, tablet width and at least one real Android/iPhone device.
+
+#### Release validation still required
+
+- Run the over-limit query (Q7) against production data before deployment.
+- Measure Core Web Vitals, especially INP, using the deployed site and throttled mobile conditions.
+- Verify registration by emailed code on the live site.
+- Test production CSP with self-hosted fonts, media/ad pictures and any permitted embeds.
+- Set the production `APP_URL`, back up the database before the permission migration, create the first super admin, and ensure the Laravel scheduler is running.
+
+The assistant should address the owner's browser test results next; no further frontend feature work is required before those results are collected, unless a new issue is found.
 
 **Later, no date:** logo colour and a larger or SVG logo file.
 
@@ -581,6 +615,7 @@ Local test copy, production build, Bangla CMS locale.
 | 2026-12-15 | Colleague's commits `1f0841c`, `066eeee`, `fbc475e` reviewed: BE-01, BE-02, BE-03 fixed, two-step verification toggle added. All checks re-run (PHP 209, Vitest 50). Q6 decided. No browser check (extension not connected).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 | 2026-12-22 | **CSP broke the dev site.** `9f67594` added `SecurityHeaders` with `default-src 'self'`; the Vite dev server (`http://<LAN address>:5173`, named in `public/hot`) and picture links built from `APP_URL` were blocked, so the page showed as plain HTML. Fix in `app/Http/Middleware/SecurityHeaders.php` (colleague's file; tell them): `devSources()` adds the Vite origin, its `ws://` address and the `APP_URL` origin to script, style, image, font, connect and media rules, **only when `APP_ENV=local`**. Production policy is unchanged. Confirmed by the owner: styles load. Open the app at the `APP_URL` address (the LAN address), not `127.0.0.1` or `0.0.0.0`. Not checked: whether the production policy blocks anything the frontend needs (self-hosted fonts, ad pictures, embeds); check on a production build. PHP tests not re-run. |
+| 2026-12-22 | Login background cropper and live previews implemented in `1a08329` and refined in `7d82c59`: normalized zoom persistence, drag and arrow-key positioning, responsive crop framing, stacked CMS previews, live uploaded-image previews, browser-zoom-safe login image panel, and removal of modifier-wheel/reset interactions. Direct `tsc`, `i18n:check` and `git diff --check` pass. Final browser verification of the uploaded image in every live preview and browser-zoom behavior remains on the owner checklist. |
 
 ### Dev server note
 

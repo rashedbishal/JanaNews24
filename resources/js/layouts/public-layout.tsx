@@ -316,7 +316,7 @@ export default function PublicLayout({ children }: Props) {
                                 </span>
                             </Link>
                             <div className="hidden items-center gap-2 lg:flex">
-                                <HeaderSearch />
+                                <HeaderSearch id="desktop-header-search" />
                                 <Link
                                     href={bookmarksRoute()}
                                     className="flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:text-primary"
@@ -352,7 +352,7 @@ export default function PublicLayout({ children }: Props) {
                                         </SheetDescription>
                                     </SheetHeader>
                                     <div className="px-4">
-                                        <HeaderSearch />
+                                        <HeaderSearch id="mobile-header-search" />
                                     </div>
                                     <nav aria-label="মোবাইল নেভিগেশন">
                                         <ul>

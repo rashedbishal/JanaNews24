@@ -1,6 +1,5 @@
 import {
     useEffect,
-    useId,
     useRef,
     useState,
     type FormEvent,
@@ -11,13 +10,13 @@ import { search as searchRoute } from '@/routes/public';
 import { suggestions as suggestionsRoute } from '@/routes/public/search';
 
 type Suggestion = { id: number; title: string; url: string };
+type HeaderSearchProps = { id: string };
 
 const MIN_CHARACTERS = 2;
 const DELAY_MS = 200;
 
 /** Search box with headlines suggested under it while the reader types. */
-export function HeaderSearch() {
-    const id = useId();
+export function HeaderSearch({ id }: HeaderSearchProps) {
     const listId = `${id}-list`;
     const [query, setQuery] = useState('');
     const [items, setItems] = useState<Suggestion[]>([]);
