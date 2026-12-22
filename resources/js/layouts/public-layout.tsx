@@ -113,8 +113,16 @@ function useMastheadStuck() {
                 '--masthead-h',
                 `${masthead.offsetHeight}px`,
             );
-        const update = () =>
-            setStuck(masthead.getBoundingClientRect().bottom <= 0);
+        const update = () => {
+            const mastheadScrolled =
+                masthead.getBoundingClientRect().bottom <= 0;
+
+            setStuck(mastheadScrolled);
+            document.documentElement.style.setProperty(
+                '--public-related-top',
+                `${sticky.offsetHeight - (mastheadScrolled ? masthead.offsetHeight : 0) + 16}px`,
+            );
+        };
         const resizeObserver = new ResizeObserver(() => {
             measure();
             update();
@@ -128,6 +136,9 @@ function useMastheadStuck() {
         return () => {
             resizeObserver.disconnect();
             window.removeEventListener('scroll', update);
+            document.documentElement.style.removeProperty(
+                '--public-related-top',
+            );
         };
     }, []);
 

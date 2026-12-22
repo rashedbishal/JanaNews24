@@ -14,7 +14,7 @@ export function RelatedArticles({
     return (
         <aside
             aria-labelledby="related-articles-heading"
-            className="lg:sticky lg:top-16 lg:max-h-[calc(100svh-5rem)] lg:overflow-y-auto"
+            className="lg:sticky lg:top-[var(--public-related-top,8rem)]"
         >
             <h2
                 id="related-articles-heading"

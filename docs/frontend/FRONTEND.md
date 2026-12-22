@@ -140,7 +140,7 @@ Bangla digital newspaper for Bangladesh: one Laravel app with a public portal an
 | Editor           | TipTap 3                                                                                              |
 | Drag and drop    | dnd-kit                                                                                               |
 | Build and checks | Vite+ (`vp`): `npm run dev`, `build`, `build:ssr`, `check`, `types:check`, `test`, `i18n:check`       |
-| Fonts            | Hind Siliguri, Noto Serif Bengali, Instrument Sans (self-hosted through `laravel-vite-plugin/fonts`)  |
+| Fonts            | Noto Sans Bengali, Noto Serif Bengali, Instrument Sans (self-hosted through `laravel-vite-plugin/fonts`)  |
 
 Project rules that limit frontend work (from `.github/copilot-instructions.md`): no package upgrades or swaps; no ESLint, Prettier, Ziggy or second build tool; URLs come from Wayfinder; no `any`; kebab-case file names; reuse `components/ui`.
 
@@ -232,7 +232,7 @@ resources/js/
 
 ### Type, shape, layout
 
-- Public headings (`h1`-`h3`): Noto Serif Bengali with `text-wrap: balance`. Body: Hind Siliguri. CMS in English uses Instrument Sans first.
+- Public headings (`h1`-`h3`): Noto Serif Bengali with `text-wrap: balance`. Body: Noto Sans Bengali. CMS in English uses Instrument Sans first.
 - Radius `0.625rem`. Article body line height 1.85; reader text size 16-26px.
 - Public container `max-w-7xl px-4 py-8`; article `max-w-6xl`; reader `max-w-3xl`; CMS `p-4 md:p-6`.
 

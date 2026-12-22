@@ -21,7 +21,7 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 | Field | Details |
 | --- | --- |
-| Status | Fixed in working tree; needs browser retest |
+| Status | Passed in browser retest |
 | Severity | Medium |
 | Area | Public homepage / SSR hydration |
 | Evidence | Browser console reported a React hydration mismatch. `HeaderSearch` received different generated IDs: server `_R_1hi_-list`, client `_R_669_-list`. |
@@ -41,17 +41,73 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Impact | Public pages, search, media previews and CMS workflows cannot be tested meaningfully without representative data and accounts. |
 | Resolution | The base seeders and `FakeDataSeeder` were run against `jananews_test`. The database now contains synthetic articles, media, readers, galleries, advertisements, categories and site settings. |
 
+### F-003 — Related-articles sidebar had an internal scrollbar and was covered by the public header
+
+| Field | Details |
+| --- | --- |
+| Status | Passed in browser retest |
+| Severity | Medium |
+| Area | Public article page / related-articles sidebar |
+| Evidence | The sidebar used `max-h-[calc(100svh-5rem)] overflow-y-auto`, which created a nested scrollbar. Its `top-16` offset did not account for the sticky masthead, breaking strip and notice strip. |
+| Fix | Removed the internal height/overflow limit and made the sticky top offset follow the measured visible public header height through `--public-related-top`. |
+| Retest | Open an article with related articles, scroll the page, and confirm the sidebar has no internal scrollbar and is never hidden behind the public header strips. |
+
+### F-004 — Search test was blocked by a non-matching term and a disconnected Vite session
+
+| Field | Details |
+| --- | --- |
+| Status | Open — retest required |
+| Severity | Low for the application; test environment warning |
+| Area | Public search / local development tooling |
+| Evidence | The query `সংবাদ` returned no results in the seeded database. Direct inspection found no published title containing that term, while `স্মার্টফোন` matched 4 published titles and `মানুষ` matched 36. The browser also reported that the Vite connection was lost and that its blob worker was blocked by the local CSP. |
+| Next action | Restart `composer run dev`, reload the page, and retest search using `স্মার্টফোন`. Treat the browser logger and React DevTools lines as informational. |
+
+### F-005 — Bangla search highlighting separated a combining vowel mark
+
+| Field | Details |
+| --- | --- |
+| Status | Fixed in working tree; needs browser retest |
+| Severity | Medium |
+| Area | Public search result snippets |
+| Evidence | Highlighting a Bangla term could split the following combining vowel sequence, making words containing `ের` appear visually incorrect. |
+| Fix | Search highlighting now keeps trailing Unicode combining marks with the highlighted term and prefers longer terms first. |
+| Retest | Search for `মানুষ` or `স্মার্টফোন` and confirm highlighted words remain correctly shaped, especially words containing `ের`. |
+
+### F-006 — Public pagination displayed every page number
+
+| Field | Details |
+| --- | --- |
+| Status | Fixed in working tree; needs browser retest |
+| Severity | Low |
+| Area | Public search and listing pagination |
+| Evidence | Pagination rendered all page numbers instead of keeping the first and last pages visible with ellipses. |
+| Fix | Public pagination now renders a compact range with the first page, last page, nearby pages and ellipses, while preserving Previous and Next controls. |
+| Retest | On a multi-page result set, confirm compact ranges such as `1 2 3 … 7`, and confirm the range updates when moving to a middle or final page. |
+
 ## Retest log
 
 | Finding | Date | Browser/device | Result | Notes |
 | --- | --- | --- | --- | --- |
 | F-001 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
 | F-002 |  |  |  |  |
+| F-003 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Related-articles sidebar had no internal scrollbar, stayed below the public header strips, and the article scrolled normally. |
+| F-004 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Blocked | `সংবাদ` had no matching seeded articles; Vite disconnected during the test and emitted a development CSP worker warning. |
+| F-005 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Open | Search results and navigation passed, but Bangla highlighting around `ের` appeared visually incorrect. |
+| F-006 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Open | Search pagination appeared, but all seven pages were displayed instead of a compact first/last-page range. |
+
+## Completed steps
+
+| Step | Result | Notes |
+| --- | --- | --- |
+| 1 — Hydration and header search | Passed | Hydration warning resolved; suggestions, keyboard navigation and selection worked without new console errors. |
+| 2 — Homepage smoke test | Passed | Logo, content, images, breaking/news strips, navigation and article opening all worked. No overflow, broken images or console errors were found. |
+| 3 — Public navigation and content pages | Passed | Navigation and article content worked. Related-articles sidebar was retested after the layout fix and remained visible without an internal scrollbar or header overlap. |
+| 4 — Public search and results | Passed with fixes pending retest | Search results, result navigation, browser Back, empty state, pagination and clean console after restarting Vite passed. Bangla highlighting and compact pagination were fixed in the working tree and require browser retest. |
 
 ## Manual testing progress
 
 - [ ] Environment and database verified.
-- [ ] Smoke test completed.
+- [x] Smoke test completed.
 - [ ] Public pages completed.
 - [ ] Reader flows completed.
 - [ ] Staff authentication completed.

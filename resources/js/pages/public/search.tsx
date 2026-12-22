@@ -42,17 +42,22 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
         return text;
     }
 
+    const sortedTerms = [...usableTerms].sort(
+        (first, second) => second.length - first.length,
+    );
     const expression = new RegExp(
-        `(${usableTerms.map(escapeRegex).join('|')})`,
+        `(${sortedTerms.map((term) => `${escapeRegex(term)}\\p{M}*`).join('|')})`,
         'giu',
     );
 
     return (
         <>
             {text.split(expression).map((part, index) =>
-                usableTerms.some(
+                sortedTerms.some(
                     (term) =>
-                        part.toLocaleLowerCase() === term.toLocaleLowerCase(),
+                        part
+                            .toLocaleLowerCase()
+                            .startsWith(term.toLocaleLowerCase()),
                 ) ? (
                     <mark
                         key={`${part}-${index}`}

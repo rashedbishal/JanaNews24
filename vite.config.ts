@@ -38,7 +38,7 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Hind Siliguri', {
+                bunny('Noto Sans Bengali', {
                     weights: [400, 500, 600, 700],
                     subsets: ['bengali', 'latin'],
                     preload: [{ weight: 400 }, { weight: 700 }],
