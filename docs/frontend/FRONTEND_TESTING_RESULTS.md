@@ -8,9 +8,9 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 | Field | Value |
 | --- | --- |
-| Environment | Shared development project switched to `jananews_test` |
+| Environment | Shared development project switched to `jananews_test_saadman` |
 | Application URL | `http://192.168.0.113:8000` |
-| Database | `jananews_test` on `192.168.0.108:3306` |
+| Database | `jananews_test_saadman` on `192.168.0.108:3306` |
 | Tester |  |
 | Date |  |
 | Browser/device |  |
@@ -56,7 +56,7 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 | Field | Details |
 | --- | --- |
-| Status | Open — retest required |
+| Status | Passed in browser retest |
 | Severity | Low for the application; test environment warning |
 | Area | Public search / local development tooling |
 | Evidence | The query `সংবাদ` returned no results in the seeded database. Direct inspection found no published title containing that term, while `স্মার্টফোন` matched 4 published titles and `মানুষ` matched 36. The browser also reported that the Vite connection was lost and that its blob worker was blocked by the local CSP. |
@@ -66,7 +66,7 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 | Field | Details |
 | --- | --- |
-| Status | Fixed in working tree; needs browser retest |
+| Status | Passed in browser retest |
 | Severity | Medium |
 | Area | Public search result snippets |
 | Evidence | Highlighting a Bangla term could split the following combining vowel sequence, making words containing `ের` appear visually incorrect. |
@@ -77,7 +77,7 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 | Field | Details |
 | --- | --- |
-| Status | Fixed in working tree; needs browser retest |
+| Status | Passed in browser retest |
 | Severity | Low |
 | Area | Public search and listing pagination |
 | Evidence | Pagination rendered all page numbers instead of keeping the first and last pages visible with ellipses. |
@@ -91,9 +91,9 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | F-001 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
 | F-002 |  |  |  |  |
 | F-003 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Related-articles sidebar had no internal scrollbar, stayed below the public header strips, and the article scrolled normally. |
-| F-004 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Blocked | `সংবাদ` had no matching seeded articles; Vite disconnected during the test and emitted a development CSP worker warning. |
-| F-005 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Open | Search results and navigation passed, but Bangla highlighting around `ের` appeared visually incorrect. |
-| F-006 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Open | Search pagination appeared, but all seven pages were displayed instead of a compact first/last-page range. |
+| F-004 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Search was retested with `স্মার্টফোন`; results, navigation, empty state and console behavior passed after restarting Vite. |
+| F-005 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Bangla highlighting remained correctly shaped around combining marks such as `ের`. |
+| F-006 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Pagination showed compact ranges with first/last pages and updated correctly on middle and final pages. |
 
 ## Completed steps
 
@@ -102,7 +102,8 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | 1 — Hydration and header search | Passed | Hydration warning resolved; suggestions, keyboard navigation and selection worked without new console errors. |
 | 2 — Homepage smoke test | Passed | Logo, content, images, breaking/news strips, navigation and article opening all worked. No overflow, broken images or console errors were found. |
 | 3 — Public navigation and content pages | Passed | Navigation and article content worked. Related-articles sidebar was retested after the layout fix and remained visible without an internal scrollbar or header overlap. |
-| 4 — Public search and results | Passed with fixes pending retest | Search results, result navigation, browser Back, empty state, pagination and clean console after restarting Vite passed. Bangla highlighting and compact pagination were fixed in the working tree and require browser retest. |
+| 4 — Public search and results | Passed | Search results, result navigation, browser Back, empty state, compact pagination, Bangla highlighting and clean console passed. Noto Sans Bengali was also verified visually. |
+| 5 — Reader authentication | Passed | Empty submission used browser-native required-field validation; wrong-password messaging, valid login, account redirect, session persistence, logout and access protection all passed without new console errors. |
 
 ## Manual testing progress
 
@@ -118,3 +119,17 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 - [ ] Accessibility sweep completed.
 - [ ] Failure and recovery checks completed.
 - [ ] Final sign-off completed.
+
+## Automated testing progress
+
+- [x] Unit/component suite passes: 99 passed, 17 intentionally skipped.
+- [x] Playwright inventory contains 19 browser tests covering public routes,
+  navigation, search, reader authentication/profile forms, staff login,
+  authenticated CMS routes, responsive overflow and login-background preview
+  controls.
+- [ ] Playwright browser execution is pending creation/availability of the
+  disposable `jananews_e2e` MySQL database. It must not use the manual test
+  database because the browser server runs `migrate:fresh` and reseeds its
+  configured database.
+- [ ] Isolated fixture suites remain for destructive CMS CRUD, permissions,
+  uploads, queues/schedulers, external services and email flows.
