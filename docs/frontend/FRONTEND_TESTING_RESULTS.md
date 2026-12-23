@@ -6,14 +6,14 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ## Test session
 
-| Field | Value |
-| --- | --- |
-| Environment | Shared development project switched to `jananews_test_saadman` |
-| Application URL | `http://192.168.0.113:8000` |
-| Database | `jananews_test_saadman` on `192.168.0.108:3306` |
-| Tester |  |
-| Date |  |
-| Browser/device |  |
+| Field           | Value                                                          |
+| --------------- | -------------------------------------------------------------- |
+| Environment     | Shared development project switched to `jananews_test_saadman` |
+| Application URL | `http://192.168.0.113:8000`                                    |
+| Database        | `jananews_test_saadman` on `192.168.0.108:3306`                |
+| Tester          |                                                                |
+| Date            |                                                                |
+| Browser/device  |                                                                |
 
 ## Findings
 
@@ -54,35 +54,35 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ### F-004 — Search test was blocked by a non-matching term and a disconnected Vite session
 
-| Field | Details |
-| --- | --- |
-| Status | Passed in browser retest |
-| Severity | Low for the application; test environment warning |
-| Area | Public search / local development tooling |
+| Field    | Details                                                                                                                                                                                                                                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status   | Passed in browser retest                                                                                                                                                                                                                                                                                          |
+| Severity | Low for the application; test environment warning                                                                                                                                                                                                                                                                 |
+| Area     | Public search / local development tooling                                                                                                                                                                                                                                                                         |
 | Evidence | The query `সংবাদ` returned no results in the seeded database. Direct inspection found no published title containing that term, while `স্মার্টফোন` matched 4 published titles and `মানুষ` matched 36. The browser also reported that the Vite connection was lost and that its blob worker was blocked by the local CSP. |
-| Retest | Restart `composer run dev`, then search using `স্মার্টফোন`; results, navigation, empty state and console behavior passed. Treat the browser logger and React DevTools lines as informational. |
+| Retest   | Restart `composer run dev`, then search using `স্মার্টফোন`; results, navigation, empty state and console behavior passed. Treat the browser logger and React DevTools lines as informational.                                                                                                                        |
 
 ### F-005 — Bangla search highlighting separated a combining vowel mark
 
-| Field | Details |
-| --- | --- |
-| Status | Passed in browser retest |
-| Severity | Medium |
-| Area | Public search result snippets |
+| Field    | Details                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Status   | Passed in browser retest                                                                                                               |
+| Severity | Medium                                                                                                                                 |
+| Area     | Public search result snippets                                                                                                          |
 | Evidence | Highlighting a Bangla term could split the following combining vowel sequence, making words containing `ের` appear visually incorrect. |
 | Fix      | Search highlighting now keeps trailing Unicode combining marks with the highlighted term and prefers longer terms first.               |
 | Retest   | Search for `মানুষ` or `স্মার্টফোন` and confirm highlighted words remain correctly shaped, especially words containing `ের`.                 |
 
 ### F-006 — Public pagination displayed every page number
 
-| Field | Details |
-| --- | --- |
-| Status | Passed in browser retest |
-| Severity | Low |
-| Area | Public search and listing pagination |
-| Evidence | Pagination rendered all page numbers instead of keeping the first and last pages visible with ellipses. |
-| Fix | Public pagination now renders a compact range with the first page, last page, nearby pages and ellipses, while preserving Previous and Next controls. |
-| Retest | On a multi-page result set, confirm compact ranges such as `1 2 3 … 7`, and confirm the range updates when moving to a middle or final page. |
+| Field    | Details                                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status   | Passed in browser retest                                                                                                                              |
+| Severity | Low                                                                                                                                                   |
+| Area     | Public search and listing pagination                                                                                                                  |
+| Evidence | Pagination rendered all page numbers instead of keeping the first and last pages visible with ellipses.                                               |
+| Fix      | Public pagination now renders a compact range with the first page, last page, nearby pages and ellipses, while preserving Previous and Next controls. |
+| Retest   | On a multi-page result set, confirm compact ranges such as `1 2 3 … 7`, and confirm the range updates when moving to a middle or final page.          |
 
 ### Findings from building the automated suite (2026-12-23)
 
@@ -122,24 +122,24 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Retest log
 
-| Finding | Date | Browser/device | Result | Notes |
-| --- | --- | --- | --- | --- |
-| F-001 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
-| F-002 |  |  |  |  |
-| F-003 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Related-articles sidebar had no internal scrollbar, stayed below the public header strips, and the article scrolled normally. |
-| F-004 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Search was retested with `স্মার্টফোন`; results, navigation, empty state and console behavior passed after restarting Vite. |
-| F-005 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Bangla highlighting remained correctly shaped around combining marks such as `ের`. |
-| F-006 | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Pagination showed compact ranges with first/last pages and updated correctly on middle and final pages. |
+| Finding | Date       | Browser/device                            | Result | Notes                                                                                                                                                      |
+| ------- | ---------- | ----------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-001   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
+| F-002   |            |                                           |        |                                                                                                                                                            |
+| F-003   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Related-articles sidebar had no internal scrollbar, stayed below the public header strips, and the article scrolled normally.                              |
+| F-004   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Search was retested with `স্মার্টফোন`; results, navigation, empty state and console behavior passed after restarting Vite.                                    |
+| F-005   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Bangla highlighting remained correctly shaped around combining marks such as `ের`.                                                                         |
+| F-006   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Pagination showed compact ranges with first/last pages and updated correctly on middle and final pages.                                                    |
 
 ## Completed steps
 
-| Step | Result | Notes |
-| --- | --- | --- |
-| 1 — Hydration and header search | Passed | Hydration warning resolved; suggestions, keyboard navigation and selection worked without new console errors. |
-| 2 — Homepage smoke test | Passed | Logo, content, images, breaking/news strips, navigation and article opening all worked. No overflow, broken images or console errors were found. |
-| 3 — Public navigation and content pages | Passed | Navigation and article content worked. Related-articles sidebar was retested after the layout fix and remained visible without an internal scrollbar or header overlap. |
-| 4 — Public search and results | Passed | Search results, result navigation, browser Back, empty state, compact pagination, Bangla highlighting and clean console passed. Noto Sans Bengali was also verified visually. |
-| 5 — Reader authentication | Passed | Empty submission used browser-native required-field validation; wrong-password messaging, valid login, account redirect, session persistence, logout and access protection all passed without new console errors. |
+| Step                                    | Result | Notes                                                                                                                                                                                                             |
+| --------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Hydration and header search         | Passed | Hydration warning resolved; suggestions, keyboard navigation and selection worked without new console errors.                                                                                                     |
+| 2 — Homepage smoke test                 | Passed | Logo, content, images, breaking/news strips, navigation and article opening all worked. No overflow, broken images or console errors were found.                                                                  |
+| 3 — Public navigation and content pages | Passed | Navigation and article content worked. Related-articles sidebar was retested after the layout fix and remained visible without an internal scrollbar or header overlap.                                           |
+| 4 — Public search and results           | Passed | Search results, result navigation, browser Back, empty state, compact pagination, Bangla highlighting and clean console passed. Noto Sans Bengali was also verified visually.                                     |
+| 5 — Reader authentication               | Passed | Empty submission used browser-native required-field validation; wrong-password messaging, valid login, account redirect, session persistence, logout and access protection all passed without new console errors. |
 
 ## Manual testing progress
 

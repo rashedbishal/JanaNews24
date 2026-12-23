@@ -71,16 +71,16 @@ each milestone.
 
 Test the important pages at each viewport. Use a real phone for at least one portrait and one landscape pass; browser emulation alone is not sufficient for final sign-off.
 
-| ID | Label | Viewport/device | Status |
-| --- | --- | --- | --- |
-| 1.3.1 | Phone portrait | 360×800 | [ ] |
-| 1.3.2 | Phone large | 390×844 | [ ] |
-| 1.3.3 | Phone landscape | 667×375 | [ ] |
-| 1.3.4 | Tablet portrait | 768×1024 | [ ] |
-| 1.3.5 | Tablet/desktop boundary | 1024×768 | [ ] |
-| 1.3.6 | Laptop | 1366×768 | [ ] |
-| 1.3.7 | Desktop | 1440×900 | [ ] |
-| 1.3.8 | Large desktop | 1920×1080 | [ ] |
+| ID    | Label                   | Viewport/device | Status |
+| ----- | ----------------------- | --------------- | ------ |
+| 1.3.1 | Phone portrait          | 360×800         | [ ]    |
+| 1.3.2 | Phone large             | 390×844         | [ ]    |
+| 1.3.3 | Phone landscape         | 667×375         | [ ]    |
+| 1.3.4 | Tablet portrait         | 768×1024        | [ ]    |
+| 1.3.5 | Tablet/desktop boundary | 1024×768        | [ ]    |
+| 1.3.6 | Laptop                  | 1366×768        | [ ]    |
+| 1.3.7 | Desktop                 | 1440×900        | [ ]    |
+| 1.3.8 | Large desktop           | 1920×1080       | [ ]    |
 
 ### Browser matrix
 
@@ -812,7 +812,7 @@ Run this section on representative public, reader, auth and CMS pages.
 ## 16. Test record
 
 | Date | Tester | Browser/device | Commit | Result | Issue links/notes |
-| --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| ---- | ------ | -------------- | ------ | ------ | ----------------- |
+|      |        |                |        |        |                   |
+|      |        |                |        |        |                   |
+|      |        |                |        |        |                   |
