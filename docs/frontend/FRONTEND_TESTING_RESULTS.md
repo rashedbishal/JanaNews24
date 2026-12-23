@@ -54,6 +54,18 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Browser evidence | The Login page settings opened, a test image was selected and saved, remained selected after reload, and appeared on `/admin/login`; no errors occurred. |
 | Result | Passed. |
 
+### 1.1.4 — Media disk and public `/media` link
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-23 |
+| Terminal evidence | Both `public/storage` and `public/media` links already existed. `public/media` points to `storage/app/media`. |
+| CMS evidence | The test upload opened in the media list through View. |
+| Public evidence | `http://192.168.0.113:8000/media/2026/12/3cda7720-5c18-4542-8341-ac1f719ead0a.webp` opened successfully in a new browser tab. |
+| Cleanup | The test image was deleted. |
+| Result | Passed. |
+
 ## Findings
 
 ### F-001 — React hydration mismatch on the public homepage
