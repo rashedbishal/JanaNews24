@@ -8,6 +8,32 @@ See [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md) for the automated
 coverage map and the distinction between automated, mixed and manual-only
 checks.
 
+## Testing and tracking protocol
+
+This is the duty of the tester and of every AI assistant continuing the pass:
+
+- Read this document, [FRONTEND.md](./FRONTEND.md), [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md),
+  and [FRONTEND_TESTING_RESULTS.md](./FRONTEND_TESTING_RESULTS.md) before testing.
+- Follow the four phases in [FRONTEND.md](./FRONTEND.md), not only the document
+  chapter number, unless the tester explicitly chooses another order.
+- Run the relevant automated suite first. Do not repeat an automated check by
+  hand when the automation already covers it; retain the manual-only checks,
+  real-device checks and subjective visual checks.
+- Update a detailed checkbox only after there is browser, device or command
+  evidence for that exact item. Add browser/device, test account and date when
+  the evidence is manual.
+- Use `Blocked` in the results record, rather than checked or failed, for an
+  item waiting on a backend fix, owner decision, live mail service, deployed
+  environment or other unavailable dependency. Do not mark it passed.
+- Record every confirmed failure in `FRONTEND_TESTING_RESULTS.md`, link it to
+  the exact checklist item and include severity, evidence, impact, resolution
+  or next action, owner and retest steps.
+- Update the high-level milestone checkbox only after all applicable detailed
+  checks in that milestone are passed or have an explicitly accepted exception.
+- Add a row to the Chapter 16 test record after each meaningful testing session.
+- Preserve completed evidence and existing issue statuses. Do not silently
+  delete a failed or blocked result when a later fix or retest occurs.
+
 ## Progress tracker
 
 Mark a milestone complete only after its detailed checks below have been

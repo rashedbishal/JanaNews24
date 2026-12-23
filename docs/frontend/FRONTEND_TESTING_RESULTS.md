@@ -4,6 +4,22 @@ Use this document as the running record for the manual frontend test pass. Add
 one entry for each confirmed issue, then link the issue to the checklist item
 in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
+## Entry protocol
+
+- Start with the checklist item's exact number and write `Passed`, `Failed`,
+  `Blocked` or `Resolved` in the status field.
+- Include the date, environment, tester, commit and browser/device when known.
+- Record only confirmed evidence. Do not mark a manual item passed because an
+  automated test has passed unless the item is also explicitly retained as a
+  manual or subjective check.
+- For a failure, include an owner, severity, reproduction evidence, impact and
+  an exact retest step. For a backend or dependency blocker, name the owner
+  and dependency instead of describing it as an application failure.
+- Update the matching checkbox and milestone tracker in
+  [FRONTEND_TESTING.md](./FRONTEND_TESTING.md) after a retest is confirmed.
+- Add a session row to Chapter 16 in the checklist after each meaningful test
+  session, including sessions that found no defects.
+
 ## Test session
 
 | Field           | Value                                                          |
