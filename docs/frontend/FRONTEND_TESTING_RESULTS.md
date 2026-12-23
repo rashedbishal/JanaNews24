@@ -66,6 +66,26 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Cleanup | The test image was deleted. |
 | Result | Passed. |
 
+### 1.1.9 — Development server restart
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-23 |
+| Evidence | The owner restarted the development process using `npm run dev` plus `php artisan serve`; the application loaded and the assets worked. |
+| Scope | The equivalent dev-process restart was used instead of `composer dev`. |
+| Result | Passed. |
+
+### 1.1.10 — Vite, hot reload, CSS and CSP
+
+| Field | Details |
+| --- | --- |
+| Status | Blocked — clean-browser retest required |
+| Date | 2026-12-23 |
+| Evidence | The app loaded, but the console reported MCP/browser logger activity, React DevTools, a permissions-policy `unload` violation, and three blocked Google Fonts stylesheet requests under CSP. |
+| Initial assessment | React DevTools and MCP/browser logger lines are tooling messages. The `unload` and Google Fonts entries need confirmation in a clean browser before classification. |
+| Result | Not passed yet; hot reload and application CSS still need a clean confirmation. |
+
 ## Findings
 
 ### F-001 — React hydration mismatch on the public homepage

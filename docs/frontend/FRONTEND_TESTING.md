@@ -72,8 +72,8 @@ each milestone.
 - [x] 1.1.6 — Confirm the test application is reachable from the test device using the LAN `APP_URL`.
 - [x] 1.1.7 — Confirm `APP_URL` is not `localhost` when testing from another device.
 - [x] 1.1.8 — Start the application with `composer dev`.
-- [ ] 1.1.9 — Restart `composer dev` after changing `resources/js/app.tsx` or another entrypoint.
-- [x] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors.
+- [x] 1.1.9 — Restart `composer dev` after changing `resources/js/app.tsx` or another entrypoint.
+- [ ] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors.
 - [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads.
 - [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup.
 - [ ] 1.1.13 — Record the test copy URL, commit, database name and test date.
@@ -842,5 +842,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-23 | Owner | N/A — environment verification | 7c2cf00 | Phase 1 started; 1.1.1 passed | Private manual database confirmed: `jananews_test_saadman`; Playwright uses `jananews_e2e`. |
 | 2026-12-23 | Owner | LAN browser; CMS Login page settings and `/admin/login` | f517294 | 1.1.3 passed | Private storage existed and was writable; image selection, save, reload persistence and login-page display all passed. |
 | 2026-12-23 | Owner | LAN browser; `/admin/media` and public `/media/` URL | 7607b7c | 1.1.4 passed | Both storage links existed; a WebP upload opened in the CMS and at a public `/media/...` URL. |
+| 2026-12-23 | Owner | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked | The app loaded; clean-browser CSP/hot-reload confirmation remains. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
