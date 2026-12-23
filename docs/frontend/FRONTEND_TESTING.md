@@ -64,7 +64,7 @@ each milestone.
 
 ### Environment
 
-- [ ] 1.1.1 — Confirm the test copy is private and is not using the shared production database.
+- [x] 1.1.1 — Confirm the test copy is private and is not using the shared production database.
 - [x] 1.1.2 — Run `php artisan migrate` on the private test database.
 - [ ] 1.1.3 — Confirm `storage/app/private` exists and is writable.
 - [ ] 1.1.4 — Confirm the media disk and `/media` storage link work.
@@ -838,7 +838,7 @@ Run this section on representative public, reader, auth and CMS pages.
 ## 16. Test record
 
 | Date | Tester | Browser/device | Commit | Result | Issue links/notes |
-| ---- | ------ | -------------- | ------ | ------ | ----------------- |
-|      |        |                |        |        |                   |
-|      |        |                |        |        |                   |
-|      |        |                |        |        |                   |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | Owner | N/A — environment verification | 7c2cf00 | Phase 1 started; 1.1.1 passed | Private manual database confirmed: `jananews_test_saadman`; Playwright uses `jananews_e2e`. |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |

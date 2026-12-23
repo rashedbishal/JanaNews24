@@ -22,14 +22,27 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ## Test session
 
-| Field           | Value                                                          |
-| --------------- | -------------------------------------------------------------- |
-| Environment     | Shared development project switched to `jananews_test_saadman` |
-| Application URL | `http://192.168.0.113:8000`                                    |
-| Database        | `jananews_test_saadman` on `192.168.0.108:3306`                |
-| Tester          |                                                                |
-| Date            |                                                                |
-| Browser/device  |                                                                |
+| Field | Value |
+| --- | --- |
+| Environment | Shared development project switched to `jananews_test_saadman` |
+| Application URL | `http://192.168.0.113:8000` |
+| Database | `jananews_test_saadman` on `192.168.0.108:3306` |
+| Tester | Owner |
+| Date | 2026-12-23 |
+| Browser/device | N/A — environment verification |
+
+## Session entries
+
+### 1.1.1 — Private manual-testing database
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-23 |
+| Evidence | `APP_ENV=local`, `DB_DATABASE=jananews_test_saadman`, and `APP_URL=http://192.168.0.113:8000`. |
+| Scope | The manual-testing database is local to the owner's testing copy and is separate from the Playwright database. |
+| Result | Passed; do not use the shared production database or reset `jananews_test_saadman`. |
+>>>>>>> f517294 (Record private database verification)
 
 ## Findings
 
