@@ -15,7 +15,10 @@ export default function CreateCategory(props: Props) {
     return (
         <>
             <Head title={t('categories.message_abef3ce479')} />
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div
+                data-admin-category-page
+                className="mx-auto max-w-3xl space-y-6"
+            >
                 <PageHeader
                     title={t('categories.message_abef3ce479')}
                     breadcrumbs={[

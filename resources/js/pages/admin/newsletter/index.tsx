@@ -64,13 +64,17 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
     return (
         <>
             <Head title={t('newsletter.message_3172046419')} />
-            <div className="space-y-6">
+            <div data-admin-newsletter className="space-y-6">
                 <PageHeader
                     title={t('newsletter.message_3172046419')}
                     description={t('newsletter.message_2d7dc50035')}
                     actions={
                         hasPermission('newsletter.export') ? (
-                            <Button asChild variant="outline">
+                            <Button
+                                asChild
+                                variant="ghost"
+                                data-admin-newsletter-export
+                            >
                                 <a href={exportUrl}>
                                     <Download />
                                     {t('newsletter.message_f9cb96a279')}
@@ -81,6 +85,7 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                 />
 
                 <form
+                    data-admin-newsletter-filters
                     onSubmit={applyFilters}
                     className="flex flex-wrap items-end gap-3"
                 >
@@ -113,7 +118,10 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
 
                 {subscribers.data.length > 0 ? (
                     <>
-                        <div className="overflow-x-auto rounded-md border">
+                        <div
+                            data-admin-newsletter-table
+                            className="overflow-x-auto rounded-md border"
+                        >
                             <table className="w-full min-w-[760px] text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>
@@ -141,6 +149,7 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                                     {subscribers.data.map((subscriber) => (
                                         <tr
                                             key={subscriber.id}
+                                            data-admin-newsletter-row
                                             className="border-t"
                                         >
                                             <td className="p-3">
@@ -150,11 +159,17 @@ export default function NewsletterIndex({ subscribers, filters }: Props) {
                                                 {subscriber.name ?? '—'}
                                             </td>
                                             <td className="p-3">
-                                                {t(
-                                                    subscriberStatusKeys[
+                                                <span
+                                                    data-admin-newsletter-status={
                                                         subscriber.status
-                                                    ],
-                                                )}
+                                                    }
+                                                >
+                                                    {t(
+                                                        subscriberStatusKeys[
+                                                            subscriber.status
+                                                        ],
+                                                    )}
+                                                </span>
                                             </td>
                                             <td className="p-3">
                                                 {subscriber.consented_at

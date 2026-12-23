@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property StaffRole $role
+ * @property Carbon|null $last_login_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

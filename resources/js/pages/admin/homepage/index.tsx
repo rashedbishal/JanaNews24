@@ -110,9 +110,12 @@ function toSectionForm(section: HomepageSectionData): SectionFormData {
 }
 
 function HomepageItemEditor({ item }: { item: HomepageItemData }) {
-    const { t } = useT();
+    const { t, formatDateTime } = useT();
     const { hasPermission } = useAdminPermissions();
     const [error, setError] = useState('');
+    const outsideWindow =
+        (item.starts_at !== null && Date.parse(item.starts_at) > Date.now()) ||
+        (item.ends_at !== null && Date.parse(item.ends_at) < Date.now());
     const form = useForm<ItemFormData>({
         is_featured: item.is_featured,
         starts_at: item.starts_at,
@@ -134,9 +137,13 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
     }, [item.is_featured, item.starts_at, item.ends_at]);
 
     return (
-        <div className="space-y-4 rounded-md border p-4">
+        <div
+            data-admin-homepage-item
+            data-outside-window={outsideWindow}
+            className="space-y-4 rounded-md border p-4"
+        >
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div data-admin-homepage-item-heading>
                     <p className="font-medium">{item.title}</p>
                     {item.slug && (
                         <p className="text-xs text-muted-foreground">
@@ -144,7 +151,10 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                         </p>
                     )}
                     {item.status !== 'published' && (
-                        <p className="mt-1 text-sm text-amber-700">
+                        <p
+                            data-admin-homepage-unpublished-warning
+                            className="admin-warning-text mt-1 text-sm"
+                        >
                             {t('homepage.message_9bd83161be')}
                         </p>
                     )}
@@ -169,8 +179,25 @@ function HomepageItemEditor({ item }: { item: HomepageItemData }) {
                     />
                 )}
             </div>
+            {(item.starts_at || item.ends_at) && (
+                <div data-admin-homepage-item-window>
+                    {item.starts_at && (
+                        <span data-window-outside={outsideWindow}>
+                            {t('homepage.message_2a629dc62e')}:{' '}
+                            {formatDateTime(item.starts_at)}
+                        </span>
+                    )}
+                    {item.ends_at && (
+                        <span data-window-outside={outsideWindow}>
+                            {t('homepage.message_c48b9f07cc')}:{' '}
+                            {formatDateTime(item.ends_at)}
+                        </span>
+                    )}
+                </div>
+            )}
             {hasPermission('homepage.items.edit') && (
                 <form
+                    data-admin-homepage-item-form
                     onSubmit={(event) => {
                         event.preventDefault();
                         setError('');
@@ -252,7 +279,7 @@ function SectionEditor({
     layoutOptions: Choice[];
     sourceOptions: Choice[];
 }) {
-    const { t } = useT();
+    const { t, formatNumber } = useT();
     const { hasPermission } = useAdminPermissions();
     const [itemError, setItemError] = useState('');
     const form = useForm<SectionFormData>(toSectionForm(section));
@@ -278,6 +305,9 @@ function SectionEditor({
         section.max_items,
         section.is_active,
     ]);
+    const layoutLabel =
+        layoutOptions.find((option) => option.value === section.layout_type)
+            ?.label ?? section.layout_type;
 
     function updateSection(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -287,36 +317,58 @@ function SectionEditor({
     }
 
     return (
-        <section className="space-y-5 rounded-lg border bg-card p-5">
+        <section
+            data-admin-homepage-section
+            data-source-type={section.source_type}
+            data-active={section.is_active}
+            className="space-y-5 rounded-lg border bg-card p-5"
+        >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-semibold">
+                        <h2
+                            data-admin-homepage-section-title
+                            className="text-lg font-semibold"
+                        >
                             {section.name}
                         </h2>
+                        <span data-admin-homepage-layout-pill>
+                            {layoutLabel}
+                        </span>
                         {section.source_category_warning && (
                             <span
+                                data-admin-homepage-source-warning
                                 role="status"
-                                className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+                                className="admin-warning-notice"
                             >
                                 {t('homepage.sourceCategoryWarning')}
                             </span>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                        {section.source_category_name
-                            ? t('homepage.message_4e7dadc871', {
-                                  p0: section.source_category_name,
-                              })
-                            : section.source_type === 'manual'
-                              ? t('homepage.message_c7eba1f356')
-                              : section.source_type === 'latest'
-                                ? t('homepage.message_d6f213ed46')
-                                : t('homepage.message_160bafab70')}
+                    <p
+                        data-admin-homepage-section-summary
+                        className="text-sm text-muted-foreground"
+                    >
+                        <span data-admin-homepage-source-pill>
+                            {section.source_category_name
+                                ? t('homepage.message_4e7dadc871', {
+                                      p0: section.source_category_name,
+                                  })
+                                : section.source_type === 'manual'
+                                  ? t('homepage.message_c7eba1f356')
+                                  : section.source_type === 'latest'
+                                    ? t('homepage.message_d6f213ed46')
+                                    : t('homepage.message_160bafab70')}
+                        </span>
                         {' · '}
-                        {section.is_active
-                            ? t('homepage.message_8c163a06d1')
-                            : t('homepage.message_cfbb9a4516')}
+                        <span
+                            data-admin-homepage-active-pill
+                            data-active={section.is_active}
+                        >
+                            {section.is_active
+                                ? t('homepage.message_8c163a06d1')
+                                : t('homepage.message_cfbb9a4516')}
+                        </span>
                     </p>
                 </div>
                 {hasPermission('homepage.sections.delete') && (
@@ -344,6 +396,7 @@ function SectionEditor({
 
             {hasPermission('homepage.sections.edit') && (
                 <form
+                    data-admin-homepage-section-form
                     onSubmit={updateSection}
                     className="grid gap-4 md:grid-cols-2"
                 >
@@ -494,7 +547,10 @@ function SectionEditor({
 
             {hasPermission('homepage.items.add') &&
                 section.source_type !== 'latest' && (
-                    <div className="space-y-3 rounded-md bg-muted/40 p-4">
+                    <div
+                        data-admin-homepage-add-story
+                        className="space-y-3 rounded-md bg-muted/40 p-4"
+                    >
                         <h3 className="font-medium">
                             {t('homepage.message_d1c7989019')}
                         </h3>
@@ -528,12 +584,23 @@ function SectionEditor({
                     </div>
                 )}
 
-            <div className="space-y-3">
-                <h3 className="font-medium">
-                    {t('homepage.message_bec6b680c2', {
-                        count: section.items.length,
-                    })}
-                </h3>
+            <div data-admin-homepage-item-list>
+                <div data-admin-homepage-item-list-heading>
+                    <h3 className="font-medium">
+                        {t('homepage.message_bec6b680c2', {
+                            count: section.items.length,
+                        })}
+                    </h3>
+                    <span
+                        data-admin-homepage-item-count
+                        data-at-limit={
+                            section.items.length >= section.max_items
+                        }
+                    >
+                        {formatNumber(section.items.length)} /{' '}
+                        {formatNumber(section.max_items)}
+                    </span>
+                </div>
                 {section.items.length > 0 &&
                 hasPermission('homepage.items.reorder') ? (
                     <SortableList
@@ -550,7 +617,10 @@ function SectionEditor({
                         ))}
                     </div>
                 ) : (
-                    <p className="rounded border border-dashed p-5 text-center text-sm text-muted-foreground">
+                    <p
+                        data-admin-homepage-empty-items
+                        className="rounded border border-dashed p-5 text-center text-sm text-muted-foreground"
+                    >
                         {t('homepage.message_d91bacf2c1')}
                     </p>
                 )}
@@ -588,7 +658,7 @@ export default function HomepageIndex({
     return (
         <>
             <Head title={t('homepage.message_8878037efc')} />
-            <div className="space-y-6">
+            <div data-admin-homepage className="space-y-6">
                 <PageHeader
                     title={t('homepage.message_8878037efc')}
                     description={t('homepage.message_9b2b9ee33a')}
@@ -606,7 +676,10 @@ export default function HomepageIndex({
                 />
 
                 {hasPermission('homepage.sections.create') && (
-                    <section className="space-y-4 rounded-lg border p-5">
+                    <section
+                        data-admin-homepage-create
+                        className="space-y-4 rounded-lg border p-5"
+                    >
                         <h2 className="text-lg font-semibold">
                             {t('homepage.message_49f152c05e')}
                         </h2>
@@ -770,38 +843,43 @@ export default function HomepageIndex({
                     </section>
                 )}
 
-                {sections.length > 0 ? (
-                    hasPermission('homepage.sections.reorder') ? (
-                        <SortableList
-                            items={sections}
-                            postUrl={sectionReorder.url()}
-                            renderItem={(section) => (
-                                <SectionEditor
-                                    section={section}
-                                    categories={categories}
-                                    layoutOptions={layoutOptions}
-                                    sourceOptions={sourceOptions}
-                                />
-                            )}
-                        />
+                <div data-admin-homepage-sections>
+                    {sections.length > 0 ? (
+                        hasPermission('homepage.sections.reorder') ? (
+                            <SortableList
+                                items={sections}
+                                postUrl={sectionReorder.url()}
+                                renderItem={(section) => (
+                                    <SectionEditor
+                                        section={section}
+                                        categories={categories}
+                                        layoutOptions={layoutOptions}
+                                        sourceOptions={sourceOptions}
+                                    />
+                                )}
+                            />
+                        ) : (
+                            <div className="space-y-4">
+                                {sections.map((section) => (
+                                    <SectionEditor
+                                        key={section.id}
+                                        section={section}
+                                        categories={categories}
+                                        layoutOptions={layoutOptions}
+                                        sourceOptions={sourceOptions}
+                                    />
+                                ))}
+                            </div>
+                        )
                     ) : (
-                        <div className="space-y-4">
-                            {sections.map((section) => (
-                                <SectionEditor
-                                    key={section.id}
-                                    section={section}
-                                    categories={categories}
-                                    layoutOptions={layoutOptions}
-                                    sourceOptions={sourceOptions}
-                                />
-                            ))}
-                        </div>
-                    )
-                ) : (
-                    <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        {t('homepage.message_8cff6a8d7d')}
-                    </p>
-                )}
+                        <p
+                            data-admin-homepage-empty
+                            className="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+                        >
+                            {t('homepage.message_8cff6a8d7d')}
+                        </p>
+                    )}
+                </div>
             </div>
         </>
     );

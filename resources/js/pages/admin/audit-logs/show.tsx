@@ -35,6 +35,37 @@ function formatValue(value: unknown, exists: boolean): string {
     return JSON.stringify(value, null, 2) ?? 'null';
 }
 
+function DiffCodeCard({
+    value,
+    exists,
+    side,
+    label,
+}: {
+    value: unknown;
+    exists: boolean;
+    side: 'old' | 'new';
+    label: string;
+}) {
+    return (
+        <pre data-admin-code-card data-diff-side={side} aria-label={label}>
+            {formatValue(value, exists)
+                .split('\n')
+                .map((line, index) => (
+                    <span
+                        key={`${side}-${index}`}
+                        data-admin-code-line
+                        data-diff-side={side}
+                    >
+                        <span aria-hidden="true">
+                            {side === 'old' ? '−' : '+'}
+                        </span>
+                        <span>{line || '\u00a0'}</span>
+                    </span>
+                ))}
+        </pre>
+    );
+}
+
 export default function AuditLogShow({ log, diff }: Props) {
     const { t, formatDateTime } = useT();
     return (
@@ -54,7 +85,7 @@ export default function AuditLogShow({ log, diff }: Props) {
                     }
                 />
 
-                <dl className="grid gap-4 rounded-md border p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <dl data-admin-audit-metadata>
                     <div>
                         <dt className="text-muted-foreground">
                             {t('audit.message_b57258050d')}
@@ -105,47 +136,32 @@ export default function AuditLogShow({ log, diff }: Props) {
                 </dl>
 
                 {diff.length ? (
-                    <div className="overflow-x-auto rounded-md border">
-                        <table className="w-full min-w-[700px] text-sm">
-                            <thead className="bg-muted/50 text-left">
-                                <tr>
-                                    <th className="p-3">
-                                        {t('audit.message_4d48eac25b')}
-                                    </th>
-                                    <th className="p-3">
-                                        {t('audit.message_bbe8684df8')}
-                                    </th>
-                                    <th className="p-3">
-                                        {t('audit.message_ae1c50feea')}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {diff.map((entry) => (
-                                    <tr key={entry.key} className="border-t">
-                                        <th className="p-3 text-left align-top font-medium">
-                                            {entry.key}
-                                        </th>
-                                        <td className="max-w-[32rem] p-3 align-top">
-                                            <pre className="overflow-x-auto break-words whitespace-pre-wrap">
-                                                {formatValue(
-                                                    entry.old,
-                                                    entry.old_exists,
-                                                )}
-                                            </pre>
-                                        </td>
-                                        <td className="max-w-[32rem] p-3 align-top">
-                                            <pre className="overflow-x-auto break-words whitespace-pre-wrap">
-                                                {formatValue(
-                                                    entry.new,
-                                                    entry.new_exists,
-                                                )}
-                                            </pre>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div data-admin-audit-diffs>
+                        {diff.map((entry) => (
+                            <article key={entry.key} data-admin-audit-diff>
+                                <h2>{entry.key}</h2>
+                                <div data-admin-audit-values>
+                                    <section data-diff-side="old">
+                                        <h3>{t('audit.message_bbe8684df8')}</h3>
+                                        <DiffCodeCard
+                                            value={entry.old}
+                                            exists={entry.old_exists}
+                                            side="old"
+                                            label={`${entry.key}: ${t('audit.message_bbe8684df8')}`}
+                                        />
+                                    </section>
+                                    <section data-diff-side="new">
+                                        <h3>{t('audit.message_ae1c50feea')}</h3>
+                                        <DiffCodeCard
+                                            value={entry.new}
+                                            exists={entry.new_exists}
+                                            side="new"
+                                            label={`${entry.key}: ${t('audit.message_ae1c50feea')}`}
+                                        />
+                                    </section>
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 ) : (
                     <div className="flex items-center gap-3 rounded-md border p-4 text-sm text-muted-foreground">

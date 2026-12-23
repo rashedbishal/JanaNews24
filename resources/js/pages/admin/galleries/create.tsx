@@ -47,7 +47,7 @@ export default function GalleryCreate() {
     return (
         <>
             <Head title={t('galleries.message_bc08bab33c')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-gallery-editor>
                 <PageHeader
                     title={t('galleries.message_bc08bab33c')}
                     breadcrumbs={[
@@ -58,7 +58,11 @@ export default function GalleryCreate() {
                         { title: t('galleries.message_bc08bab33c') },
                     ]}
                 />
-                <form onSubmit={submit} className="max-w-3xl space-y-5">
+                <form
+                    data-admin-gallery-details
+                    onSubmit={submit}
+                    className="max-w-3xl space-y-5"
+                >
                     <div className="grid gap-2">
                         <label htmlFor="gallery-title">
                             {t('galleries.message_3d26e770ac')}

@@ -77,6 +77,11 @@ describe('login background settings section', () => {
         expect(markup).toContain('data-media-picker-type="image"');
         expect(markup).toContain('Remove (use default)');
         expect(markup).toContain('disabled=""');
+        expect(markup).toContain('Horizontal position (X)');
+        expect(markup).toContain('Vertical position (Y)');
+        expect(markup).toContain('Quick focal point positions');
+        expect(markup).toContain('role="tablist"');
+        expect(markup.match(/aria-pressed=/g)).toHaveLength(9);
         expect(mocks.picker).toHaveBeenCalledWith(
             expect.objectContaining({ type: 'image', open: false }),
         );

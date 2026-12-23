@@ -31,6 +31,7 @@ class AdminAccountController
                 'is_active' => $user->is_active,
                 'email_verified' => $user->hasVerifiedEmail() || $user->email === null,
                 'permissions' => $manager->storedPermissions($user),
+                'last_login_at' => $user->last_login_at?->toIso8601String(),
             ])->values();
 
         return Inertia::render('admin/admin-users/index', [
@@ -76,6 +77,7 @@ class AdminAccountController
                 'is_active' => $user->is_active,
                 'email_verified' => $user->hasVerifiedEmail() || $user->email === null,
                 'permissions' => $manager->storedPermissions($user),
+                'last_login_at' => $user->last_login_at?->toIso8601String(),
             ],
         ]);
     }

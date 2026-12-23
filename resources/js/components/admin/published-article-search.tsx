@@ -97,7 +97,7 @@ export function PublishedArticleSearch({ onSelect }: Props) {
     }
 
     return (
-        <div className="space-y-3">
+        <div data-admin-published-article-search className="space-y-3">
             <div className="flex flex-wrap gap-2">
                 <Input
                     value={query}
@@ -129,12 +129,16 @@ export function PublishedArticleSearch({ onSelect }: Props) {
                 </p>
             )}
             {articles.length > 0 && (
-                <ul className="max-h-64 space-y-2 overflow-y-auto rounded-md border p-2">
+                <ul
+                    data-admin-article-search-results
+                    className="max-h-64 space-y-2 overflow-y-auto rounded-md border p-2"
+                >
                     {articles.map((article) => (
                         <li key={article.id}>
                             <button
                                 type="button"
                                 onClick={() => onSelect(article)}
+                                data-admin-article-search-result
                                 className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
                             >
                                 <span className="block font-medium">
@@ -157,7 +161,10 @@ export function PublishedArticleSearch({ onSelect }: Props) {
                 articles.length === 0 &&
                 !error &&
                 !processing && (
-                    <p className="text-sm text-muted-foreground">
+                    <p
+                        data-admin-article-search-empty
+                        className="text-sm text-muted-foreground"
+                    >
                         {t('articles.message_a189e67564')}
                     </p>
                 )}

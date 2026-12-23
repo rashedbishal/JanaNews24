@@ -113,7 +113,10 @@ export function NoticeStripForm({
     return (
         <>
             <Head title={heading} />
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div
+                data-admin-notice-form-page
+                className="mx-auto max-w-3xl space-y-6"
+            >
                 <PageHeader
                     title={heading}
                     description={t('noticeStrips.description')}
@@ -126,6 +129,7 @@ export function NoticeStripForm({
                     }
                 />
                 <form
+                    data-admin-notice-form
                     onSubmit={submit}
                     className="space-y-6 rounded-lg border p-5"
                 >
@@ -144,7 +148,10 @@ export function NoticeStripForm({
                             error={form.errors.message_json}
                         />
                     </FormField>
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div
+                        data-admin-notice-settings
+                        className="grid gap-5 md:grid-cols-2"
+                    >
                         <FormField
                             id="notice-speed"
                             name="speed"
@@ -191,7 +198,10 @@ export function NoticeStripForm({
                             }
                         />
                     </div>
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div
+                        data-admin-notice-schedule
+                        className="grid gap-5 md:grid-cols-2"
+                    >
                         <DateTimeField
                             id="notice-starts-at"
                             name="starts_at"
@@ -266,7 +276,10 @@ export function NoticeStripForm({
                             )}
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                    <div
+                        data-admin-notice-submit
+                        className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+                    >
                         <p className="text-sm text-muted-foreground">
                             {t('noticeStrips.timezoneHint')}
                         </p>

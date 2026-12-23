@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { PageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/admin/status-badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Pagination } from '@/components/admin/pagination';
@@ -14,7 +15,7 @@ import {
     update as updateRoute,
 } from '@/routes/admin/comments';
 import type { CommentStatus, Paginated } from '@/types';
-import { useT, type TranslationKey } from '@/i18n';
+import { useT } from '@/i18n';
 import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 
 type CommentRow = {
@@ -44,6 +45,43 @@ type Props = {
     statuses: { value: CommentStatus; label: string }[];
     bulk_limit: number;
 };
+
+function initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+
+    return parts.length > 1
+        ? parts
+              .slice(0, 2)
+              .map((part) => Array.from(part)[0] ?? '')
+              .join('')
+        : Array.from(name.trim()).slice(0, 2).join('');
+}
+
+export function formatRelativeTime(value: string, locale: string): string {
+    const difference = Date.parse(value) - Date.now();
+
+    if (!Number.isFinite(difference)) {
+        return value;
+    }
+
+    const seconds = Math.abs(difference) / 1000;
+    const [unit, divisor] =
+        seconds < 60
+            ? (['second', 1] as const)
+            : seconds < 3600
+              ? (['minute', 60] as const)
+              : seconds < 86400
+                ? (['hour', 3600] as const)
+                : seconds < 2592000
+                  ? (['day', 86400] as const)
+                  : seconds < 31536000
+                    ? (['month', 2592000] as const)
+                    : (['year', 31536000] as const);
+
+    return new Intl.RelativeTimeFormat(locale === 'bn' ? 'bn' : 'en', {
+        numeric: 'auto',
+    }).format(Math.round(difference / 1000 / divisor), unit);
+}
 
 function ModerationForm({
     comment,
@@ -82,6 +120,7 @@ function ModerationForm({
 
     return (
         <form
+            data-admin-comment-moderation
             onSubmit={submit}
             className="grid gap-3 border-t pt-3 sm:grid-cols-[12rem_1fr_auto]"
         >
@@ -134,13 +173,6 @@ export default function CommentsIndex({
 }: Props) {
     const { t, formatDateTime, locale } = useT();
     const { hasPermission } = useAdminPermissions();
-    const commentStatusKeys: Record<CommentStatus, TranslationKey> = {
-        pending: 'status.comment.pending',
-        approved: 'status.comment.approved',
-        rejected: 'status.comment.rejected',
-        spam: 'status.comment.spam',
-        hidden: 'status.comment.hidden',
-    };
     const moderationStatuses: { value: CommentStatus; label: string }[] = [
         { value: 'approved', label: t('status.comment.approved') },
         { value: 'rejected', label: t('status.comment.rejected') },
@@ -155,6 +187,9 @@ export default function CommentsIndex({
     const [bulkStatus, setBulkStatus] = useState<CommentStatus>('approved');
     const [bulkNote, setBulkNote] = useState('');
     const [bulkError, setBulkError] = useState<string | null>(null);
+    const limitExceededMessage = t('comments.bulk.limitExceeded', {
+        limit: bulk_limit,
+    });
     useTrackUnsavedChanges(selectedIds.length > 0 && bulkNote !== '');
 
     function applyFilters(event: FormEvent<HTMLFormElement>): void {
@@ -175,9 +210,7 @@ export default function CommentsIndex({
             setSelectedIds(selectedIds.filter((id) => id !== commentId));
             setBulkError(null);
         } else if (selectedIds.length >= bulk_limit) {
-            setBulkError(
-                t('comments.bulk.limitExceeded', { limit: bulk_limit }),
-            );
+            setBulkError(limitExceededMessage);
         } else {
             setSelectedIds([...selectedIds, commentId]);
             setBulkError(null);
@@ -196,11 +229,7 @@ export default function CommentsIndex({
         const additions = pageIds.filter((id) => !selectedIds.includes(id));
         const nextIds = [...selectedIds, ...additions];
         setSelectedIds(nextIds.slice(0, bulk_limit));
-        setBulkError(
-            nextIds.length > bulk_limit
-                ? t('comments.bulk.limitExceeded', { limit: bulk_limit })
-                : null,
-        );
+        setBulkError(nextIds.length > bulk_limit ? limitExceededMessage : null);
     }
 
     function moderateSelected(): void {
@@ -233,13 +262,18 @@ export default function CommentsIndex({
     return (
         <>
             <Head title={t('comments.message_b23fdff299')} />
-            <div className="space-y-6">
+            <div
+                data-admin-comments
+                data-has-selection={selectedIds.length > 0}
+                className="space-y-6"
+            >
                 <PageHeader
                     title={t('comments.message_b23fdff299')}
                     description={t('comments.message_477bca8d38')}
                 />
 
                 <nav
+                    data-admin-comment-tabs
                     aria-label={t('comments.message_7aa2c28d8d')}
                     className="flex flex-wrap gap-2"
                 >
@@ -271,18 +305,29 @@ export default function CommentsIndex({
                                     ? 'page'
                                     : undefined
                             }
-                            className={`rounded-md border px-3 py-2 text-sm ${
+                            data-active={filters.status === tab.value}
+                            data-comment-status-tab={tab.value}
+                            className={`rounded-md px-3 py-2 text-sm ${
                                 filters.status === tab.value
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'hover:bg-muted'
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
-                            {`${tab.label} (${locale === 'bn' ? toBanglaDigits(tab.count) : tab.count})`}
+                            <span>{tab.label}</span>
+                            <span
+                                data-admin-comment-tab-count={tab.value}
+                                data-pending={tab.value === 'pending'}
+                            >
+                                {locale === 'bn'
+                                    ? toBanglaDigits(tab.count)
+                                    : tab.count}
+                            </span>
                         </Link>
                     ))}
                 </nav>
 
                 <form
+                    data-admin-comments-filters
                     onSubmit={applyFilters}
                     className="grid gap-3 rounded-lg border p-4 sm:grid-cols-[1fr_12rem_auto]"
                 >
@@ -320,7 +365,18 @@ export default function CommentsIndex({
 
                 {hasPermission('comments.moderate') &&
                     selectedIds.length > 0 && (
-                        <section className="flex flex-wrap items-end gap-3 rounded-lg border border-primary/40 p-4">
+                        <section
+                            data-admin-comments-bulk
+                            data-cap-exceeded={
+                                bulkError === limitExceededMessage
+                            }
+                            className="flex flex-wrap items-end gap-3 rounded-lg border border-primary/40 p-4"
+                        >
+                            <p data-admin-comments-selected-count>
+                                {t('comments.bulk.selectedCount', {
+                                    count: selectedIds.length,
+                                })}
+                            </p>
                             <div className="grid gap-2">
                                 <Label htmlFor="bulk-status">
                                     {t('comments.message_24e97fe5af')}
@@ -363,8 +419,20 @@ export default function CommentsIndex({
                                     count: selectedIds.length,
                                 })}
                             </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => {
+                                    setSelectedIds([]);
+                                    setBulkNote('');
+                                    setBulkError(null);
+                                }}
+                            >
+                                {t('comments.bulk.clear')}
+                            </Button>
                             {bulkError && (
                                 <p
+                                    data-admin-comments-bulk-error
                                     role="alert"
                                     className="basis-full text-sm text-destructive"
                                 >
@@ -380,6 +448,7 @@ export default function CommentsIndex({
                             <input
                                 id="select-page"
                                 type="checkbox"
+                                data-admin-comments-select-page
                                 className="size-4 accent-primary"
                                 checked={
                                     comments.data.length > 0 &&
@@ -399,88 +468,118 @@ export default function CommentsIndex({
                 </div>
 
                 {comments.data.length ? (
-                    <div className="space-y-4">
-                        {comments.data.map((comment) => (
-                            <article
-                                key={comment.id}
-                                className="space-y-4 rounded-lg border p-4"
-                            >
-                                <div className="flex items-start gap-3">
-                                    {hasPermission('comments.moderate') && (
-                                        <input
-                                            type="checkbox"
-                                            aria-label={t(
-                                                'comments.message_9280d47e22',
-                                                { p0: comment.id },
-                                            )}
-                                            checked={selectedIds.includes(
-                                                comment.id,
-                                            )}
-                                            onChange={() =>
-                                                toggleSelected(comment.id)
-                                            }
-                                            className="m-1 size-4 accent-primary"
-                                        />
+                    <div data-admin-comment-list>
+                        <div data-admin-comment-rows>
+                            {comments.data.map((comment) => (
+                                <article
+                                    key={comment.id}
+                                    data-admin-comment-row
+                                    data-selected={selectedIds.includes(
+                                        comment.id,
                                     )}
-                                    <div className="min-w-0 flex-1 space-y-2">
-                                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                            <h2 className="font-semibold">
-                                                {comment.name}
-                                                {comment.email && (
-                                                    <span className="ml-2 text-sm font-normal text-muted-foreground">
-                                                        {comment.email}
-                                                    </span>
+                                    data-reply={comment.parent_id !== null}
+                                >
+                                    <div data-admin-comment-row-layout>
+                                        {hasPermission('comments.moderate') && (
+                                            <input
+                                                type="checkbox"
+                                                aria-label={t(
+                                                    'comments.message_9280d47e22',
+                                                    { p0: comment.id },
                                                 )}
-                                            </h2>
-                                            <span className="rounded-full bg-muted px-2 py-1 text-xs">
+                                                checked={selectedIds.includes(
+                                                    comment.id,
+                                                )}
+                                                onChange={() =>
+                                                    toggleSelected(comment.id)
+                                                }
+                                                className="m-1 size-4 accent-primary"
+                                            />
+                                        )}
+                                        <span
+                                            data-admin-comment-avatar
+                                            aria-hidden="true"
+                                        >
+                                            {initials(comment.name)}
+                                        </span>
+                                        <div data-admin-comment-content>
+                                            <div data-admin-comment-heading>
+                                                <div data-admin-comment-author>
+                                                    <h2>{comment.name}</h2>
+                                                    {comment.email && (
+                                                        <span
+                                                            data-admin-comment-email
+                                                        >
+                                                            {comment.email}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <StatusBadge
+                                                    kind="comment"
+                                                    status={comment.status}
+                                                />
+                                            </div>
+                                            <p data-admin-comment-article>
                                                 {t(
-                                                    commentStatusKeys[
-                                                        comment.status
-                                                    ],
-                                                )}
-                                            </span>
+                                                    'comments.message_e68bc94bb3',
+                                                    {
+                                                        title: comment.article_title,
+                                                    },
+                                                )}{' '}
+                                                · #{comment.article_id}
+                                            </p>
+                                            {comment.parent_id !== null && (
+                                                <p data-admin-comment-reply>
+                                                    {t(
+                                                        'comments.message_0770b9b571',
+                                                        {
+                                                            p0: comment.parent_id,
+                                                        },
+                                                    )}
+                                                </p>
+                                            )}
+                                            {comment.parent_excerpt && (
+                                                <blockquote
+                                                    data-admin-comment-parent
+                                                >
+                                                    {comment.parent_excerpt}
+                                                </blockquote>
+                                            )}
+                                            <p data-admin-comment-body>
+                                                {comment.body}
+                                            </p>
+                                            {comment.created_at && (
+                                                <time
+                                                    data-admin-comment-time
+                                                    dateTime={
+                                                        comment.created_at
+                                                    }
+                                                    title={formatDateTime(
+                                                        comment.created_at,
+                                                    )}
+                                                >
+                                                    {formatRelativeTime(
+                                                        comment.created_at,
+                                                        locale,
+                                                    )}
+                                                </time>
+                                            )}
+                                            <ModerationForm
+                                                comment={comment}
+                                                statuses={moderationStatuses}
+                                            />
                                         </div>
-                                        <p className="text-sm text-muted-foreground">
-                                            {t('comments.message_e68bc94bb3', {
-                                                title: comment.article_title,
-                                            })}{' '}
-                                            · #{comment.article_id}
-                                            {comment.parent_id !== null &&
-                                                t(
-                                                    'comments.message_0770b9b571',
-                                                    { p0: comment.parent_id },
-                                                )}
-                                        </p>
-                                        {comment.parent_excerpt && (
-                                            <blockquote className="border-l-2 pl-3 text-sm text-muted-foreground">
-                                                {comment.parent_excerpt}
-                                            </blockquote>
-                                        )}
-                                        <p className="break-words whitespace-pre-wrap">
-                                            {comment.body}
-                                        </p>
-                                        {comment.created_at && (
-                                            <time
-                                                dateTime={comment.created_at}
-                                                className="block text-xs text-muted-foreground"
-                                            >
-                                                {formatDateTime(
-                                                    comment.created_at,
-                                                )}
-                                            </time>
-                                        )}
-                                        <ModerationForm
-                                            comment={comment}
-                                            statuses={moderationStatuses}
-                                        />
                                     </div>
-                                </div>
-                            </article>
-                        ))}
+                                </article>
+                            ))}
+                        </div>
                         <Pagination {...comments} />
                     </div>
                 ) : (
-                    <p className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
+                    <p
+                        data-admin-comments-empty
+                        className="rounded-lg border p-8 text-center text-sm text-muted-foreground"
+                    >
                         {t('comments.message_401f4f4a50')}
                     </p>
                 )}

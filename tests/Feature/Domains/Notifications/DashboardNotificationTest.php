@@ -111,6 +111,8 @@ test('database notifications are translated using each staff member locale', fun
         ->assertInertia(fn ($page) => $page
             ->where('notificationFeed.unread_count', 1)
             ->where('notificationFeed.latest.0.id', (string) $notification->getKey())
+            ->where('notificationFeed.latest.0.type', 'article_submitted')
+            ->where('notificationFeed.latest.0.created_at', $notification->created_at->toIso8601String())
             ->where('notifications.data.0.title', 'A new article was submitted for review')
             ->where('notifications.data.0.message', '“Test headline” is awaiting review.'));
 });
@@ -127,7 +129,9 @@ test('notification summary endpoint returns the current bell data as JSON', func
         ->getJson(route('admin.notifications.summary'))
         ->assertOk()
         ->assertJsonPath('unread_count', 1)
-        ->assertJsonPath('latest.0.id', (string) $notification->getKey());
+        ->assertJsonPath('latest.0.id', (string) $notification->getKey())
+        ->assertJsonPath('latest.0.type', 'article_submitted')
+        ->assertJsonPath('latest.0.created_at', $notification->created_at->toIso8601String());
 });
 
 test('comment moderation notices batch new pending comments to moderators', function (): void {

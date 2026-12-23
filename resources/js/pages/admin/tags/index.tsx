@@ -56,12 +56,16 @@ export default function TagsIndex({ tags, filters }: Props) {
                             {...TagController.update.form({ tag: tag.id })}
                             options={{ preserveScroll: true }}
                             setDefaultsOnSuccess
+                            data-admin-tag-edit
                             className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
                         >
                             {({ processing, errors }) => (
                                 <>
                                     <TrackFormChanges />
-                                    <div className="grid gap-1">
+                                    <div
+                                        data-admin-tag-name-field
+                                        className="grid gap-1"
+                                    >
                                         <Label
                                             htmlFor={`tag-name-${tag.id}`}
                                             className="sr-only"
@@ -79,7 +83,10 @@ export default function TagsIndex({ tags, filters }: Props) {
                                         />
                                         <InputError message={errors.name} />
                                     </div>
-                                    <div className="grid gap-1">
+                                    <div
+                                        data-admin-tag-slug-field
+                                        className="grid gap-1"
+                                    >
                                         <Label
                                             htmlFor={`tag-slug-${tag.id}`}
                                             className="sr-only"
@@ -94,6 +101,8 @@ export default function TagsIndex({ tags, filters }: Props) {
                                                 'tags.message_0ada291be1',
                                             )}
                                             maxLength={191}
+                                            data-admin-tag-slug-input
+                                            className="font-mono"
                                         />
                                         <InputError message={errors.slug} />
                                     </div>
@@ -101,6 +110,7 @@ export default function TagsIndex({ tags, filters }: Props) {
                                         type="submit"
                                         variant="outline"
                                         disabled={processing}
+                                        data-admin-tag-save
                                     >
                                         {t('tags.message_7692372e6f')}
                                     </Button>
@@ -108,18 +118,18 @@ export default function TagsIndex({ tags, filters }: Props) {
                             )}
                         </Form>
                     ) : (
-                        <div className="space-y-1">
+                        <div data-admin-tag-readonly className="space-y-1">
                             <div className="font-medium">{tag.name}</div>
-                            <div className="text-sm text-muted-foreground">
-                                {tag.slug}
-                            </div>
+                            <code data-admin-tag-slug>{tag.slug}</code>
                         </div>
                     ),
             },
             {
                 id: 'articles',
                 header: t('tags.message_c33bbd9a99'),
-                cell: (tag) => tag.articles_count,
+                cell: (tag) => (
+                    <span data-admin-tag-usage>{tag.articles_count}</span>
+                ),
             },
         ],
         [],
@@ -128,7 +138,7 @@ export default function TagsIndex({ tags, filters }: Props) {
     return (
         <>
             <Head title={t('tags.message_aba19d20ac')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-tags-index>
                 <PageHeader
                     title={t('tags.message_aba19d20ac')}
                     description={t('tags.message_ac8b54fb8b')}
@@ -139,6 +149,7 @@ export default function TagsIndex({ tags, filters }: Props) {
                         {...store.form()}
                         options={{ preserveScroll: true }}
                         setDefaultsOnSuccess
+                        data-admin-tag-create
                         className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]"
                     >
                         {({ processing, errors }) => (
@@ -184,42 +195,46 @@ export default function TagsIndex({ tags, filters }: Props) {
                     </Form>
                 )}
 
-                <FilterBar
-                    url={index.url()}
-                    filters={filterDefinitions}
-                    initialValues={filters}
-                />
+                <div data-admin-tag-filter>
+                    <FilterBar
+                        url={index.url()}
+                        filters={filterDefinitions}
+                        initialValues={filters}
+                    />
+                </div>
 
-                <DataTable
-                    paginator={tags}
-                    columns={columns}
-                    rowKey={(tag) => tag.id}
-                    rowActions={(tag) =>
-                        hasPermission('tags.delete') && (
-                            <ConfirmDialog
-                                trigger={
-                                    <Button
-                                        variant="destructive-outline"
-                                        size="sm"
-                                    >
-                                        {t('tags.message_3f3d80cbbe')}
-                                    </Button>
-                                }
-                                title={t('tags.message_a60d9898f2')}
-                                description={t('tags.message_bdcc2ac9a1')}
-                                confirmLabel={t('tags.message_aac860698e')}
-                                onConfirm={() =>
-                                    router.delete(
-                                        destroy.url({ tag: tag.id }),
-                                        {
-                                            preserveScroll: true,
-                                        },
-                                    )
-                                }
-                            />
-                        )
-                    }
-                />
+                <div data-admin-tag-table>
+                    <DataTable
+                        paginator={tags}
+                        columns={columns}
+                        rowKey={(tag) => tag.id}
+                        rowActions={(tag) =>
+                            hasPermission('tags.delete') && (
+                                <ConfirmDialog
+                                    trigger={
+                                        <Button
+                                            variant="destructive-outline"
+                                            size="sm"
+                                        >
+                                            {t('tags.message_3f3d80cbbe')}
+                                        </Button>
+                                    }
+                                    title={t('tags.message_a60d9898f2')}
+                                    description={t('tags.message_bdcc2ac9a1')}
+                                    confirmLabel={t('tags.message_aac860698e')}
+                                    onConfirm={() =>
+                                        router.delete(
+                                            destroy.url({ tag: tag.id }),
+                                            {
+                                                preserveScroll: true,
+                                            },
+                                        )
+                                    }
+                                />
+                            )
+                        }
+                    />
+                </div>
             </div>
         </>
     );

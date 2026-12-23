@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/admin/empty-state';
 import { PageHeader } from '@/components/admin/page-header';
 import { SortableList } from '@/components/admin/sortable-list';
 import { Button } from '@/components/ui/button';
+import { LockKeyhole } from 'lucide-react';
 import CategoryController from '@/actions/App/Domains/Taxonomy/Http/Controllers/Admin/CategoryController';
 import { create, destroy, reorder } from '@/routes/admin/categories';
 import { useAdminPermissions } from '@/hooks/use-admin-permissions';
@@ -47,32 +48,69 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
             category.is_system === true || category.kind === 'system_view';
 
         return (
-            <div key={category.id} className="space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+            <div
+                key={category.id}
+                data-admin-category-node
+                data-system-view={isSystem}
+                className="space-y-3"
+            >
+                <div
+                    data-admin-category-row
+                    className="flex flex-wrap items-start justify-between gap-3"
+                >
                     <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 font-medium">
-                            <span>{category.name}</span>
+                            <span
+                                data-admin-category-name
+                                title={category.name}
+                            >
+                                {category.name}
+                            </span>
                             {isSystem && (
                                 <span
-                                    className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-800 dark:text-amber-300"
+                                    data-admin-category-system-badge
+                                    className="admin-neutral-pill"
                                     title={t('categories.systemReadOnlyHint')}
                                 >
+                                    <LockKeyhole className="size-3.5" />
                                     {t('categories.systemBadge')}
                                 </span>
                             )}
-                            <span className="rounded bg-muted px-2 py-0.5 text-xs">
+                            {category.show_in_menu && (
+                                <span data-admin-category-menu>
+                                    {t('categories.message_3c56a4d01e')}
+                                </span>
+                            )}
+                            <span
+                                data-admin-category-kind
+                                className="rounded bg-muted px-2 py-0.5 text-xs"
+                            >
                                 {category.kind_label}
                             </span>
                             {!category.is_active && (
-                                <span className="rounded bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
+                                <span data-admin-category-inactive>
                                     {t('categories.message_a631dde1f8')}
                                 </span>
                             )}
                         </div>
-                        <p className="text-xs break-all text-muted-foreground">
-                            {category.slug}
-                            {category.route_key && ` · ${category.route_key}`}
-                        </p>
+                        {category.name_en && (
+                            <p
+                                data-admin-category-name-en
+                                className="text-sm text-muted-foreground"
+                            >
+                                {category.name_en}
+                            </p>
+                        )}
+                        <div data-admin-category-metadata>
+                            <code data-admin-category-slug>
+                                {category.slug}
+                            </code>
+                            {category.route_key && (
+                                <code data-admin-category-route>
+                                    {category.route_key}
+                                </code>
+                            )}
+                        </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         {hasPermission('categories.edit') && (
@@ -119,6 +157,7 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                                     variant="outline"
                                     size="sm"
                                     disabled
+                                    data-admin-category-delete-blocked
                                     title={t('categories.message_d60ec6994c')}
                                 >
                                     {t('categories.message_06275aab87')}
@@ -127,7 +166,7 @@ function CategoryGroup({ categories }: { categories: CategoryNode[] }) {
                     </div>
                 </div>
                 {category.children.length > 0 && (
-                    <div className="border-l pl-4">
+                    <div data-admin-category-children className="border-l pl-4">
                         <CategoryGroup categories={category.children} />
                     </div>
                 )}
@@ -160,7 +199,7 @@ export default function CategoriesIndex({
     return (
         <>
             <Head title={t('categories.message_49b2ccff5d')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-categories-index>
                 <PageHeader
                     title={t('categories.message_49b2ccff5d')}
                     description={t('categories.message_c103e9e214')}
@@ -175,9 +214,15 @@ export default function CategoriesIndex({
                     }
                 />
                 {tree.length > 0 ? (
-                    <CategoryGroup categories={tree} />
+                    <div data-admin-category-tree>
+                        <CategoryGroup categories={tree} />
+                    </div>
                 ) : (
-                    <EmptyState title={t('categories.message_b60df7b6c3')} />
+                    <div data-admin-category-empty>
+                        <EmptyState
+                            title={t('categories.message_b60df7b6c3')}
+                        />
+                    </div>
                 )}
             </div>
         </>

@@ -1,5 +1,96 @@
 # UI redesign changelog
 
+## R6 — Comments, Newsletter, Advertising, and Analytics
+
+- Restyled comment status tabs, filters, divided rows, initials tiles, inline
+  moderation controls, relative-time labels, the cap warning, and the
+  safe-area-aware bulk action bar with a selected count. Added a Clear action
+  that resets only local bulk-selection state.
+- Restyled newsletter filters, export action, status pills, and the existing
+  six-column table without adding summary metrics or changing CSV behavior.
+- Added accessible, keyboard-operable tabs for the four advertising sections
+  while keeping every panel mounted to preserve unsaved form state. Restyled
+  the existing conditional ad-type fields and HTML code surface; no ad type,
+  preview URL, or server capability was added. Existing cascade descriptions
+  now use a soft warning tile in the confirmation dialog.
+- Restyled the existing daily views chart and analytics lists with scoped chart
+  tokens, ranking chips, and numeric inline bars. Added explicit no-data
+  surfaces without introducing ranges, KPIs, deltas, chart series, or loading
+  states.
+- Added admin-only presentation markers/styles and English/Bangla copy for
+  Clear. Existing routes, permissions, validations, form payloads, selection
+  limits, export behavior, records, and public rendering remain unchanged.
+
+## R5 — Homepage, Breaking News, and Notice Strips
+
+- Restyled homepage section cards, source warnings, item windows/counts, and
+  article-search results while preserving the existing forms and sortable
+  interactions.
+- Restyled breaking-news entries with visible override headlines, derived
+  schedule-state pills, existing time windows, and headline counters; create,
+  edit, delete, search, and reorder behavior is unchanged.
+- Restyled the notice-strip list and form, including status/speed/date pills,
+  inset row separators, the existing TipTap toolbar/editor, and schedule
+  presets. The public notice-strip renderer and public theme remain untouched.
+- Added admin-only presentation markers and CSS; reused R1.8 tokens without
+  adding tokens, translations, packages, props, routes, or interaction logic.
+- The current app has no admin live-preview or notice title field, and the
+  homepage item response omits image/category/public-date data. These gaps are
+  recorded in `R5-AUDIT.md`; no missing data or UI feature was invented.
+
+## R4 — Taxonomy and people
+
+- Restyled the existing category tree and create/edit form, including neutral
+  system-view lock badges, menu/Inactive pills, inset rows, slug chips, and
+  disabled delete-protection cues. Category sorting remains scoped to the
+  existing generic sortable component.
+- Restyled tag creation, inline name/slug editing, usage count, filtering,
+  tables, and existing delete confirmation.
+- Restyled contributor rows with initials avatars, six token-derived type tints,
+  active/inactive pills, and the existing protection state; arranged the
+  contributor form into responsive profile and bio/photo cards.
+- Added only presentation markers and scoped CSS. No design tokens, packages,
+  translations, routes, data props, permissions, or form/DnD behavior were
+  added or changed. Shared `SortableList`, `DataTable`, `StatusBadge`, and
+  `MediaPicker` behavior remains untouched.
+- The audit records absent features that remain unimplemented, including
+  category article counts/collapse and cross-parent drop states, tag
+  autocomplete/edit-cancel states, and contributor image URLs/article counts,
+  linked indicators, search, and public-profile links.
+
+## R3 — Media, galleries, and external videos
+
+- Restyled the existing media upload panel, library tiles, metadata dialog, and
+  shared media picker with scoped surfaces, reserved thumbnail ratios, subtle
+  progress styling, selection rings, and mobile picker safe-area treatment.
+- Restyled gallery index cards and the existing gallery editor into a
+  responsive details/photos layout while preserving the existing sortable
+  component, mouse/touch activation, keyboard sensor, and reorder behavior.
+- Added muted YouTube/Facebook provider icon tiles to existing external-video
+  records and styled the existing URL form and delete-disabled state.
+- Added `--admin-divider-strong` and provider tint/foreground tokens; recorded
+  them in `DESIGN_SYSTEM.md`. No packages, translations, routes, props,
+  permissions, upload behavior, form behavior, or public styles were changed.
+- Features not present in the current UI/data (upload drop zone/queue,
+  processing states, media usage facts, durations, list view, picker type
+  filter, URL-resolution preview, and gallery drag indicators) were not added.
+
+## R1.8 — CMS theme corrections
+
+- Aligned the admin canvas, cards, nested panels, borders, shadows, radii,
+  divider ticks, typography, and scrollbar tokens with the supplied dashboard
+  reference captures. Recorded measured regions, current-vs-target differences,
+  and light/dark muted-text contrast in `DESIGN_SYSTEM.md`.
+- Removed the sidebar/sidebar-inset edge and shadow, kept the sidebar on the
+  canvas, added the navigation fade and footer initials tile, and made the
+  top-bar hairline appear only while the page is scrolled.
+- Replaced full-height KPI borders and boxed dashboard/mobile-table rows with
+  short ticks and inset separators; styled settings groups, permission groups,
+  filter bars, and desktop table rows with the same divider language.
+- Added only presentation markers and scroll-state styling. No translations,
+  routes, props, permissions, data, or interaction rules changed. The theme
+  remains scoped to `.admin-theme`; the public-theme baseline is unchanged.
+
 ## R1.3 — component layer
 
 - Restyled CMS-owned shared components through admin-scoped tokens and selectors.

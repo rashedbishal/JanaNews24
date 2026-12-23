@@ -344,6 +344,8 @@ export function MediaPicker({
         >
             <DialogContent
                 closeLabel={t('common.close')}
+                data-admin-media-picker
+                data-selection-mode={multiple ? 'multiple' : 'single'}
                 className="admin-article-dialog admin-media-picker max-h-[90vh] overflow-y-auto sm:max-w-4xl"
             >
                 <DialogHeader>
@@ -352,7 +354,7 @@ export function MediaPicker({
                         {t('media.message_becc1589c5')}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex gap-2">
+                <div data-admin-media-picker-tabs className="flex gap-2">
                     <Button
                         type="button"
                         variant={tab === 'library' ? 'default' : 'outline'}
@@ -371,216 +373,244 @@ export function MediaPicker({
                         </Button>
                     )}
                 </div>
-                {tab === 'upload' ? (
-                    <>
-                        <label className="grid min-h-48 cursor-pointer place-items-center rounded-lg border border-dashed p-6 text-center transition-[color,box-shadow] has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50">
-                            <span className="space-y-2">
-                                <Upload className="mx-auto size-8 text-muted-foreground" />
-                                <span className="block font-medium">
-                                    {uploading
-                                        ? t('media.message_07b050ba63')
-                                        : t('media.message_0eb5c867cd')}
-                                </span>
-                                <span className="block text-sm text-muted-foreground">
-                                    {t('media.message_87d48fa808')}
-                                </span>
-                                <span className="block text-sm text-muted-foreground">
-                                    {t('media.upload.maxSize', {
-                                        limit:
-                                            type === 'image'
-                                                ? uploader.limits.imageMb
-                                                : uploader.limits.videoMb,
-                                    })}
-                                </span>
-                                <span className="block text-sm text-muted-foreground">
-                                    {t('media.upload.resumableHint')}
-                                </span>
-                            </span>
-                            <input
-                                type="file"
-                                multiple
-                                disabled={uploading}
-                                accept={mediaUploadAccept(type)}
-                                className="sr-only"
-                                onChange={(event) => {
-                                    void uploadFiles(event.currentTarget.files);
-                                    event.currentTarget.value = '';
-                                }}
-                            />
-                        </label>
-                        {error && (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
+                <div data-admin-media-picker-body>
+                    {tab === 'upload' ? (
+                        <>
+                            <label
+                                data-admin-media-upload-zone
+                                className="grid min-h-48 cursor-pointer place-items-center rounded-lg border border-dashed p-6 text-center transition-[color,box-shadow] has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50"
                             >
-                                {error}
-                            </p>
-                        )}
-                        {uploading && (
-                            <div
-                                data-admin-media-upload-progress
-                                className="space-y-2"
-                                aria-live="polite"
-                            >
-                                <div className="flex items-center justify-between gap-3 text-sm">
-                                    <span>
-                                        {t('media.upload.progress', {
-                                            percent: uploader.percent,
+                                <span className="space-y-2">
+                                    <Upload className="mx-auto size-8 text-muted-foreground" />
+                                    <span className="block font-medium">
+                                        {uploading
+                                            ? t('media.message_07b050ba63')
+                                            : t('media.message_0eb5c867cd')}
+                                    </span>
+                                    <span className="block text-sm text-muted-foreground">
+                                        {t('media.message_87d48fa808')}
+                                    </span>
+                                    <span className="block text-sm text-muted-foreground">
+                                        {t('media.upload.maxSize', {
+                                            limit:
+                                                type === 'image'
+                                                    ? uploader.limits.imageMb
+                                                    : uploader.limits.videoMb,
                                         })}
                                     </span>
-                                    <span className="text-muted-foreground">
-                                        {t('media.upload.speed', {
-                                            speed: Math.round(
-                                                uploader.bytesPerSecond / 1024,
-                                            ),
-                                        })}
+                                    <span className="block text-sm text-muted-foreground">
+                                        {t('media.upload.resumableHint')}
                                     </span>
-                                </div>
-                                <progress
-                                    className="h-2 w-full accent-primary"
-                                    max={100}
-                                    value={uploader.percent}
-                                    aria-label={t('media.upload.progressLabel')}
+                                </span>
+                                <input
+                                    type="file"
+                                    multiple
+                                    disabled={uploading}
+                                    accept={mediaUploadAccept(type)}
+                                    className="sr-only"
+                                    onChange={(event) => {
+                                        void uploadFiles(
+                                            event.currentTarget.files,
+                                        );
+                                        event.currentTarget.value = '';
+                                    }}
                                 />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={uploader.cancel}
-                                >
-                                    {t('media.upload.cancel')}
-                                </Button>
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    <>
-                        <Input
-                            type="search"
-                            value={search}
-                            placeholder={t('media.message_bf19455c31')}
-                            onChange={(event) => {
-                                setSearch(event.currentTarget.value);
-                                setPage(1);
-                            }}
-                        />
-                        {error && (
-                            <div className="flex flex-wrap items-center gap-3">
+                            </label>
+                            {error && (
                                 <p
                                     role="alert"
+                                    data-admin-media-picker-error
                                     className="text-sm text-destructive"
                                 >
                                     {error}
                                 </p>
+                            )}
+                            {uploading && (
+                                <div
+                                    data-admin-media-upload-progress
+                                    className="space-y-2"
+                                    aria-live="polite"
+                                >
+                                    <div className="flex items-center justify-between gap-3 text-sm">
+                                        <span>
+                                            {t('media.upload.progress', {
+                                                percent: uploader.percent,
+                                            })}
+                                        </span>
+                                        <span className="text-muted-foreground">
+                                            {t('media.upload.speed', {
+                                                speed: Math.round(
+                                                    uploader.bytesPerSecond /
+                                                        1024,
+                                                ),
+                                            })}
+                                        </span>
+                                    </div>
+                                    <progress
+                                        className="h-2 w-full accent-primary"
+                                        max={100}
+                                        value={uploader.percent}
+                                        aria-label={t(
+                                            'media.upload.progressLabel',
+                                        )}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={uploader.cancel}
+                                    >
+                                        {t('media.upload.cancel')}
+                                    </Button>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <>
+                            <Input
+                                data-admin-media-picker-search
+                                type="search"
+                                value={search}
+                                placeholder={t('media.message_bf19455c31')}
+                                onChange={(event) => {
+                                    setSearch(event.currentTarget.value);
+                                    setPage(1);
+                                }}
+                            />
+                            {error && (
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <p
+                                        role="alert"
+                                        data-admin-media-picker-error
+                                        className="text-sm text-destructive"
+                                    >
+                                        {error}
+                                    </p>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            setReloadKey((key) => key + 1)
+                                        }
+                                    >
+                                        {t('common.retry')}
+                                    </Button>
+                                </div>
+                            )}
+                            {loading && items.length === 0 ? (
+                                <p
+                                    data-admin-media-picker-loading
+                                    className="py-8 text-center text-sm text-muted-foreground"
+                                >
+                                    {t('media.message_9cd4ae314f')}
+                                </p>
+                            ) : (
+                                // Keep the current page on screen while the next
+                                // one loads, so the dialog does not jump and the
+                                // focused Next or Previous button keeps its focus.
+                                <div
+                                    data-admin-media-picker-grid
+                                    aria-busy={loading}
+                                    className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 md:grid-cols-4 ${
+                                        loading
+                                            ? 'pointer-events-none opacity-50'
+                                            : ''
+                                    }`}
+                                >
+                                    {items.map((item) => {
+                                        const isSelected = selected.some(
+                                            (entry) => entry.id === item.id,
+                                        );
+
+                                        return (
+                                            <button
+                                                key={item.id}
+                                                data-media-type={
+                                                    item.media_type
+                                                }
+                                                type="button"
+                                                aria-pressed={isSelected}
+                                                onClick={() =>
+                                                    toggleSelection(item)
+                                                }
+                                                className={`overflow-hidden rounded-md border text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                                                    isSelected
+                                                        ? 'border-primary ring-2 ring-primary'
+                                                        : 'hover:border-muted-foreground'
+                                                }`}
+                                            >
+                                                <span className="grid aspect-video place-items-center bg-muted">
+                                                    {item.media_type ===
+                                                    'image' ? (
+                                                        <MediaImage
+                                                            src={item.url}
+                                                            variants={
+                                                                item.variants
+                                                            }
+                                                            alt={
+                                                                item.alt ??
+                                                                item.original_name
+                                                            }
+                                                            className="size-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <TypeIcon
+                                                            type={
+                                                                item.media_type
+                                                            }
+                                                        />
+                                                    )}
+                                                </span>
+                                                <span className="flex items-center justify-between gap-2 p-2 text-xs">
+                                                    <span className="truncate">
+                                                        {item.original_name}
+                                                    </span>
+                                                    {isSelected && (
+                                                        <Check className="size-4 shrink-0" />
+                                                    )}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            <div className="flex items-center justify-between gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    size="sm"
-                                    onClick={() =>
-                                        setReloadKey((key) => key + 1)
-                                    }
+                                    ref={previousPageRef}
+                                    disabled={page <= 1}
+                                    onClick={() => goToPage(page - 1)}
                                 >
-                                    {t('common.retry')}
+                                    {t('media.message_d82d03a996')}
+                                </Button>
+                                <span
+                                    role="status"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    {t('media.message_af08a86351', {
+                                        page,
+                                        lastPage,
+                                    })}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    ref={nextPageRef}
+                                    disabled={page >= lastPage}
+                                    onClick={() => goToPage(page + 1)}
+                                >
+                                    {t('media.message_d10b6abf02')}
                                 </Button>
                             </div>
-                        )}
-                        {loading && items.length === 0 ? (
-                            <p className="py-8 text-center text-sm text-muted-foreground">
-                                {t('media.message_9cd4ae314f')}
-                            </p>
-                        ) : (
-                            // Keep the current page on screen while the next
-                            // one loads, so the dialog does not jump and the
-                            // focused Next or Previous button keeps its focus.
-                            <div
-                                aria-busy={loading}
-                                className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 md:grid-cols-4 ${
-                                    loading
-                                        ? 'pointer-events-none opacity-50'
-                                        : ''
-                                }`}
-                            >
-                                {items.map((item) => {
-                                    const isSelected = selected.some(
-                                        (entry) => entry.id === item.id,
-                                    );
-
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            aria-pressed={isSelected}
-                                            onClick={() =>
-                                                toggleSelection(item)
-                                            }
-                                            className={`overflow-hidden rounded-md border text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
-                                                isSelected
-                                                    ? 'border-primary ring-2 ring-primary'
-                                                    : 'hover:border-muted-foreground'
-                                            }`}
-                                        >
-                                            <span className="grid aspect-video place-items-center bg-muted">
-                                                {item.media_type === 'image' ? (
-                                                    <MediaImage
-                                                        src={item.url}
-                                                        variants={item.variants}
-                                                        alt={
-                                                            item.alt ??
-                                                            item.original_name
-                                                        }
-                                                        className="size-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <TypeIcon
-                                                        type={item.media_type}
-                                                    />
-                                                )}
-                                            </span>
-                                            <span className="flex items-center justify-between gap-2 p-2 text-xs">
-                                                <span className="truncate">
-                                                    {item.original_name}
-                                                </span>
-                                                {isSelected && (
-                                                    <Check className="size-4 shrink-0" />
-                                                )}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
-                        <div className="flex items-center justify-between gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                ref={previousPageRef}
-                                disabled={page <= 1}
-                                onClick={() => goToPage(page - 1)}
-                            >
-                                {t('media.message_d82d03a996')}
-                            </Button>
-                            <span
-                                role="status"
-                                className="text-sm text-muted-foreground"
-                            >
-                                {t('media.message_af08a86351', {
-                                    page,
-                                    lastPage,
-                                })}
-                            </span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                ref={nextPageRef}
-                                disabled={page >= lastPage}
-                                onClick={() => goToPage(page + 1)}
-                            >
-                                {t('media.message_d10b6abf02')}
-                            </Button>
-                        </div>
-                    </>
-                )}
-                <div className="flex justify-end gap-2">
+                        </>
+                    )}
+                </div>
+                <div
+                    data-admin-media-picker-footer
+                    className="flex justify-end gap-2"
+                >
                     <Button
                         type="button"
                         variant="outline"

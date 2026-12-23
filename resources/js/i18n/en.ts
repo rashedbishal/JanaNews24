@@ -25,6 +25,13 @@ export const en = {
     'common.confirm': 'Confirm',
     'access.forbiddenTitle': 'Access denied',
     'access.backToDashboard': 'Return to dashboard',
+    'access.goBack': 'Go back',
+    'access.notFoundTitle': 'Page not found',
+    'access.notFoundDescription':
+        'The page you are looking for is unavailable or may have moved.',
+    'access.serverErrorTitle': 'Something went wrong',
+    'access.serverErrorDescription':
+        'The page could not be loaded. Please try again later.',
     'admin.pageError.title': 'This page could not be displayed',
     'admin.pageError.description':
         'The page encountered an unexpected error. Reload to try again.',
@@ -32,6 +39,7 @@ export const en = {
     'common.loading': 'Loading…',
     'common.noData': 'No data found',
     'common.save': 'Save',
+    'common.discard': 'Discard',
     'common.language': 'Admin interface language',
     'common.localeBangla': 'বাংলা',
     'common.localeBanglaShort': 'বাং',
@@ -70,6 +78,24 @@ export const en = {
     'settings.backup.description':
         'Download a plain ZIP containing the MySQL database dump and all stored media. Keep the file secure and share it only with authorized staff.',
     'settings.backup.download': 'Download database and media backup',
+    'settings.personal.profile': 'Profile',
+    'settings.personal.password': 'Password',
+    'settings.personal.appearance': 'Appearance',
+    'settings.personal.navigation': 'Personal settings',
+    'settings.theme.title': 'Theme',
+    'settings.theme.light': 'Light',
+    'settings.theme.dark': 'Dark',
+    'settings.theme.system': 'System',
+    'settings.language.title': 'Language',
+    'settings.language.description':
+        'Choose the language used across the admin interface.',
+    'settings.readOnly.title': 'Read-only access',
+    'settings.readOnly.description':
+        'You can view these settings, but only staff with edit permission can change them.',
+    'settings.saveBar.unsaved': 'Unsaved changes',
+    'settings.upload.warningTitle': 'Upload warning',
+    'settings.upload.dangerTitle': 'Upload unavailable',
+    'settings.upload.infoTitle': 'Upload information',
     'settings.loginBackground.title': 'Login page background',
     'settings.loginBackground.defaultName': 'Bundled default image',
     'settings.loginBackground.recommended':
@@ -274,6 +300,27 @@ export const en = {
     'adminUsers.confirmDeleteTitle': 'Delete this admin account?',
     'adminUsers.confirmDeleteDescription':
         'The account will be soft deleted and can no longer sign in.',
+    'adminUsers.profile': 'Profile',
+    'adminUsers.passwordSection': 'Password',
+    'adminUsers.superAdmins': 'Super admins',
+    'adminUsers.superAdminReadOnly':
+        'Super-admin accounts are listed separately and cannot be changed here.',
+    'adminUsers.lastLogin': 'Last login',
+    'adminUsers.search': 'Search accounts',
+    'adminUsers.filterStatus': 'Account status',
+    'adminUsers.allStatuses': 'All statuses',
+    'adminUsers.noMatchingAccounts': 'No accounts match these filters.',
+    'adminUsers.resetPasswordTitle': 'Reset password',
+    'adminUsers.resetPasswordDescription':
+        'Set a new password for this staff account.',
+    'adminUsers.permissionsSelected': '{count} permissions selected',
+    'adminUsers.moduleSelected': '{selected} of {total} selected',
+    'adminUsers.requiredBy': 'Required by {permissions}',
+    'adminUsers.noPermissionsWarning':
+        'This admin cannot do anything yet because no permissions are assigned.',
+    'adminUsers.selectModulePermissions': 'Select all in this module',
+    'adminUsers.clearModulePermissions': 'Clear module permissions',
+    'notifications.markAllRead': 'Mark all as read',
     'auth.loginTitle': 'Staff login',
     'auth.siteName': 'JanaNews24',
     'auth.brandPanel': 'JanaNews24 newsroom',
@@ -975,6 +1022,8 @@ export const en = {
     'categories.message_ffd9e2869a': 'English name',
     'comments.message_0770b9b571': '· Reply to comment #{p0}',
     'comments.message_24e97fe5af': 'Selected comments',
+    'comments.bulk.clear': 'Clear',
+    'comments.bulk.selectedCount': '{count} selected',
     'comments.bulk.invalid': 'The selected comments could not be moderated.',
     'comments.bulk.limitExceeded':
         'You can select no more than {limit} comments at a time.',

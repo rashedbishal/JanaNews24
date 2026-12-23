@@ -1,6 +1,8 @@
 import { PageHeader } from '@/components/admin/page-header';
 import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/admin/empty-state';
+import { BarChart3 } from 'lucide-react';
 import { useT } from '@/i18n';
 
 type ArticleMetric = {
@@ -37,47 +39,61 @@ function ArticleList({
     articles: ArticleMetric[];
 }) {
     const { t, formatNumber } = useT();
+    const maxViews = Math.max(1, ...articles.map((article) => article.views));
     return (
-        <Card>
+        <Card data-admin-analytics-card="articles">
             <CardHeader>
                 <CardTitle>{title}</CardTitle>
             </CardHeader>
             <CardContent>
                 {articles.length ? (
-                    <ol className="space-y-3">
+                    <ol data-admin-analytics-rows>
                         {articles.map((article, index) => (
-                            <li
-                                key={article.id}
-                                className="flex items-start justify-between gap-3 border-b pb-3 last:border-0"
-                            >
-                                <div className="flex min-w-0 gap-3">
-                                    <span className="text-muted-foreground">
-                                        {index + 1}.
-                                    </span>
-                                    <div className="min-w-0">
-                                        <p className="font-medium">
-                                            {article.title}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {[article.category, article.author]
-                                                .filter(Boolean)
-                                                .join(' · ') ||
-                                                t(
-                                                    'analytics.message_6b122db3fc',
-                                                )}
-                                        </p>
+                            <li key={article.id} data-admin-analytics-row>
+                                <span data-admin-analytics-rank>
+                                    {index + 1}
+                                </span>
+                                <div data-admin-analytics-row-content>
+                                    <div data-admin-analytics-row-heading>
+                                        <div className="min-w-0">
+                                            <p data-admin-analytics-title>
+                                                {article.title}
+                                            </p>
+                                            <p data-admin-analytics-caption>
+                                                {[
+                                                    article.category,
+                                                    article.author,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' · ') ||
+                                                    t(
+                                                        'analytics.message_6b122db3fc',
+                                                    )}
+                                            </p>
+                                        </div>
+                                        <span data-admin-analytics-value>
+                                            {formatNumber(article.views)}
+                                        </span>
+                                    </div>
+                                    <div
+                                        data-admin-analytics-inline-track
+                                        aria-hidden="true"
+                                    >
+                                        <span
+                                            style={{
+                                                width: `${Math.min(100, Math.max(0, (article.views / maxViews) * 100))}%`,
+                                            }}
+                                        />
                                     </div>
                                 </div>
-                                <span className="shrink-0 font-semibold">
-                                    {formatNumber(article.views)}
-                                </span>
                             </li>
                         ))}
                     </ol>
                 ) : (
-                    <p className="text-sm text-muted-foreground">
-                        {t('analytics.message_47b172be3e')}
-                    </p>
+                    <EmptyState
+                        title={t('analytics.message_47b172be3e')}
+                        icon={BarChart3}
+                    />
                 )}
             </CardContent>
         </Card>
@@ -86,30 +102,48 @@ function ArticleList({
 
 function BreakdownCard({ title, rows }: { title: string; rows: Breakdown[] }) {
     const { t, formatNumber } = useT();
+    const maxViews = Math.max(1, ...rows.map((row) => row.views));
     return (
-        <Card>
+        <Card data-admin-analytics-card="breakdown">
             <CardHeader>
                 <CardTitle>{title}</CardTitle>
             </CardHeader>
             <CardContent>
                 {rows.length ? (
-                    <ol className="space-y-2">
-                        {rows.map((row) => (
-                            <li
-                                key={row.name}
-                                className="flex justify-between gap-3 text-sm"
-                            >
-                                <span className="truncate">{row.name}</span>
-                                <span className="shrink-0 font-medium">
-                                    {formatNumber(row.views)}
+                    <ol data-admin-analytics-rows>
+                        {rows.map((row, index) => (
+                            <li key={row.name} data-admin-analytics-row>
+                                <span data-admin-analytics-rank>
+                                    {index + 1}
                                 </span>
+                                <div data-admin-analytics-row-content>
+                                    <div data-admin-analytics-row-heading>
+                                        <span data-admin-analytics-title>
+                                            {row.name}
+                                        </span>
+                                        <span data-admin-analytics-value>
+                                            {formatNumber(row.views)}
+                                        </span>
+                                    </div>
+                                    <div
+                                        data-admin-analytics-inline-track
+                                        aria-hidden="true"
+                                    >
+                                        <span
+                                            style={{
+                                                width: `${Math.min(100, Math.max(0, (row.views / maxViews) * 100))}%`,
+                                            }}
+                                        />
+                                    </div>
+                                </div>
                             </li>
                         ))}
                     </ol>
                 ) : (
-                    <p className="text-sm text-muted-foreground">
-                        {t('analytics.message_64cb63c314')}
-                    </p>
+                    <EmptyState
+                        title={t('analytics.message_64cb63c314')}
+                        icon={BarChart3}
+                    />
                 )}
             </CardContent>
         </Card>
@@ -125,47 +159,85 @@ export default function AnalyticsIndex({
     by_author,
 }: Props) {
     const { t, formatNumber, formatDate } = useT();
-    const maxViews = Math.max(1, ...views_by_day.map((day) => day.views));
+    const peakViews = Math.max(0, ...views_by_day.map((day) => day.views));
+    const maxViews = Math.max(1, peakViews);
+    const firstDay = views_by_day[0];
     const lastDay = views_by_day.at(-1);
 
     return (
         <>
             <Head title={t('analytics.message_1c7a5f9b17')} />
-            <div className="space-y-6">
+            <div data-admin-analytics className="space-y-6">
                 <PageHeader
                     title={t('analytics.message_1c7a5f9b17')}
                     description={t('analytics.message_937c22f0aa')}
                 />
 
-                <Card>
+                <Card data-admin-analytics-card="daily-views">
                     <CardHeader>
                         <CardTitle>
                             {t('analytics.message_ebd8dfb3d4')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div
-                            role="img"
-                            aria-label={t('analytics.message_ba4cad789a')}
-                            className="flex h-48 items-end gap-1 border-b"
-                        >
-                            {views_by_day.map((day) => (
+                        {views_by_day.length ? (
+                            <>
                                 <div
-                                    key={day.date}
-                                    title={`${day.date}: ${day.views}`}
-                                    className="flex h-full flex-1 items-end"
+                                    role="img"
+                                    aria-label={t(
+                                        'analytics.message_ba4cad789a',
+                                    )}
+                                    data-admin-analytics-chart
                                 >
-                                    <div
-                                        className="w-full rounded-t bg-primary"
-                                        style={{
-                                            height: `${Math.max(2, (day.views / maxViews) * 100)}%`,
-                                        }}
-                                    />
+                                    {views_by_day.map((day) => (
+                                        <div
+                                            key={day.date}
+                                            title={`${formatDate(day.date)}: ${formatNumber(day.views)}`}
+                                            data-admin-analytics-day
+                                        >
+                                            <div
+                                                data-admin-analytics-daily-bar
+                                                style={{
+                                                    height:
+                                                        day.views > 0
+                                                            ? `${Math.max(2, (day.views / maxViews) * 100)}%`
+                                                            : '0%',
+                                                }}
+                                            />
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
+                                <div data-admin-analytics-chart-labels>
+                                    <span>
+                                        {firstDay && formatDate(firstDay.date)}
+                                    </span>
+                                    <span>
+                                        {lastDay
+                                            ? formatDate(lastDay.date)
+                                            : ''}
+                                        {lastDay && (
+                                            <>
+                                                {' '}
+                                                {t(
+                                                    'analytics.message_60df922155',
+                                                )}{' '}
+                                                {formatNumber(peakViews)}
+                                            </>
+                                        )}
+                                    </span>
+                                </div>
+                            </>
+                        ) : (
+                            <EmptyState
+                                title={t('analytics.message_47b172be3e')}
+                                icon={BarChart3}
+                            />
+                        )}
                         {/* The bars above are a picture; this table gives screen readers the numbers. */}
-                        <table className="sr-only">
+                        <table
+                            data-admin-analytics-chart-table
+                            className="sr-only"
+                        >
                             <caption>
                                 {t('analytics.message_ba4cad789a')}
                             </caption>
@@ -190,18 +262,6 @@ export default function AnalyticsIndex({
                                 ))}
                             </tbody>
                         </table>
-                        <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                            <span>
-                                {views_by_day[0]
-                                    ? formatDate(views_by_day[0].date)
-                                    : ''}
-                            </span>
-                            <span>
-                                {lastDay ? formatDate(lastDay.date) : ''}{' '}
-                                {t('analytics.message_60df922155')}{' '}
-                                {formatNumber(maxViews)}
-                            </span>
-                        </div>
                     </CardContent>
                 </Card>
 

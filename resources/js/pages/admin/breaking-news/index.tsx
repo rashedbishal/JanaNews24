@@ -25,7 +25,7 @@ import {
     update as breakingUpdate,
 } from '@/routes/admin/breaking-news';
 import { breaking as publicBreaking } from '@/routes/public';
-import { useT } from '@/i18n';
+import { useT, type TranslationKey } from '@/i18n';
 
 type BreakingItem = {
     id: number;
@@ -48,9 +48,37 @@ type BreakingFormData = {
     is_active: boolean;
 };
 
+type BreakingStatus = 'live' | 'scheduled' | 'expired' | 'inactive';
+
+const breakingStatusKeys = {
+    live: 'noticeStrips.status.live',
+    scheduled: 'noticeStrips.status.scheduled',
+    expired: 'noticeStrips.status.expired',
+    inactive: 'noticeStrips.status.inactive',
+} as const satisfies Record<BreakingStatus, TranslationKey>;
+
+function breakingStatus(item: BreakingItem): BreakingStatus {
+    if (!item.is_active) {
+        return 'inactive';
+    }
+
+    const now = Date.now();
+
+    if (item.ends_at !== null && Date.parse(item.ends_at) < now) {
+        return 'expired';
+    }
+
+    if (item.starts_at !== null && Date.parse(item.starts_at) > now) {
+        return 'scheduled';
+    }
+
+    return 'live';
+}
+
 function BreakingItemEditor({ item }: { item: BreakingItem }) {
-    const { t } = useT();
+    const { t, formatDateTime, formatNumber } = useT();
     const { hasPermission } = useAdminPermissions();
+    const status = breakingStatus(item);
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(
             item.article_slug
@@ -115,12 +143,50 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
     }
 
     return (
-        <section className="space-y-4 rounded-lg border bg-card p-5">
+        <section
+            data-admin-breaking-item
+            data-entry-status={status}
+            className="space-y-4 rounded-lg border bg-card p-5"
+        >
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <p className="font-semibold">{item.article_title}</p>
+                <div data-admin-breaking-item-heading>
+                    <p data-admin-breaking-headline className="font-semibold">
+                        {item.headline_override || item.article_title}
+                    </p>
+                    {item.headline_override && (
+                        <p
+                            data-admin-breaking-article-title
+                            className="text-sm text-muted-foreground"
+                        >
+                            {item.article_title}
+                        </p>
+                    )}
+                    <div data-admin-breaking-meta>
+                        <span
+                            data-admin-breaking-status
+                            className="admin-status-pill"
+                            data-status={status}
+                        >
+                            {t(breakingStatusKeys[status])}
+                        </span>
+                        {item.starts_at && (
+                            <span data-admin-breaking-window>
+                                {t('breakingNews.message_167a4a1ece')}:{' '}
+                                {formatDateTime(item.starts_at)}
+                            </span>
+                        )}
+                        {item.ends_at && (
+                            <span data-admin-breaking-window>
+                                {t('breakingNews.message_5f5c63c0c6')}:{' '}
+                                {formatDateTime(item.ends_at)}
+                            </span>
+                        )}
+                    </div>
                     {item.article_status !== 'published' && (
-                        <p className="mt-1 text-sm text-amber-700">
+                        <p
+                            data-admin-breaking-unpublished-warning
+                            className="admin-warning-text mt-1 text-sm"
+                        >
                             {t('breakingNews.message_818488d330')}
                         </p>
                     )}
@@ -151,11 +217,17 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
             {hasPermission('breaking_news.edit') && (
                 <form onSubmit={update} className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-3 md:col-span-2">
-                        <p className="text-sm font-medium">
+                        <p
+                            data-admin-breaking-article-label
+                            className="text-sm font-medium"
+                        >
                             {t('breakingNews.message_b765d00825')}
                         </p>
                         {selectedArticle && (
-                            <p className="rounded border bg-muted/40 p-3 text-sm">
+                            <p
+                                data-admin-breaking-selected-article
+                                className="rounded border bg-muted/40 p-3 text-sm"
+                            >
                                 {t('breakingNews.message_1f7911ee45', {
                                     title: selectedArticle.title,
                                 })}
@@ -176,20 +248,26 @@ function BreakingItemEditor({ item }: { item: BreakingItem }) {
                             </p>
                         )}
                     </div>
-                    <TextField
-                        id={`breaking-${item.id}-headline`}
-                        name="headline_override"
-                        label={t('breakingNews.message_59dd469552')}
-                        value={form.data.headline_override}
-                        error={form.errors.headline_override}
-                        onChange={(event) =>
-                            form.setData(
-                                'headline_override',
-                                event.currentTarget.value,
-                            )
-                        }
-                        maxLength={120}
-                    />
+                    <div data-admin-breaking-headline-field>
+                        <TextField
+                            id={`breaking-${item.id}-headline`}
+                            name="headline_override"
+                            label={t('breakingNews.message_59dd469552')}
+                            value={form.data.headline_override}
+                            error={form.errors.headline_override}
+                            onChange={(event) =>
+                                form.setData(
+                                    'headline_override',
+                                    event.currentTarget.value,
+                                )
+                            }
+                            maxLength={120}
+                        />
+                        <p aria-live="polite" data-admin-breaking-counter>
+                            {formatNumber(form.data.headline_override.length)}/
+                            {formatNumber(120)}
+                        </p>
+                    </div>
                     <SwitchField
                         id={`breaking-${item.id}-active`}
                         name="is_active"
@@ -237,7 +315,7 @@ export default function BreakingNewsIndex({
 }: {
     items: BreakingItem[];
 }) {
-    const { t } = useT();
+    const { t, formatNumber } = useT();
     const { hasPermission } = useAdminPermissions();
     const [selectedArticle, setSelectedArticle] =
         useState<PublishedArticleOption | null>(null);
@@ -270,7 +348,7 @@ export default function BreakingNewsIndex({
     return (
         <>
             <Head title={t('breakingNews.message_fe6bc2c866')} />
-            <div className="space-y-6">
+            <div data-admin-breaking-news className="space-y-6">
                 <PageHeader
                     title={t('breakingNews.message_78ebfc6952')}
                     description={t('breakingNews.message_7b4235f9a3')}
@@ -288,7 +366,10 @@ export default function BreakingNewsIndex({
                 />
 
                 {hasPermission('breaking_news.create') && (
-                    <section className="space-y-4 rounded-lg border p-5">
+                    <section
+                        data-admin-breaking-create
+                        className="space-y-4 rounded-lg border p-5"
+                    >
                         <h2 className="text-lg font-semibold">
                             {t('breakingNews.message_992698d052')}
                         </h2>
@@ -298,7 +379,10 @@ export default function BreakingNewsIndex({
                         >
                             <div className="space-y-3 md:col-span-2">
                                 {selectedArticle && (
-                                    <p className="rounded border bg-muted/40 p-3 text-sm">
+                                    <p
+                                        data-admin-breaking-selected-article
+                                        className="rounded border bg-muted/40 p-3 text-sm"
+                                    >
                                         {t('breakingNews.message_1f7911ee45', {
                                             title: selectedArticle.title,
                                         })}
@@ -319,20 +403,31 @@ export default function BreakingNewsIndex({
                                     </p>
                                 )}
                             </div>
-                            <TextField
-                                id="new-breaking-headline"
-                                name="headline_override"
-                                label={t('breakingNews.message_59dd469552')}
-                                value={form.data.headline_override}
-                                error={form.errors.headline_override}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'headline_override',
-                                        event.currentTarget.value,
-                                    )
-                                }
-                                maxLength={120}
-                            />
+                            <div data-admin-breaking-headline-field>
+                                <TextField
+                                    id="new-breaking-headline"
+                                    name="headline_override"
+                                    label={t('breakingNews.message_59dd469552')}
+                                    value={form.data.headline_override}
+                                    error={form.errors.headline_override}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'headline_override',
+                                            event.currentTarget.value,
+                                        )
+                                    }
+                                    maxLength={120}
+                                />
+                                <p
+                                    aria-live="polite"
+                                    data-admin-breaking-counter
+                                >
+                                    {formatNumber(
+                                        form.data.headline_override.length,
+                                    )}
+                                    /{formatNumber(120)}
+                                </p>
+                            </div>
                             <SwitchField
                                 id="new-breaking-active"
                                 name="is_active"
@@ -385,27 +480,35 @@ export default function BreakingNewsIndex({
                     </section>
                 )}
 
-                {items.length > 0 ? (
-                    hasPermission('breaking_news.reorder') ? (
-                        <SortableList
-                            items={items}
-                            postUrl={breakingReorder.url()}
-                            renderItem={(item) => (
-                                <BreakingItemEditor item={item} />
-                            )}
-                        />
+                <div data-admin-breaking-items>
+                    {items.length > 0 ? (
+                        hasPermission('breaking_news.reorder') ? (
+                            <SortableList
+                                items={items}
+                                postUrl={breakingReorder.url()}
+                                renderItem={(item) => (
+                                    <BreakingItemEditor item={item} />
+                                )}
+                            />
+                        ) : (
+                            <div className="space-y-4">
+                                {items.map((item) => (
+                                    <BreakingItemEditor
+                                        key={item.id}
+                                        item={item}
+                                    />
+                                ))}
+                            </div>
+                        )
                     ) : (
-                        <div className="space-y-4">
-                            {items.map((item) => (
-                                <BreakingItemEditor key={item.id} item={item} />
-                            ))}
-                        </div>
-                    )
-                ) : (
-                    <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        {t('breakingNews.message_289543c6cf')}
-                    </p>
-                )}
+                        <p
+                            data-admin-breaking-empty
+                            className="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+                        >
+                            {t('breakingNews.message_289543c6cf')}
+                        </p>
+                    )}
+                </div>
             </div>
         </>
     );

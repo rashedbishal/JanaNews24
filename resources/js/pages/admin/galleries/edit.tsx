@@ -90,11 +90,15 @@ function GalleryItemEditor({
     }
 
     return (
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div
+            data-admin-gallery-item-content
+            className="flex flex-col gap-3 sm:flex-row"
+        >
             <img
+                data-admin-gallery-item-image
                 src={item.url}
                 alt={item.alt ?? ''}
-                className="size-24 rounded object-cover"
+                className="aspect-square size-24 rounded object-cover"
             />
             <div className="min-w-0 flex-1 space-y-2">
                 <p className="text-sm text-muted-foreground">
@@ -237,71 +241,76 @@ export default function GalleryEdit({ gallery }: Props) {
             <Head
                 title={t('galleries.message_49870f2c6a', { p0: gallery.title })}
             />
-            <div className="space-y-6">
-                <PageHeader
-                    title={gallery.title}
-                    description={t('galleries.message_c54a2c6b92', {
-                        p0: t(galleryStatusKeys[gallery.status]),
-                    })}
-                    breadcrumbs={[
-                        {
-                            title: t('galleries.message_3ac23aff2d'),
-                            href: index().url,
-                        },
-                        { title: gallery.title },
-                    ]}
-                    actions={
-                        <div className="flex flex-wrap gap-2">
-                            {hasPermission('galleries.publish') && (
-                                <Button
-                                    type="button"
-                                    onClick={() =>
-                                        router.post(
-                                            publish.url({
-                                                gallery: gallery.id,
-                                            }),
-                                        )
-                                    }
-                                    disabled={gallery.status === 'published'}
-                                >
-                                    {t('galleries.message_d32d3caa5b')}
-                                </Button>
-                            )}
-                            {hasPermission('galleries.archive') && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() =>
-                                        router.post(
-                                            archive.url({
-                                                gallery: gallery.id,
-                                            }),
-                                        )
-                                    }
-                                    disabled={gallery.status === 'archived'}
-                                >
-                                    {t('galleries.message_2bff747077')}
-                                </Button>
-                            )}
-                            {gallery.status === 'published' && (
-                                <Button asChild variant="outline">
-                                    <a
-                                        href={publicGallery.url({
-                                            id: gallery.id,
-                                            slug: gallery.slug,
-                                        })}
-                                        target="_blank"
-                                        rel="noreferrer"
+            <div className="space-y-6" data-admin-gallery-editor>
+                <div data-admin-gallery-page-header>
+                    <PageHeader
+                        title={gallery.title}
+                        description={t('galleries.message_c54a2c6b92', {
+                            p0: t(galleryStatusKeys[gallery.status]),
+                        })}
+                        breadcrumbs={[
+                            {
+                                title: t('galleries.message_3ac23aff2d'),
+                                href: index().url,
+                            },
+                            { title: gallery.title },
+                        ]}
+                        actions={
+                            <div className="flex flex-wrap gap-2">
+                                {hasPermission('galleries.publish') && (
+                                    <Button
+                                        type="button"
+                                        onClick={() =>
+                                            router.post(
+                                                publish.url({
+                                                    gallery: gallery.id,
+                                                }),
+                                            )
+                                        }
+                                        disabled={
+                                            gallery.status === 'published'
+                                        }
                                     >
-                                        {t('galleries.message_51b7628f64')}
-                                    </a>
-                                </Button>
-                            )}
-                        </div>
-                    }
-                />
+                                        {t('galleries.message_d32d3caa5b')}
+                                    </Button>
+                                )}
+                                {hasPermission('galleries.archive') && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            router.post(
+                                                archive.url({
+                                                    gallery: gallery.id,
+                                                }),
+                                            )
+                                        }
+                                        disabled={gallery.status === 'archived'}
+                                    >
+                                        {t('galleries.message_2bff747077')}
+                                    </Button>
+                                )}
+                                {gallery.status === 'published' && (
+                                    <Button asChild variant="outline">
+                                        <a
+                                            href={publicGallery.url({
+                                                id: gallery.id,
+                                                slug: gallery.slug,
+                                            })}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            {t('galleries.message_51b7628f64')}
+                                        </a>
+                                    </Button>
+                                )}
+                            </div>
+                        }
+                    />
+                </div>
                 {hasPermission('galleries.edit') && (
                     <form
+                        data-admin-gallery-details
                         onSubmit={submit}
                         className="grid max-w-3xl gap-4 rounded-lg border p-4"
                     >
@@ -396,7 +405,7 @@ export default function GalleryEdit({ gallery }: Props) {
                     </form>
                 )}
 
-                <section className="space-y-4">
+                <section data-admin-gallery-photos className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-xl font-semibold">
@@ -418,20 +427,22 @@ export default function GalleryEdit({ gallery }: Props) {
                     </div>
                     {gallery.items.length > 0 &&
                     hasPermission('galleries.items.reorder') ? (
-                        <SortableList
-                            items={gallery.items}
-                            postUrl={reorderGalleryItems.url({
-                                gallery: gallery.id,
-                            })}
-                            renderItem={(item) => (
-                                <GalleryItemEditor
-                                    item={item}
-                                    galleryId={gallery.id}
-                                />
-                            )}
-                        />
+                        <div data-admin-gallery-items>
+                            <SortableList
+                                items={gallery.items}
+                                postUrl={reorderGalleryItems.url({
+                                    gallery: gallery.id,
+                                })}
+                                renderItem={(item) => (
+                                    <GalleryItemEditor
+                                        item={item}
+                                        galleryId={gallery.id}
+                                    />
+                                )}
+                            />
+                        </div>
                     ) : gallery.items.length > 0 ? (
-                        <div className="space-y-3">
+                        <div data-admin-gallery-items className="space-y-3">
                             {gallery.items.map((item) => (
                                 <GalleryItemEditor
                                     key={item.id}
@@ -446,26 +457,33 @@ export default function GalleryEdit({ gallery }: Props) {
                         </p>
                     )}
                 </section>
-                {hasPermission('galleries.delete') && (
-                    <ConfirmDialog
-                        trigger={
-                            <Button variant="destructive">
-                                {t('galleries.message_d4dee7dc37')}
-                            </Button>
-                        }
-                        title={t('galleries.message_6866ff87f4')}
-                        description={t('galleries.message_8123a47426')}
-                        confirmLabel={t('galleries.message_d4dee7dc37')}
-                        onConfirm={() =>
-                            router.delete(destroy.url({ gallery: gallery.id }))
-                        }
-                    />
-                )}
-                <Button asChild variant="outline">
-                    <Link href={index()}>
-                        {t('galleries.message_a59021c073')}
-                    </Link>
-                </Button>
+                <div
+                    data-admin-gallery-actions
+                    className="flex flex-wrap items-center gap-3"
+                >
+                    {hasPermission('galleries.delete') && (
+                        <ConfirmDialog
+                            trigger={
+                                <Button variant="destructive">
+                                    {t('galleries.message_d4dee7dc37')}
+                                </Button>
+                            }
+                            title={t('galleries.message_6866ff87f4')}
+                            description={t('galleries.message_8123a47426')}
+                            confirmLabel={t('galleries.message_d4dee7dc37')}
+                            onConfirm={() =>
+                                router.delete(
+                                    destroy.url({ gallery: gallery.id }),
+                                )
+                            }
+                        />
+                    )}
+                    <Button asChild variant="outline">
+                        <Link href={index()}>
+                            {t('galleries.message_a59021c073')}
+                        </Link>
+                    </Button>
+                </div>
             </div>
             <MediaPicker
                 open={coverPickerOpen}

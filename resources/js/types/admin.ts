@@ -42,4 +42,5 @@ export type ManagedAdmin = {
     is_active: boolean;
     email_verified: boolean;
     permissions: AdminPermissionName[];
+    last_login_at: string | null;
 };

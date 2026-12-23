@@ -33,6 +33,16 @@ type Props = {
     contributorTypes: { value: string; label: string }[];
 };
 
+function contributorInitials(name: string): string {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    const initials =
+        words.length > 1
+            ? words.slice(0, 2).map((word) => Array.from(word)[0] ?? '')
+            : Array.from(words[0] ?? '').slice(0, 2);
+
+    return initials.join('').toLocaleUpperCase();
+}
+
 export default function ContributorsIndex({
     contributors,
     filters,
@@ -72,31 +82,59 @@ export default function ContributorsIndex({
                 id: 'contributor',
                 header: t('contributors.message_dea85ad0c9'),
                 cell: (contributor) => (
-                    <div className="space-y-1">
-                        <div className="font-medium">{contributor.name}</div>
-                        <div className="text-muted-foreground">
-                            {contributor.name_en ?? contributor.slug}
-                        </div>
-                        {contributor.designation && (
-                            <div className="text-xs text-muted-foreground">
-                                {contributor.designation}
+                    <div
+                        data-admin-contributor-row
+                        className="flex items-center gap-3"
+                    >
+                        <span data-admin-contributor-avatar aria-hidden="true">
+                            {contributorInitials(contributor.name)}
+                        </span>
+                        <div className="min-w-0 space-y-1">
+                            <div className="font-medium">
+                                {contributor.name}
                             </div>
-                        )}
+                            <div
+                                data-admin-contributor-name-en
+                                className="text-muted-foreground"
+                            >
+                                {contributor.name_en ?? contributor.slug}
+                            </div>
+                            {contributor.designation && (
+                                <div className="text-xs text-muted-foreground">
+                                    {contributor.designation}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 ),
             },
             {
                 id: 'type',
                 header: t('contributors.message_d60fbfee0f'),
-                cell: (contributor) => contributor.type_label,
+                cell: (contributor) => (
+                    <span
+                        data-admin-contributor-type={
+                            contributor.contributor_type
+                        }
+                    >
+                        {contributor.type_label}
+                    </span>
+                ),
             },
             {
                 id: 'status',
                 header: t('contributors.message_ff47a18568'),
-                cell: (contributor) =>
-                    contributor.is_active
-                        ? t('contributors.message_e6396cce8d')
-                        : t('contributors.message_9c9bd1b02b'),
+                cell: (contributor) => (
+                    <span
+                        data-admin-contributor-status={
+                            contributor.is_active ? 'active' : 'inactive'
+                        }
+                    >
+                        {contributor.is_active
+                            ? t('contributors.message_e6396cce8d')
+                            : t('contributors.message_9c9bd1b02b')}
+                    </span>
+                ),
             },
         ],
         [],
@@ -105,7 +143,7 @@ export default function ContributorsIndex({
     return (
         <>
             <Head title={t('contributors.message_319e30161e')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-contributors-index>
                 <PageHeader
                     title={t('contributors.message_319e30161e')}
                     description={t('contributors.message_a7bd4a17d1')}
@@ -120,71 +158,82 @@ export default function ContributorsIndex({
                     }
                 />
 
-                <FilterBar
-                    url={index.url()}
-                    filters={definitions}
-                    initialValues={filters}
-                />
+                <div data-admin-contributors-filter>
+                    <FilterBar
+                        url={index.url()}
+                        filters={definitions}
+                        initialValues={filters}
+                    />
+                </div>
 
-                <DataTable
-                    paginator={contributors}
-                    columns={columns}
-                    rowKey={(contributor) => contributor.id}
-                    rowActions={(contributor) => (
-                        <div className="flex justify-end gap-2">
-                            {hasPermission('contributors.edit') && (
-                                <Button variant="outline" size="sm" asChild>
-                                    <Link
-                                        href={ContributorController.edit({
-                                            contributor: contributor.id,
-                                        })}
-                                    >
-                                        {t('contributors.message_7e03d38e99')}
-                                    </Link>
-                                </Button>
-                            )}
-                            {hasPermission('contributors.delete') &&
-                            contributor.can_delete ? (
-                                <ConfirmDialog
-                                    trigger={
-                                        <Button
-                                            variant="destructive-outline"
-                                            size="sm"
+                <div data-admin-contributors-table>
+                    <DataTable
+                        paginator={contributors}
+                        columns={columns}
+                        rowKey={(contributor) => contributor.id}
+                        rowActions={(contributor) => (
+                            <div className="flex justify-end gap-2">
+                                {hasPermission('contributors.edit') && (
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link
+                                            href={ContributorController.edit({
+                                                contributor: contributor.id,
+                                            })}
                                         >
                                             {t(
-                                                'contributors.message_a75e6d2b44',
+                                                'contributors.message_7e03d38e99',
                                             )}
-                                        </Button>
-                                    }
-                                    title={t('contributors.message_807efb5a07')}
-                                    description={t(
-                                        'contributors.message_d365fad968',
-                                    )}
-                                    confirmLabel={t(
-                                        'contributors.message_a75e6d2b44',
-                                    )}
-                                    onConfirm={() =>
-                                        router.delete(
-                                            destroy.url({
-                                                contributor: contributor.id,
-                                            }),
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                />
-                            ) : hasPermission('contributors.delete') ? (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled
-                                    title={t('contributors.message_9ba64a8d40')}
-                                >
-                                    {t('contributors.message_bf14c1327f')}
-                                </Button>
-                            ) : null}
-                        </div>
-                    )}
-                />
+                                        </Link>
+                                    </Button>
+                                )}
+                                {hasPermission('contributors.delete') &&
+                                contributor.can_delete ? (
+                                    <ConfirmDialog
+                                        trigger={
+                                            <Button
+                                                variant="destructive-outline"
+                                                size="sm"
+                                            >
+                                                {t(
+                                                    'contributors.message_a75e6d2b44',
+                                                )}
+                                            </Button>
+                                        }
+                                        title={t(
+                                            'contributors.message_807efb5a07',
+                                        )}
+                                        description={t(
+                                            'contributors.message_d365fad968',
+                                        )}
+                                        confirmLabel={t(
+                                            'contributors.message_a75e6d2b44',
+                                        )}
+                                        onConfirm={() =>
+                                            router.delete(
+                                                destroy.url({
+                                                    contributor: contributor.id,
+                                                }),
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    />
+                                ) : hasPermission('contributors.delete') ? (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled
+                                        data-admin-contributor-delete-blocked
+                                        title={t(
+                                            'contributors.message_9ba64a8d40',
+                                        )}
+                                    >
+                                        {t('contributors.message_bf14c1327f')}
+                                    </Button>
+                                ) : null}
+                            </div>
+                        )}
+                    />
+                </div>
             </div>
         </>
     );

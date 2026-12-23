@@ -2,8 +2,11 @@ import { UnsavedChangesProvider } from '@/components/admin/unsaved-changes';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
+    ArrowLeft,
+    TriangleAlert,
     BarChart3,
     BellRing,
+    CheckCheck,
     ChevronDown,
     ClipboardList,
     FileText,
@@ -35,7 +38,7 @@ import { FlashToaster } from '@/components/admin/flash-toaster';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/skip-link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -82,6 +85,7 @@ import { index as adminUsersIndex } from '@/routes/admin/admin-users';
 import {
     index as notificationsIndex,
     read as readNotification,
+    readAll as readAllNotifications,
     summary as notificationsSummaryRoute,
 } from '@/routes/admin/notifications';
 import { edit as profileSettings } from '@/routes/admin/settings/profile';
@@ -95,6 +99,8 @@ import type {
     NotificationSummary,
     User,
 } from '@/types';
+import { formatRelativeTime } from '@/lib/relative-time';
+import { NotificationTypeIcon } from '@/components/admin/notification-type-icon';
 
 type Props = {
     children: ReactNode;
@@ -137,6 +143,10 @@ function isNotificationSummary(value: unknown): value is NotificationSummary {
             typeof notification.title === 'string' &&
             'message' in notification &&
             typeof notification.message === 'string' &&
+            'type' in notification &&
+            typeof notification.type === 'string' &&
+            'created_at' in notification &&
+            typeof notification.created_at === 'string' &&
             'url' in notification &&
             (notification.url === null || typeof notification.url === 'string'),
     );
@@ -429,8 +439,10 @@ export default function AdminLayout({ children }: Props) {
     /** A module stays highlighted on its create, edit and show pages. */
     const isInModule = (href: string) =>
         currentUrl === href || currentUrl.startsWith(`${href}/`);
-    const { t } = useT();
+    const { t, locale, formatDateTime } = useT();
+    const getInitials = useInitials();
     const { hasPermission } = useAdminPermissions();
+    const [hasScrolled, setHasScrolled] = useState(false);
     const visibleModuleItems = moduleItems
         .filter(({ permissions }) => permissions.some(hasPermission))
         .map((item) =>
@@ -448,6 +460,15 @@ export default function AdminLayout({ children }: Props) {
     useEffect(() => {
         setNotificationFeed(initialNotificationFeed);
     }, [initialNotificationFeed]);
+
+    useEffect(() => {
+        const updateScrollState = () => setHasScrolled(window.scrollY > 0);
+
+        updateScrollState();
+        window.addEventListener('scroll', updateScrollState, { passive: true });
+
+        return () => window.removeEventListener('scroll', updateScrollState);
+    }, []);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -516,19 +537,41 @@ export default function AdminLayout({ children }: Props) {
     }
 
     const pageErrorFallback = (
-        <Card role="alert" className="mx-auto max-w-xl">
-            <CardHeader>
-                <CardTitle>{t('admin.pageError.title')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                    {t('admin.pageError.description')}
-                </p>
-                <Button type="button" onClick={() => window.location.reload()}>
-                    {t('admin.pageError.reload')}
-                </Button>
-            </CardContent>
-        </Card>
+        <div data-admin-error-page>
+            <Card role="alert" data-admin-error-boundary>
+                <CardContent data-admin-error-content>
+                    <div data-admin-error-icon>
+                        <TriangleAlert aria-hidden="true" />
+                    </div>
+                    <h2>{t('admin.pageError.title')}</h2>
+                    <p data-admin-error-description>
+                        {t('admin.pageError.description')}
+                    </p>
+                    <div data-admin-error-actions>
+                        <Button asChild>
+                            <Link href={dashboard()}>
+                                {t('access.backToDashboard')}
+                            </Link>
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => window.history.back()}
+                        >
+                            <ArrowLeft aria-hidden="true" />
+                            {t('access.goBack')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => window.location.reload()}
+                        >
+                            {t('admin.pageError.reload')}
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
     );
 
     return (
@@ -696,9 +739,19 @@ export default function AdminLayout({ children }: Props) {
                             data-admin-user-block
                             className="text-sm text-sidebar-foreground"
                         >
-                            <span className="truncate px-2">
+                            <span data-admin-user-initials aria-hidden="true">
+                                {getInitials(auth.user.name)}
+                            </span>
+                            <span
+                                data-admin-user-name
+                                className="min-w-0 flex-1 truncate"
+                            >
                                 {auth.user.name}
                             </span>
+                            <ChevronDown
+                                aria-hidden="true"
+                                className="size-4 shrink-0"
+                            />
                         </SidebarFooter>
                     )}
                 </CloseDrawerOnFollow>
@@ -707,6 +760,7 @@ export default function AdminLayout({ children }: Props) {
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <header
                     data-admin-topbar
+                    data-scrolled={hasScrolled}
                     className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 md:px-6"
                 >
                     <div className="flex min-w-0 items-center gap-3">
@@ -749,8 +803,15 @@ export default function AdminLayout({ children }: Props) {
                                     )}
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-80">
-                                <DropdownMenuLabel className="flex items-center justify-between gap-3">
+                            <DropdownMenuContent
+                                data-admin-notification-menu
+                                align="end"
+                                className="w-[360px]"
+                            >
+                                <DropdownMenuLabel
+                                    data-admin-notification-menu-header
+                                    className="flex items-center justify-between gap-3"
+                                >
                                     <span>{t('common.notifications')}</span>
                                     <Link
                                         href={notificationsIndex()}
@@ -759,12 +820,27 @@ export default function AdminLayout({ children }: Props) {
                                         {t('common.viewAll')}
                                     </Link>
                                 </DropdownMenuLabel>
+                                {(notificationFeed?.unread_count ?? 0) > 0 && (
+                                    <DropdownMenuItem
+                                        onSelect={() =>
+                                            router.post(
+                                                readAllNotifications().url,
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <CheckCheck aria-hidden="true" />
+                                        {t('notifications.markAllRead')}
+                                    </DropdownMenuItem>
+                                )}
                                 <DropdownMenuSeparator />
                                 {notificationFeed?.latest.length ? (
                                     notificationFeed.latest.map(
                                         (notification) => (
                                             <DropdownMenuItem
                                                 key={notification.id}
+                                                data-admin-notification-row
                                                 className="cursor-pointer items-start whitespace-normal"
                                                 onSelect={(event) => {
                                                     event.preventDefault();
@@ -774,14 +850,41 @@ export default function AdminLayout({ children }: Props) {
                                                     );
                                                 }}
                                             >
-                                                <span className="space-y-1">
-                                                    <span className="block font-medium">
+                                                <NotificationTypeIcon
+                                                    type={notification.type}
+                                                />
+                                                <span
+                                                    data-admin-notification-copy
+                                                >
+                                                    <span
+                                                        data-admin-notification-title
+                                                    >
                                                         {notification.title}
                                                     </span>
-                                                    <span className="block text-xs text-muted-foreground">
+                                                    <span
+                                                        data-admin-notification-message
+                                                    >
                                                         {notification.message}
                                                     </span>
+                                                    <time
+                                                        data-admin-notification-time
+                                                        title={formatDateTime(
+                                                            notification.created_at,
+                                                        )}
+                                                    >
+                                                        {formatRelativeTime(
+                                                            notification.created_at,
+                                                            locale,
+                                                        )}
+                                                    </time>
                                                 </span>
+                                                <span
+                                                    data-admin-unread-dot
+                                                    aria-label={t(
+                                                        'common.unreadNotifications',
+                                                        { count: 1 },
+                                                    )}
+                                                />
                                             </DropdownMenuItem>
                                         ),
                                     )

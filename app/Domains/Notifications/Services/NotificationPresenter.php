@@ -11,7 +11,7 @@ use Illuminate\Notifications\DatabaseNotification;
 class NotificationPresenter
 {
     /**
-     * @return array{id: string, title: string, message: string, url: string|null, created_at: string, read: bool}
+     * @return array{id: string, title: string, message: string, url: string|null, type: string, created_at: string, read: bool}
      */
     public function present(DatabaseNotification $notification): array
     {
@@ -79,6 +79,7 @@ class NotificationPresenter
             'title' => is_string($title) ? $title : __('admin.notifications.common.title'),
             'message' => is_string($message) ? $message : '',
             'url' => $url,
+            'type' => is_string($action) ? $action : '',
             'created_at' => $notification->created_at?->toIso8601String() ?? '',
             'read' => $notification->read_at !== null,
         ];

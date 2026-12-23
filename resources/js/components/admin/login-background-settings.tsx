@@ -50,6 +50,18 @@ type AppearanceSettings = {
     login_background_zoom: number;
 };
 
+const FOCAL_POSITIONS = [
+    { key: 'top-left', x: 0, y: 0 },
+    { key: 'top', x: 50, y: 0 },
+    { key: 'top-right', x: 100, y: 0 },
+    { key: 'left', x: 0, y: 50 },
+    { key: 'center', x: 50, y: 50 },
+    { key: 'right', x: 100, y: 50 },
+    { key: 'bottom-left', x: 0, y: 100 },
+    { key: 'bottom', x: 50, y: 100 },
+    { key: 'bottom-right', x: 100, y: 100 },
+] as const;
+
 type FormData = {
     group: 'appearance';
     settings: { appearance: AppearanceSettings };
@@ -194,7 +206,10 @@ function DevicePreview({
 
     return (
         <figure className="min-w-0">
-            <figcaption className="mb-2 text-sm font-medium">
+            <figcaption
+                data-admin-device-caption
+                className="mb-2 text-sm font-medium"
+            >
                 {t(`settings.loginBackground.device.${device.key}`, {
                     width: device.width,
                     height: device.height,
@@ -203,6 +218,7 @@ function DevicePreview({
             <div ref={containerRef} className="w-full overflow-hidden">
                 {scale > 0 ? (
                     <div
+                        data-admin-device-frame={device.key}
                         className={`relative mx-auto overflow-hidden border bg-background ${
                             device.key === 'phone'
                                 ? 'rounded-[28px] border-4'
@@ -649,6 +665,83 @@ export default function LoginBackgroundSettings({
                                     </Button>
                                 </div>
                             </label>
+                            <fieldset data-admin-focal-controls>
+                                <legend>
+                                    {t('settings.loginBackground.focalTitle')}
+                                </legend>
+                                <div>
+                                    <label>
+                                        <span>
+                                            {t(
+                                                'settings.loginBackground.focalX',
+                                            )}
+                                        </span>
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            max={100}
+                                            step={1}
+                                            value={focal.x}
+                                            onChange={(event) =>
+                                                updateFocalPoint({
+                                                    ...focal,
+                                                    x: Number(
+                                                        event.currentTarget
+                                                            .value,
+                                                    ),
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                    <label>
+                                        <span>
+                                            {t(
+                                                'settings.loginBackground.focalY',
+                                            )}
+                                        </span>
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            max={100}
+                                            step={1}
+                                            value={focal.y}
+                                            onChange={(event) =>
+                                                updateFocalPoint({
+                                                    ...focal,
+                                                    y: Number(
+                                                        event.currentTarget
+                                                            .value,
+                                                    ),
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                </div>
+                                <div
+                                    role="group"
+                                    aria-label={t(
+                                        'settings.loginBackground.positionGrid',
+                                    )}
+                                >
+                                    {FOCAL_POSITIONS.map(({ key, x, y }) => (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            aria-label={t(
+                                                `settings.loginBackground.position.${key}`,
+                                            )}
+                                            aria-pressed={
+                                                focal.x === x && focal.y === y
+                                            }
+                                            onClick={() =>
+                                                updateFocalPoint({ x, y })
+                                            }
+                                        >
+                                            <span aria-hidden="true" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </fieldset>
                             <div className="flex flex-wrap items-center gap-3">
                                 <p className="text-sm text-muted-foreground">
                                     {t('settings.loginBackground.keyboardHelp')}
@@ -683,6 +776,7 @@ export default function LoginBackgroundSettings({
                                 aria-label={t(
                                     'settings.loginBackground.previewDevices',
                                 )}
+                                data-admin-device-switcher
                                 className="flex flex-wrap gap-1"
                             >
                                 {(

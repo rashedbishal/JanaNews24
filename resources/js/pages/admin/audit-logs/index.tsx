@@ -13,6 +13,9 @@ import {
 } from '@/routes/admin/audit-logs';
 import type { Paginated } from '@/types';
 import { useT } from '@/i18n';
+import { useInitials } from '@/hooks/use-initials';
+import { formatRelativeTime } from '@/lib/relative-time';
+import { auditActionTone } from '@/lib/audit-presentation';
 
 type AuditLog = {
     id: number;
@@ -36,7 +39,8 @@ type Props = {
 };
 
 export default function AuditLogsIndex({ logs, users, filters }: Props) {
-    const { t, formatDateTime } = useT();
+    const { t, locale, formatDateTime } = useT();
+    const getInitials = useInitials();
     const [userId, setUserId] = useState(filters.user_id);
     const [action, setAction] = useState(filters.action);
     const [entityType, setEntityType] = useState(filters.entity_type);
@@ -61,16 +65,13 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
     return (
         <>
             <Head title={t('audit.message_e52878cef4')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-audit-logs>
                 <PageHeader
                     title={t('audit.message_e52878cef4')}
                     description={t('audit.message_e084d7de58')}
                 />
 
-                <form
-                    onSubmit={applyFilters}
-                    className="flex flex-wrap items-end gap-3"
-                >
+                <form onSubmit={applyFilters} data-admin-audit-filter-card>
                     <label className="grid gap-2 text-sm">
                         {t('audit.message_142b4b1c02')}
                         <select
@@ -131,9 +132,9 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
 
                 {logs.data.length ? (
                     <>
-                        <div className="overflow-x-auto rounded-md border">
-                            <table className="w-full min-w-[760px] text-sm">
-                                <thead className="bg-muted/50 text-left">
+                        <div data-admin-audit-table>
+                            <table>
+                                <thead>
                                     <tr>
                                         <th className="p-3">
                                             {t('audit.message_74bc553921')}
@@ -148,9 +149,6 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                                             {t('audit.message_5ef5155835')}
                                         </th>
                                         <th className="p-3">
-                                            {t('audit.message_76531b4626')}
-                                        </th>
-                                        <th className="p-3">
                                             {t('audit.message_a0358a9217')}
                                         </th>
                                     </tr>
@@ -159,32 +157,64 @@ export default function AuditLogsIndex({ logs, users, filters }: Props) {
                                     {logs.data.map((log) => (
                                         <tr key={log.id} className="border-t">
                                             <td className="p-3">
-                                                {log.created_at
-                                                    ? formatDateTime(
-                                                          log.created_at,
-                                                      )
-                                                    : '—'}
+                                                {log.created_at ? (
+                                                    <time
+                                                        title={formatDateTime(
+                                                            log.created_at,
+                                                        )}
+                                                    >
+                                                        {formatRelativeTime(
+                                                            log.created_at,
+                                                            locale,
+                                                        )}
+                                                    </time>
+                                                ) : (
+                                                    '—'
+                                                )}
                                             </td>
                                             <td className="p-3">
-                                                {log.user ??
-                                                    t(
-                                                        'audit.message_6afbd4d3af',
+                                                <span data-admin-audit-actor>
+                                                    <span
+                                                        data-admin-audit-avatar
+                                                        aria-hidden="true"
+                                                    >
+                                                        {log.user
+                                                            ? getInitials(
+                                                                  log.user,
+                                                              )
+                                                            : '—'}
+                                                    </span>
+                                                    <span>
+                                                        {log.user ??
+                                                            t(
+                                                                'audit.message_6afbd4d3af',
+                                                            )}
+                                                    </span>
+                                                </span>
+                                            </td>
+                                            <td className="p-3">
+                                                <span
+                                                    data-admin-audit-action
+                                                    data-tone={auditActionTone(
+                                                        log.action,
                                                     )}
+                                                >
+                                                    {log.action}
+                                                </span>
                                             </td>
                                             <td className="p-3">
-                                                {log.action}
-                                            </td>
-                                            <td className="p-3">
-                                                {log.entity_type
-                                                    .split('\\')
-                                                    .pop()}
-                                            </td>
-                                            <td className="p-3">
-                                                {log.entity_id ?? '—'}
+                                                <span data-admin-entity-chip>
+                                                    {log.entity_type
+                                                        .split('\\')
+                                                        .pop()}
+                                                    {log.entity_id !== null &&
+                                                        ` #${log.entity_id}`}
+                                                </span>
                                             </td>
                                             <td className="p-3">
                                                 <Link
                                                     href={auditLogShow(log.id)}
+                                                    data-admin-audit-details
                                                     className="text-primary underline-offset-4 hover:underline"
                                                 >
                                                     {t(

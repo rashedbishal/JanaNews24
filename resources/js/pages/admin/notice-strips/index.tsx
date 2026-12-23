@@ -46,23 +46,40 @@ function NoticeStripRow({ item }: { item: Item }) {
     const { hasPermission } = useAdminPermissions();
 
     return (
-        <div className="space-y-3">
+        <div
+            data-admin-notice-row
+            data-notice-status={item.status}
+            data-active={item.is_active}
+            className="space-y-3"
+        >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 basis-full lg:basis-0">
-                    <p className="font-medium break-words">{item.plain_text}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <p
+                        data-admin-notice-copy
+                        className="font-medium break-words"
+                    >
+                        {item.plain_text}
+                    </p>
+                    <div data-admin-notice-meta>
                         <NoticeStripStatusBadge status={item.status} />
-                        <span>{t(speedLabelKeys[item.speed])}</span>
+                        <span data-admin-notice-speed>
+                            {t(speedLabelKeys[item.speed])}
+                        </span>
                         {item.starts_at && (
-                            <span>
+                            <span data-admin-notice-window>
                                 {t('noticeStrips.startsAt')}:{' '}
                                 {formatDateTime(item.starts_at)}
                             </span>
                         )}
                         {item.ends_at && (
-                            <span>
+                            <span data-admin-notice-window>
                                 {t('noticeStrips.endsAt')}:{' '}
                                 {formatDateTime(item.ends_at)}
+                            </span>
+                        )}
+                        {!item.ends_at && (
+                            <span data-admin-notice-window>
+                                {t('noticeStrips.noEnd')}
                             </span>
                         )}
                     </div>
@@ -132,7 +149,7 @@ export default function NoticeStripsIndex({ items, filters }: Props) {
     return (
         <>
             <Head title={t('noticeStrips.title')} />
-            <div className="space-y-6">
+            <div data-admin-notice-index className="space-y-6">
                 <PageHeader
                     title={t('noticeStrips.title')}
                     description={t('noticeStrips.description')}
@@ -192,52 +209,59 @@ export default function NoticeStripsIndex({ items, filters }: Props) {
                         },
                     ]}
                 />
-                {items.length > 0 ? (
-                    isFiltered ? (
-                        <div className="space-y-3">
-                            {items.map((item) => (
-                                <div
-                                    key={item.id}
-                                    className="rounded-lg border bg-background p-4"
-                                >
-                                    <NoticeStripRow item={item} />
-                                </div>
-                            ))}
-                        </div>
+                <div data-admin-notice-list>
+                    {items.length > 0 ? (
+                        isFiltered ? (
+                            <div className="space-y-3">
+                                {items.map((item) => (
+                                    <div
+                                        key={item.id}
+                                        data-admin-notice-card
+                                        className="rounded-lg border bg-background p-4"
+                                    >
+                                        <NoticeStripRow item={item} />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <>
+                                {hasPermission('notice_strips.reorder') ? (
+                                    <>
+                                        <p className="text-sm text-muted-foreground">
+                                            {t('noticeStrips.reorderHint')}
+                                        </p>
+                                        <SortableList
+                                            items={items}
+                                            postUrl={reorder.url()}
+                                            renderItem={(item) => (
+                                                <NoticeStripRow item={item} />
+                                            )}
+                                        />
+                                    </>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {items.map((item) => (
+                                            <div
+                                                key={item.id}
+                                                data-admin-notice-card
+                                                className="rounded-lg border bg-background p-4"
+                                            >
+                                                <NoticeStripRow item={item} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </>
+                        )
                     ) : (
-                        <>
-                            {hasPermission('notice_strips.reorder') ? (
-                                <>
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('noticeStrips.reorderHint')}
-                                    </p>
-                                    <SortableList
-                                        items={items}
-                                        postUrl={reorder.url()}
-                                        renderItem={(item) => (
-                                            <NoticeStripRow item={item} />
-                                        )}
-                                    />
-                                </>
-                            ) : (
-                                <div className="space-y-3">
-                                    {items.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            className="rounded-lg border bg-background p-4"
-                                        >
-                                            <NoticeStripRow item={item} />
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
-                    )
-                ) : (
-                    <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        {t('noticeStrips.noItems')}
-                    </p>
-                )}
+                        <p
+                            data-admin-notice-empty
+                            className="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+                        >
+                            {t('noticeStrips.noItems')}
+                        </p>
+                    )}
+                </div>
             </div>
         </>
     );

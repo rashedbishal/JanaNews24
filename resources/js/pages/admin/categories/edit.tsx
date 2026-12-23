@@ -34,7 +34,10 @@ export default function EditCategory({ category, ...options }: Props) {
                     p0: category.name,
                 })}
             />
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div
+                data-admin-category-page
+                className="mx-auto max-w-3xl space-y-6"
+            >
                 <PageHeader
                     title={t('categories.message_f50c17379d')}
                     breadcrumbs={[

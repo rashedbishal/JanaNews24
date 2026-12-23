@@ -10,6 +10,7 @@ import {
     TextField,
 } from '@/components/admin/form-field';
 import { MediaImage } from '@/components/admin/media-image';
+import { LockKeyhole } from 'lucide-react';
 import {
     MediaPicker,
     type MediaPickerItem,
@@ -77,6 +78,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                 {...action}
                 options={{ preserveScroll: true }}
                 setDefaultsOnSuccess
+                data-admin-category-form
                 className="space-y-5 rounded-lg border p-5"
             >
                 {({ processing, errors }) => (
@@ -90,9 +92,11 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                         {isSystemView && (
                             <div
                                 role="note"
+                                data-admin-category-system-notice
                                 className="admin-warning-notice flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm"
                             >
                                 <span className="admin-warning-pill rounded border px-2 py-0.5 text-xs font-medium">
+                                    <LockKeyhole className="size-3.5" />
                                     {t('categories.systemBadge')}
                                 </span>
                                 <span>
@@ -214,7 +218,7 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                             />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div data-admin-category-image className="grid gap-2">
                             <span className="text-sm font-medium">
                                 {t('categories.message_062c33af45')}
                             </span>

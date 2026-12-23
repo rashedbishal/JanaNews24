@@ -117,7 +117,10 @@ function Field({
     const helpId = `${id}-help`;
 
     return (
-        <div className="grid min-w-0 gap-1.5">
+        <div
+            data-admin-advertising-field={name}
+            className="grid min-w-0 gap-1.5"
+        >
             <Label htmlFor={id}>{label}</Label>
             <Input
                 id={id}
@@ -172,6 +175,12 @@ function SelectField({
                 required={required}
                 onChange={(event) => onChange?.(event.currentTarget.value)}
                 aria-describedby={help ? helpId : undefined}
+                data-admin-advertising-status={
+                    name === 'status' ? value : undefined
+                }
+                data-admin-advertising-active={
+                    name === 'is_active' ? value : undefined
+                }
                 className={`${selectClass} w-full`}
             >
                 {!required && (
@@ -244,13 +253,40 @@ function AdvertisementFields({
                 maxLength={255}
                 help={t('advertising.hint.title')}
             />
-            <SelectField
-                label={t('advertising.message_a23d367f1c')}
-                name="ad_type"
-                options={adTypes}
-                value={advertisement?.ad_type ?? 'image_banner'}
-                onChange={setAdType}
-            />
+            <div
+                data-admin-advertising-field="ad_type"
+                className="grid min-w-0 gap-1.5"
+            >
+                <Label id={`${idPrefix}-type-label`}>
+                    {t('advertising.message_a23d367f1c')}
+                </Label>
+                <div
+                    role="radiogroup"
+                    aria-labelledby={`${idPrefix}-type-label`}
+                    className="flex flex-wrap gap-1 rounded-xl bg-muted p-1"
+                >
+                    {adTypes.map((option) => (
+                        <label
+                            key={option.value}
+                            data-admin-advertising-type-option
+                            data-selected={adType === option.value}
+                            className="cursor-pointer"
+                        >
+                            <input
+                                type="radio"
+                                name="ad_type"
+                                value={option.value}
+                                required
+                                checked={adType === option.value}
+                                onChange={() => setAdType(String(option.value))}
+                                className="sr-only"
+                            />
+                            <span>{option.label}</span>
+                        </label>
+                    ))}
+                </div>
+                <FieldError name="ad_type" />
+            </div>
             <SelectField
                 label={t('advertising.message_b14925f716')}
                 name="status"
@@ -269,13 +305,17 @@ function AdvertisementFields({
             {typeHints[adType] && (
                 <p
                     role="note"
+                    data-admin-advertising-type-hint={adType}
                     className="rounded-md border bg-background p-3 text-sm md:col-span-3"
                 >
                     {typeHints[adType]}
                 </p>
             )}
             {adType === 'image_banner' && (
-                <>
+                <div
+                    data-admin-advertising-type-fields={adType}
+                    className="grid gap-3 md:col-span-3 md:grid-cols-3"
+                >
                     <SelectField
                         label={t('advertising.image.desktop')}
                         name="media_id"
@@ -300,10 +340,13 @@ function AdvertisementFields({
                         placeholder="https://"
                         help={t('advertising.hint.target')}
                     />
-                </>
+                </div>
             )}
             {adType === 'network_unit' && (
-                <>
+                <div
+                    data-admin-advertising-type-fields={adType}
+                    className="grid gap-3 md:col-span-3 md:grid-cols-3"
+                >
                     <SelectField
                         label={t('advertising.message_8f16da38fd')}
                         name="ad_network_id"
@@ -319,10 +362,13 @@ function AdvertisementFields({
                         maxLength={255}
                         help={t('advertising.hint.slot')}
                     />
-                </>
+                </div>
             )}
             {adType === 'html_code' && (
-                <div className="grid gap-1.5 md:col-span-3">
+                <div
+                    data-admin-advertising-type-fields={adType}
+                    className="grid gap-1.5 md:col-span-3"
+                >
                     <Label htmlFor={`${idPrefix}-html`}>
                         {t('advertising.message_e1dd031d7e')}
                     </Label>
@@ -330,14 +376,15 @@ function AdvertisementFields({
                         id={`${idPrefix}-html`}
                         name="html_code"
                         defaultValue={advertisement?.html_code ?? ''}
-                        rows={4}
+                        rows={8}
                         maxLength={50000}
                         aria-describedby={`${idPrefix}-html-help`}
-                        className="rounded-md border bg-background p-3 font-mono text-xs"
+                        data-admin-advertising-html
+                        className="rounded-md border p-3 font-mono text-xs"
                     />
                     <p
                         id={`${idPrefix}-html-help`}
-                        className="text-xs text-muted-foreground"
+                        data-admin-advertising-sandbox-warning
                     >
                         {t('advertising.hint.html')}
                     </p>
@@ -367,6 +414,7 @@ function DeleteAction({
             }
             title={title}
             description={description}
+            descriptionClassName="admin-advertising-delete-warning"
             confirmLabel={t('advertising.message_a8231c4496')}
             onConfirm={onDelete}
         />
@@ -377,13 +425,28 @@ function Section({
     title,
     description,
     children,
+    id,
+    labelId,
+    sectionName,
+    hidden,
 }: {
     title: string;
     description: string;
     children: import('react').ReactNode;
+    id: string;
+    labelId: string;
+    sectionName: string;
+    hidden: boolean;
 }) {
     return (
-        <section className="space-y-4 rounded-lg border p-4 md:p-6">
+        <section
+            id={id}
+            role="tabpanel"
+            aria-labelledby={labelId}
+            hidden={hidden}
+            data-admin-advertising-panel={sectionName}
+            className="space-y-4 rounded-lg border p-4 md:p-6"
+        >
             <header>
                 <h2 className="text-xl font-semibold">{title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -412,6 +475,14 @@ export default function AdvertisingIndex({
     adTypes,
 }: Props) {
     const { t } = useT();
+    const tabs = [
+        { id: 'campaigns', label: t('advertising.message_7ae4f70473') },
+        { id: 'networks', label: t('advertising.message_b101547863') },
+        { id: 'advertisements', label: t('advertising.message_b780ca5304') },
+        { id: 'placements', label: t('advertising.message_9a62252512') },
+    ] as const;
+    const [activeTab, setActiveTab] =
+        useState<(typeof tabs)[number]['id']>('campaigns');
     const campaignStatuses = [
         { value: 'draft', label: t('advertising.status.draft') },
         { value: 'active', label: t('advertising.status.active') },
@@ -439,13 +510,61 @@ export default function AdvertisingIndex({
     return (
         <>
             <Head title={t('advertising.message_4eb82572ad')} />
-            <div className="space-y-8">
+            <div data-admin-advertising className="space-y-6">
                 <PageHeader
                     title={t('advertising.message_4eb82572ad')}
                     description={t('advertising.message_6b2e5d06ac')}
                 />
 
+                <div
+                    role="tablist"
+                    aria-label={t('advertising.message_4eb82572ad')}
+                    data-admin-advertising-tabs
+                    onKeyDown={(event) => {
+                        if (
+                            event.key !== 'ArrowRight' &&
+                            event.key !== 'ArrowLeft'
+                        ) {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        const currentIndex = tabs.findIndex(
+                            (tab) => tab.id === activeTab,
+                        );
+                        const direction = event.key === 'ArrowRight' ? 1 : -1;
+                        const nextIndex =
+                            (currentIndex + direction + tabs.length) %
+                            tabs.length;
+                        const nextTab = tabs[nextIndex];
+                        setActiveTab(nextTab.id);
+                        document
+                            .getElementById(`advertising-tab-${nextTab.id}`)
+                            ?.focus();
+                    }}
+                >
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab.id}
+                            id={`advertising-tab-${tab.id}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === tab.id}
+                            aria-controls={`advertising-panel-${tab.id}`}
+                            tabIndex={activeTab === tab.id ? 0 : -1}
+                            data-active={activeTab === tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
                 <Section
+                    id="advertising-panel-campaigns"
+                    labelId="advertising-tab-campaigns"
+                    sectionName="campaigns"
+                    hidden={activeTab !== 'campaigns'}
                     title={t('advertising.message_7ae4f70473')}
                     description={t('advertising.message_2a84162160')}
                 >
@@ -621,6 +740,10 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
+                    id="advertising-panel-networks"
+                    labelId="advertising-tab-networks"
+                    sectionName="networks"
+                    hidden={activeTab !== 'networks'}
                     title={t('advertising.message_b101547863')}
                     description={t('advertising.message_7066ee555b')}
                 >
@@ -772,6 +895,10 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
+                    id="advertising-panel-advertisements"
+                    labelId="advertising-tab-advertisements"
+                    sectionName="advertisements"
+                    hidden={activeTab !== 'advertisements'}
                     title={t('advertising.message_b780ca5304')}
                     description={t('advertising.message_d956d1d902')}
                 >
@@ -914,6 +1041,10 @@ export default function AdvertisingIndex({
                 </Section>
 
                 <Section
+                    id="advertising-panel-placements"
+                    labelId="advertising-tab-placements"
+                    sectionName="placements"
+                    hidden={activeTab !== 'placements'}
                     title={t('advertising.message_9a62252512')}
                     description={t('advertising.message_a10965484c')}
                 >

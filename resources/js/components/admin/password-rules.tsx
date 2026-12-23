@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { Check, Circle, X } from 'lucide-react';
 import { useT } from '@/i18n';
 
 export type PasswordRules = {
@@ -66,30 +66,25 @@ export function PasswordRulesChecklist({ password, rules }: Props) {
             : null,
     ].filter((check): check is NonNullable<typeof check> => check !== null);
 
-    if (password === '') {
-        return (
-            <ul className="space-y-1 text-sm text-muted-foreground">
-                {checks.map((check) => (
-                    <li key={check.key}>{check.label}</li>
-                ))}
-            </ul>
-        );
-    }
-
     return (
-        <ul className="space-y-1 text-sm">
+        <ul data-admin-password-rules className="space-y-1 text-sm">
             {checks.map((check) => (
                 <li
                     key={check.key}
-                    className={check.pass ? 'text-green-700' : 'text-red-700'}
+                    data-state={
+                        password === ''
+                            ? 'neutral'
+                            : check.pass
+                              ? 'satisfied'
+                              : 'unsatisfied'
+                    }
                 >
-                    {check.pass ? (
-                        <Check
-                            className="mr-1 inline size-4"
-                            aria-hidden="true"
-                        />
+                    {password === '' ? (
+                        <Circle aria-hidden="true" />
+                    ) : check.pass ? (
+                        <Check aria-hidden="true" />
                     ) : (
-                        <X className="mr-1 inline size-4" aria-hidden="true" />
+                        <X aria-hidden="true" />
                     )}
                     {check.label}
                 </li>

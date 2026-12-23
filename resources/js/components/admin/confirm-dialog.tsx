@@ -14,6 +14,7 @@ import { useT } from '@/i18n';
 type CommonProps = {
     title: string;
     description: string;
+    descriptionClassName?: string;
     confirmLabel?: string;
     cancelLabel?: string;
     onConfirm: () => void;
@@ -69,7 +70,9 @@ export function ConfirmDialog(props: Props) {
             >
                 <DialogHeader>
                     <DialogTitle>{props.title}</DialogTitle>
-                    <DialogDescription>{props.description}</DialogDescription>
+                    <DialogDescription className={props.descriptionClassName}>
+                        {props.description}
+                    </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button

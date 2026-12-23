@@ -33,7 +33,10 @@ export default function EditContributor({ contributor, ...options }: Props) {
                     p0: contributor.name,
                 })}
             />
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div
+                data-admin-contributor-page
+                className="mx-auto max-w-6xl space-y-6"
+            >
                 <PageHeader
                     title={t('contributors.message_bb3081e140')}
                     breadcrumbs={[

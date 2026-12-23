@@ -16,6 +16,24 @@ function makeSuperAdmin(): User
     return $user;
 }
 
+it('provides last-login timestamps for the admin account list', function (): void {
+    $superAdmin = makeSuperAdmin();
+    $superAdmin->name = 'Z Super Admin';
+    $superAdmin->save();
+    $lastLogin = now()->subDays(2)->startOfSecond();
+    User::factory()->create([
+        'name' => 'A Desk Admin',
+        'last_login_at' => $lastLogin,
+    ]);
+
+    $this->actingAs($superAdmin)
+        ->get(route('admin.admin-users.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('admins.0.last_login_at', $lastLogin->toIso8601String())
+            ->where('admins.1.last_login_at', null));
+});
+
 it('allows only super admins to open admin account management', function (): void {
     $admin = User::factory()->create();
 

@@ -38,4 +38,48 @@ describe('AuditLogShow', () => {
 
         expect(markup).toContain('staff.2fa.reset');
     });
+
+    it('renders long old and new values as line-wrapped code cards', () => {
+        const oldValue = Object.fromEntries(
+            Array.from({ length: 50 }, (_, index) => [
+                `old-${index}`,
+                `long value ${index}`,
+            ]),
+        );
+        const newValue = Object.fromEntries(
+            Array.from({ length: 50 }, (_, index) => [
+                `new-${index}`,
+                `updated value ${index}`,
+            ]),
+        );
+        const markup = renderToStaticMarkup(
+            <AuditLogShow
+                log={{
+                    id: 2,
+                    user: 'Editor',
+                    action: 'article.updated',
+                    entity_type: 'articles',
+                    entity_id: 4,
+                    ip_address: null,
+                    user_agent: null,
+                    created_at: null,
+                }}
+                diff={[
+                    {
+                        key: 'values',
+                        old: oldValue,
+                        new: newValue,
+                        old_exists: true,
+                        new_exists: true,
+                    },
+                ]}
+            />,
+        );
+
+        expect(markup.match(/data-admin-code-card/g)).toHaveLength(2);
+        expect(markup.match(/data-admin-code-line/g)?.length).toBeGreaterThan(
+            100,
+        );
+        expect(markup).toContain('updated value 49');
+    });
 });

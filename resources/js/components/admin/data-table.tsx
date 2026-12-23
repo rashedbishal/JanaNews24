@@ -95,7 +95,7 @@ export function DataTable<Row>({
                             })}
                     </div>
                 )}
-                <ul className="space-y-3" aria-busy={loading}>
+                <ul className="admin-inset-list" aria-busy={loading}>
                     {paginator.data.map((row) => {
                         const [first, ...rest] = columns;
 

@@ -203,7 +203,7 @@ export default function MediaIndex({
     return (
         <>
             <Head title={t('media.message_05dfa686bb')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-media-library>
                 <PageHeader
                     title={t('media.message_05dfa686bb')}
                     description={t('media.message_fc8f06839c')}
@@ -213,6 +213,7 @@ export default function MediaIndex({
                 {canUpload && (
                     <form
                         onSubmit={upload}
+                        data-admin-media-upload
                         className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
                     >
                         <div className="grid min-w-64 flex-1 gap-2">
@@ -329,12 +330,19 @@ export default function MediaIndex({
                                 aria-invalid={Boolean(uploadError)}
                             />
                             {uploadError && (
-                                <p className="text-sm text-destructive">
+                                <p
+                                    data-admin-media-upload-error
+                                    className="text-sm text-destructive"
+                                >
                                     {uploadError}
                                 </p>
                             )}
                             {uploader.uploading && (
-                                <div className="space-y-2" aria-live="polite">
+                                <div
+                                    data-admin-media-upload-progress
+                                    className="space-y-2"
+                                    aria-live="polite"
+                                >
                                     <div className="flex items-center justify-between gap-3 text-sm">
                                         <span>
                                             {t('media.upload.progress', {
@@ -395,16 +403,23 @@ export default function MediaIndex({
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                        <div
+                            data-admin-media-grid
+                            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+                        >
                             {media.data.map((item) => {
                                 const Icon = icons[item.media_type];
 
                                 return (
                                     <Card
                                         key={item.id}
+                                        data-admin-media-tile={item.media_type}
                                         className="overflow-hidden py-0"
                                     >
-                                        <div className="grid aspect-video place-items-center bg-muted">
+                                        <div
+                                            data-admin-media-preview
+                                            className="relative grid aspect-[4/3] place-items-center bg-muted"
+                                        >
                                             {item.media_type === 'image' ? (
                                                 <MediaImage
                                                     src={item.url}
@@ -418,24 +433,37 @@ export default function MediaIndex({
                                             ) : (
                                                 <Icon className="size-12 text-muted-foreground" />
                                             )}
+                                            <p
+                                                data-admin-media-preview-name
+                                                className="truncate"
+                                                title={item.original_name}
+                                            >
+                                                {item.original_name}
+                                            </p>
                                         </div>
-                                        <CardContent className="space-y-3 p-4">
-                                            <div className="min-w-0">
-                                                <p
-                                                    className="truncate font-medium"
-                                                    title={item.original_name}
-                                                >
-                                                    {item.original_name}
-                                                </p>
+                                        <CardContent
+                                            data-admin-media-tile-content
+                                            className="space-y-3 p-4"
+                                        >
+                                            <div
+                                                data-admin-media-meta
+                                                className="min-w-0"
+                                            >
                                                 <p className="text-xs text-muted-foreground">
-                                                    {item.type_label} ·{' '}
+                                                    <span data-admin-media-type>
+                                                        {item.type_label}
+                                                    </span>
+                                                    {' · '}
                                                     {formatSize(item.file_size)}
                                                     {item.width && item.height
                                                         ? ` · ${item.width} × ${item.height}`
                                                         : ''}
                                                 </p>
                                             </div>
-                                            <div className="flex flex-wrap justify-end gap-2">
+                                            <div
+                                                data-admin-media-actions
+                                                className="flex flex-wrap justify-end gap-2"
+                                            >
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
@@ -523,7 +551,10 @@ export default function MediaIndex({
             </div>
 
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent closeLabel={t('common.close')}>
+                <DialogContent
+                    closeLabel={t('common.close')}
+                    className="admin-media-details"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {t('media.message_dcd34d20b7')}

@@ -12,7 +12,7 @@ class NotificationBellSummary
     /**
      * @return array{
      *     unread_count: int,
-     *     latest: list<array{id: string, title: string, message: string, url: string|null}>
+     *     latest: list<array{id: string, title: string, message: string, url: string|null, type: string, created_at: string}>
      * }
      */
     public function forUser(User $user): array
@@ -32,6 +32,8 @@ class NotificationBellSummary
                             'title' => $item['title'],
                             'message' => $item['message'],
                             'url' => $item['url'],
+                            'type' => $item['type'],
+                            'created_at' => $item['created_at'],
                         ];
                     })
                     ->all(),

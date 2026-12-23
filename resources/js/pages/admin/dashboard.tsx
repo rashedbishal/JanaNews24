@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/admin/page-header';
 import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LayoutDashboard } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import {
     index as articlesIndex,
@@ -70,10 +71,12 @@ function ArticleList({
 }) {
     const { t, formatDateTime } = useT();
     return (
-        <section className="space-y-3">
-            <h2 className="font-medium">{title}</h2>
+        <section className="space-y-3" data-admin-list-section>
+            <h2 className="font-medium" data-admin-list-heading>
+                {title}
+            </h2>
             {articles.length > 0 ? (
-                <ul className="space-y-2">
+                <ul className="admin-inset-list">
                     {articles.map((article) => {
                         const date =
                             article.status === 'scheduled'
@@ -128,7 +131,7 @@ export default function Dashboard({ widgets }: Props) {
     return (
         <>
             <Head title={t('common.message_08f615a91e')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-dashboard>
                 <PageHeader
                     title={t('common.message_7770861f44')}
                     description={t('articles.direct.dashboardDescription')}
@@ -144,10 +147,30 @@ export default function Dashboard({ widgets }: Props) {
                     }
                 />
 
+                {!direct &&
+                    widgets.comments_pending === undefined &&
+                    !widgets.top_articles && (
+                        <Card data-admin-dashboard-empty>
+                            <CardContent>
+                                <span data-admin-dashboard-empty-icon>
+                                    <LayoutDashboard aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <h2>{t('common.message_7770861f44')}</h2>
+                                    <p>
+                                        {t(
+                                            'articles.direct.dashboardDescription',
+                                        )}
+                                    </p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
                 {direct && (
                     <div
                         data-admin-stat-strip
-                        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                        className="admin-kpi-strip grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
                     >
                         <Metric
                             label={t('status.article.published')}
@@ -219,7 +242,7 @@ export default function Dashboard({ widgets }: Props) {
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-sm">
                                     {widgets.top_articles.articles.length ? (
-                                        <ol className="space-y-2">
+                                        <ol className="admin-inset-list">
                                             {widgets.top_articles.articles.map(
                                                 (article) => (
                                                     <li

@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { AdminAccountForm } from '@/components/admin/admin-account-form';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
@@ -11,6 +11,15 @@ import {
 import { useTrackUnsavedChanges } from '@/components/admin/unsaved-changes';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { useT } from '@/i18n';
 import {
     index,
@@ -41,17 +50,29 @@ export default function AdminUsersEdit({
     bioMaxLength,
 }: Props) {
     const { t } = useT();
+    const page = usePage<{ url: string }>();
     const [accountError, setAccountError] = useState<string>();
+    const [resetDialogOpen, setResetDialogOpen] = useState(false);
     const passwordForm = useForm({
         password: '',
         password_confirmation: '',
     });
     useTrackUnsavedChanges(passwordForm.isDirty && !passwordForm.processing);
 
+    useEffect(() => {
+        const query = page.url.split('?')[1] ?? '';
+        if (new URLSearchParams(query).get('resetPassword') === '1') {
+            setResetDialogOpen(true);
+        }
+    }, [page.url]);
+
     function submitPasswordReset(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         passwordForm.put(resetPassword({ user: admin.id }).url, {
-            onSuccess: () => passwordForm.reset(),
+            onSuccess: () => {
+                passwordForm.reset();
+                setResetDialogOpen(false);
+            },
         });
     }
 
@@ -78,18 +99,13 @@ export default function AdminUsersEdit({
     return (
         <>
             <Head title={t('adminUsers.editTitle')} />
-            <div className="mx-auto max-w-5xl space-y-8 p-4 md:p-6">
-                <header className="space-y-2">
-                    <Link
-                        href={index()}
-                        className="text-sm text-primary underline underline-offset-4"
-                    >
-                        {t('adminUsers.title')}
-                    </Link>
-                    <h1 className="text-2xl font-semibold">
+            <div className="space-y-6" data-admin-user-edit>
+                <header data-admin-account-edit-header>
+                    <Link href={index()}>{t('adminUsers.title')}</Link>
+                    <h1>
                         {t('adminUsers.editTitle')}: {admin.name}
                     </h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p>
                         {t(
                             admin.email_verified
                                 ? 'adminUsers.verified'
@@ -106,74 +122,9 @@ export default function AdminUsersEdit({
                     passwordRules={passwordRules}
                     bioMaxLength={bioMaxLength}
                 />
-                <PasswordRulesChecklist
-                    password={passwordForm.data.password}
-                    rules={passwordRules}
-                />
 
-                <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">
-                        {t('adminUsers.password')}
-                    </h2>
-                    <form
-                        onSubmit={submitPasswordReset}
-                        className="grid gap-4 md:grid-cols-2"
-                    >
-                        <div className="space-y-2">
-                            <Label htmlFor="reset-password">
-                                {t('adminUsers.password')}
-                            </Label>
-                            <PasswordInput
-                                id="reset-password"
-                                autoComplete="new-password"
-                                value={passwordForm.data.password}
-                                onChange={(event) =>
-                                    passwordForm.setData(
-                                        'password',
-                                        event.target.value,
-                                    )
-                                }
-                            />
-                            <InputError
-                                message={passwordForm.errors.password}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="reset-password-confirmation">
-                                {t('adminUsers.passwordConfirmation')}
-                            </Label>
-                            <PasswordInput
-                                id="reset-password-confirmation"
-                                autoComplete="new-password"
-                                value={passwordForm.data.password_confirmation}
-                                onChange={(event) =>
-                                    passwordForm.setData(
-                                        'password_confirmation',
-                                        event.target.value,
-                                    )
-                                }
-                            />
-                            <InputError
-                                message={
-                                    passwordForm.errors.password_confirmation
-                                }
-                            />
-                        </div>
-                        <div className="md:col-span-2">
-                            <Button
-                                type="submit"
-                                disabled={passwordForm.processing}
-                            >
-                                {t('adminUsers.resetPassword')}
-                            </Button>
-                        </div>
-                    </form>
-                </section>
-
-                <section className="space-y-4 rounded-lg border p-5">
-                    <h2 className="text-lg font-semibold">
-                        {t('adminUsers.status')}
-                    </h2>
+                <section data-admin-account-status-card>
+                    <h2>{t('adminUsers.status')}</h2>
                     <p>
                         {t(
                             admin.is_active
@@ -182,7 +133,108 @@ export default function AdminUsersEdit({
                         )}
                     </p>
                     <InputError message={accountError} />
-                    <div className="flex flex-wrap gap-3">
+                    <div>
+                        <Dialog
+                            open={resetDialogOpen}
+                            onOpenChange={setResetDialogOpen}
+                        >
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="outline">
+                                    {t('adminUsers.resetPassword')}
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent
+                                closeLabel={t('common.close')}
+                                data-admin-reset-password-dialog
+                            >
+                                <DialogHeader>
+                                    <DialogTitle>
+                                        {t('adminUsers.resetPasswordTitle')}
+                                    </DialogTitle>
+                                    <DialogDescription>
+                                        {t(
+                                            'adminUsers.resetPasswordDescription',
+                                        )}
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <form
+                                    onSubmit={submitPasswordReset}
+                                    className="space-y-4"
+                                >
+                                    <div className="space-y-2">
+                                        <Label htmlFor="reset-password">
+                                            {t('adminUsers.password')}
+                                        </Label>
+                                        <PasswordInput
+                                            id="reset-password"
+                                            autoComplete="new-password"
+                                            value={passwordForm.data.password}
+                                            onChange={(event) =>
+                                                passwordForm.setData(
+                                                    'password',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <PasswordRulesChecklist
+                                            password={
+                                                passwordForm.data.password
+                                            }
+                                            rules={passwordRules}
+                                        />
+                                        <InputError
+                                            message={
+                                                passwordForm.errors.password
+                                            }
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="reset-password-confirmation">
+                                            {t(
+                                                'adminUsers.passwordConfirmation',
+                                            )}
+                                        </Label>
+                                        <PasswordInput
+                                            id="reset-password-confirmation"
+                                            autoComplete="new-password"
+                                            value={
+                                                passwordForm.data
+                                                    .password_confirmation
+                                            }
+                                            onChange={(event) =>
+                                                passwordForm.setData(
+                                                    'password_confirmation',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            message={
+                                                passwordForm.errors
+                                                    .password_confirmation
+                                            }
+                                        />
+                                    </div>
+                                    <DialogFooter>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() =>
+                                                setResetDialogOpen(false)
+                                            }
+                                        >
+                                            {t('common.cancel')}
+                                        </Button>
+                                        <Button
+                                            type="submit"
+                                            disabled={passwordForm.processing}
+                                        >
+                                            {t('adminUsers.resetPassword')}
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                         <Button
                             type="button"
                             variant="outline"
@@ -199,6 +251,7 @@ export default function AdminUsersEdit({
                             description={t(
                                 'adminUsers.confirmDeleteDescription',
                             )}
+                            descriptionClassName="admin-warning-text"
                             confirmLabel={t('adminUsers.delete')}
                             onConfirm={deleteAccount}
                             trigger={

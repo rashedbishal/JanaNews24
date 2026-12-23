@@ -122,6 +122,21 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $forbidden;
             }
 
+            if (
+                ! $request->expectsJson()
+                && $request->is('admin', 'admin/*')
+                && in_array($status, [404, 500], true)
+            ) {
+                $page = $status === 404
+                    ? 'admin/errors/not-found'
+                    : 'admin/errors/server-error';
+                $errorResponse = Inertia::render($page)->toResponse($request);
+                $errorResponse->setStatusCode($status);
+                $errorResponse->headers->set('Cache-Control', 'private, no-store, max-age=0');
+
+                return $errorResponse;
+            }
+
             if ($request->expectsJson() || ! in_array($status, [404, 500], true)) {
                 return $response;
             }

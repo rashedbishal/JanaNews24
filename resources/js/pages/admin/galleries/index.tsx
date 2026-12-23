@@ -41,7 +41,7 @@ export default function GalleryIndex({ galleries, filters }: Props) {
     return (
         <>
             <Head title={t('galleries.message_3ac23aff2d')} />
-            <div className="space-y-6">
+            <div className="space-y-6" data-admin-gallery-index>
                 <PageHeader
                     title={t('galleries.message_3ac23aff2d')}
                     description={t('galleries.message_56cf4a6fb4')}
@@ -85,38 +85,58 @@ export default function GalleryIndex({ galleries, filters }: Props) {
                         }
                     />
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <div
+                        data-admin-gallery-grid
+                        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+                    >
                         {galleries.data.map((gallery) => (
-                            <Card key={gallery.id} className="overflow-hidden">
+                            <Card
+                                key={gallery.id}
+                                data-admin-gallery-card
+                                className="overflow-hidden"
+                            >
                                 {gallery.cover_url ? (
                                     <img
                                         src={gallery.cover_url}
                                         alt=""
-                                        className="aspect-video w-full object-cover"
+                                        data-admin-gallery-cover
+                                        className="aspect-[16/10] w-full object-cover"
                                     />
                                 ) : (
-                                    <div className="grid aspect-video place-items-center bg-muted text-sm text-foreground/75">
+                                    <div
+                                        data-admin-gallery-cover
+                                        className="grid aspect-[16/10] place-items-center bg-muted text-sm text-foreground/75"
+                                    >
                                         {t('galleries.message_9ce8c813d7')}
                                     </div>
                                 )}
                                 <CardContent className="space-y-3 p-4">
                                     <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <h2 className="font-semibold">
+                                        <div className="min-w-0">
+                                            <h2 className="line-clamp-2 font-semibold">
                                                 {gallery.title}
                                             </h2>
-                                            <p className="text-sm text-muted-foreground">
+                                            <p
+                                                data-admin-gallery-meta
+                                                className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+                                            >
                                                 {t(
                                                     'galleries.message_028226535f',
                                                     {
                                                         count: gallery.items_count,
                                                     },
                                                 )}{' '}
-                                                {t(
-                                                    galleryStatusKeys[
+                                                <span
+                                                    data-admin-gallery-status={
                                                         gallery.status
-                                                    ],
-                                                )}
+                                                    }
+                                                >
+                                                    {t(
+                                                        galleryStatusKeys[
+                                                            gallery.status
+                                                        ],
+                                                    )}
+                                                </span>
                                             </p>
                                         </div>
                                         {hasPermission('galleries.edit') && (

@@ -15,7 +15,10 @@ export default function CreateContributor(props: Props) {
     return (
         <>
             <Head title={t('contributors.message_7cccf163b9')} />
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div
+                data-admin-contributor-page
+                className="mx-auto max-w-6xl space-y-6"
+            >
                 <PageHeader
                     title={t('contributors.message_7cccf163b9')}
                     breadcrumbs={[
