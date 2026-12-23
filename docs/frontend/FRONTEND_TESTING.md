@@ -66,7 +66,7 @@ each milestone.
 
 - [x] 1.1.1 — Confirm the test copy is private and is not using the shared production database.
 - [x] 1.1.2 — Run `php artisan migrate` on the private test database.
-- [ ] 1.1.3 — Confirm `storage/app/private` exists and is writable.
+- [x] 1.1.3 — Confirm `storage/app/private` exists and is writable.
 - [ ] 1.1.4 — Confirm the media disk and `/media` storage link work.
 - [x] 1.1.5 — Confirm the database contains seeded public content, images, galleries, videos, staff accounts, permissions and reader accounts.
 - [x] 1.1.6 — Confirm the test application is reachable from the test device using the LAN `APP_URL`.
@@ -840,5 +840,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | Date | Tester | Browser/device | Commit | Result | Issue links/notes |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | Owner | N/A — environment verification | 7c2cf00 | Phase 1 started; 1.1.1 passed | Private manual database confirmed: `jananews_test_saadman`; Playwright uses `jananews_e2e`. |
+| 2026-12-23 | Owner | LAN browser; CMS Login page settings and `/admin/login` | f517294 | 1.1.3 passed | Private storage existed and was writable; image selection, save, reload persistence and login-page display all passed. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |

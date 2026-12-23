@@ -44,6 +44,16 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Result | Passed; do not use the shared production database or reset `jananews_test_saadman`. |
 >>>>>>> f517294 (Record private database verification)
 
+### 1.1.3 — Private storage
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-23 |
+| Terminal evidence | `storage/app/private` exists and is writable. |
+| Browser evidence | The Login page settings opened, a test image was selected and saved, remained selected after reload, and appeared on `/admin/login`; no errors occurred. |
+| Result | Passed. |
+
 ## Findings
 
 ### F-001 — React hydration mismatch on the public homepage
