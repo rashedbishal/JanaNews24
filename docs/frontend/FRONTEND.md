@@ -6,9 +6,47 @@ The central reference for frontend work on this project. Read it before changing
 
 - **Audit date:** 2026-12-14, commit `2022224` (branch `main`)
 - **Status:** Audit complete for public, reader and CMS areas, checked in a browser in both CMS locales.
+- **Automation (2026-12-23):** a browser suite of 226 tests (219 pass, 7 are tracked gaps) now covers every deterministic item of the manual checklist; see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md). Databases for it and for manual testing live on the colleague's PC (`jananews_e2e`, `jananews_test_saadman`). The build found and fixed 12 frontend defects (F-007 to F-018 in the results document) and recorded the backend ones.
 - **Implementation (as of 2026-12-22):** batches 1 to 5 and 7 to 13, the field limits (Q7), F-08, RK-08, the logo and favicon (UX-05), phone layout fixes, the responsive login background cropper and the live login preview fixes are committed and pushed on `main` (`7d82c59`), on top of the colleague's roles and permissions, chunked uploads and CMS rework. See the [approval ledger](#13-decisions-and-approval-ledger).
 - **Update 2026-12-15 (second pass):** the Chrome extension was connected. BE-01, BE-02 and the 2FA toggle were confirmed in a browser, the Bangla CMS was checked on every page, and batch 11 was implemented (since committed).
 - **Update 2026-12-15 (first pass):** the colleague's commits `1f0841c`, `066eeee` and `fbc475e` fixed BE-01, BE-02 and BE-03 and added a two-step verification toggle to the CMS Security page.
+
+## Where we left off (2026-12-23)
+
+**Automation is the first gate now.** Run `npm run test:e2e` before any manual pass; whatever it passes does not need repeating by hand (the list of manual-only items is in [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)). The suite resets `jananews_e2e` on every run and refuses to run against any database whose name does not end in `_e2e`.
+
+**Fixed this session (frontend, uncommitted until the owner asks):**
+
+| ID | Fix |
+| --- | --- |
+| F-007 | Saving an article straight after typing posted an empty or stale slug, which the server rejected with no visible message (`article-form.tsx` now makes the slug first) |
+| F-008 | A title already used by another article failed silently; the error now shows on the title, translated |
+| F-009 | CMS flash toasts repeated whenever the layout re-rendered; the article form's second "saved" toast was removed |
+| F-010 | A throttled (429), expired-session (419) or maintenance (503) response showed Laravel's raw English page in a modal, and an offline click did nothing; now a translated toast, with Reload for an expired session (`lib/http-error-messages.ts`) |
+| F-011 | A Vitest file under `pages/` was bundled into the production build (472 KB chunk); the page glob now excludes tests |
+| F-012 | Staff profile showed no limits for name, e-mail, phone and designation although the server enforces 150/191/20/150; limits and counters added |
+| F-013 | Closing any dialog opened from a plain button (media details, pickers) dropped focus on the page body; the shared dialog now returns focus to the opener |
+| F-014 | Public category submenu toggles and card category links were under 24 px (WCAG 2.2) |
+| F-015 | Article text-size buttons had an accessible name that did not match their visible label; now icons with a name |
+| F-016 | The staff sign-in page had no skip link |
+| F-017 | Colour contrast: gallery placeholder (light) and article SEO preview address (dark) |
+| F-018 | The public pages did not advertise the RSS feed |
+
+**For the backend developer** (tests exist and are marked `fixme`; see the tracked-gaps table in the automation document):
+
+- BE-06: article body pictures carry no width/height; the public `ArticleController` must send each image's size (like it does for video embeds) so `ArticleBody` can reserve space.
+- BE-07: `PATCH /admin/locale` is registered inside the authenticated group, so the language toggle on the staff sign-in page does nothing for a signed-out visitor.
+- BE-08: staff forgot-password answers differently (and in English) for unknown addresses, which reveals which staff accounts exist.
+- BE-09: `NewsletterSubscriberController::csvValue()` returns null for a subscriber without a name, so the CSV export answers 500.
+- BE-10: the "Digit type" setting (`display.numerals`) is saved but `PublicSiteSettings` does not share it and the date and number formatters ignore it (needs backend and frontend).
+- Observation: the Laravel Pulse dashboard (`/admin/pulse`) needs `unsafe-eval` (Alpine/Livewire) and is blocked by the Content-Security-Policy; decide whether Pulse stays reachable in production.
+- Observation: CMS flash messages come from controllers in Bangla only, so the English CMS shows Bangla toasts. Either translate by key in the frontend or send message keys.
+
+**AA-07 resolved:** an account with `create` or `edit` but no `view` grant is denied everywhere (403, sidebar shows only Dashboard, Settings and Password). Nothing leaks; it is covered by a test.
+
+**Open owner decisions:** Bangla layout, ad placement and page names in the English CMS (unchanged); whether the comment moderation page should open on "All" instead of "Pending"; whether gallery and tag slugs should be auto-generated like article slugs (they must be typed).
+
+**Dev note:** after changing `app.tsx` restart `composer dev` (see "Dev server note").
 
 ## Where we left off (2026-12-20, evening)
 
@@ -284,7 +322,8 @@ Target WCAG 2.2 AA.
 | -------------- | -------------------------------------------------------------------------------------------- |
 | `tsc --noEmit` | pass                                                                                         |
 | `vp check`     | code passes lint and format; the command fails only on the formatting of files under `docs/` |
-| `vp test`      | 24 files, 82 tests pass                                                                      |
+| `vp test`      | 28 files, 104 tests pass, 17 gated audits skipped (2026-12-23)                               |
+| `test:e2e`     | 219 pass, 7 skipped (tracked gaps), 0 fail, on a reset `jananews_e2e` (2026-12-23)           |
 | `i18n:check`   | pass                                                                                         |
 | PHP tests      | 270 pass (2026-12-20, private MySQL database, run from the repo with `DB_*` overridden)      |
 | PHPStan        | 0 errors (2026-12-15)                                                                        |
@@ -616,6 +655,8 @@ Local test copy, production build, Bangla CMS locale.
 
 | 2026-12-22 | **CSP broke the dev site.** `9f67594` added `SecurityHeaders` with `default-src 'self'`; the Vite dev server (`http://<LAN address>:5173`, named in `public/hot`) and picture links built from `APP_URL` were blocked, so the page showed as plain HTML. Fix in `app/Http/Middleware/SecurityHeaders.php` (colleague's file; tell them): `devSources()` adds the Vite origin, its `ws://` address and the `APP_URL` origin to script, style, image, font, connect and media rules, **only when `APP_ENV=local`**. Production policy is unchanged. Confirmed by the owner: styles load. Open the app at the `APP_URL` address (the LAN address), not `127.0.0.1` or `0.0.0.0`. Not checked: whether the production policy blocks anything the frontend needs (self-hosted fonts, ad pictures, embeds); check on a production build. PHP tests not re-run. |
 | 2026-12-22 | Login background cropper and live previews implemented in `1a08329` and refined in `7d82c59`: normalized zoom persistence, drag and arrow-key positioning, responsive crop framing, stacked CMS previews, live uploaded-image previews, browser-zoom-safe login image panel, and removal of modifier-wheel/reset interactions. Direct `tsc`, `i18n:check` and `git diff --check` pass. Final browser verification of the uploaded image in every live preview and browser-zoom behavior remains on the owner checklist. |
+
+| 2026-12-23 | Automation build-out. Playwright suite expanded to 226 tests across 19 files (public, reader, staff, every CMS module, accessibility with axe WCAG 2.2, network failure, SEO), a sign-in setup project, role and reader fixtures in `E2eSeeder`, and a safe reuse mode. Databases moved to the colleague's PC (`jananews_e2e` for automation). Fixed F-007 to F-018 (see "Where we left off"); recorded BE-06 to BE-10. Changed: `article-form.tsx`, `admin-layout.tsx`, `flash-toaster.tsx`, `app.tsx`, `ssr.tsx`, `lib/http-error-messages.ts` (new), `ui/dialog.tsx`, `settings/profile.tsx`, `login-shell.tsx`, `auth-simple-layout.tsx`, `desktop-navigation.tsx`, `article-list.tsx`, `pages/public/article.tsx`, `galleries/index.tsx`, `seo-section.tsx`, `app.blade.php`, `AppServiceProvider.php` (e2e-only Vite switch). |
 
 ### Dev server note
 

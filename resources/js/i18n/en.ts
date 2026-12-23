@@ -431,6 +431,10 @@ export const en = {
     'articles.direct.publicDate': 'Public date',
     'articles.direct.goLiveAt': 'Go live at (Dhaka)',
     'articles.direct.saved': 'Article saved.',
+    'articles.slug.taken':
+        'Another article already uses this title. Change the title a little and save again.',
+    'articles.slug.empty':
+        'The article address could not be made from this title. Use a title with letters or numbers.',
     'articles.direct.savedAt': 'Last saved: {p0}',
     'articles.direct.save': 'Save article',
     'articles.direct.repost': 'Post archived article',

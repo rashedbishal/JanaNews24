@@ -173,6 +173,8 @@ export function ArticleForm({
     const manuallyEditedSlug = useRef(false);
     const previousTitle = useRef(defaults.title);
     const slugRequest = useRef<AbortController | null>(null);
+    // The title the current slug was made from, to tell when it is out of date.
+    const slugTitle = useRef(defaults.title.trim());
     const { isDialogOpen, handleOpenChange, leaveWithoutSaving } =
         useUnsavedChangesGuard(isDirty, !processing);
 
@@ -190,6 +192,37 @@ export function ArticleForm({
         );
         setIsDirty(isNextDirty);
         setSaveState(isNextDirty ? 'unsaved' : 'saved');
+    }
+
+    async function fetchSlug(
+        title: string,
+        signal?: AbortSignal,
+    ): Promise<string> {
+        const token = csrfToken();
+        const response = await fetch(SlugController.transliterate.url(), {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                ...(token ? { 'X-XSRF-TOKEN': token } : {}),
+            },
+            body: JSON.stringify({ title }),
+            signal,
+        });
+        const result: unknown = await response.json();
+
+        if (
+            !response.ok ||
+            typeof result !== 'object' ||
+            result === null ||
+            !('slug' in result) ||
+            typeof result.slug !== 'string'
+        ) {
+            throw new Error(t('articles.message_816f45e8a7'));
+        }
+
+        return result.slug;
     }
 
     function normalizeInitialBody(body: JSONContent): void {
@@ -249,38 +282,14 @@ export function ArticleForm({
         slugRequest.current = abortController;
         const timeout = window.setTimeout(async () => {
             try {
-                const token = csrfToken();
-                const response = await fetch(
-                    SlugController.transliterate.url(),
-                    {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {
-                            Accept: 'application/json',
-                            'Content-Type': 'application/json',
-                            ...(token ? { 'X-XSRF-TOKEN': token } : {}),
-                        },
-                        body: JSON.stringify({ title }),
-                        signal: abortController.signal,
-                    },
-                );
-                const result: unknown = await response.json();
-
-                if (
-                    !response.ok ||
-                    typeof result !== 'object' ||
-                    result === null ||
-                    !('slug' in result) ||
-                    typeof result.slug !== 'string'
-                ) {
-                    throw new Error(t('articles.message_816f45e8a7'));
-                }
+                const slug = await fetchSlug(title, abortController.signal);
 
                 if (
                     !manuallyEditedSlug.current &&
                     previousTitle.current === draftRef.current.title
                 ) {
-                    update('slug', result.slug);
+                    slugTitle.current = title;
+                    update('slug', slug);
                 }
             } catch (cause) {
                 if (
@@ -304,10 +313,44 @@ export function ArticleForm({
         };
     }, [draft.title]);
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    async function handleSubmit(
+        event: FormEvent<HTMLFormElement>,
+    ): Promise<void> {
         event.preventDefault();
         setProcessing(true);
         setErrors({});
+
+        // The slug is generated a moment after the title changes. Saving before
+        // that request returns would post an empty or stale slug (the server
+        // rejects an empty one, and a stale one can collide with another
+        // article), so make sure it matches the title first.
+        const current = draftRef.current;
+
+        const currentTitle = current.title.trim();
+
+        if (
+            !manuallyEditedSlug.current &&
+            currentTitle !== '' &&
+            (current.slug.trim() === '' || slugTitle.current !== currentTitle)
+        ) {
+            slugRequest.current?.abort();
+
+            try {
+                const slug = await fetchSlug(currentTitle);
+                slugTitle.current = currentTitle;
+                update('slug', slug);
+            } catch (cause) {
+                toast.error(
+                    cause instanceof Error
+                        ? cause.message
+                        : t('articles.message_f2ba4337e4'),
+                );
+                setProcessing(false);
+
+                return;
+            }
+        }
+
         const data = payloadFor(draftRef.current);
         const options = {
             preserveScroll: true,
@@ -316,8 +359,9 @@ export function ArticleForm({
                 setSaveState('error');
             },
             onSuccess: () => {
+                // The server's flash message confirms the save; a second toast
+                // here would announce it twice.
                 markSaved(data, new Date().toISOString());
-                toast.success(t('articles.direct.saved'));
             },
             onFinish: () => {
                 setProcessing(false);
@@ -391,6 +435,14 @@ export function ArticleForm({
 
         setAttachmentPickerOpen(false);
     }
+
+    // The address (slug) is made from the title and has no field of its own, so
+    // its server error is shown on the title, where the writer can fix it.
+    const slugError = errors.slug
+        ? draft.slug === ''
+            ? t('articles.slug.empty')
+            : t('articles.slug.taken')
+        : undefined;
 
     function errorFor(key: string): string | undefined {
         return (
@@ -482,7 +534,7 @@ export function ArticleForm({
                                 onChange={(event) =>
                                     handleTitleChange(event.currentTarget.value)
                                 }
-                                error={errorFor('title')}
+                                error={errorFor('title') ?? slugError}
                             />
                             <TextField
                                 id="subtitle"

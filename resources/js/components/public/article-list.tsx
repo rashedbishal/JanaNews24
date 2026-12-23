@@ -68,7 +68,7 @@ export function ArticleList({ articles, afterFirstRow }: Props) {
                                             href={categoryRoute({
                                                 slug: article.category.slug,
                                             })}
-                                            className="text-sm font-bold text-kicker hover:underline"
+                                            className="inline-block py-1 text-sm font-bold text-kicker hover:underline"
                                         >
                                             {article.category.name}
                                         </Link>

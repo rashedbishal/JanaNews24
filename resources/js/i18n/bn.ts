@@ -107,8 +107,7 @@ export const bn = {
     'settings.loginBackground.position.bottom-left': 'নিচের বাঁ',
     'settings.loginBackground.position.bottom': 'নিচের মাঝখান',
     'settings.loginBackground.position.bottom-right': 'নিচের ডান',
-    'settings.loginBackground.keyboardHelp':
-        'ছবিটি সরাতে অ্যারো কী ব্যবহার করুন।',
+    'settings.loginBackground.keyboardHelp': 'ছবিটি সরাতে অ্যারো কী ব্যবহার করুন।',
     'settings.loginBackground.previewTitle': 'ডিভাইসে সরাসরি প্রিভিউ',
     'settings.loginBackground.previewHelp':
         'এগুলো আসল লগইন পৃষ্ঠার একই লেআউট ব্যবহার করে।',
@@ -421,6 +420,10 @@ export const bn = {
     'articles.direct.publicDate': 'প্রকাশের তারিখ',
     'articles.direct.goLiveAt': 'লাইভ হওয়ার সময় (ঢাকা)',
     'articles.direct.saved': 'সংবাদ সংরক্ষণ হয়েছে।',
+    'articles.slug.taken':
+        'এই শিরোনামে আরেকটি সংবাদ আগেই আছে। শিরোনাম একটু বদলে আবার সংরক্ষণ করুন।',
+    'articles.slug.empty':
+        'এই শিরোনাম থেকে সংবাদের ঠিকানা তৈরি করা যায়নি। শিরোনামে অক্ষর বা সংখ্যা রাখুন।',
     'articles.direct.savedAt': 'সর্বশেষ সংরক্ষণ: {p0}',
     'articles.direct.save': 'সংবাদ সংরক্ষণ করুন',
     'articles.direct.repost': 'আর্কাইভ করা সংবাদ পোস্ট করুন',

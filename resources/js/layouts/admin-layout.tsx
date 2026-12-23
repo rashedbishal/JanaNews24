@@ -413,18 +413,10 @@ export default function AdminLayout({ children }: Props) {
     const pageProps = usePage<SharedProps>().props;
     const appName = pageProps.app?.name ?? 'JanaNews24';
     const auth = normalizeAuth(pageProps.auth);
-    const flash = isRecord(pageProps.flash)
-        ? {
-              success:
-                  typeof pageProps.flash.success === 'string'
-                      ? pageProps.flash.success
-                      : null,
-              error:
-                  typeof pageProps.flash.error === 'string'
-                      ? pageProps.flash.error
-                      : null,
-          }
-        : { success: null, error: null };
+    // Inertia's own flash object: the same reference on every render of one
+    // response, and a new one for each response. A copy built here would change
+    // on every render and make the toaster repeat the message.
+    const flash = isRecord(pageProps.flash) ? pageProps.flash : null;
     const initialNotificationFeed = isNotificationSummary(
         pageProps.notificationFeed,
     )

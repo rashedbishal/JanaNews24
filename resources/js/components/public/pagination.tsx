@@ -39,14 +39,16 @@ function visiblePageLinks(links: PaginationLink[]): (PaginationLink | null)[] {
     const result: (PaginationLink | null)[] = [];
     let previousPage = 0;
 
-    [...visible].sort((a, b) => a - b).forEach((page) => {
-        if (page - previousPage > 1) {
-            result.push(null);
-        }
+    [...visible]
+        .sort((a, b) => a - b)
+        .forEach((page) => {
+            if (page - previousPage > 1) {
+                result.push(null);
+            }
 
-        result.push(pageLinks[page - 1]);
-        previousPage = page;
-    });
+            result.push(pageLinks[page - 1]);
+            previousPage = page;
+        });
 
     return result;
 }

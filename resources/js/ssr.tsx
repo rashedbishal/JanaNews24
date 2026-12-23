@@ -36,9 +36,14 @@ createServer((page) =>
         resolve: async (name) => {
             const page = await resolvePageComponent<ResolvedComponent>(
                 `./pages/${name}.tsx`,
-                import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
-                    import: 'default',
-                }),
+                import.meta.glob<ResolvedComponent>(
+                    [
+                        './pages/**/*.tsx',
+                        '!./pages/**/__tests__/**',
+                        '!./pages/**/*.test.tsx',
+                    ],
+                    { import: 'default' },
+                ),
             );
 
             return attachAdminLayout(name, page, AdminLayout);

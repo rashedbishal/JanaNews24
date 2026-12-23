@@ -299,7 +299,12 @@ export default function LoginBackgroundSettings({
                 }
               : selectedMedia?.id === current.login_background_media_id
                 ? backgroundFromMedia(selectedMedia, focal.x, focal.y, zoom)
-                : { ...loginBackground, focalX: focal.x, focalY: focal.y, zoom };
+                : {
+                      ...loginBackground,
+                      focalX: focal.x,
+                      focalY: focal.y,
+                      zoom,
+                  };
     useEffect(() => {
         setPreviewFailed(false);
     }, [background.url]);
@@ -622,7 +627,9 @@ export default function LoginBackgroundSettings({
                                         )}
                                         onChange={(event) =>
                                             updateZoom(
-                                                Number(event.currentTarget.value),
+                                                Number(
+                                                    event.currentTarget.value,
+                                                ),
                                             )
                                         }
                                         className="w-full accent-primary focus-visible:outline-2 focus-visible:outline-ring"
@@ -709,7 +716,9 @@ export default function LoginBackgroundSettings({
                                     role="status"
                                     className="text-sm text-muted-foreground"
                                 >
-                                    {t('settings.loginBackground.fallbackNotice')}
+                                    {t(
+                                        'settings.loginBackground.fallbackNotice',
+                                    )}
                                 </p>
                             )}
                             <div className="grid min-w-0 gap-4">

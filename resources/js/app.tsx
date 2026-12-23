@@ -11,6 +11,7 @@ import {
     layoutArea,
     type LayoutArea,
 } from '@/lib/layout-area';
+import { installHttpErrorMessages } from '@/lib/http-error-messages';
 import { installPopstateInterceptor } from '@/lib/popstate-interceptor';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -55,6 +56,7 @@ function ClientOnlyToaster() {
 
 // Before the router subscribes, so unsaved-change guards can hold back Back.
 installPopstateInterceptor();
+installHttpErrorMessages();
 
 void createInertiaApp({
     title: (title) =>
@@ -69,9 +71,14 @@ void createInertiaApp({
         const [page, layout] = await Promise.all([
             resolvePageComponent<ResolvedComponent>(
                 `./pages/${name}.tsx`,
-                import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
-                    import: 'default',
-                }),
+                import.meta.glob<ResolvedComponent>(
+                    [
+                        './pages/**/*.tsx',
+                        '!./pages/**/__tests__/**',
+                        '!./pages/**/*.test.tsx',
+                    ],
+                    { import: 'default' },
+                ),
             ),
             loadStaffLayout(area),
         ]);

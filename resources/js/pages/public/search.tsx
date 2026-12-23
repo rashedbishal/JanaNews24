@@ -53,11 +53,10 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
     return (
         <>
             {text.split(expression).map((part, index) =>
-                sortedTerms.some(
-                    (term) =>
-                        part
-                            .toLocaleLowerCase()
-                            .startsWith(term.toLocaleLowerCase()),
+                sortedTerms.some((term) =>
+                    part
+                        .toLocaleLowerCase()
+                        .startsWith(term.toLocaleLowerCase()),
                 ) ? (
                     <mark
                         key={`${part}-${index}`}

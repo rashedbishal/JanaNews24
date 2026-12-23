@@ -31,7 +31,7 @@ function DesktopNavigationItem({
                     <summary
                         onClick={onSummaryClick}
                         aria-label={`${item.name} উপবিভাগ`}
-                        className="flex cursor-pointer list-none items-center py-3 pr-1 pl-0.5 hover:text-primary"
+                        className="flex min-w-6 cursor-pointer list-none items-center justify-center px-1 py-3 hover:text-primary"
                     >
                         <ChevronDown aria-hidden="true" className="size-4" />
                     </summary>

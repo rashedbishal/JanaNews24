@@ -84,6 +84,42 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Fix | Public pagination now renders a compact range with the first page, last page, nearby pages and ellipses, while preserving Previous and Next controls. |
 | Retest | On a multi-page result set, confirm compact ranges such as `1 2 3 … 7`, and confirm the range updates when moving to a middle or final page. |
 
+### Findings from building the automated suite (2026-12-23)
+
+These were found by the new browser tests, not by manual testing. "Fixed" means the
+frontend change is in the working tree and a test now guards it. Nothing has been
+committed or pushed.
+
+| ID | Area | Finding | Status |
+| --- | --- | --- | --- |
+| F-007 | CMS article form | Saving straight after typing the title posted an empty slug (the slug is made by a debounced request and the form has no slug field). The server refused it and nothing was shown: Save appeared to do nothing. The same happened after correcting a title: the old slug was posted. | Fixed: the form makes the slug before posting. Test: `cms-content` |
+| F-008 | CMS article form | A title that gives an already used slug failed silently. | Fixed: the error shows on the title, translated. Test: `cms-content` |
+| F-009 | CMS toasts | The flash message toast repeated whenever the layout re-rendered, because the layout passed a freshly built object. The article form also toasted "saved" a second time. | Fixed. Test: `cms-content` (one toast per save) |
+| F-010 | Whole app | A throttled request (429), an expired session (419) or maintenance (503) showed Laravel's raw English page in a modal; an offline click did nothing. | Fixed: translated toast, with Reload for an expired session. Tests: `public-interactions`, `staff-auth`, `resilience`, unit test |
+| F-011 | Build | A Vitest file under `resources/js/pages/` was bundled into the production build (472 KB chunk). | Fixed: the page glob excludes tests. Test: `public-pages` (no `.test.` script is downloaded) |
+| F-012 | CMS profile | Name, e-mail, phone and designation showed no limit though the server enforces 150/191/20/150. | Fixed: limits and counters. Test: `cms-system` |
+| F-013 | Dialogs | Closing a dialog opened from a plain button (media details, pickers) dropped focus on the page body. | Fixed in the shared dialog. Test: `accessibility` |
+| F-014 | Public a11y | Category submenu toggles and category links on cards were under 24 px (WCAG 2.2 target size). | Fixed. Test: `accessibility` (axe `target-size`) |
+| F-015 | Article a11y | Text-size buttons had an accessible name that did not contain their visible label. | Fixed: icon buttons with a name. Test: `accessibility` |
+| F-016 | Staff sign-in | No skip link. | Fixed. Test: `accessibility` |
+| F-017 | CMS contrast | Gallery placeholder (light) and article SEO preview address (dark) failed contrast. | Fixed. Test: `accessibility` |
+| F-018 | SEO | The public pages did not advertise the RSS feed. | Fixed. Test: `seo` |
+
+Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
+
+| ID | Finding | Owner |
+| --- | --- | --- |
+| BE-06 | Article body pictures have no width/height, so they can shift the layout when they load. | Backend |
+| BE-07 | `PATCH /admin/locale` needs a signed-in user, so the language toggle on the staff sign-in page does nothing. | Backend |
+| BE-08 | Staff forgot-password reveals whether an address has an account, and shows English text on a Bangla page. | Backend |
+| BE-09 | The newsletter CSV export answers 500 when a subscriber has no name (`csvValue()` returns null). | Backend |
+| BE-10 | The "Digit type" setting is saved but never used by the public site. | Backend + frontend |
+| OBS-01 | `/admin/pulse` needs `unsafe-eval`, which the Content-Security-Policy blocks. | Owner/backend |
+| OBS-02 | CMS flash messages are Bangla only, so the English CMS shows Bangla toasts. | Owner/backend |
+| OBS-03 | The comment moderation page opens on "Pending", and a search keeps that tab. Gallery and tag slugs must be typed (articles generate theirs). Staff sign-in keeps the password after a wrong attempt (readers clear it). | Owner |
+| OBS-04 | AA-07 checked: an account with `create`/`edit` but no `view` is denied everywhere; nothing leaks. | Closed |
+| OBS-05 | The colleague's MySQL refused one connection for a moment during a run; the app showed its 500 page correctly. | Info |
+
 ## Retest log
 
 | Finding | Date | Browser/device | Result | Notes |
@@ -122,14 +158,19 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ## Automated testing progress
 
-- [x] Unit/component suite passes: 99 passed, 17 intentionally skipped.
-- [x] Playwright inventory contains 19 browser tests covering public routes,
-  navigation, search, reader authentication/profile forms, staff login,
-  authenticated CMS routes, responsive overflow and login-background preview
-  controls.
-- [ ] Playwright browser execution is pending creation/availability of the
-  disposable `jananews_e2e` MySQL database. It must not use the manual test
-  database because the browser server runs `migrate:fresh` and reseeds its
-  configured database.
-- [ ] Isolated fixture suites remain for destructive CMS CRUD, permissions,
-  uploads, queues/schedulers, external services and email flows.
+Last full run: 2026-12-23, `npm run test:e2e` from a freshly reset `jananews_e2e`
+(colleague's MySQL), Chromium on Linux.
+
+| Result | Count |
+| --- | --- |
+| Passed | **219** (including 8 sign-in setups) |
+| Skipped (`test.fixme`, tracked backend/owner items) | 7 |
+| Failed | 0 |
+| Flaky | 0 |
+| Duration | 12.8 minutes |
+
+- [x] Unit/component suite passes: 104 passed, 17 intentionally skipped (gated audits).
+- [x] `tsc`, `npm run i18n:check`, `vp check` (code; only the Markdown files under `docs/` are reported as unformatted) and Pint pass.
+- [x] Browser suite covers the public site, reader and staff accounts, every CMS module, accessibility (axe WCAG 2.2 AA, keyboard, focus), network failure and SEO. Map: [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md).
+- [ ] Still manual: real devices and browsers, screen readers, browser zoom as experienced, subjective visual quality, live e-mail, Core Web Vitals, production CSP (list in the automation document).
+- [ ] The 7 skipped tests become active when their backend items (BE-06 to BE-10) and owner decisions are done.

@@ -1,3 +1,4 @@
+import { Minus, Plus } from 'lucide-react';
 import { useDateTime } from '@/hooks/use-date-time';
 import { useEffect, useState } from 'react';
 import {
@@ -303,24 +304,32 @@ export default function PublicArticle({
                                         <button
                                             type="button"
                                             aria-label="লেখা ছোট করুন"
+                                            title="লেখা ছোট করুন"
                                             disabled={textSize <= 16}
                                             onClick={() =>
                                                 setTextSize(textSize - 2)
                                             }
                                             className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
                                         >
-                                            অ−
+                                            <Minus
+                                                aria-hidden="true"
+                                                className="mx-auto size-5"
+                                            />
                                         </button>
                                         <button
                                             type="button"
                                             aria-label="লেখা বড় করুন"
+                                            title="লেখা বড় করুন"
                                             disabled={textSize >= 26}
                                             onClick={() =>
                                                 setTextSize(textSize + 2)
                                             }
                                             className="size-11 rounded-lg border bg-card hover:bg-muted disabled:opacity-50"
                                         >
-                                            অ+
+                                            <Plus
+                                                aria-hidden="true"
+                                                className="mx-auto size-5"
+                                            />
                                         </button>
                                         <ArticleBookmarkButton
                                             articleId={article.id}

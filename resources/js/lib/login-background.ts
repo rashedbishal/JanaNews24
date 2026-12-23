@@ -155,10 +155,7 @@ export function moveFocalPoint(
 }
 
 export function clampZoom(value: number): number {
-    return Math.max(
-        MIN_ZOOM,
-        Math.min(MAX_ZOOM, Math.round(value * 10) / 10),
-    );
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
 }
 
 export function getImageSizeWarning(

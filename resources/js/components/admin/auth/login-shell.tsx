@@ -23,6 +23,8 @@ type Props = {
     onBackgroundError?: () => void;
     fullHeight?: boolean;
     showImageImmediately?: boolean;
+    /** Makes the form area the target of a skip link (real pages only, not previews). */
+    mainId?: string;
 };
 
 export function LoginShell({
@@ -33,6 +35,7 @@ export function LoginShell({
     onBackgroundError,
     fullHeight = true,
     showImageImmediately = false,
+    mainId,
 }: Props) {
     const { t } = useT();
     const siteName = t('auth.siteName');
@@ -74,9 +77,7 @@ export function LoginShell({
                     aria-label={t('auth.brandPanel')}
                     className={`relative ${fullHeight ? 'min-h-svh' : 'h-full min-h-full'} overflow-hidden bg-muted`}
                 >
-                    <div
-                        className="absolute inset-0 size-full"
-                    >
+                    <div className="absolute inset-0 size-full">
                         {imageUrl && (
                             <>
                                 {!imageLoaded && (
@@ -106,8 +107,7 @@ export function LoginShell({
                                         transformOrigin: `${background.focalX}% ${background.focalY}%`,
                                     }}
                                     className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-150 motion-reduce:transition-none ${
-                                        imageLoaded
-                                            || showImageImmediately
+                                        imageLoaded || showImageImmediately
                                             ? 'opacity-100'
                                             : 'opacity-0'
                                     }`}
@@ -152,7 +152,11 @@ export function LoginShell({
                     {headerAction}
                 </header>
 
-                <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8 lg:px-10">
+                <main
+                    id={mainId}
+                    tabIndex={mainId ? -1 : undefined}
+                    className="flex flex-1 items-center justify-center px-5 py-8 focus:outline-none sm:px-8 lg:px-10"
+                >
                     <div className="w-full max-w-[400px] space-y-7">
                         {children}
                     </div>

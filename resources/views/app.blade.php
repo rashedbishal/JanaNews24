@@ -33,6 +33,7 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/brand/mark.png" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="alternate" type="application/rss+xml" title="{{ config('app.name', 'Laravel') }}" href="{{ route('public.rss', [], false) }}">
 
         @fonts
 

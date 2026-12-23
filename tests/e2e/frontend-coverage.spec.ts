@@ -1,4 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+    authState,
+    clearThrottles,
+    logoutReader,
+    useSession,
+    watchRuntime,
+} from './support/helpers';
 
 const publicRoutes = [
     '/',
@@ -42,20 +49,13 @@ const adminRoutes = [
     '/admin/settings/password',
 ];
 
-function collectRuntimeFailures(page: import('@playwright/test').Page) {
-    const pageErrors: string[] = [];
-    const failedRequests: string[] = [];
+function collectRuntimeFailures(page: Page) {
+    const runtime = watchRuntime(page);
 
-    page.on('pageerror', (error) => pageErrors.push(error.message));
-    page.on('requestfailed', (request) => {
-        const url = request.url();
-
-        if (!/\.(woff2?|png|jpe?g|webp|svg|ico)(\?|$)/i.test(url)) {
-            failedRequests.push(`${request.method()} ${url}`);
-        }
-    });
-
-    return { pageErrors, failedRequests };
+    return {
+        pageErrors: runtime.pageErrors,
+        failedRequests: runtime.failedRequests,
+    };
 }
 
 async function expectNoRuntimeFailures(
@@ -66,23 +66,17 @@ async function expectNoRuntimeFailures(
     expect(failedRequests).toEqual([]);
 }
 
-async function loginAsAdmin(page: import('@playwright/test').Page) {
-    await page.goto('/admin/login');
-    await page.locator('input[name="login"]').fill('super_admin@jananews.test');
-    await page.locator('input[name="password"]').fill('password');
-    await page.getByRole('button', { name: /লগইন|login/i }).click();
-    await page.waitForURL('**/admin');
+async function loginAsAdmin(page: Page) {
+    await useSession(page, authState.superAdmin);
 }
 
-async function loginAsReader(page: import('@playwright/test').Page) {
-    await page.goto('/account/login');
-    await page.locator('input[name="email"]').fill('reader1@example.com');
-    await page.locator('input[name="password"]').fill('password');
-    await page.getByRole('button', { name: /লগইন|login/i }).click();
-    await page.waitForURL('**/account');
+async function loginAsReader(page: Page) {
+    await useSession(page, authState.reader);
 }
 
 test.describe('integrated frontend coverage', () => {
+    test.beforeEach(() => clearThrottles());
+
     test('public route smoke matrix renders without runtime failures', async ({
         page,
     }) => {
@@ -104,7 +98,7 @@ test.describe('integrated frontend coverage', () => {
         const { pageErrors, failedRequests } = collectRuntimeFailures(page);
 
         await page.goto('/');
-        const articleLink = page.locator('a[href^="/news/"]').first();
+        const articleLink = page.locator('main a[href^="/news/"]').first();
         await expect(articleLink).toBeVisible();
         const articleHref = await articleLink.getAttribute('href');
         expect(articleHref).toMatch(/^\/news\//);
@@ -124,7 +118,7 @@ test.describe('integrated frontend coverage', () => {
         const { pageErrors, failedRequests } = collectRuntimeFailures(page);
 
         await page.goto('/');
-        const search = page.locator('input[type="search"]').first();
+        const search = page.locator('input[type="search"]:visible').first();
         await search.fill('স্মার্টফোন');
         await expect(page.getByRole('listbox')).toBeVisible();
 
@@ -133,9 +127,13 @@ test.describe('integrated frontend coverage', () => {
         await suggestion.click();
         await expect(page).toHaveURL(/\/news\//);
 
-        await page.goto('/search?q=%E0%A6%B8%E0%A7%8D%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%AB%E0%A7%8B%E0%A6%A8');
+        await page.goto(
+            '/search?q=%E0%A6%B8%E0%A7%8D%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%AB%E0%A7%8B%E0%A6%A8',
+        );
         await expect(page.locator('h1')).toContainText('সংবাদ অনুসন্ধান');
-        await expect(page.locator('input[name="q"]')).toHaveValue('স্মার্টফোন');
+        await expect(page.locator('main input[name="q"]')).toHaveValue(
+            'স্মার্টফোন',
+        );
         const pagination = page.locator('nav[aria-label="অনুসন্ধানের পৃষ্ঠা"]');
         if (await pagination.count()) {
             await expect(pagination).toBeVisible();
@@ -154,9 +152,10 @@ test.describe('integrated frontend coverage', () => {
         const { pageErrors, failedRequests } = collectRuntimeFailures(page);
 
         await page.goto('/account/login');
-        const email = page.locator('input[name="email"]');
-        const password = page.locator('input[name="password"]');
-        const submit = page.getByRole('button', { name: /লগইন|login/i });
+        const form = page.locator('main form').first();
+        const email = form.locator('input[name="email"]');
+        const password = form.locator('input[name="password"]');
+        const submit = form.locator('button[type="submit"]');
 
         await expect(email).toBeVisible();
         await expect(password).toBeVisible();
@@ -174,7 +173,7 @@ test.describe('integrated frontend coverage', () => {
         await page.reload();
         await expect(page).toHaveURL(/\/account$/);
 
-        await page.getByRole('button', { name: /লগআউট|logout/i }).click();
+        await logoutReader(page);
         await page.goto('/account');
         await expect(page).toHaveURL(/\/account\/login/);
         await expectNoRuntimeFailures(pageErrors, failedRequests);
@@ -185,11 +184,7 @@ test.describe('integrated frontend coverage', () => {
     }) => {
         const { pageErrors, failedRequests } = collectRuntimeFailures(page);
 
-        await page.goto('/account/login');
-        await page.locator('input[name="email"]').fill('reader1@example.com');
-        await page.locator('input[name="password"]').fill('password');
-        await page.getByRole('button', { name: /লগইন|login/i }).click();
-        await page.waitForURL('**/account');
+        await loginAsReader(page);
 
         for (const route of ['/account', '/account/bookmarks']) {
             const response = await page.goto(route);
@@ -198,7 +193,7 @@ test.describe('integrated frontend coverage', () => {
             await expect(page.locator('body'), route).not.toBeEmpty();
         }
 
-        await page.getByRole('button', { name: /লগআউট|logout/i }).click();
+        await logoutReader(page);
         await page.goto('/account/bookmarks');
         await expect(page).toHaveURL(/\/account\/login/);
         await expectNoRuntimeFailures(pageErrors, failedRequests);
@@ -210,8 +205,11 @@ test.describe('integrated frontend coverage', () => {
         const { pageErrors, failedRequests } = collectRuntimeFailures(page);
 
         await loginAsReader(page);
+        await page.goto('/account');
 
-        await expect(page.getByRole('heading', { name: 'প্রোফাইল' })).toBeVisible();
+        await expect(
+            page.getByRole('heading', { name: 'প্রোফাইল' }),
+        ).toBeVisible();
         await expect(page.locator('#name')).toBeVisible();
         await expect(page.locator('#email')).toHaveAttribute('readonly', '');
         await expect(page.locator('#phone')).toBeVisible();
@@ -222,15 +220,13 @@ test.describe('integrated frontend coverage', () => {
         await page.locator('#current_password').fill('wrong-password');
         await page.locator('#new_password').fill('new-password-123');
         await page.locator('#password_confirmation').fill('new-password-123');
-        await page
-            .getByRole('button', { name: 'পাসওয়ার্ড সংরক্ষণ' })
-            .click();
+        await page.getByRole('button', { name: 'পাসওয়ার্ড সংরক্ষণ' }).click();
         await expect(page.locator('#current_password')).toHaveAttribute(
             'aria-invalid',
             'true',
         );
 
-        await page.getByRole('button', { name: /লগআউট|logout/i }).click();
+        await logoutReader(page);
         await expectNoRuntimeFailures(pageErrors, failedRequests);
     });
 
@@ -253,7 +249,7 @@ test.describe('integrated frontend coverage', () => {
 
         await page.goto('/account/forgot-password');
         await page.getByRole('button', { name: /পুনরুদ্ধার লিংক পাঠান/ }).click();
-        await expect(page.locator('input[type="email"]')).toHaveJSProperty(
+        await expect(page.locator('main input[type="email"]')).toHaveJSProperty(
             'validity.valueMissing',
             true,
         );
@@ -268,11 +264,15 @@ test.describe('integrated frontend coverage', () => {
         await page.goto('/admin');
         await expect(page).toHaveURL(/\/admin\/login/);
 
-        await page.locator('input[name="login"]').fill('not-an-admin@example.com');
+        await page
+            .locator('input[name="login"]')
+            .fill('not-an-admin@example.com');
         await page.locator('input[name="password"]').fill('wrong-password');
         await page.getByRole('button', { name: /লগইন|login/i }).click();
         await expect(page).toHaveURL(/\/admin\/login/);
-        await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+        await expect(
+            page.locator('[aria-invalid="true"]').first(),
+        ).toBeVisible();
         await expectNoRuntimeFailures(pageErrors, failedRequests);
     });
 
@@ -288,10 +288,10 @@ test.describe('integrated frontend coverage', () => {
         await expect(page.locator('input[type="range"]')).toBeVisible();
         await expect(page.getByRole('tablist').last()).toBeVisible();
         await expect(
-            page.getByRole('button', { name: /জুম আউট|zoom out/i }),
+            page.getByRole('button', { name: /জুম কমান|zoom out/i }),
         ).toBeVisible();
         await expect(
-            page.getByRole('button', { name: /জুম ইন|zoom in/i }),
+            page.getByRole('button', { name: /জুম বাড়ান|zoom in/i }),
         ).toBeVisible();
         await expect(
             page.getByRole('button', { name: /reset position|অবস্থান পুনরায়/i }),
@@ -362,9 +362,10 @@ test.describe('integrated frontend coverage', () => {
                 const scrollWidth = await page.evaluate(
                     () => document.documentElement.scrollWidth,
                 );
-                expect(scrollWidth, `${route} at ${viewport.width}px`).toBeLessThanOrEqual(
-                    viewport.width,
-                );
+                expect(
+                    scrollWidth,
+                    `${route} at ${viewport.width}px`,
+                ).toBeLessThanOrEqual(viewport.width);
             }
         }
     });

@@ -51,6 +51,8 @@ each milestone.
 - [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads.
 - [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup.
 - [ ] 1.1.13 — Record the test copy URL, commit, database name and test date.
+- [ ] 1.1.14 — Run `npm run test:e2e` first and record the result. Items it covers (see FRONTEND_AUTOMATION.md) need no repeat by hand.
+- [ ] 1.1.15 — Confirm automated tests use only `jananews_e2e` and manual testing only `jananews_test_saadman`.
 
 ### Required accounts
 
@@ -93,6 +95,8 @@ Test the important pages at each viewport. Use a real phone for at least one por
 
 ## 2. Global checks
 
+> Automated: every spec (runtime errors, titles, landmarks, overflow), `accessibility` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 Run these checks on every major page type, not only the home page.
 
 - [ ] 2.1 — Page title is present and appropriate.
@@ -120,10 +124,16 @@ Run these checks on every major page type, not only the home page.
 - [ ] 2.23 — All important images have dimensions or a stable aspect-ratio box.
 - [ ] 2.24 — Images below the fold load lazily where appropriate.
 - [ ] 2.25 — Dark mode remains readable and does not lose borders, focus rings or errors.
+- [ ] 2.26 — Server messages (flash toasts) appear in the language of the CMS or site. (Known gap: CMS flashes are Bangla only.)
+- [ ] 2.27 — A throttled request (429) or an expired session (419) shows a translated message, never a raw error page.
+- [ ] 2.28 — Clicking a link while offline shows a message instead of doing nothing.
+- [ ] 2.29 — Native browser validation bubbles ("Please fill out this field") are accepted behaviour for required fields; confirm they are understandable in the tester's browser language.
 
 ## 3. Public site
 
 ### 3.1 Home page `/`
+
+> Automated: `public-pages`, `frontend-coverage`, `accessibility` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [x] 3.1.1 — Anonymous user can load the page.
 - [x] 3.1.2 — Header, logo, category navigation and search are visible.
@@ -147,6 +157,8 @@ Run these checks on every major page type, not only the home page.
 
 ### 3.2 Article `/news/{id}/{slug?}`
 
+> Automated: `public-pages`, `public-interactions`, `cms-content`, `seo` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [x] 3.2.1 — Published article opens by ID and slug.
 - [x] 3.2.2 — Article headline, category, author, date and reading information are correct.
 - [x] 3.2.3 — Article body renders paragraphs, headings, lists, links, quotes and images safely.
@@ -164,8 +176,13 @@ Run these checks on every major page type, not only the home page.
 - [ ] 3.2.15 — Archived, scheduled or missing articles do not appear publicly.
 - [ ] 3.2.16 — Invalid article URL shows the correct error page.
 - [ ] 3.2.17 — Article remains readable at 200% browser zoom.
+- [ ] 3.2.18 — Text-size buttons grow and shrink the article text and stop at their limits.
+- [ ] 3.2.19 — An old or slug-less article address lands on the canonical address.
+- [ ] 3.2.20 — Comment honeypot and rate limit behave correctly; too many comments show a translated message.
 
 ### 3.3 Listings and categories
+
+> Automated: `public-pages` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/category/{slug}`, `/latest`, `/tag/{slug}`, `/division/{slug}`, `/district/{slug}`, `/contributor/{slug}`.
 
@@ -180,6 +197,8 @@ Test `/category/{slug}`, `/latest`, `/tag/{slug}`, `/division/{slug}`, `/distric
 - [ ] 3.3.9 — Failed card images preserve card layout and do not stretch the page.
 
 ### 3.4 Search `/search`
+
+> Automated: `frontend-coverage`, `resilience` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [x] 3.4.1 — Search form has a visible label or accessible name.
 - [x] 3.4.2 — Search with Bangla text returns relevant results.
@@ -197,6 +216,8 @@ Test `/category/{slug}`, `/latest`, `/tag/{slug}`, `/division/{slug}`, `/distric
 
 ### 3.5 Breaking news `/breaking`
 
+> Automated: `public-pages`, `cms-curation` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 3.5.1 — Breaking page loads current items in the intended order.
 - [ ] 3.5.2 — Dates and Bangla numerals are correct.
 - [ ] 3.5.3 — Empty state is clear.
@@ -204,6 +225,8 @@ Test `/category/{slug}`, `/latest`, `/tag/{slug}`, `/division/{slug}`, `/distric
 - [ ] 3.5.5 — Headline links open the correct article.
 
 ### 3.6 Photos and galleries
+
+> Automated: `public-pages`, `public-interactions`, `cms-galleries-videos-ads` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/photos` and `/gallery/{id}/{slug?}`.
 
@@ -218,6 +241,8 @@ Test `/photos` and `/gallery/{id}/{slug?}`.
 
 ### 3.7 Video `/video`
 
+> Automated: `public-pages`, `cms-galleries-videos-ads` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 3.7.1 — Video list loads with thumbnails, titles, category and date.
 - [ ] 3.7.2 — External videos open the correct destination/player.
 - [ ] 3.7.3 — Missing or invalid video thumbnails do not stretch the page.
@@ -225,6 +250,8 @@ Test `/photos` and `/gallery/{id}/{slug?}`.
 - [ ] 3.7.5 — Video layout works on phone, tablet and desktop.
 
 ### 3.8 Static pages
+
+> Automated: `public-pages`, `public-interactions`, `cms-settings` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/about`, `/contact`, `/privacy-policy`, `/editorial-policy` and `/pages/{page}`.
 
@@ -240,6 +267,8 @@ Test `/about`, `/contact`, `/privacy-policy`, `/editorial-policy` and `/pages/{p
 
 ### 3.9 Public error and utility routes
 
+> Automated: `public-pages`, `public-interactions`, `seo` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 3.9.1 — `/404` or an invalid URL shows the custom 404 page.
 - [ ] 3.9.2 — 500 error page has useful recovery navigation.
 - [ ] 3.9.3 — Error pages do not contain nested layouts or broken assets.
@@ -248,10 +277,14 @@ Test `/about`, `/contact`, `/privacy-policy`, `/editorial-policy` and `/pages/{p
 - [ ] 3.9.6 — `/rss` loads valid XML.
 - [ ] 3.9.7 — Newsletter confirmation and unsubscribe flows show understandable results.
 - [ ] 3.9.8 — Public pages do not download CMS-only JavaScript in the browser network panel.
+- [ ] 3.9.9 — The newsletter sign-up needs consent, accepts an optional name, and a repeat address is handled gracefully.
+- [ ] 3.9.10 — The home page advertises the RSS feed (`<link rel="alternate" type="application/rss+xml">`).
 
 ## 4. Reader accounts
 
 ### 4.1 Reader authentication
+
+> Automated: `reader-accounts`, `public-interactions` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/account/login`, `/account/register`, `/account/forgot-password`, `/account/reset-password` and `/account/verify-email`.
 
@@ -270,8 +303,13 @@ Test `/account/login`, `/account/register`, `/account/forgot-password`, `/accoun
 - [ ] 4.1.13 — Wrong-password errors are announced on every repeated submission.
 - [x] 4.1.14 — Logout clears the authenticated reader state.
 - [ ] 4.1.15 — Auth pages work in light and dark mode.
+- [ ] 4.1.16 — Resending the verification e-mail works and is throttled.
+- [ ] 4.1.17 — A deactivated reader cannot sign in and gets the same message as a wrong password.
+- [ ] 4.1.18 — Asking for a reset link never reveals whether an account exists.
 
 ### 4.2 Reader profile `/account`
+
+> Automated: `reader-accounts` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 4.2.1 — Verified reader can open the profile.
 - [ ] 4.2.2 — Reader can edit allowed profile fields.
@@ -284,6 +322,8 @@ Test `/account/login`, `/account/register`, `/account/forgot-password`, `/accoun
 
 ### 4.3 Bookmarks `/account/bookmarks`
 
+> Automated: `public-interactions` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 4.3.1 — Verified reader can bookmark an article.
 - [ ] 4.3.2 — Bookmark button state updates immediately and after reload.
 - [ ] 4.3.3 — Reader can remove a bookmark.
@@ -293,6 +333,8 @@ Test `/account/login`, `/account/register`, `/account/forgot-password`, `/accoun
 - [ ] 4.3.7 — Bookmark requests handle network failure without corrupting state.
 
 ## 5. Staff authentication
+
+> Automated: `staff-auth`, `cms-settings` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` and `/admin/verify-email`.
 
@@ -313,10 +355,15 @@ Test `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` and `/adm
 - [ ] 5.15 — Login page has no horizontal scrolling at supported widths.
 - [ ] 5.16 — Failed background image falls back to the bundled image.
 - [ ] 5.17 — Failed background and fallback do not leave blank image space.
+- [ ] 5.18 — Staff forgot-password never reveals whether an address has an account (currently fails, see automation doc).
+- [ ] 5.19 — The staff sign-in page has a working skip link.
+- [ ] 5.20 — The language toggle on the sign-in page works for a signed-out visitor (currently fails, see automation doc).
 
 ## 6. CMS shell and permissions
 
 ### 6.1 Shell/navigation
+
+> Automated: `cms-permissions`, `cms-system` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 6.1.1 — Super admin can open the dashboard.
 - [ ] 6.1.2 — Admin with grants sees only allowed modules in the sidebar.
@@ -336,8 +383,12 @@ Test `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` and `/adm
 - [ ] 6.1.16 — Admin pages remain usable at 390px and 1440px.
 - [ ] 6.1.17 — Wide tables scroll inside their own container only.
 - [ ] 6.1.18 — Every editing page warns before losing dirty input.
+- [ ] 6.1.19 — A deactivated or deleted staff member's open session ends on its next request.
+- [ ] 6.1.20 — An account with `create`/`edit` but no `view` grant sees no module and gets 403 (AA-07: verified safe).
 
 ### 6.2 Dashboard `/admin`
+
+> Automated: `frontend-coverage`, `cms-permissions` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 6.2.1 — Dashboard loads without console errors.
 - [ ] 6.2.2 — Summary cards show correct values or clear empty states.
@@ -349,6 +400,8 @@ Test `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` and `/adm
 ## 7. CMS content modules
 
 ### 7.1 Articles `/admin/articles`
+
+> Automated: `cms-content` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 7.1.1 — Article list loads with sorting, filtering and pagination.
 - [ ] 7.1.2 — Article table becomes usable cards on phone widths.
@@ -373,8 +426,12 @@ Test `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` and `/adm
 - [ ] 7.1.21 — Show page displays article content correctly.
 - [ ] 7.1.22 — Delete/destructive actions require confirmation.
 - [ ] 7.1.23 — Article list and form work in English and Bangla CMS locales.
+- [ ] 7.1.24 — Saving straight after typing the title still works (the address is made before posting).
+- [ ] 7.1.25 — A title already used by another article is explained beside the title.
 
 ### 7.2 Categories and tags
+
+> Automated: `cms-content` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test `/admin/categories` and `/admin/tags`.
 
@@ -389,6 +446,8 @@ Test `/admin/categories` and `/admin/tags`.
 
 ### 7.3 Contributors `/admin/contributors`
 
+> Automated: `cms-content` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 7.3.1 — Contributor list loads with sorting/pagination.
 - [ ] 7.3.2 — Create contributor validates name, designation and bio limits.
 - [ ] 7.3.3 — Edit contributor preserves existing data.
@@ -398,6 +457,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 7.3.7 — Phone layout has no sideways scroll.
 
 ### 7.4 Media `/admin/media`
+
+> Automated: `cms-media` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 7.4.1 — Media list loads with filters and pagination.
 - [ ] 7.4.2 — Image upload works with valid JPG, PNG and WebP.
@@ -415,8 +476,12 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 7.4.14 — Video appears in the list after upload.
 - [ ] 7.4.15 — Interrupted upload can resume after reloading the same tab and selecting the same file.
 - [ ] 7.4.16 — Expired/failed resumable sessions are cleaned by the scheduler.
+- [ ] 7.4.17 — Uploading identical picture content twice is handled sensibly (the server de-duplicates by content).
+- [ ] 7.4.18 — A file that only pretends to be an image is rejected clearly.
 
 ### 7.5 Galleries `/admin/galleries`
+
+> Automated: `cms-galleries-videos-ads` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 7.5.1 — Gallery list loads and paginates.
 - [ ] 7.5.2 — Create gallery validates title and description limits.
@@ -428,6 +493,8 @@ Test `/admin/categories` and `/admin/tags`.
 
 ### 7.6 External videos `/admin/external-videos`
 
+> Automated: `cms-galleries-videos-ads` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 7.6.1 — External video URL validation works.
 - [ ] 7.6.2 — Resolve/loading state is clear.
 - [ ] 7.6.3 — Valid provider URL resolves title/thumbnail where supported.
@@ -437,6 +504,8 @@ Test `/admin/categories` and `/admin/tags`.
 ## 8. CMS curation modules
 
 ### 8.1 Homepage `/admin/homepage`
+
+> Automated: `cms-curation` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 8.1.1 — Homepage sections load in the correct order.
 - [ ] 8.1.2 — Sections can be created/edited only with permission.
@@ -448,6 +517,8 @@ Test `/admin/categories` and `/admin/tags`.
 
 ### 8.2 Breaking news `/admin/breaking-news`
 
+> Automated: `cms-curation` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 8.2.1 — Breaking-news list loads active and inactive items.
 - [ ] 8.2.2 — Create/edit validates headline limits.
 - [ ] 8.2.3 — Publish/activate/deactivate behavior is correct.
@@ -455,6 +526,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 8.2.5 — Destructive actions require confirmation.
 
 ### 8.3 Notice strips `/admin/notice-strips`
+
+> Automated: `cms-curation` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 8.3.1 — Notice list loads scheduled/current/expired strips.
 - [ ] 8.3.2 — Create/edit validates content and schedule.
@@ -467,14 +540,20 @@ Test `/admin/categories` and `/admin/tags`.
 
 ### 9.1 Comments `/admin/comments`
 
+> Automated: `cms-engagement` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 9.1.1 — Comment list filters by pending, approved, rejected, spam and hidden.
 - [ ] 9.1.2 — Moderator can approve, reject, hide and mark spam according to permission.
 - [ ] 9.1.3 — Destructive/status actions require the correct confirmation.
 - [ ] 9.1.4 — Comment body and author data are displayed safely.
 - [ ] 9.1.5 — Public article reflects moderation status after refresh.
 - [ ] 9.1.6 — Empty and loading states work.
+- [ ] 9.1.7 — The comment page opens on the Pending tab; searching keeps that tab, so approved comments need the All tab.
+- [ ] 9.1.8 — A comment containing HTML or script is shown as plain text in the CMS and on the public page.
 
 ### 9.2 Newsletter `/admin/newsletter`
+
+> Automated: `cms-engagement` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 9.2.1 — Subscriber list loads and paginates.
 - [ ] 9.2.2 — Search/filter works if present.
@@ -483,6 +562,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 9.2.5 — Newsletter confirmation/unsubscribe public links work.
 
 ### 9.3 Analytics `/admin/analytics`
+
+> Automated: `cms-engagement` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 9.3.1 — Analytics page loads with no console errors.
 - [ ] 9.3.2 — Date/range filters work.
@@ -494,6 +575,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 9.3.8 — Slow loading state does not shift the page excessively.
 
 ### 9.4 Advertising `/admin/advertising`
+
+> Automated: `cms-galleries-videos-ads` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 9.4.1 — Advertisement list loads with status and placement.
 - [ ] 9.4.2 — Authorized user sees create forms and the how-to note.
@@ -509,6 +592,8 @@ Test `/admin/categories` and `/admin/tags`.
 
 ### 10.1 Notifications `/admin/notifications`
 
+> Automated: `cms-system` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 10.1.1 — Notification list loads.
 - [ ] 10.1.2 — Unread/read state updates correctly.
 - [ ] 10.1.3 — Notification links open the right page.
@@ -516,6 +601,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 10.1.5 — Polling or refresh does not duplicate notifications or toasts.
 
 ### 10.2 Audit logs `/admin/audit-logs`
+
+> Automated: `cms-system` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 10.2.1 — Audit list loads with filters and pagination.
 - [ ] 10.2.2 — Audit detail opens the correct record.
@@ -525,6 +612,8 @@ Test `/admin/categories` and `/admin/tags`.
 - [ ] 10.2.6 — Long values do not create page-level overflow.
 
 ### 10.3 Admin users `/admin/admin-users`
+
+> Automated: `cms-system`, `cms-permissions` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Test as super admin and as non-super-admin.
 
@@ -546,9 +635,11 @@ Test as super admin and as non-super-admin.
 
 ### 10.4 Site settings `/admin/settings`
 
-#### Site and branding
+> Automated: `cms-settings`, `cms-media` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
-- [ ] 10.4.1.1 — Site name saves and appears in the public/CMS/auth interfaces.
+#### 10.4.1 Site and branding
+
+- [ ] 10.4.1.1 — Site name saves and appears on the public site. The CMS and staff sign-in page keep the product name by design.
 - [ ] 10.4.1.2 — Tagline saves when non-empty.
 - [ ] 10.4.1.3 — Empty tagline saves correctly.
 - [ ] 10.4.1.4 — Logo can be selected from image media.
@@ -556,60 +647,63 @@ Test as super admin and as non-super-admin.
 - [ ] 10.4.1.6 — Remove logo works and the default mark returns.
 - [ ] 10.4.1.7 — Favicon and Apple touch icon load.
 
-#### Login page background
+#### 10.4.2 Login page background
 
-- [ ] 10.4.1.2.1 — Login page settings are visible only to authorized staff.
-- [ ] 10.4.1.2.2 — Image picker lists only valid image media.
-- [ ] 10.4.1.2.3 — User-uploaded image appears in the cropper.
-- [ ] 10.4.1.2.4 — Cropper frame has the intended desktop/laptop ratio.
-- [ ] 10.4.1.2.5 — Dragging moves the focal subject.
-- [ ] 10.4.1.2.6 — Arrow keys move the focal subject.
-- [ ] 10.4.1.2.7 — Plus/minus buttons change zoom.
-- [ ] 10.4.1.2.8 — Zoom slider changes zoom.
-- [ ] 10.4.1.2.9 — No mouse-wheel action unexpectedly zooms the browser or image.
-- [ ] 10.4.1.2.10 — Live desktop preview shows the uploaded image.
-- [ ] 10.4.1.2.11 — Live laptop preview shows the uploaded image.
-- [ ] 10.4.1.2.12 — Live phone preview shows the intended auth layout.
-- [ ] 10.4.1.2.13 — Preview updates immediately after drag and zoom changes.
-- [ ] 10.4.1.2.14 — Preview column stacks on the right on large CMS layouts.
-- [ ] 10.4.1.2.15 — Preview moves below the cropper on narrow CMS layouts.
-- [ ] 10.4.1.2.16 — Save persists image, focal point and zoom.
-- [ ] 10.4.1.2.17 — Reloading settings restores the same crop state.
-- [ ] 10.4.1.2.18 — Reloading `/admin/login` restores the same crop state.
-- [ ] 10.4.1.2.19 — Removing the image returns to the bundled default.
-- [ ] 10.4.1.2.20 — Failed uploaded image falls back without leaving a blank panel.
-- [ ] 10.4.1.2.21 — Browser zoom at 80%–200% does not reveal blank space in `/admin/login`.
-- [ ] 10.4.1.2.22 — Dirty crop changes warn before navigation.
+- [ ] 10.4.2.1 — Login page settings are visible only to authorized staff.
+- [ ] 10.4.2.2 — Image picker lists only valid image media.
+- [ ] 10.4.2.3 — User-uploaded image appears in the cropper.
+- [ ] 10.4.2.4 — Cropper frame has the intended desktop/laptop ratio.
+- [ ] 10.4.2.5 — Dragging moves the focal subject.
+- [ ] 10.4.2.6 — Arrow keys move the focal subject.
+- [ ] 10.4.2.7 — Plus/minus buttons change zoom.
+- [ ] 10.4.2.8 — Zoom slider changes zoom.
+- [ ] 10.4.2.9 — No mouse-wheel action unexpectedly zooms the browser or image.
+- [ ] 10.4.2.10 — Live desktop preview shows the uploaded image.
+- [ ] 10.4.2.11 — Live laptop preview shows the uploaded image.
+- [ ] 10.4.2.12 — Live phone preview shows the intended auth layout.
+- [ ] 10.4.2.13 — Preview updates immediately after drag and zoom changes.
+- [ ] 10.4.2.14 — Preview column stacks on the right on large CMS layouts.
+- [ ] 10.4.2.15 — Preview moves below the cropper on narrow CMS layouts.
+- [ ] 10.4.2.16 — Save persists image, focal point and zoom.
+- [ ] 10.4.2.17 — Reloading settings restores the same crop state.
+- [ ] 10.4.2.18 — Reloading `/admin/login` restores the same crop state.
+- [ ] 10.4.2.19 — Removing the image returns to the bundled default.
+- [ ] 10.4.2.20 — Failed uploaded image falls back without leaving a blank panel.
+- [ ] 10.4.2.21 — Browser zoom at 80%–200% does not reveal blank space in `/admin/login`.
+- [ ] 10.4.2.22 — Dirty crop changes warn before navigation.
 
-#### Upload settings and diagnostics
+#### 10.4.3 Upload settings and diagnostics
 
-- [ ] 10.4.1.2.3.1 — Image and video size ceilings save within server hard limits.
-- [ ] 10.4.1.2.3.2 — Invalid ceilings are rejected with useful errors.
-- [ ] 10.4.1.2.3.3 — PHP upload limits and disk diagnostics display correctly.
-- [ ] 10.4.1.2.3.4 — Upload self-test succeeds when configuration is valid.
-- [ ] 10.4.1.2.3.5 — Upload self-test failure explains what to fix.
+- [ ] 10.4.3.1 — Image and video size ceilings save within server hard limits.
+- [ ] 10.4.3.2 — Invalid ceilings are rejected with useful errors.
+- [ ] 10.4.3.3 — PHP upload limits and disk diagnostics display correctly.
+- [ ] 10.4.3.4 — Upload self-test succeeds when configuration is valid.
+- [ ] 10.4.3.5 — Upload self-test failure explains what to fix.
 
-#### Static pages
+#### 10.4.4 Static pages
 
-- [ ] 10.4.1.2.3.4.1 — About, Contact, Editorial Policy and Privacy Policy titles save.
-- [ ] 10.4.1.2.3.4.2 — Rich-text bodies save and render safely.
-- [ ] 10.4.1.2.3.4.3 — Static-page title limit and counter work.
-- [ ] 10.4.1.2.3.4.4 — Dirty static-page form warns before leaving.
-- [ ] 10.4.1.2.3.4.5 — Public static pages reflect saved content.
+- [ ] 10.4.4.1 — About, Contact, Editorial Policy and Privacy Policy titles save.
+- [ ] 10.4.4.2 — Rich-text bodies save and render safely.
+- [ ] 10.4.4.3 — Static-page title limit and counter work.
+- [ ] 10.4.4.4 — Dirty static-page form warns before leaving.
+- [ ] 10.4.4.5 — Public static pages reflect saved content.
+- [ ] 10.4.4.6 — A picture added to a static page opens in the lightbox.
 
-#### Contact, social, SEO, comments and display
+#### 10.4.5 Contact, social, SEO, comments and display
 
-- [ ] 10.4.1.2.3.4.5.1 — Contact address, phone and email save with validation.
-- [ ] 10.4.1.2.3.4.5.2 — Social URLs save with validation.
-- [ ] 10.4.1.2.3.4.5.3 — SEO description and robots rules save correctly.
-- [ ] 10.4.1.2.3.4.5.4 — Sitemap line is preserved when robots rules are edited.
-- [ ] 10.4.1.2.3.4.5.5 — Comments enabled/disabled state changes public behavior.
-- [ ] 10.4.1.2.3.4.5.6 — Numeral setting changes the intended display format.
-- [ ] 10.4.1.2.3.4.5.7 — Secondary calendar setting changes the intended date display.
-- [ ] 10.4.1.2.3.4.5.8 — Each group saves independently without overwriting another group.
-- [ ] 10.4.1.2.3.4.5.9 — Unsaved changes in one settings group warn before leaving.
+- [ ] 10.4.5.1 — Contact address, phone and email save with validation.
+- [ ] 10.4.5.2 — Social URLs save with validation.
+- [ ] 10.4.5.3 — SEO description and robots rules save correctly.
+- [ ] 10.4.5.4 — Sitemap line is preserved when robots rules are edited.
+- [ ] 10.4.5.5 — Comments enabled/disabled state changes public behavior.
+- [ ] 10.4.5.6 — Digit-type setting changes the digits shown on the public site (currently not wired, see the automation doc).
+- [ ] 10.4.5.7 — Bengali-year (secondary calendar) setting changes the public masthead date.
+- [ ] 10.4.5.8 — Each group saves independently without overwriting another.
+- [ ] 10.4.5.9 — Unsaved changes in one settings group warn before leaving.
 
 ## 11. Accessibility pass
+
+> Automated: `accessibility` (NVDA and other screen readers stay manual) (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 Run this section on representative public, reader, auth and CMS pages.
 
@@ -636,8 +730,13 @@ Run this section on representative public, reader, auth and CMS pages.
 - [ ] 11.21 — No control relies on color alone to communicate state.
 - [ ] 11.22 — NVDA can complete login, article creation, analytics navigation and settings save.
 - [ ] 11.23 — Zoom to 200% does not hide controls or create inaccessible horizontal scrolling.
+- [ ] 11.24 — Focus returns to the button that opened a dialog when it closes (media details, pickers, confirmations).
+- [ ] 11.25 — Small targets (category submenu toggles, category links on cards) are at least 24×24 px.
+- [ ] 11.26 — Buttons whose visible label is an icon keep an accessible name that describes the action.
 
 ## 12. Failure and recovery testing
+
+> Automated: `resilience`, `cms-media`, `cms-settings` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 12.1 — Disable network before loading home; verify a useful error/recovery state.
 - [ ] 12.2 — Disable network while searching; verify a useful error message.
@@ -652,8 +751,12 @@ Run this section on representative public, reader, auth and CMS pages.
 - [ ] 12.11 — Use browser Back and Forward through dialogs, forms, listings and auth pages.
 - [ ] 12.12 — Open two tabs and save conflicting settings; verify the result is understandable.
 - [ ] 12.13 — Expire the session while editing; verify the user is redirected without losing an unexplained error.
+- [ ] 12.14 — Submit a form while offline; verify the message and that typed values stay.
+- [ ] 12.15 — Send more requests than the throttle allows (login, comments); verify a translated message appears.
 
 ## 13. Performance and visual stability
+
+> Automated: `public-pages` (stability and bundles); Slow 4G and Web Vitals stay manual (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
 
 - [ ] 13.1 — Build production assets with `npm run build`.
 - [ ] 13.2 — Build SSR assets with `npm run build:ssr`.
@@ -670,6 +773,8 @@ Run this section on representative public, reader, auth and CMS pages.
 
 ## 14. SEO and public metadata
 
+> Automated: `seo` (see [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)).
+
 - [ ] 14.1 — Home has the expected title, description and canonical URL.
 - [ ] 14.2 — Article pages have title, description, canonical, Open Graph and article metadata.
 - [ ] 14.3 — Listing/category pages have appropriate metadata.
@@ -680,6 +785,8 @@ Run this section on representative public, reader, auth and CMS pages.
 - [ ] 14.8 — RSS feed is valid XML with correct links and dates.
 - [ ] 14.9 — Robots rules include required admin/account/search disallows.
 - [ ] 14.10 — Public URLs use the real production `APP_URL`.
+- [ ] 14.11 — Article structured data (NewsArticle) has headline, date, image and author.
+- [ ] 14.12 — Private areas (`/admin`, `/account`, `/search`) are disallowed in robots.txt.
 
 ## 15. Final sign-off
 

@@ -51,7 +51,7 @@ export function SeoSection({
                 error={errorFor('canonical_url')}
             />
             <div className="rounded-md border bg-muted/30 p-3">
-                <p className="truncate text-sm text-emerald-700">
+                <p className="truncate text-sm text-emerald-700 dark:text-emerald-400">
                     {draft.canonical_url ||
                         `/news/${articleId ?? '…'}/${draft.slug || t('articles.message_89f51623e7')}`}
                 </p>

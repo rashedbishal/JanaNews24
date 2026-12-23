@@ -95,7 +95,11 @@ describe('login background controls', () => {
             login_background_focal_y: 70,
             login_background_zoom: DEFAULT_ZOOM,
         };
-        const changed = { ...saved, login_background_focal_x: 42.5, login_background_zoom: 1.6 };
+        const changed = {
+            ...saved,
+            login_background_focal_x: 42.5,
+            login_background_zoom: 1.6,
+        };
 
         expect(loginBackgroundSettingsAreDirty(saved, saved)).toBe(false);
         expect(loginBackgroundSettingsAreDirty(changed, saved)).toBe(true);

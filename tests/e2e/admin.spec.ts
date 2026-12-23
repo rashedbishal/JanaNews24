@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clearThrottles } from './support/helpers';
 
 test.use({ baseURL: 'http://127.0.0.1:8765' });
 
@@ -31,6 +32,7 @@ test('admin login is usable at desktop, laptop, and phone widths', async ({
 test('seed admin can log in and open dashboard and settings', async ({
     page,
 }) => {
+    clearThrottles();
     await page.goto('/admin/login');
     await page.locator('input[name="login"]').fill('super_admin@jananews.test');
     await page.locator('input[name="password"]').fill('password');

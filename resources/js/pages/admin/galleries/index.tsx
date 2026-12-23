@@ -95,7 +95,7 @@ export default function GalleryIndex({ galleries, filters }: Props) {
                                         className="aspect-video w-full object-cover"
                                     />
                                 ) : (
-                                    <div className="grid aspect-video place-items-center bg-muted text-muted-foreground">
+                                    <div className="grid aspect-video place-items-center bg-muted text-sm text-foreground/75">
                                         {t('galleries.message_9ce8c813d7')}
                                     </div>
                                 )}

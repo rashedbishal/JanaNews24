@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSlowQueryLogging();
+        $this->ignoreViteHotFileForBrowserTests();
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(ArticlePublished::class, HandleArticlePublished::class);
         Gate::policy(Article::class, ArticlePolicy::class);
@@ -53,6 +55,18 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(60)
             ->by(hash_hmac('sha256', $request->ip() ?? 'unknown', (string) config('app.key'))));
 
+    }
+
+    /**
+     * Browser tests (`npm run test:e2e`) must load the production build even
+     * while a developer's Vite dev server (and its `public/hot` file) is running.
+     * Only the Playwright web server sets E2E_IGNORE_VITE_HOT.
+     */
+    protected function ignoreViteHotFileForBrowserTests(): void
+    {
+        if (app()->isLocal() && env('E2E_IGNORE_VITE_HOT')) {
+            Vite::useHotFile(storage_path('framework/e2e-no-vite-hot'));
+        }
     }
 
     protected function configureSlowQueryLogging(): void

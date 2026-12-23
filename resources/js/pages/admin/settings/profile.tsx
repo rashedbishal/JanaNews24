@@ -1,4 +1,8 @@
-import { CharCounter, useCharCount } from '@/components/admin/char-counter';
+import {
+    CharCounter,
+    CountedInput,
+    useCharCount,
+} from '@/components/admin/char-counter';
 import { textareaClass } from '@/lib/control-styles';
 import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, Link } from '@inertiajs/react';
@@ -6,7 +10,6 @@ import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileCo
 import InputError from '@/components/input-error';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { send } from '@/routes/verification';
 import { useT } from '@/i18n';
@@ -50,9 +53,10 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                 <Label htmlFor="name">
                                     {t('settings.message_5da65472dc')}
                                 </Label>
-                                <Input
+                                <CountedInput
                                     id="name"
                                     name="name"
+                                    maxLength={150}
                                     defaultValue={profile.name}
                                     autoComplete="name"
                                     required
@@ -63,9 +67,10 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                 <Label htmlFor="email">
                                     {t('settings.message_7ebc664245')}
                                 </Label>
-                                <Input
+                                <CountedInput
                                     id="email"
                                     name="email"
+                                    maxLength={191}
                                     type="email"
                                     defaultValue={profile.email ?? ''}
                                     autoComplete="email"
@@ -76,9 +81,10 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                 <Label htmlFor="phone">
                                     {t('settings.message_a17db48d67')}
                                 </Label>
-                                <Input
+                                <CountedInput
                                     id="phone"
                                     name="phone"
+                                    maxLength={20}
                                     type="tel"
                                     defaultValue={profile.phone ?? ''}
                                     autoComplete="tel"
@@ -111,9 +117,10 @@ export default function Profile({ profile, mustVerifyEmail, status }: Props) {
                                 <Label htmlFor="designation">
                                     {t('settings.message_207b2ff771')}
                                 </Label>
-                                <Input
+                                <CountedInput
                                     id="designation"
                                     name="designation"
+                                    maxLength={150}
                                     defaultValue={profile.designation ?? ''}
                                 />
                                 <InputError message={errors.designation} />
