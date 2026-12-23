@@ -24,7 +24,7 @@ export function PageHeader({
     const { t } = useT();
 
     return (
-        <header className="space-y-3">
+        <header className="admin-page-header space-y-3">
             {breadcrumbs && breadcrumbs.length > 0 && (
                 <nav aria-label={t('common.location')}>
                     <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">

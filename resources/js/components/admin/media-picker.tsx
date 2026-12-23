@@ -344,7 +344,7 @@ export function MediaPicker({
         >
             <DialogContent
                 closeLabel={t('common.close')}
-                className="max-h-[90vh] overflow-y-auto sm:max-w-4xl"
+                className="admin-article-dialog admin-media-picker max-h-[90vh] overflow-y-auto sm:max-w-4xl"
             >
                 <DialogHeader>
                     <DialogTitle>{t('media.message_b0e2e4884b')}</DialogTitle>
@@ -417,7 +417,11 @@ export function MediaPicker({
                             </p>
                         )}
                         {uploading && (
-                            <div className="space-y-2" aria-live="polite">
+                            <div
+                                data-admin-media-upload-progress
+                                className="space-y-2"
+                                aria-live="polite"
+                            >
                                 <div className="flex items-center justify-between gap-3 text-sm">
                                     <span>
                                         {t('media.upload.progress', {

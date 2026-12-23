@@ -11,7 +11,10 @@ export function SeoSection({
     const { t } = useT();
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="seo"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">
                 {t('articles.message_10d7e1e827')}
             </h2>
@@ -50,8 +53,11 @@ export function SeoSection({
                 }
                 error={errorFor('canonical_url')}
             />
-            <div className="rounded-md border bg-muted/30 p-3">
-                <p className="truncate text-sm text-emerald-700 dark:text-emerald-400">
+            <div
+                data-admin-seo-preview
+                className="rounded-md border bg-muted/30 p-3"
+            >
+                <p className="admin-seo-preview-url truncate text-sm">
                     {draft.canonical_url ||
                         `/news/${articleId ?? '…'}/${draft.slug || t('articles.message_89f51623e7')}`}
                 </p>

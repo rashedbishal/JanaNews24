@@ -154,12 +154,14 @@ export default function ArticlesIndex({
                                     ? article.edit_url
                                     : article.show_url
                             }
-                            className="font-medium hover:underline"
+                            className="admin-article-title line-clamp-2 block font-medium hover:underline"
                         >
                             {article.title}
                         </Link>
                     ) : (
-                        <span className="font-medium">{article.title}</span>
+                        <span className="admin-article-title line-clamp-2 block font-medium">
+                            {article.title}
+                        </span>
                     )}
                     {article.slug && (
                         <p className="truncate text-xs text-muted-foreground">
@@ -231,7 +233,10 @@ export default function ArticlesIndex({
     return (
         <>
             <Head title={t('articles.message_511bfcb64c')} />
-            <div className="mx-auto max-w-7xl space-y-6">
+            <div
+                data-admin-articles-index
+                className="mx-auto max-w-7xl space-y-6"
+            >
                 <PageHeader
                     title={t('articles.message_37452fe790')}
                     description={t('articles.message_ae16ebafca')}
@@ -247,7 +252,10 @@ export default function ArticlesIndex({
                     }
                 />
                 {canDelete && (
-                    <div className="flex flex-wrap gap-2" role="tablist">
+                    <div
+                        className="admin-article-view-tabs flex flex-wrap gap-2"
+                        role="tablist"
+                    >
                         <Button
                             type="button"
                             variant={

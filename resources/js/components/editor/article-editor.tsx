@@ -747,6 +747,7 @@ export function ArticleEditor({
 
     return (
         <div
+            data-admin-editor
             className={`overflow-hidden rounded-lg border ${
                 error ? 'border-destructive' : 'border-input'
             } ${className ?? ''}`}
@@ -788,7 +789,10 @@ export function ArticleEditor({
                     }
                 }}
             >
-                <DialogContent closeLabel={t('editor.closeDialog')}>
+                <DialogContent
+                    closeLabel={t('editor.closeDialog')}
+                    className="admin-article-dialog"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {t('editor.linkDialog.title')}
@@ -858,7 +862,10 @@ export function ArticleEditor({
                     }
                 }}
             >
-                <DialogContent closeLabel={t('editor.closeDialog')}>
+                <DialogContent
+                    closeLabel={t('editor.closeDialog')}
+                    className="admin-article-dialog"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {t('editor.videoDialog.title')}
@@ -932,7 +939,10 @@ export function ArticleEditor({
                 open={relatedDialogOpen}
                 onOpenChange={setRelatedDialogOpen}
             >
-                <DialogContent closeLabel={t('editor.closeDialog')}>
+                <DialogContent
+                    closeLabel={t('editor.closeDialog')}
+                    className="admin-article-dialog"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {t('editor.relatedDialog.title')}

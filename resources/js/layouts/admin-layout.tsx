@@ -692,7 +692,10 @@ export default function AdminLayout({ children }: Props) {
                     </SidebarContent>
 
                     {auth.user && (
-                        <SidebarFooter className="text-sm text-sidebar-foreground">
+                        <SidebarFooter
+                            data-admin-user-block
+                            className="text-sm text-sidebar-foreground"
+                        >
                             <span className="truncate px-2">
                                 {auth.user.name}
                             </span>
@@ -702,7 +705,10 @@ export default function AdminLayout({ children }: Props) {
             </Sidebar>
 
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
-                <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 md:px-6">
+                <header
+                    data-admin-topbar
+                    className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 md:px-6"
+                >
                     <div className="flex min-w-0 items-center gap-3">
                         <SidebarTrigger
                             aria-label={t('common.showHideSidebar')}
@@ -737,7 +743,7 @@ export default function AdminLayout({ children }: Props) {
                                     <Bell />
                                     {(notificationFeed?.unread_count ?? 0) >
                                         0 && (
-                                        <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-[10px] leading-5 text-white">
+                                        <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-destructive px-1 text-xs leading-5 text-white">
                                             {notificationFeed?.unread_count}
                                         </span>
                                     )}
@@ -791,6 +797,7 @@ export default function AdminLayout({ children }: Props) {
                 </header>
                 <main
                     id={MAIN_CONTENT_ID}
+                    data-admin-main
                     tabIndex={-1}
                     className="flex-1 p-4 outline-none md:p-6"
                 >

@@ -526,7 +526,7 @@ export default function LoginBackgroundSettings({
                         {warning && (
                             <p
                                 role="status"
-                                className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-amber-900 dark:text-amber-200"
+                                className="admin-warning-notice flex items-start gap-2 rounded-md border p-3 text-sm"
                             >
                                 <AlertTriangle
                                     aria-hidden="true"

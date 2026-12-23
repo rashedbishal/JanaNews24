@@ -258,7 +258,7 @@ export function NoticeStripForm({
                             </div>
                             {isExpired(form.data.ends_at) && (
                                 <p
-                                    className="text-sm text-amber-700 dark:text-amber-300"
+                                    className="admin-warning-text text-sm"
                                     role="status"
                                 >
                                     {t('noticeStrips.expiredWarning')}

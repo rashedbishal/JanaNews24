@@ -52,9 +52,11 @@ type Props = {
 function Metric({ label, value }: { label: string; value: number }) {
     const { formatNumber } = useT();
     return (
-        <div className="rounded-lg border p-4">
+        <div data-admin-stat className="rounded-lg border p-4">
             <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="mt-1 text-2xl font-semibold">{formatNumber(value)}</p>
+            <p data-admin-stat-value className="mt-1 text-2xl font-semibold">
+                {formatNumber(value)}
+            </p>
         </div>
     );
 }
@@ -81,6 +83,7 @@ function ArticleList({
                         return (
                             <li
                                 key={article.id}
+                                data-admin-article-row
                                 className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
                             >
                                 <Link
@@ -142,7 +145,10 @@ export default function Dashboard({ widgets }: Props) {
                 />
 
                 {direct && (
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div
+                        data-admin-stat-strip
+                        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                    >
                         <Metric
                             label={t('status.article.published')}
                             value={direct.counts.published}

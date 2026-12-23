@@ -304,7 +304,7 @@ export function NoticeStripEditor({ value, onChange, error }: Props) {
     }
 
     return (
-        <div className="space-y-2">
+        <div data-admin-notice-editor className="space-y-2">
             <div className="flex flex-wrap items-center gap-1 rounded-t-md border border-b-0 bg-muted/40 p-1">
                 <Button
                     type="button"

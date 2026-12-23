@@ -25,7 +25,10 @@ export function PublicationSection({
     const { t } = useT();
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="posting"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">
                 {t('articles.direct.publication')}
             </h2>

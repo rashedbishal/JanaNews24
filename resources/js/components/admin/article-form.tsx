@@ -481,7 +481,7 @@ export function ArticleForm({
     );
 
     return (
-        <div className="mx-auto max-w-7xl space-y-6">
+        <div data-admin-article-form className="mx-auto max-w-7xl space-y-6">
             <PageHeader
                 title={
                     isEditing
@@ -500,7 +500,7 @@ export function ArticleForm({
                     },
                 ]}
                 actions={
-                    <div className="flex items-center gap-2">
+                    <div className="admin-article-actions flex flex-wrap items-center gap-2">
                         {isEditing && (
                             <StatusBadge kind="article" status={status} />
                         )}
@@ -520,10 +520,20 @@ export function ArticleForm({
                 }
             />
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] max-xl:[&_:is(input,select,textarea,button,[contenteditable])]:scroll-mb-40">
-                    <div className="space-y-5">
-                        <section className="space-y-4 rounded-lg border p-5">
+            <form
+                onSubmit={handleSubmit}
+                className="space-y-6"
+                data-admin-article-form-body
+            >
+                <div
+                    data-admin-article-form-grid
+                    className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] max-xl:[&_:is(input,select,textarea,button,[contenteditable])]:scroll-mb-40"
+                >
+                    <div data-admin-article-main className="space-y-4">
+                        <section
+                            data-admin-article-card="basics"
+                            className="space-y-4 rounded-lg border p-5"
+                        >
                             <TextField
                                 id="title"
                                 name="title"
@@ -564,7 +574,10 @@ export function ArticleForm({
                             />
                         </section>
 
-                        <section className="space-y-3 rounded-lg border p-5">
+                        <section
+                            data-admin-article-card="editor"
+                            className="space-y-3 rounded-lg border p-5"
+                        >
                             <div>
                                 <h2 className="font-semibold">
                                     {t('articles.message_67202d8bcd')}
@@ -580,16 +593,9 @@ export function ArticleForm({
                                 error={errorFor('body')}
                             />
                         </section>
-
-                        <SeoSection
-                            draft={draft}
-                            update={update}
-                            errorFor={errorFor}
-                            articleId={articleId}
-                        />
                     </div>
 
-                    <aside className="space-y-5">
+                    <aside data-admin-article-sidebar className="space-y-4">
                         <PublicationSection
                             draft={draft}
                             update={update}
@@ -645,7 +651,12 @@ export function ArticleForm({
                             districts={districts}
                             upazilas={upazilas}
                         />
-
+                        <SeoSection
+                            draft={draft}
+                            update={update}
+                            errorFor={errorFor}
+                            articleId={articleId}
+                        />
                         <SponsorshipSection
                             draft={draft}
                             update={update}
@@ -653,7 +664,10 @@ export function ArticleForm({
                         />
                     </aside>
                 </div>
-                <div className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 md:-mx-6 md:px-6 xl:hidden">
+                <div
+                    data-admin-article-save-bar
+                    className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 md:-mx-6 md:px-6 xl:hidden"
+                >
                     {saveControls}
                 </div>
             </form>

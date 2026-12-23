@@ -62,7 +62,7 @@ export function DataTable<Row>({
     }
 
     return (
-        <div className="space-y-4">
+        <div className="admin-data-table space-y-4">
             <div className="space-y-3 md:hidden">
                 {sort && (
                     <div className="flex flex-wrap items-center gap-2 text-sm">

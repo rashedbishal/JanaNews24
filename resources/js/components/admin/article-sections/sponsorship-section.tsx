@@ -6,7 +6,10 @@ export function SponsorshipSection({ draft, update, errorFor }: SectionProps) {
     const { t } = useT();
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="sponsorship"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">
                 {t('articles.message_c807d572f9')}
             </h2>

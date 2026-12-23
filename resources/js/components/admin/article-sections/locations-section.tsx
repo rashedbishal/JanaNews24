@@ -30,7 +30,10 @@ export function LocationsSection({
     }
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="locations"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <div className="flex items-center justify-between">
                 <h2 className="font-semibold">
                     {t('articles.message_3aca3dabe4')}
@@ -66,6 +69,7 @@ export function LocationsSection({
 
                 return (
                     <div
+                        data-admin-article-location
                         key={locationIndex}
                         className="space-y-3 rounded-md border p-3"
                     >

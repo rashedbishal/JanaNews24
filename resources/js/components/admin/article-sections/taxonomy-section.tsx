@@ -21,7 +21,10 @@ export function TaxonomySection({
         }));
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="taxonomy"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">
                 {t('articles.message_18c3cfc1b5')}
             </h2>

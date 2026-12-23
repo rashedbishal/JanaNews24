@@ -73,7 +73,7 @@ export function AdminPermissionSelector({
     }
 
     return (
-        <div className="space-y-5">
+        <div className="admin-permission-selector space-y-5">
             <div className="flex gap-2">
                 <button
                     type="button"
@@ -156,7 +156,7 @@ export function AdminPermissionSelector({
                                         </span>
                                     )}
                                     {permission.sensitive && (
-                                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                                        <span className="admin-warning-pill ml-2 rounded px-1.5 py-0.5 text-xs">
                                             {t('adminUsers.sensitive')}
                                         </span>
                                     )}

@@ -60,7 +60,10 @@ export function ArticleCorrectionForm({ articleId }: Props) {
                 {t('articles.message_ba7e14f0aa')}
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent closeLabel={t('common.close')}>
+                <DialogContent
+                    closeLabel={t('common.close')}
+                    className="admin-article-dialog"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {t('articles.message_a12c738f1a')}

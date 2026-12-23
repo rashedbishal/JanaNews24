@@ -36,7 +36,7 @@ export function FormField({
             </Label>
             {children}
             {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-            <InputError message={error} />
+            <InputError message={error} className="admin-field-error" />
         </div>
     );
 }

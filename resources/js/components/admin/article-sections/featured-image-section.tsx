@@ -21,7 +21,10 @@ export function FeaturedImageSection({
     const { t } = useT();
 
     return (
-        <section className="space-y-3 rounded-lg border p-5">
+        <section
+            data-admin-article-card="featured-image"
+            className="space-y-3 rounded-lg border p-5"
+        >
             <div className="flex items-center justify-between">
                 <h2 className="font-semibold">
                     {t('articles.message_ea5e3e58e8')}

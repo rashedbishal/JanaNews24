@@ -6,7 +6,6 @@ import {
 } from 'react';
 import { Input } from '@/components/ui/input';
 import { useT } from '@/i18n';
-import { cn } from '@/lib/utils';
 
 /** Counts characters the way PHP's `max` rule does (code points, not UTF-16 units). */
 export function countCharacters(value: string): number {
@@ -77,11 +76,10 @@ export function CharCounter({ count, max }: { count: number; max: number }) {
         <div className="flex justify-end text-xs leading-4">
             <span
                 aria-hidden="true"
-                className={cn(
-                    'text-muted-foreground tabular-nums',
-                    nearLimit && 'text-amber-700 dark:text-amber-400',
-                    atLimit && 'font-medium text-destructive dark:text-red-400',
-                )}
+                data-tone={
+                    atLimit ? 'error' : nearLimit ? 'warning' : 'neutral'
+                }
+                className="admin-char-counter-value text-muted-foreground tabular-nums"
             >
                 {t('common.charCount', { count, max })}
             </span>

@@ -90,9 +90,9 @@ export function CategoryForm({ category, parentOptions, imageOptions }: Props) {
                         {isSystemView && (
                             <div
                                 role="note"
-                                className="flex flex-wrap items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200"
+                                className="admin-warning-notice flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm"
                             >
-                                <span className="rounded border border-amber-500/40 bg-background px-2 py-0.5 text-xs font-medium">
+                                <span className="admin-warning-pill rounded border px-2 py-0.5 text-xs font-medium">
                                     {t('categories.systemBadge')}
                                 </span>
                                 <span>

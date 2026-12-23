@@ -124,6 +124,8 @@ export function FilterBar({
     return (
         <form
             onSubmit={handleSubmit}
+            data-admin-filter-bar
+            data-expanded={expanded}
             className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
         >
             {filters.map((filter) => (

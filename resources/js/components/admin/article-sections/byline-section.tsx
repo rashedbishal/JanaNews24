@@ -25,12 +25,18 @@ export function BylineSection({
     }
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="byline"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">{t('articles.bylineOptional')}</h2>
             <p className="text-sm text-muted-foreground">
                 {t('articles.bylineOptionalHelp')}
             </p>
-            <div className="max-h-60 space-y-2 overflow-auto">
+            <div
+                data-admin-article-scroll-list
+                className="max-h-60 space-y-2 overflow-auto"
+            >
                 {contributors.map((contributor) => {
                     const authorIndex = draft.authors.findIndex(
                         (author) => author.contributor_id === contributor.id,

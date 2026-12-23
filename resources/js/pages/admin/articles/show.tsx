@@ -93,7 +93,10 @@ export default function ShowArticle({
     return (
         <>
             <Head title={content.title} />
-            <div className="mx-auto max-w-5xl space-y-6">
+            <div
+                data-admin-article-show
+                className="mx-auto max-w-5xl space-y-6"
+            >
                 <PageHeader
                     title={t('articles.message_9d0b93b8ee')}
                     breadcrumbs={[
@@ -104,7 +107,7 @@ export default function ShowArticle({
                         { title: content.title },
                     ]}
                     actions={
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="admin-article-actions flex flex-wrap items-center gap-2">
                             {canEdit && hasPermission('articles.edit') && (
                                 <Button asChild>
                                     <Link
@@ -168,7 +171,10 @@ export default function ShowArticle({
                     }}
                 />
 
-                <article className="space-y-6 rounded-lg border p-6 break-words">
+                <article
+                    data-admin-article-preview
+                    className="space-y-6 rounded-lg border p-6 break-words"
+                >
                     <header className="space-y-3 border-b pb-5">
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                             <span>
@@ -217,7 +223,10 @@ export default function ShowArticle({
                         relatedPrefix={t('editor.relatedPrefix')}
                     />
 
-                    <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
+                    <section
+                        data-admin-article-metadata
+                        className="grid gap-4 border-t pt-5 sm:grid-cols-2"
+                    >
                         <div>
                             <h2 className="font-semibold">
                                 {t('table.category')}
@@ -273,13 +282,17 @@ export default function ShowArticle({
                     )}
                 </article>
                 {corrections.length > 0 && (
-                    <section className="space-y-3 rounded-lg border p-5">
+                    <section
+                        data-admin-article-corrections
+                        className="space-y-3 rounded-lg border p-5"
+                    >
                         <h2 className="text-lg font-semibold">
                             {t('articles.message_e55b330178')}
                         </h2>
                         {corrections.map((correction) => (
                             <article
                                 key={correction.id}
+                                data-admin-correction-item
                                 className="rounded-md bg-muted p-3"
                             >
                                 <p>{correction.correction_note}</p>

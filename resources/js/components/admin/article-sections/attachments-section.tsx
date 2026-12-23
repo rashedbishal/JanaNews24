@@ -12,7 +12,10 @@ export function AttachmentsSection({
     const { t } = useT();
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-card="attachments"
+            className="space-y-4 rounded-lg border p-5"
+        >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">
                     {t('articles.message_ea2c212603')}
@@ -47,6 +50,7 @@ export function AttachmentsSection({
                     {draft.attached_media.map((attachment, attachmentIndex) => (
                         <li
                             key={`${attachment.media_id ?? 'video'}-${attachment.external_video_id ?? attachmentIndex}`}
+                            data-admin-article-attachment
                             className="flex items-center justify-between gap-2 rounded-md border p-2 text-sm"
                         >
                             <span className="truncate">

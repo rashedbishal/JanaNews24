@@ -25,7 +25,7 @@ export function Pagination({ links, from, to, total }: Props) {
                 {from ?? 0}–{to ?? 0} / {total}
             </p>
             <nav
-                className="flex flex-wrap gap-1"
+                className="admin-pagination flex flex-wrap gap-1"
                 aria-label={t('common.pagination')}
             >
                 {links.map((link, index) =>

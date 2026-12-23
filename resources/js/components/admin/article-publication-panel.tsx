@@ -46,7 +46,10 @@ export function ArticlePublicationPanel({
     const article = { article: articleId };
 
     return (
-        <section className="space-y-4 rounded-lg border p-5">
+        <section
+            data-admin-article-publication
+            className="space-y-4 rounded-lg border p-5"
+        >
             <h2 className="font-semibold">
                 {t('articles.direct.publication')}
             </h2>

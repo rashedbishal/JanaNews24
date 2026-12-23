@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ $page['props']['adminLocale'] ?? 'bn' }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ $page['props']['adminLocale'] ?? 'bn' }}" @class(['admin-theme' => !str_starts_with($page['component'], 'admin/auth/'), 'dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,12 +15,12 @@
         </script>
 
         <style>
-            html {
-                background-color: oklch(1 0 0);
+            html.admin-theme {
+                background-color: var(--admin-canvas);
             }
 
-            html.dark {
-                background-color: oklch(0.145 0 0);
+            html.admin-theme.dark {
+                background-color: var(--admin-canvas);
             }
         </style>
 
