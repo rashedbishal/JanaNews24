@@ -19,16 +19,16 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ### F-001 — React hydration mismatch on the public homepage
 
-| Field | Details |
-| --- | --- |
-| Status | Passed in browser retest |
-| Severity | Medium |
-| Area | Public homepage / SSR hydration |
-| Evidence | Browser console reported a React hydration mismatch. `HeaderSearch` received different generated IDs: server `_R_1hi_-list`, client `_R_669_-list`. |
-| Impact | The page rendered, but the server and client DOM did not match. This can cause interactive attributes to behave unpredictably and should not remain in the console. |
-| Cause | `HeaderSearch` used React `useId()` for two known desktop/mobile instances. The Vite development client and SSR render path produced different internal `useId()` paths, so the server emitted `_R_1hi_-list` while the client expected `_R_669_-list`. |
-| Fix | Replaced the generated IDs with explicit stable IDs: `desktop-header-search-list` and `mobile-header-search-list`. The live HTML now contains the stable desktop ID. |
-| Retest | Hard-refresh the homepage with DevTools Console open. Confirm the hydration warning is gone, then focus the header search and verify suggestions, keyboard navigation and submission. |
+| Field    | Details                                                                                                                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status   | Passed in browser retest                                                                                                                                                                                                                                |
+| Severity | Medium                                                                                                                                                                                                                                                  |
+| Area     | Public homepage / SSR hydration                                                                                                                                                                                                                         |
+| Evidence | Browser console reported a React hydration mismatch. `HeaderSearch` received different generated IDs: server `_R_1hi_-list`, client `_R_669_-list`.                                                                                                     |
+| Impact   | The page rendered, but the server and client DOM did not match. This can cause interactive attributes to behave unpredictably and should not remain in the console.                                                                                     |
+| Cause    | `HeaderSearch` used React `useId()` for two known desktop/mobile instances. The Vite development client and SSR render path produced different internal `useId()` paths, so the server emitted `_R_1hi_-list` while the client expected `_R_669_-list`. |
+| Fix      | Replaced the generated IDs with explicit stable IDs: `desktop-header-search-list` and `mobile-header-search-list`. The live HTML now contains the stable desktop ID.                                                                                    |
+| Retest   | Hard-refresh the homepage with DevTools Console open. Confirm the hydration warning is gone, then focus the header search and verify suggestions, keyboard navigation and submission.                                                                   |
 
 ### F-002 — Test database initially lacked usable seeded application data
 
@@ -43,14 +43,14 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ### F-003 — Related-articles sidebar had an internal scrollbar and was covered by the public header
 
-| Field | Details |
-| --- | --- |
-| Status | Passed in browser retest |
-| Severity | Medium |
-| Area | Public article page / related-articles sidebar |
+| Field    | Details                                                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status   | Passed in browser retest                                                                                                                                                                      |
+| Severity | Medium                                                                                                                                                                                        |
+| Area     | Public article page / related-articles sidebar                                                                                                                                                |
 | Evidence | The sidebar used `max-h-[calc(100svh-5rem)] overflow-y-auto`, which created a nested scrollbar. Its `top-16` offset did not account for the sticky masthead, breaking strip and notice strip. |
-| Fix | Removed the internal height/overflow limit and made the sticky top offset follow the measured visible public header height through `--public-related-top`. |
-| Retest | Open an article with related articles, scroll the page, and confirm the sidebar has no internal scrollbar and is never hidden behind the public header strips. |
+| Fix      | Removed the internal height/overflow limit and made the sticky top offset follow the measured visible public header height through `--public-related-top`.                                    |
+| Retest   | Open an article with related articles, scroll the page, and confirm the sidebar has no internal scrollbar and is never hidden behind the public header strips.                                |
 
 ### F-004 — Search test was blocked by a non-matching term and a disconnected Vite session
 
@@ -60,7 +60,7 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Severity | Low for the application; test environment warning |
 | Area | Public search / local development tooling |
 | Evidence | The query `সংবাদ` returned no results in the seeded database. Direct inspection found no published title containing that term, while `স্মার্টফোন` matched 4 published titles and `মানুষ` matched 36. The browser also reported that the Vite connection was lost and that its blob worker was blocked by the local CSP. |
-| Next action | Restart `composer run dev`, reload the page, and retest search using `স্মার্টফোন`. Treat the browser logger and React DevTools lines as informational. |
+| Retest | Restart `composer run dev`, then search using `স্মার্টফোন`; results, navigation, empty state and console behavior passed. Treat the browser logger and React DevTools lines as informational. |
 
 ### F-005 — Bangla search highlighting separated a combining vowel mark
 
@@ -70,8 +70,8 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Severity | Medium |
 | Area | Public search result snippets |
 | Evidence | Highlighting a Bangla term could split the following combining vowel sequence, making words containing `ের` appear visually incorrect. |
-| Fix | Search highlighting now keeps trailing Unicode combining marks with the highlighted term and prefers longer terms first. |
-| Retest | Search for `মানুষ` or `স্মার্টফোন` and confirm highlighted words remain correctly shaped, especially words containing `ের`. |
+| Fix      | Search highlighting now keeps trailing Unicode combining marks with the highlighted term and prefers longer terms first.               |
+| Retest   | Search for `মানুষ` or `স্মার্টফোন` and confirm highlighted words remain correctly shaped, especially words containing `ের`.                 |
 
 ### F-006 — Public pagination displayed every page number
 

@@ -170,15 +170,15 @@ The assistant should address the owner's browser test results next; no further f
 
 Bangla digital newspaper for Bangladesh: one Laravel app with a public portal and an editorial CMS under `/admin`. Primary language Bangla, timezone Asia/Dhaka.
 
-| Area             | Technology                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------- |
-| Server           | Laravel 13, Inertia Laravel 3, Fortify (staff auth), Wayfinder                                        |
-| UI               | React 19 (React Compiler on), TypeScript strict, `@inertiajs/react` 3, SSR for public pages           |
-| Styling          | Tailwind CSS 4 (CSS-first, `resources/css/app.css`), shadcn "new-york" on Radix, lucide-react, sonner |
-| Editor           | TipTap 3                                                                                              |
-| Drag and drop    | dnd-kit                                                                                               |
-| Build and checks | Vite+ (`vp`): `npm run dev`, `build`, `build:ssr`, `check`, `types:check`, `test`, `i18n:check`       |
-| Fonts            | Noto Sans Bengali, Noto Serif Bengali, Instrument Sans (self-hosted through `laravel-vite-plugin/fonts`)  |
+| Area             | Technology                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Server           | Laravel 13, Inertia Laravel 3, Fortify (staff auth), Wayfinder                                           |
+| UI               | React 19 (React Compiler on), TypeScript strict, `@inertiajs/react` 3, SSR for public pages              |
+| Styling          | Tailwind CSS 4 (CSS-first, `resources/css/app.css`), shadcn "new-york" on Radix, lucide-react, sonner    |
+| Editor           | TipTap 3                                                                                                 |
+| Drag and drop    | dnd-kit                                                                                                  |
+| Build and checks | Vite+ (`vp`): `npm run dev`, `build`, `build:ssr`, `check`, `types:check`, `test`, `i18n:check`          |
+| Fonts            | Noto Sans Bengali, Noto Serif Bengali, Instrument Sans (self-hosted through `laravel-vite-plugin/fonts`) |
 
 Project rules that limit frontend work (from `.github/copilot-instructions.md`): no package upgrades or swaps; no ESLint, Prettier, Ziggy or second build tool; URLs come from Wayfinder; no `any`; kebab-case file names; reuse `components/ui`.
 
