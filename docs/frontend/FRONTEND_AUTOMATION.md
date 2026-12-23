@@ -150,3 +150,36 @@ turn them back on.
   neither pictures in static pages nor geography.
 - Anything that depends on the scheduler or a queue worker running continuously
   (publishing at the scheduled minute, upload clean-up).
+
+## For whoever continues (handoff)
+
+**Next steps, in order**
+
+1. Run `npm run test:e2e` and confirm it is still green (219 pass, 7 skipped).
+2. Look at these screens in a browser; they were changed on 2026-12-23 and checked
+   by tests only, never by eye: public category submenu toggles, article text-size
+   buttons (now icons), staff profile (new counters), staff sign-in (new skip link),
+   gallery list placeholder, and the new network/429/419 toasts.
+3. Get the backend fixes (BE-06 to BE-10), then delete the matching `test.fixme`
+   lines. Each skipped test is the acceptance test for its fix.
+4. Walk the manual checklist for what remains manual (see "Still manual").
+5. Open owner decisions are listed in FRONTEND.md, "Where we left off (2026-12-23)".
+
+**Traps when writing or changing tests**
+
+- `browser.newContext()` inside a test inherits the file's `test.use({ storageState })`.
+  For a guest or a fresh sign-in pass `storageState: { cookies: [], origins: [] }`.
+- In a dialog, `getByRole('button').last()` is the corner close (X). Click the
+  confirm button by name, excluding Cancel and Close.
+- Hidden switch or checkbox inputs cannot be clicked; click their `<label>`.
+- Tags and breaking-news entries keep their text in input values, so find the row by
+  evaluating input values, not by text.
+- The public home page never repeats an article already shown higher up; use an
+  old, unused article when testing homepage sections.
+- The comment moderation page opens on Pending; use `?status=all` when searching.
+- After a failed login the app clears the password field a moment later. Wait for it
+  before typing again, or the browser blocks the next submit.
+- Wait for the response of an action (publish, archive, reorder) before checking its
+  public effect; a toast from an earlier action can still be on screen.
+- Do not run two Playwright runs at once against `jananews_e2e`, and re-run the
+  sign-in step after any reseed.
