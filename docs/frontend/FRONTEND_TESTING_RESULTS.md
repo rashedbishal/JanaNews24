@@ -135,6 +135,27 @@ steps, and the Pass/Fail/Blocked condition.
 | Browser/device | Chromium |
 | Result | Passed. |
 
+### 1.2.6 — View-only admin
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | `view_admin_manual@jananews.test` was active with view-only grants; representative list pages opened, mutation controls were unavailable or denied, and `/admin/admin-users` was denied. |
+| Browser/device | Chromium |
+| Result | Passed. |
+
+### F-022 — Admin account form layout and field requirement labels
+
+| Field | Details |
+| --- | --- |
+| Status | Fix implemented; browser retest required |
+| Severity | Medium |
+| Area | Admin account create/edit form / shared CMS form fields |
+| Evidence | The create-account form placed profile, permissions and password cards in uneven columns; optional fields had no optional label; required fields did not consistently show required markers. |
+| Fix | Create mode now uses profile/password cards side by side and permissions full width; edit mode uses profile/permissions columns. Shared `FormField` components now show `*` for required fields and `(optional)` for optional fields. Email/phone have a shared email-or-phone hint. Sensitive permission entries now visibly say Sensitive instead of showing only an icon. |
+| Retest | Open `/admin/admin-users/create` at desktop and phone widths and confirm balanced card layout, optional/required labels, password placement, and visible sensitive-permission text. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |
@@ -314,10 +335,10 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **34 completed / 481 remaining** of 515 items.
+- Detailed checklist progress: **35 completed / 480 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
 - Recently passed: **1.2.5 broad-grants admin account**.
-- Next item: **1.2.6 view-only admin account**.
+- Next item: **1.2.7 no-grants admin account**.
 - Active blockers: **None at the current step**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 

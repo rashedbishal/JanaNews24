@@ -239,7 +239,7 @@ export function AdminPermissionSelector({
                                                         )}
                                                     >
                                                         <ShieldAlert aria-hidden="true" />
-                                                        <span className="sr-only">
+                                                        <span>
                                                             {t(
                                                                 'adminUsers.sensitive',
                                                             )}

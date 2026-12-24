@@ -80,7 +80,10 @@ export function AdminAccountForm(props: Props) {
 
     return (
         <form onSubmit={submit} className="space-y-6" data-admin-account-form>
-            <div data-admin-account-layout>
+            <div
+                data-admin-account-layout
+                data-admin-account-mode={props.mode}
+            >
                 <section data-admin-account-profile-card>
                     <h2>{t('adminUsers.profile')}</h2>
                     <div
@@ -91,6 +94,7 @@ export function AdminAccountForm(props: Props) {
                             id="admin-name"
                             name="name"
                             label={t('adminUsers.name')}
+                            required
                             error={form.errors.name}
                             autoComplete="name"
                             maxLength={150}
@@ -103,6 +107,8 @@ export function AdminAccountForm(props: Props) {
                             id="admin-email"
                             name="email"
                             label={t('adminUsers.email')}
+                            optional
+                            hint={t('adminUsers.emailOrPhoneHint')}
                             error={form.errors.email}
                             type="email"
                             autoComplete="email"
@@ -116,6 +122,7 @@ export function AdminAccountForm(props: Props) {
                             id="admin-phone"
                             name="phone"
                             label={t('adminUsers.phone')}
+                            optional
                             error={form.errors.phone}
                             autoComplete="tel"
                             maxLength={20}
@@ -128,6 +135,7 @@ export function AdminAccountForm(props: Props) {
                             id="admin-designation"
                             name="designation"
                             label={t('adminUsers.designation')}
+                            optional
                             error={form.errors.designation}
 
                             maxLength={150}
@@ -141,6 +149,7 @@ export function AdminAccountForm(props: Props) {
                                 id="admin-bio"
                                 name="bio"
                                 label={t('adminUsers.bio')}
+                                optional
                                 error={form.errors.bio}
                                 maxLength={props.bioMaxLength}
                                 value={form.data.bio}
@@ -152,6 +161,7 @@ export function AdminAccountForm(props: Props) {
                         <div className="space-y-2">
                             <Label htmlFor="admin-role">
                                 {t('adminUsers.role')}
+                                <span className="ml-1 text-destructive" aria-hidden="true">*</span>
                             </Label>
                             <select
                                 id="admin-role"
@@ -221,6 +231,7 @@ export function AdminAccountForm(props: Props) {
                             <div className="space-y-2">
                                 <Label htmlFor="admin-password">
                                     {t('adminUsers.password')}
+                                    <span className="ml-1 text-destructive" aria-hidden="true">*</span>
                                 </Label>
                                 <PasswordInput
                                     id="admin-password"
@@ -242,6 +253,7 @@ export function AdminAccountForm(props: Props) {
                             <div className="space-y-2">
                                 <Label htmlFor="admin-password-confirmation">
                                     {t('adminUsers.passwordConfirmation')}
+                                    <span className="ml-1 text-destructive" aria-hidden="true">*</span>
                                 </Label>
                                 <PasswordInput
                                     id="admin-password-confirmation"

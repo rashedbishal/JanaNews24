@@ -14,6 +14,7 @@ type FieldProps = {
     error?: string;
     hint?: string;
     required?: boolean;
+    optional?: boolean;
 };
 
 export function FormField({
@@ -22,8 +23,11 @@ export function FormField({
     error,
     hint,
     required,
+    optional,
     children,
 }: FieldProps & { children: ReactNode }) {
+    const { t } = useT();
+
     return (
         <div className="grid gap-2">
             <Label htmlFor={id}>
@@ -31,6 +35,11 @@ export function FormField({
                 {required && (
                     <span className="ml-1 text-destructive" aria-hidden="true">
                         *
+                    </span>
+                )}
+                {optional && (
+                    <span className="ml-1 text-xs font-normal text-muted-foreground">
+                        ({t('common.optional')})
                     </span>
                 )}
             </Label>
@@ -53,6 +62,7 @@ export function TextField({
     error,
     hint,
     required,
+    optional,
     type = 'text',
     className,
     maxLength,
@@ -69,6 +79,7 @@ export function TextField({
             error={error}
             hint={hint}
             required={required}
+            optional={optional}
         >
             <div className="grid gap-1">
                 <Input
@@ -103,6 +114,7 @@ export function TextareaField({
     error,
     hint,
     required,
+    optional,
     className,
     maxLength,
     onInput,
@@ -118,6 +130,7 @@ export function TextareaField({
             error={error}
             hint={hint}
             required={required}
+            optional={optional}
         >
             <div className="grid gap-1">
                 <textarea
@@ -159,6 +172,7 @@ export function SelectField({
     error,
     hint,
     required,
+    optional,
     options,
     placeholder,
     className,
@@ -174,6 +188,7 @@ export function SelectField({
             error={error}
             hint={hint}
             required={required}
+            optional={optional}
         >
             <select
                 {...props}
@@ -209,6 +224,7 @@ export function MultiSelectField({
     error,
     hint,
     required,
+    optional,
     options,
     defaultValue,
     value,
@@ -223,6 +239,7 @@ export function MultiSelectField({
             error={error}
             hint={hint}
             required={required}
+            optional={optional}
         >
             <select
                 {...props}
@@ -260,10 +277,13 @@ export function SwitchField({
     error,
     hint,
     required,
+    optional,
     checkedValue = '1',
     className,
     ...props
 }: SwitchFieldProps) {
+    const { t } = useT();
+
     return (
         <div className="grid gap-2">
             <div className="flex items-center justify-between gap-4">
@@ -275,6 +295,11 @@ export function SwitchField({
                             aria-hidden="true"
                         >
                             *
+                        </span>
+                    )}
+                    {optional && (
+                        <span className="ml-1 text-xs font-normal text-muted-foreground">
+                            ({t('common.optional')})
                         </span>
                     )}
                 </Label>
@@ -316,6 +341,7 @@ export function DateTimeField({
     error,
     hint,
     required,
+    optional,
     value,
     defaultValue,
     onChange,
@@ -344,6 +370,7 @@ export function DateTimeField({
             error={error}
             hint={hint ?? t('common.message_5b8e76d7a1')}
             required={required}
+            optional={optional}
         >
             <Input
                 id={`${id}-local`}

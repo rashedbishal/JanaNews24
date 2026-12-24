@@ -165,7 +165,7 @@ each milestone.
   `/admin/admin-users`. **Fail:** the account is not active or correctly
   assigned; broad module pages are denied unexpectedly; or account management
   is accessible.
-- [ ] 1.2.6 — View-only `admin` account.
+- [x] 1.2.6 — View-only `admin` account. **Passed on 2026-12-24: `view_admin_manual@jananews.test` opened list pages, mutation controls were unavailable or denied, and `/admin/admin-users` was denied.**
 
   **Exact setup for 1.2.6**
   1. Confirm the manual browser database is `jananews_test_saadman`.
@@ -955,5 +955,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-24 | Owner | Chromium; manual reader database | 9ec363b | 1.2.3 passed | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`. |
 | 2026-12-24 | Owner | Chromium; manual staff database | 2b269b2 | 1.2.4 passed | Active manual `super_admin@jananews.test` opened `/admin` and `/admin/admin-users`. |
 | 2026-12-24 | Owner | Chromium; manual staff database | 849bb4d | 1.2.5 passed | Broad manual admin `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied. |
+| 2026-12-24 | Owner | Chromium; manual staff database | 3b9e32b | 1.2.6 passed | View-only manual admin `view_admin_manual@jananews.test` opened list pages; mutations and `/admin/admin-users` were denied. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |

@@ -47,6 +47,7 @@ export const bn = {
     'common.localeEnglishShort': 'EN',
     'common.previous': 'আগের',
     'common.next': 'পরের',
+    'common.optional': 'ঐচ্ছিক',
     'common.pagination': 'পৃষ্ঠা নির্বাচন',
     'common.filters': 'ফিল্টার',
     'common.all': 'সব',
@@ -316,6 +317,8 @@ export const bn = {
     'adminUsers.requiredBy': '{permissions} ব্যবহারের জন্য প্রয়োজন',
     'adminUsers.noPermissionsWarning':
         'কোনো অনুমতি দেওয়া হয়নি বলে এই অ্যাডমিন এখনো কোনো কাজ করতে পারবে না।',
+    'adminUsers.emailOrPhoneHint':
+        'ফোন নম্বর থাকলে ঐচ্ছিক; ইমেল বা ফোনের মধ্যে কমপক্ষে একটি থাকতে হবে।',
     'adminUsers.selectModulePermissions': 'এই মডিউলের সব অনুমতি নির্বাচন',
     'adminUsers.clearModulePermissions': 'মডিউলের অনুমতি সরান',
     'notifications.markAllRead': 'সব পড়া হয়েছে হিসেবে চিহ্নিত করুন',

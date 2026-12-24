@@ -4843,11 +4843,17 @@ html.admin-theme {
 .admin-theme [data-admin-account-layout] {
     display: grid;
     grid-template-areas:
-        'profile permissions'
-        'password permissions';
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        'profile password'
+        'permissions permissions';
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 1rem;
+}
+
+.admin-theme [data-admin-account-layout][data-admin-account-mode='edit'] {
+    grid-template-areas:
+        'profile permissions';
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
 .admin-theme [data-admin-account-profile-card],
@@ -4883,7 +4889,7 @@ html.admin-theme {
 }
 
 .admin-theme [data-admin-account-profile-fields] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .admin-theme [data-admin-account-savebar] {
@@ -5046,7 +5052,11 @@ html.admin-theme {
 
 .admin-theme [data-admin-sensitive-permission] {
     display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     color: var(--admin-warning-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 .admin-theme [data-admin-account-no-permissions] {
@@ -5527,6 +5537,13 @@ html.admin-theme {
             'profile'
             'permissions'
             'password';
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-theme [data-admin-account-layout][data-admin-account-mode='edit'] {
+        grid-template-areas:
+            'profile'
+            'permissions';
         grid-template-columns: minmax(0, 1fr);
     }
 

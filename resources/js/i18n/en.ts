@@ -47,6 +47,7 @@ export const en = {
     'common.localeEnglishShort': 'EN',
     'common.previous': 'Previous',
     'common.next': 'Next',
+    'common.optional': 'optional',
     'common.pagination': 'Pagination',
     'common.filters': 'Filters',
     'common.all': 'All',
@@ -320,6 +321,8 @@ export const en = {
     'adminUsers.requiredBy': 'Required by {permissions}',
     'adminUsers.noPermissionsWarning':
         'This admin cannot do anything yet because no permissions are assigned.',
+    'adminUsers.emailOrPhoneHint':
+        'Optional when a phone number is provided; at least one of email or phone is required.',
     'adminUsers.selectModulePermissions': 'Select all in this module',
     'adminUsers.clearModulePermissions': 'Clear module permissions',
     'notifications.markAllRead': 'Mark all as read',
