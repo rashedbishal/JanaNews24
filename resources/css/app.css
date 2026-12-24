@@ -312,6 +312,13 @@ html.public-site {
         font-weight: 600;
     }
 
+    .admin-theme [data-admin-account-contact-rule] {
+        margin: -0.5rem 0 1rem;
+        color: var(--muted-foreground);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+    }
+
     .article-editor-content:focus {
         outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
         outline-offset: -3px;
@@ -4852,8 +4859,9 @@ html.admin-theme {
 
 .admin-theme [data-admin-account-layout][data-admin-account-mode='edit'] {
     grid-template-areas:
-        'profile permissions';
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        'profile'
+        'permissions';
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .admin-theme [data-admin-account-profile-card],
@@ -5535,8 +5543,8 @@ html.admin-theme {
     .admin-theme [data-admin-account-layout] {
         grid-template-areas:
             'profile'
-            'permissions'
-            'password';
+            'password'
+            'permissions';
         grid-template-columns: minmax(0, 1fr);
     }
 

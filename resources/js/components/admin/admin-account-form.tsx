@@ -86,6 +86,9 @@ export function AdminAccountForm(props: Props) {
             >
                 <section data-admin-account-profile-card>
                     <h2>{t('adminUsers.profile')}</h2>
+                    <p data-admin-account-contact-rule>
+                        {t('adminUsers.emailOrPhoneHint')}
+                    </p>
                     <div
                         data-admin-account-profile-fields
                         className="grid gap-5 md:grid-cols-2"
@@ -108,7 +111,6 @@ export function AdminAccountForm(props: Props) {
                             name="email"
                             label={t('adminUsers.email')}
                             optional
-                            hint={t('adminUsers.emailOrPhoneHint')}
                             error={form.errors.email}
                             type="email"
                             autoComplete="email"
