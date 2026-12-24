@@ -1,5 +1,12 @@
 # UI redesign changelog
 
+## Chunk 62 — Shell cleanup
+
+- Removed the static initials/name/chevron block from the admin sidebar footer; it contained no menu or actions. The top-bar user dropdown remains unchanged with Profile settings and Logout. Password, Site settings, Admin accounts, and Audit logs remain in their sidebar navigation groups.
+- Made the sticky admin header opaque and aligned its height and horizontal content gutter with the page, while sharing the fixed canvas gradient with the sidebar. Kept only the existing scroll-triggered inset divider and positioned sticky in-page controls below the header.
+- Reduced the sidebar navigation fade to 16px, added 16px bottom scroll padding with mobile safe-area support, and removed the unused sidebar user-block CSS.
+- Replaced the text theme button with a segmented Sun/Moon control using the existing appearance hook, persistence behavior, and translated accessible labels. It follows the language switch's active/inactive pill treatment and has no tooltip. No translation keys or shared UI primitive defaults changed.
+
 ## R6 — Comments, Newsletter, Advertising, and Analytics
 
 - Restyled comment status tabs, filters, divided rows, initials tiles, inline

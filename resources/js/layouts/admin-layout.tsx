@@ -50,7 +50,6 @@ import {
 import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
     SidebarGroup,
     SidebarGroupLabel,
     SidebarHeader,
@@ -440,7 +439,6 @@ export default function AdminLayout({ children }: Props) {
     const isInModule = (href: string) =>
         currentUrl === href || currentUrl.startsWith(`${href}/`);
     const { t, locale, formatDateTime } = useT();
-    const getInitials = useInitials();
     const { hasPermission } = useAdminPermissions();
     const [hasScrolled, setHasScrolled] = useState(false);
     const visibleModuleItems = moduleItems
@@ -733,27 +731,6 @@ export default function AdminLayout({ children }: Props) {
                             </SidebarMenu>
                         </SidebarGroup>
                     </SidebarContent>
-
-                    {auth.user && (
-                        <SidebarFooter
-                            data-admin-user-block
-                            className="text-sm text-sidebar-foreground"
-                        >
-                            <span data-admin-user-initials aria-hidden="true">
-                                {getInitials(auth.user.name)}
-                            </span>
-                            <span
-                                data-admin-user-name
-                                className="min-w-0 flex-1 truncate"
-                            >
-                                {auth.user.name}
-                            </span>
-                            <ChevronDown
-                                aria-hidden="true"
-                                className="size-4 shrink-0"
-                            />
-                        </SidebarFooter>
-                    )}
                 </CloseDrawerOnFollow>
             </Sidebar>
 
@@ -761,7 +738,7 @@ export default function AdminLayout({ children }: Props) {
                 <header
                     data-admin-topbar
                     data-scrolled={hasScrolled}
-                    className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 md:px-6"
+                    className="sticky top-0 z-30 flex h-[var(--admin-header-height)] shrink-0 items-center justify-between gap-3 px-4 md:px-6"
                 >
                     <div className="flex min-w-0 items-center gap-3">
                         <SidebarTrigger
