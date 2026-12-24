@@ -393,17 +393,10 @@ function UserMenu({ user }: { user: User }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"
+                sideOffset={6}
+                collisionPadding={8}
                 data-admin-account-menu
-                className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)]"
-                style={{
-                    position: 'fixed',
-                    right: 8,
-                    bottom: 8,
-                    left: 8,
-                    width: 'calc(100vw - 16px)',
-                    maxWidth: 'calc(100vw - 16px)',
-                    transform: 'none',
-                }}
+                className="w-56 max-w-[calc(100vw-1rem)]"
             >
                 <DropdownMenuLabel>
                     <span className="block truncate">{user.name}</span>
@@ -786,16 +779,9 @@ export default function AdminLayout({ children }: Props) {
                             <DropdownMenuContent
                                 data-admin-notification-menu
                                 align="end"
+                                sideOffset={6}
+                                collisionPadding={8}
                                 className="w-[calc(100vw-1rem)] max-w-[360px]"
-                                style={{
-                                    position: 'fixed',
-                                    top: 60,
-                                    right: 8,
-                                    left: 8,
-                                    width: 'calc(100vw - 16px)',
-                                    maxWidth: '360px',
-                                    transform: 'none',
-                                }}
                             >
                                 <DropdownMenuLabel
                                     data-admin-notification-menu-header

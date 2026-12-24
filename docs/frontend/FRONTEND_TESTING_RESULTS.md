@@ -167,6 +167,17 @@ steps, and the Pass/Fail/Blocked condition.
 | Fix | Super-admin and regular account cards use responsive mobile grids and contained identity text. Topbar account trigger is 320px-safe. Mobile account, notification and row-action menus are Radix-popper-aware, viewport-bound, and no-overflow. |
 | Retest | A focused Playwright 320px test passed; manual live measurement found no page overflow and account/notification/row dropdowns within viewport bounds. |
 
+### F-024 — Super-admin block wrapping and uncarded regular admins
+
+| Field | Details |
+| --- | --- |
+| Status | Resolved |
+| Severity | Medium |
+| Area | Admin users index / mobile super-admin and regular-admin cards / topbar dropdowns |
+| Evidence | At 320px, the super-admin identity collapsed or wrapped unnaturally, regular admin rows had no visible card background, and dropdown origins were not polished. |
+| Fix | Super-admin accounts use a full-width mobile stack with a contained identity column, role and status. Regular admin mobile rows use bordered card backgrounds and shadows. Account and notification dropdowns use Radix collision-aware positioning with a 6px notification gap and a compact account trigger. |
+| Retest | Live 320px Chromium verified full identity width, regular card backgrounds, bounded dropdowns and a 6px notification gap. Focused Playwright passed. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |

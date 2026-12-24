@@ -1031,112 +1031,75 @@ html.public-site {
 }
 
 @media (max-width: 767px) {
-    [data-radix-popper-content-wrapper]:has([data-admin-account-menu]),
-    [data-radix-popper-content-wrapper]:has([data-admin-account-row-menu]) {
-        position: fixed !important;
-        right: 0.5rem !important;
-        bottom: 0.5rem !important;
-        left: 0.5rem !important;
-        width: calc(100vw - 1rem) !important;
-        height: auto !important;
-        max-width: calc(100vw - 1rem) !important;
-        transform: none !important;
-    }
-
-    [data-radix-popper-content-wrapper]:has([data-admin-account-menu])
-        > [data-admin-account-menu],
-    [data-radix-popper-content-wrapper]:has([data-admin-account-row-menu])
-        > [data-admin-account-row-menu] {
-        position: relative !important;
-        right: auto !important;
-        bottom: auto !important;
-        left: auto !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        transform: none !important;
-    }
-
-    [data-radix-popper-content-wrapper]:has([data-admin-notification-menu]) {
-        position: fixed !important;
-        top: calc(var(--admin-header-height, 3.25rem) + 0.5rem) !important;
-        right: 0.5rem !important;
-        left: 0.5rem !important;
-        width: calc(100vw - 1rem) !important;
-        height: auto !important;
-        max-width: calc(100vw - 1rem) !important;
-        transform: none !important;
-    }
-
-    [data-radix-popper-content-wrapper]:has([data-admin-notification-menu])
-        > [data-admin-notification-menu] {
-        position: relative !important;
-        top: auto !important;
-        right: auto !important;
-        left: auto !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        transform: none !important;
-    }
-
     [data-slot='dropdown-menu-content'] {
-        animation: none !important;
-        transition: none !important;
-        transform: none !important;
-        translate: none !important;
-        scale: none !important;
-    }
-
-    [data-admin-account-menu],
-    [data-admin-account-row-menu] {
-        position: fixed !important;
-        right: 0.5rem !important;
-        bottom: 0.5rem !important;
-        left: 0.5rem !important;
-        width: auto !important;
-        max-width: calc(100vw - 1rem) !important;
-        min-width: 0 !important;
-        transform: none !important;
-    }
-
-    [data-admin-notification-menu] {
-        position: fixed !important;
-        top: calc(var(--admin-header-height, 3.25rem) + 0.5rem) !important;
-        right: 0.5rem !important;
-        left: 0.5rem !important;
-        width: auto !important;
-        max-width: calc(100vw - 1rem) !important;
-        min-width: 0 !important;
-        transform: none !important;
-    }
-    .admin-theme [data-slot='dropdown-menu-content'] {
         max-width: calc(100vw - 1rem);
+        border-radius: 0.75rem;
     }
 
-    .admin-theme [data-admin-account-menu],
-    .admin-theme [data-admin-account-row-menu] {
-        position: fixed;
-        right: 0.5rem;
-        left: 0.5rem;
-        width: auto;
-        max-width: calc(100vw - 1rem);
+    .admin-theme [data-admin-users] .admin-inset-list {
+        gap: 0.75rem;
     }
+
+    .admin-theme [data-admin-users] .admin-inset-list > li {
+        border: 1px solid var(--admin-card-border);
+        border-radius: var(--admin-radius-card);
+        background: var(--card);
+        box-shadow: var(--admin-card-shadow);
+    }
+
+    .admin-theme [data-admin-users] .admin-inset-list > li + li::before {
+        content: none;
+    }
+
 
     .admin-theme [data-admin-account-filter-card] {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .admin-theme [data-admin-super-admin-row] {
-        display: grid;
-        grid-template-columns: 2.5rem minmax(0, 1fr);
-        align-items: center;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
         gap: 0.625rem;
         padding-block: 0.875rem;
     }
 
-    .admin-theme [data-admin-super-admin-row] [data-admin-account-role],
-    .admin-theme [data-admin-super-admin-row] [data-admin-account-status] {
-        grid-column: 2;
+    .admin-theme [data-admin-super-admin-row] > [data-admin-account-avatar] {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-role] {
         justify-self: start;
+        white-space: nowrap;
+    }
+
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-status] {
+        justify-self: start;
+        white-space: nowrap;
+    }
+
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-identity] {
+        display: grid;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        justify-self: stretch;
+        align-items: start;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-identity] strong,
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-identity] > span {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-theme [data-admin-super-admin-row] [data-admin-account-identity] strong {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 
     .admin-theme [data-admin-super-admin-card] [data-slot='card-header'] {
@@ -5597,6 +5560,16 @@ html.admin-theme {
     gap: 0.25rem;
 }
 
+[data-admin-account-menu],
+[data-admin-account-row-menu] {
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    border-radius: 0.75rem;
+    box-shadow:
+        0 16px 40px rgb(15 23 42 / 18%),
+        0 2px 8px rgb(15 23 42 / 8%);
+}
+
 .admin-theme [data-admin-error-page] {
     display: grid;
     min-height: min(72vh, 42rem);
@@ -5937,17 +5910,6 @@ html.admin-theme {
         padding: 1.5rem 1rem;
     }
 
-    .admin-theme
-        [data-admin-notification-menu][data-slot='dropdown-menu-content'] {
-        position: fixed !important;
-        top: calc(var(--admin-header-height) + 1rem) !important;
-        right: 0.5rem !important;
-        left: 0.5rem !important;
-        width: auto !important;
-        max-width: none !important;
-        max-height: calc(100dvh - var(--admin-header-height) - 2rem);
-        border-radius: 18px;
-    }
 }
 
 @media (max-width: 480px) {

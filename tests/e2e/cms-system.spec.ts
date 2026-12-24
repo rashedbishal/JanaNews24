@@ -272,6 +272,26 @@ test.describe('admin accounts', () => {
         await page.goto('/admin/admin-users');
 
         await expect(page.locator('[data-admin-super-admin-card]')).toBeVisible();
+        const superRow = page.locator('[data-admin-super-admin-row]').first();
+        await expect(superRow).toBeVisible();
+        const superIdentity = superRow.locator(
+            '[data-admin-account-identity]',
+        );
+        await expect(superIdentity).toBeVisible();
+        expect(
+            (await superIdentity.boundingBox())!.width,
+        ).toBeGreaterThanOrEqual(200);
+
+        const regularCard = page
+            .locator('[data-admin-users] .admin-inset-list > li')
+            .first();
+        await expect(regularCard).toBeVisible();
+        expect(
+            await regularCard.evaluate(
+                (element) => getComputedStyle(element).backgroundColor,
+            ),
+        ).not.toBe('rgba(0, 0, 0, 0)');
+
         expect(
             await page.evaluate(
                 () =>
@@ -301,6 +321,16 @@ test.describe('admin accounts', () => {
         expect(notificationBox).not.toBeNull();
         expect(notificationBox!.x).toBeGreaterThanOrEqual(0);
         expect(notificationBox!.x + notificationBox!.width).toBeLessThanOrEqual(320);
+        const notificationTriggerBox =
+            await page
+                .locator('[data-admin-topbar-notifications]')
+                .boundingBox();
+        expect(notificationTriggerBox).not.toBeNull();
+        expect(
+            notificationBox!.y -
+                (notificationTriggerBox!.y +
+                    notificationTriggerBox!.height),
+        ).toBeLessThanOrEqual(8);
     });
 });
 
