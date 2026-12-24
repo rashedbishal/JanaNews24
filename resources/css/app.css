@@ -5581,16 +5581,25 @@ html.admin-theme {
 
     .admin-theme [data-admin-topbar] > div:last-child {
         gap: 0.25rem;
-    }
-
-    .admin-theme [data-admin-theme-toggle],
-    .admin-theme [data-admin-topbar-notifications] {
-        display: none;
+        min-width: 0;
+        flex-wrap: nowrap;
     }
 
     .admin-theme [data-admin-locale-toggle] {
         min-width: 0;
         flex-shrink: 0;
+    }
+
+    .admin-theme [data-admin-theme-toggle] {
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    .admin-theme [data-admin-topbar-notifications],
+    .admin-theme [data-admin-topbar] [data-slot='dropdown-menu-trigger'] {
+        min-width: 2.25rem;
+        width: 2.25rem;
+        flex: 0 0 2.25rem;
     }
 
     .admin-theme [data-admin-account-layout],
@@ -5607,6 +5616,7 @@ html.admin-theme {
 
     .admin-theme [data-admin-account-profile-fields],
     .admin-theme [data-admin-account-profile-fields] > *,
+    .admin-theme [data-admin-account-profile-fields] > * > *,
     .admin-theme [data-admin-account-profile-card] input,
     .admin-theme [data-admin-account-profile-card] textarea,
     .admin-theme [data-admin-account-profile-card] select {
