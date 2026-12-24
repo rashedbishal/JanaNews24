@@ -81,6 +81,8 @@ export const bn = {
     'settings.personal.password': 'পাসওয়ার্ড',
     'settings.personal.appearance': 'দৃশ্যমানতা',
     'settings.personal.navigation': 'ব্যক্তিগত সেটিংস',
+    'settings.personal.description':
+        'আপনার প্রোফাইলের তথ্য, পাসওয়ার্ড ও প্রদর্শনের পছন্দ পরিচালনা করুন।',
     'settings.theme.title': 'থিম',
     'settings.theme.light': 'আলো',
     'settings.theme.dark': 'অন্ধকার',

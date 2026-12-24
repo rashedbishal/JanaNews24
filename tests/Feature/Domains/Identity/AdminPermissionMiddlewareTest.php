@@ -58,8 +58,9 @@ it('keeps the dashboard and own account pages available without module grants', 
     $admin = User::factory()->create();
 
     $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
-    $this->actingAs($admin)->get(route('admin.settings.profile.edit'))->assertOk();
-    $this->actingAs($admin)->get(route('admin.settings.password.edit'))->assertOk();
+    $this->actingAs($admin)
+        ->get(route('admin.personal-settings.index'))
+        ->assertOk();
 });
 
 it('shares role and resolved permissions only for admin-area pages', function (): void {

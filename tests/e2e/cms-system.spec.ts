@@ -359,7 +359,11 @@ test.describe('profile, password, theme and language', () => {
             baseURL: 'http://127.0.0.1:8765',
         });
         const me = await own.newPage();
-        await me.goto('/admin/settings/profile');
+        await me.goto('/admin/personal-settings');
+        await expect(me).toHaveURL(/\/admin\/personal-settings$/);
+        await expect(
+            me.locator('[data-admin-personal-settings-nav]'),
+        ).toHaveCount(0);
         await expect(me.locator('#bio')).toHaveAttribute('maxlength', '500');
         await expect(me.locator('#designation')).toHaveAttribute(
             'maxlength',
@@ -394,7 +398,7 @@ test.describe('profile, password, theme and language', () => {
             `$u = App\\Domains\\Identity\\Models\\User::create(['name' => 'E2E Pw', 'email' => '${email}', 'password' => '${PASSWORD}', 'is_active' => true, 'ui_locale' => 'en']); $u->forceFill(['role' => 'admin', 'email_verified_at' => now()])->save();`,
         );
         const session = await signIn(browser, email, PASSWORD);
-        await session.page.goto('/admin/settings/password');
+        await session.page.goto('/admin/personal-settings');
 
         await session.page.locator('#current_password').fill('wrong-current');
         await session.page.locator('#password').fill(STRONG);
@@ -493,8 +497,7 @@ test.describe('profile, password, theme and language', () => {
             '/admin/audit-logs',
             '/admin/admin-users',
             '/admin/settings',
-            '/admin/settings/profile',
-            '/admin/settings/password',
+            '/admin/personal-settings',
         ];
         for (const path of paths) {
             await page.goto(path);

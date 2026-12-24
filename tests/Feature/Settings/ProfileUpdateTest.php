@@ -3,14 +3,25 @@
 use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Models\User;
 
-test('profile page is displayed', function () {
+test('personal settings combines profile, password, and appearance settings', function () {
     $user = User::factory()->create();
 
     $response = $this
         ->actingAs($user)
-        ->get(route('admin.settings.profile.edit'));
+        ->get(route('admin.personal-settings.index'));
 
-    $response->assertOk()->assertInertia(fn ($page) => $page->component('admin/settings/profile'));
+    $response->assertOk()->assertInertia(fn ($page) => $page
+        ->component('admin/personal-settings/index')
+        ->has('profile')
+        ->has('passwordRules'));
+});
+
+test('legacy profile settings path redirects to the combined page', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('admin.settings.profile.edit'))
+        ->assertRedirect(route('admin.personal-settings.index'));
 });
 
 test('profile information can be updated', function () {
@@ -28,7 +39,7 @@ test('profile information can be updated', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('admin.settings.profile.edit'));
+        ->assertRedirect(route('admin.personal-settings.index'));
 
     $user->refresh();
 
@@ -102,7 +113,7 @@ test('email verification status is unchanged when the email address is unchanged
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('admin.settings.profile.edit'));
+        ->assertRedirect(route('admin.personal-settings.index'));
 
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });

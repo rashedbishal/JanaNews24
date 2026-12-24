@@ -44,9 +44,7 @@ const adminRoutes = [
     '/admin/audit-logs',
     '/admin/admin-users',
     '/admin/settings',
-    '/admin/settings/appearance',
-    '/admin/settings/profile',
-    '/admin/settings/password',
+    '/admin/personal-settings',
 ];
 
 function collectRuntimeFailures(page: Page) {

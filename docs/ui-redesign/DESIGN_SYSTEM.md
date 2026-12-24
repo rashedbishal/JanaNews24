@@ -4,46 +4,56 @@ The CMS theme is scoped to `.admin-theme` on the admin document root. Public and
 
 ## Color tokens
 
-| Token                                           | Light                                                            | Dark                                                             | Purpose                                     |
-| ----------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| `--admin-canvas`                                | `#E9EAED`                                                        | `#0F1013`                                                        | App canvas and sidebar surface              |
-| `--admin-canvas-bottom`                         | `#EEEDF0`                                                        | `#121317`                                                        | Gentle lower edge of the canvas gradient    |
-| `--admin-link`                                  | `#2865A3`                                                        | `#8DC8FF`                                                        | Accessible links                            |
-| `--admin-row-fill`                              | `#F6F5F8`                                                        | `#1D1E23`                                                        | Nested panels and secondary surfaces        |
-| `--admin-divider`                               | `rgb(15 23 42 / 8%)`                                             | `rgb(255 255 255 / 8%)`                                          | Short inset separators                      |
-| `--admin-divider-strong`                        | `rgb(15 23 42 / 14%)`                                            | `rgb(255 255 255 / 18%)`                                         | Dashed upload-zone boundary                 |
-| `--admin-card-border`                           | `rgb(15 23 42 / 5%)`                                             | `rgb(255 255 255 / 6%)`                                          | Nearly invisible card edge                  |
-| `--admin-row-hover`                             | `rgb(15 23 42 / 3%)`                                             | `rgb(255 255 255 / 3%)`                                          | Faint row hover tint                        |
-| `--admin-scrollbar-thumb`                       | `rgb(15 23 42 / 18%)`                                            | `rgb(255 255 255 / 18%)`                                         | Thin neutral admin scrollbar                |
-| `--admin-border-subtle`                         | `var(--admin-divider)`                                           | `var(--admin-divider)`                                           | Compatibility alias for inset dividers      |
-| `--background`                                  | `#E9EAED`                                                        | `#0F1013`                                                        | Semantic page background                    |
-| `--foreground`                                  | `#17191D`                                                        | `#F2F4F6`                                                        | Primary text                                |
-| `--card`, `--popover`                           | `#FEFEFF`                                                        | `#17181C`                                                        | Panels and portal surfaces                  |
-| `--card-foreground`, `--popover-foreground`     | `#17191D`                                                        | `#F2F4F6`                                                        | Panel text                                  |
-| `--primary`                                     | `#17191D`                                                        | `#F2F4F6`                                                        | Main action and emphasis                    |
-| `--primary-foreground`                          | `#FFFFFF`                                                        | `#0F1013`                                                        | Main-action text                            |
-| `--secondary`, `--muted`, `--accent`            | `#F6F5F8`                                                        | `#1D1E23`                                                        | Quiet fills and hover states                |
-| `--secondary-foreground`, `--accent-foreground` | `#25282D`                                                        | `#F2F4F6`                                                        | Secondary/hover text                        |
-| `--muted-foreground`                            | `#59616B`                                                        | `#B4BAC2`                                                        | Secondary text                              |
-| `--border`                                      | `var(--admin-card-border)`                                       | `var(--admin-card-border)`                                       | Card and panel edge                         |
-| `--input`                                       | `rgb(15 23 42 / 10%)`                                            | `rgb(255 255 255 / 10%)`                                         | Clear but light control border              |
-| `--ring`                                        | `#C74634`                                                        | `#FF8A78`                                                        | Focus indicator                             |
-| `--destructive`                                 | `#B42318`                                                        | `#FF8A78`                                                        | Destructive action                          |
-| `--chart-1` … `--chart-5`                       | `#E5533D`, `#4387C5`, `#43A875`, `#D49A31`, `#8467C8`            | `#FF8A78`, `#76B8F0`, `#76D6A4`, `#F0C36E`, `#B8A0F0`            | Existing shared chart palette               |
-| `--admin-chart-1` … `--admin-chart-6`           | `#E5533D`, `#4387C5`, `#64748B`, `#34865C`, `#B37812`, `#8467C8` | `#FF8A78`, `#76B8F0`, `#94A3B8`, `#76D6A4`, `#F0C36E`, `#B8A0F0` | Admin analytics chart and data-bar colors   |
-| `--admin-code-bg`, `--admin-code-fg`            | `#F1F3F5`, `#1F2937`                                             | `#111318`, `#E5E7EB`                                             | Readable HTML-ad code surface               |
-| `--sidebar`                                     | `#E9EAED`                                                        | `#0F1013`                                                        | Sidebar canvas                              |
-| `--sidebar-foreground`                          | `#59616B`                                                        | `#B4BAC2`                                                        | Sidebar text                                |
-| `--sidebar-primary`                             | `#FEFEFF`                                                        | `#17181C`                                                        | Active nav background                       |
-| `--sidebar-primary-foreground`                  | `#17191D`                                                        | `#F2F4F6`                                                        | Active nav text                             |
-| `--sidebar-accent`                              | `#F6F5F8`                                                        | `#1D1E23`                                                        | Sidebar hover fill                          |
-| `--sidebar-accent-foreground`                   | `#25282D`                                                        | `#F2F4F6`                                                        | Sidebar hover text                          |
-| `--sidebar-border`                              | `transparent`                                                    | `transparent`                                                    | No sidebar edge                             |
-| `--sidebar-ring`                                | `#C74634`                                                        | `#FF8A78`                                                        | Sidebar focus indicator                     |
-| `--admin-provider-youtube-soft`                 | `#FCE8E6`                                                        | `#3D2020`                                                        | Muted YouTube provider tile                 |
-| `--admin-provider-youtube-foreground`           | `#A50E0E`                                                        | `#FFB4A8`                                                        | YouTube provider icon                       |
-| `--admin-provider-facebook-soft`                | `#E7F0FF`                                                        | `#1C2B3D`                                                        | Muted Facebook provider tile                |
-| `--admin-provider-facebook-foreground`          | `#1D4ED8`                                                        | `#A9CCFF`                                                        | Facebook provider icon                      |
+| Token                                           | Light                                                            | Dark                                                             | Purpose                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| `--admin-canvas`                                | `#E9EAED`                                                        | `#0F1013`                                                        | App canvas and sidebar surface            |
+| `--admin-canvas-bottom`                         | `#EEEDF0`                                                        | `#121317`                                                        | Gentle lower edge of the canvas gradient  |
+| `--admin-danger-solid-bg`                       | `#DC2626`                                                        | `#C62828`                                                        | Solid destructive actions                 |
+| `--admin-danger-solid-fg`                       | `#FFFFFF`                                                        | `#FFFFFF`                                                        | Solid destructive action text             |
+| `--admin-danger-solid-hover-bg`                 | `#B91C1C`                                                        | `#B71C1C`                                                        | Solid destructive hover                   |
+| `--admin-danger-solid-active-bg`                | `#991B1B`                                                        | `#991B1B`                                                        | Solid destructive pressed state           |
+| `--admin-danger-ring`                           | `#B42318`                                                        | `#FF8A78`                                                        | Destructive focus ring                    |
+| `--admin-danger-soft-bg`                        | `#FAE4E5`                                                        | `#2D2F32`                                                        | Secondary destructive surface             |
+| `--admin-danger-soft-fg`                        | `#9F1239`                                                        | `#FFB4A8`                                                        | Secondary destructive text                |
+| `--admin-danger-soft-border`                    | `#9F1239`                                                        | `#FFB4A8`                                                        | Secondary destructive border              |
+| `--admin-drawer-bg`                             | `#FEFEFF`                                                        | `#17181C`                                                        | Opaque mobile admin drawer                |
+| `--admin-overlay-bg`                            | `rgb(0 0 0 / 45%)`                                               | `rgb(0 0 0 / 45%)`                                               | Mobile navigation overlay                 |
+| `--admin-link`                                  | `#2865A3`                                                        | `#8DC8FF`                                                        | Accessible links                          |
+| `--admin-row-fill`                              | `#F6F5F8`                                                        | `#1D1E23`                                                        | Nested panels and secondary surfaces      |
+| `--admin-divider`                               | `rgb(15 23 42 / 8%)`                                             | `rgb(255 255 255 / 8%)`                                          | Short inset separators                    |
+| `--admin-divider-strong`                        | `rgb(15 23 42 / 14%)`                                            | `rgb(255 255 255 / 18%)`                                         | Dashed upload-zone boundary               |
+| `--admin-card-border`                           | `rgb(15 23 42 / 5%)`                                             | `rgb(255 255 255 / 6%)`                                          | Nearly invisible card edge                |
+| `--admin-row-hover`                             | `rgb(15 23 42 / 3%)`                                             | `rgb(255 255 255 / 3%)`                                          | Faint row hover tint                      |
+| `--admin-scrollbar-thumb`                       | `rgb(15 23 42 / 18%)`                                            | `rgb(255 255 255 / 18%)`                                         | Thin neutral admin scrollbar              |
+| `--admin-border-subtle`                         | `var(--admin-divider)`                                           | `var(--admin-divider)`                                           | Compatibility alias for inset dividers    |
+| `--background`                                  | `#E9EAED`                                                        | `#0F1013`                                                        | Semantic page background                  |
+| `--foreground`                                  | `#17191D`                                                        | `#F2F4F6`                                                        | Primary text                              |
+| `--card`, `--popover`                           | `#FEFEFF`                                                        | `#17181C`                                                        | Panels and portal surfaces                |
+| `--card-foreground`, `--popover-foreground`     | `#17191D`                                                        | `#F2F4F6`                                                        | Panel text                                |
+| `--primary`                                     | `#17191D`                                                        | `#F2F4F6`                                                        | Main action and emphasis                  |
+| `--primary-foreground`                          | `#FFFFFF`                                                        | `#0F1013`                                                        | Main-action text                          |
+| `--secondary`, `--muted`, `--accent`            | `#F6F5F8`                                                        | `#1D1E23`                                                        | Quiet fills and hover states              |
+| `--secondary-foreground`, `--accent-foreground` | `#25282D`                                                        | `#F2F4F6`                                                        | Secondary/hover text                      |
+| `--muted-foreground`                            | `#59616B`                                                        | `#B4BAC2`                                                        | Secondary text                            |
+| `--border`                                      | `var(--admin-card-border)`                                       | `var(--admin-card-border)`                                       | Card and panel edge                       |
+| `--input`                                       | `rgb(15 23 42 / 10%)`                                            | `rgb(255 255 255 / 10%)`                                         | Clear but light control border            |
+| `--ring`                                        | `#C74634`                                                        | `#FF8A78`                                                        | Focus indicator                           |
+| `--destructive`                                 | `#B42318`                                                        | `#FF8A78`                                                        | Destructive action                        |
+| `--chart-1` … `--chart-5`                       | `#E5533D`, `#4387C5`, `#43A875`, `#D49A31`, `#8467C8`            | `#FF8A78`, `#76B8F0`, `#76D6A4`, `#F0C36E`, `#B8A0F0`            | Existing shared chart palette             |
+| `--admin-chart-1` … `--admin-chart-6`           | `#E5533D`, `#4387C5`, `#64748B`, `#34865C`, `#B37812`, `#8467C8` | `#FF8A78`, `#76B8F0`, `#94A3B8`, `#76D6A4`, `#F0C36E`, `#B8A0F0` | Admin analytics chart and data-bar colors |
+| `--admin-code-bg`, `--admin-code-fg`            | `#F1F3F5`, `#1F2937`                                             | `#111318`, `#E5E7EB`                                             | Readable HTML-ad code surface             |
+| `--sidebar`                                     | `#E9EAED`                                                        | `#0F1013`                                                        | Sidebar canvas                            |
+| `--sidebar-foreground`                          | `#59616B`                                                        | `#B4BAC2`                                                        | Sidebar text                              |
+| `--sidebar-primary`                             | `#FEFEFF`                                                        | `#17181C`                                                        | Active nav background                     |
+| `--sidebar-primary-foreground`                  | `#17191D`                                                        | `#F2F4F6`                                                        | Active nav text                           |
+| `--sidebar-accent`                              | `#F6F5F8`                                                        | `#1D1E23`                                                        | Sidebar hover fill                        |
+| `--sidebar-accent-foreground`                   | `#25282D`                                                        | `#F2F4F6`                                                        | Sidebar hover text                        |
+| `--sidebar-border`                              | `transparent`                                                    | `transparent`                                                    | No sidebar edge                           |
+| `--sidebar-ring`                                | `#C74634`                                                        | `#FF8A78`                                                        | Sidebar focus indicator                   |
+| `--admin-provider-youtube-soft`                 | `#FCE8E6`                                                        | `#3D2020`                                                        | Muted YouTube provider tile               |
+| `--admin-provider-youtube-foreground`           | `#A50E0E`                                                        | `#FFB4A8`                                                        | YouTube provider icon                     |
+| `--admin-provider-facebook-soft`                | `#E7F0FF`                                                        | `#1C2B3D`                                                        | Muted Facebook provider tile              |
+| `--admin-provider-facebook-foreground`          | `#1D4ED8`                                                        | `#A9CCFF`                                                        | Facebook provider icon                    |
 
 ### Status colors
 
@@ -85,10 +95,10 @@ Dark mode uses the same radii, with low-opacity black shadows retained only wher
 
 ### Shell geometry tokens
 
-| Token | Desktop | Mobile | Purpose |
-| --- | --- | --- | --- |
-| `--admin-header-height` | `56px` | `52px` | Sticky CMS header height |
-| `--admin-content-gutter` | `28px` | `16px` | Shared page and header horizontal alignment |
+| Token                    | Desktop | Mobile | Purpose                                     |
+| ------------------------ | ------- | ------ | ------------------------------------------- |
+| `--admin-header-height`  | `56px`  | `52px` | Sticky CMS header height                    |
+| `--admin-content-gutter` | `28px`  | `16px` | Shared page and header horizontal alignment |
 
 ## Icons and motion
 
@@ -102,7 +112,8 @@ Dark mode uses the same radii, with low-opacity black shadows retained only wher
 - The sidebar and sticky top bar share the same fixed canvas gradient; the top bar is opaque and has only a scroll-triggered inset hairline. The sidebar has no edge, outline, or shadow; active links are quiet card surfaces. The scrolling navigation fades over its final 16px and keeps 16px of bottom scroll padding.
 - The admin sidebar has no user block in its footer. Profile settings and logout remain in the top-bar user menu; password and site settings remain in the system navigation. The adjacent language and theme controls are compact segmented pills, with Sun/Moon theme choices and translated accessible labels.
 - Primary buttons use near-black on light mode and light text on dark mode; controls use a `12px` radius and a light visible border. Inputs are 40px high with a visible coral-accent focus ring.
-- Tables retain sorting, selection, pagination and row actions. Header text is compact and muted; rows use inset hairlines and a faint rounded hover tint.
+- Destructive primary actions use the solid danger tokens; secondary remove actions and destructive status badges use the soft danger tokens. Contrast is at least 4.83:1 for solid text, 6.60:1 for soft text, and 6.52:1 for the light focus ring; dark mode values are 5.62:1, 7.89:1, and 7.74:1 respectively.
+- Tables retain sorting, selection, pagination and row actions. Header text is compact and muted; rows use inset hairlines. Hover feedback is reserved for interactive links, controls, and selectable tiles, not static list or table containers.
 - Existing stat values remain unchanged and render with short centered divider ticks, becoming a 2×2 grid at narrow widths.
 - Admin scrollbars are thin, use a transparent track, have no arrow buttons, and remain scoped to `.admin-theme`.
 - Dialogs, dropdowns, tooltips, selects and Sonner toasts inherit theme variables through the root element, including when rendered into portals.

@@ -82,6 +82,8 @@ export const en = {
     'settings.personal.password': 'Password',
     'settings.personal.appearance': 'Appearance',
     'settings.personal.navigation': 'Personal settings',
+    'settings.personal.description':
+        'Manage your profile details, password, and display preferences.',
     'settings.theme.title': 'Theme',
     'settings.theme.light': 'Light',
     'settings.theme.dark': 'Dark',

@@ -1,5 +1,25 @@
 # UI redesign changelog
 
+## Chunk 63 — Admin consistency fixes
+
+- Restored the original horizontal tabs, unboxed form width, and in-flow save
+  action on Site settings while retaining its current settings fields.
+- Added admin-only solid and soft destructive-control tokens and applied them
+  to buttons, badges, alerts, and destructive menu items. The homepage “Delete
+  section” action is solid red with white text; row-level remove actions remain
+  soft. Added a contrast regression check and documented the sweep in
+  `DESTRUCTIVE-SWEEP.md`.
+- Removed hover fills from static admin table/list/card containers while
+  retaining feedback on interactive links, controls, and selectable tiles.
+  Added the reviewed interactive-hover allowlist to `npm run check`.
+- Restored a vertically scrollable, evenly spaced collapsed sidebar with
+  full-size icon targets and made the mobile drawer explicitly opaque with
+  safe-area padding and a separate overlay.
+- Combined personal profile, password, and appearance settings at
+  `/admin/personal-settings` as a single scrollable page; the existing Site
+  settings route remains `/admin/settings`, and prior personal-page URLs
+  redirect to the combined page without section fragments.
+
 ## Chunk 62 — Shell cleanup
 
 - Removed the static initials/name/chevron block from the admin sidebar footer; it contained no menu or actions. The top-bar user dropdown remains unchanged with Profile settings and Logout. Password, Site settings, Admin accounts, and Audit logs remain in their sidebar navigation groups.

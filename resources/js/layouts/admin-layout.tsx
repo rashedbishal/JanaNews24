@@ -19,7 +19,6 @@ import {
     Mail,
     Megaphone,
     Home,
-    KeyRound,
     Radio,
     Settings,
     Tags,
@@ -87,8 +86,7 @@ import {
     readAll as readAllNotifications,
     summary as notificationsSummaryRoute,
 } from '@/routes/admin/notifications';
-import { edit as profileSettings } from '@/routes/admin/settings/profile';
-import { edit as passwordSettings } from '@/routes/admin/settings/password';
+import { index as personalSettingsIndex } from '@/routes/admin/personal-settings';
 import { index as siteSettingsIndex } from '@/routes/admin/settings';
 import { logout } from '@/routes';
 import type {
@@ -399,7 +397,7 @@ function UserMenu({ user }: { user: User }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                    <Link href={profileSettings()}>
+                    <Link href={personalSettingsIndex().url}>
                         {t('common.profileSettings')}
                     </Link>
                 </DropdownMenuItem>
@@ -637,11 +635,14 @@ export default function AdminLayout({ children }: Props) {
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isCurrentUrl(
-                                            profileSettings(),
+                                            personalSettingsIndex().url,
                                         )}
                                         tooltip={t('nav.settings')}
                                     >
-                                        <Link href={profileSettings()} prefetch>
+                                        <Link
+                                            href={personalSettingsIndex().url}
+                                            prefetch
+                                        >
                                             <Settings />
                                             <span>{t('nav.settings')}</span>
                                         </Link>
@@ -669,23 +670,6 @@ export default function AdminLayout({ children }: Props) {
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 )}
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(
-                                            passwordSettings(),
-                                        )}
-                                        tooltip={t('nav.password')}
-                                    >
-                                        <Link
-                                            href={passwordSettings()}
-                                            prefetch
-                                        >
-                                            <KeyRound />
-                                            <span>{t('nav.password')}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
                                 {auth.role === 'super_admin' && (
                                     <SidebarMenuItem>
                                         <SidebarMenuButton

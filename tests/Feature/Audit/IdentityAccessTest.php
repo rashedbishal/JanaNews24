@@ -48,6 +48,7 @@ function auditAdminRouteDataset(): array
     $allowlist = [
         'admin.dashboard',
         'admin.locale.update',
+        'admin.personal-settings.index',
         'admin.settings.profile.edit',
         'admin.settings.profile.update',
         'admin.settings.password.edit',
@@ -454,7 +455,7 @@ it('ignores role and permission fields in own-profile updates', function (): voi
             'role' => StaffRole::SuperAdmin->value,
             'permissions' => [AdminPermission::SettingsEdit->value],
         ])
-        ->assertRedirect(route('admin.settings.profile.edit'));
+        ->assertRedirect(route('admin.personal-settings.index'));
 
     expect($user->fresh()->role)->toBe(StaffRole::Admin)
         ->and(DB::table('user_permissions')->where('user_id', $user->getKey())->exists())

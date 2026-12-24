@@ -410,16 +410,19 @@ Route::middleware([
             ->middleware('permission:tags.delete')->name('destroy');
     });
 
-    Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
+    Route::get('/personal-settings', [ProfileController::class, 'edit'])
+        ->name('personal-settings.index');
+    Route::get('/settings/profile', static fn () => redirect('/admin/personal-settings'))
+        ->name('settings.profile.edit');
     Route::patch('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
 
-    Route::get('/settings/password', [PasswordController::class, 'edit'])
+    Route::get('/settings/password', static fn () => redirect('/admin/personal-settings'))
         ->name('settings.password.edit');
     Route::put('/settings/password', [PasswordController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('settings.password.update');
 
-    Route::inertia('/settings/appearance', 'admin/settings/appearance')
+    Route::get('/settings/appearance', static fn () => redirect('/admin/personal-settings'))
         ->name('settings.appearance.edit');
 
     Route::get('/_kit', static function (Request $request) {

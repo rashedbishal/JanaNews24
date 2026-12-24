@@ -18,6 +18,22 @@ async function openSettings(page: Page, tab: string) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
 }
 
+test('site settings sections use the horizontal tab bar', async ({ page }) => {
+    await page.goto('/admin/settings');
+
+    const tabs = page.locator('[data-admin-site-settings-nav]');
+    const content = page.locator('[data-admin-settings]');
+    const tabWidth = await tabs.evaluate(
+        (element) => element.getBoundingClientRect().width,
+    );
+    const contentWidth = await content.evaluate(
+        (element) => element.getBoundingClientRect().width,
+    );
+
+    await expect(tabs).toHaveCSS('display', 'flex');
+    expect(tabWidth).toBeGreaterThan(contentWidth * 0.8);
+});
+
 async function save(page: Page) {
     // Most tabs share "Save changes"; the Login page tab has its own "Save".
     await page.getByRole('button', { name: /^Save( changes)?$/ }).click();

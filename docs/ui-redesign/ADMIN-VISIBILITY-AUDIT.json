@@ -1,0 +1,925 @@
+{
+    "generatedAt": "2026-12-24T09:50:24.855Z",
+    "target": "http://127.0.0.1:8765",
+    "database": "Not accessed by this Playwright audit.",
+    "viewports": [
+        390,
+        500,
+        700,
+        768,
+        1440
+    ],
+    "screenshots": [
+        "docs/ui-redesign/screens/Chunk63/homepage-light-en-1440.png",
+        "docs/ui-redesign/screens/Chunk63/site-settings-light-1440.png",
+        "docs/ui-redesign/screens/Chunk63/sidebar-collapsed-light-1440.png",
+        "docs/ui-redesign/screens/Chunk63/sidebar-collapsed-light-768.png",
+        "docs/ui-redesign/screens/Chunk63/mobile-drawer-light-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-light-en-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-light-bn-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-light-en-1440.png",
+        "docs/ui-redesign/screens/Chunk63/homepage-dark-en-1440.png",
+        "docs/ui-redesign/screens/Chunk63/site-settings-dark-1440.png",
+        "docs/ui-redesign/screens/Chunk63/sidebar-collapsed-dark-1440.png",
+        "docs/ui-redesign/screens/Chunk63/sidebar-collapsed-dark-768.png",
+        "docs/ui-redesign/screens/Chunk63/mobile-drawer-dark-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-dark-en-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-dark-bn-390.png",
+        "docs/ui-redesign/screens/Chunk63/personal-settings-dark-en-1440.png"
+    ],
+    "checks": [
+        {
+            "name": "homepage 1440px horizontal fit",
+            "passed": true,
+            "viewportWidth": 1440,
+            "documentWidth": 1430,
+            "headerHeight": 56,
+            "controls": [
+                {
+                    "left": 951,
+                    "right": 1023,
+                    "width": 72
+                },
+                {
+                    "left": 1031,
+                    "right": 1103,
+                    "width": 72
+                },
+                {
+                    "left": 1111,
+                    "right": 1147,
+                    "width": 36
+                },
+                {
+                    "left": 1155,
+                    "right": 1402,
+                    "width": 247
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "homepage 1440px header height",
+            "passed": true,
+            "actual": 56,
+            "expected": 56
+        },
+        {
+            "name": "light destructive-button text contrast",
+            "passed": true,
+            "count": 10,
+            "buttons": [
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(220, 38, 38)",
+                    "focusRing": "#b42318",
+                    "label": "Delete section",
+                    "contrast": 4.83
+                }
+            ]
+        },
+        {
+            "name": "light sidebar/header top pixel match",
+            "passed": true,
+            "sidebarPixel": [
+                233,
+                234,
+                237,
+                255
+            ],
+            "headerPixel": [
+                233,
+                234,
+                237,
+                255
+            ],
+            "maximumChannelDifference": 1
+        },
+        {
+            "name": "light collapsed sidebar spacing at 1440px",
+            "passed": true,
+            "overflowY": "auto",
+            "centers": [
+                104,
+                148,
+                192,
+                236,
+                280,
+                324,
+                368,
+                412,
+                456,
+                500,
+                544,
+                588,
+                632,
+                676,
+                720,
+                764,
+                808,
+                852,
+                896
+            ],
+            "labels": [
+                "Dashboard",
+                "Articles",
+                "Categories",
+                "Tags",
+                "Photos and media",
+                "Photo galleries",
+                "Videos",
+                "Contributors",
+                "Homepage",
+                "Breaking news",
+                "Notice strips",
+                "Comments",
+                "Newsletter",
+                "Analytics",
+                "Advertising",
+                "Settings",
+                "Site settings",
+                "Admin accounts",
+                "Audit logs"
+            ],
+            "scrollHeight": 848,
+            "clientHeight": 808,
+            "gaps": [
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44
+            ],
+            "regularSpacing": true,
+            "scrollable": true,
+            "finalItemsVisible": true
+        },
+        {
+            "name": "light collapsed sidebar spacing at 768px",
+            "passed": true,
+            "overflowY": "auto",
+            "centers": [
+                96,
+                140,
+                184,
+                228,
+                272,
+                316,
+                360,
+                404,
+                448,
+                492,
+                536,
+                580,
+                624,
+                668,
+                712,
+                756,
+                800,
+                844,
+                888
+            ],
+            "labels": [
+                "Dashboard",
+                "Articles",
+                "Categories",
+                "Tags",
+                "Photos and media",
+                "Photo galleries",
+                "Videos",
+                "Contributors",
+                "Homepage",
+                "Breaking news",
+                "Notice strips",
+                "Comments",
+                "Newsletter",
+                "Analytics",
+                "Advertising",
+                "Settings",
+                "Site settings",
+                "Admin accounts",
+                "Audit logs"
+            ],
+            "scrollHeight": 848,
+            "clientHeight": 816,
+            "gaps": [
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44
+            ],
+            "regularSpacing": true,
+            "scrollable": true,
+            "finalItemsVisible": true
+        },
+        {
+            "name": "light mobile drawer at 390px",
+            "passed": true,
+            "background": "rgb(254, 254, 255)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "light mobile drawer at 500px",
+            "passed": true,
+            "background": "rgb(254, 254, 255)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "light mobile drawer at 700px",
+            "passed": true,
+            "background": "rgb(254, 254, 255)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "personal-settings-light-en 390px horizontal fit",
+            "passed": true,
+            "viewportWidth": 390,
+            "documentWidth": 380,
+            "headerHeight": 52,
+            "controls": [
+                {
+                    "left": 80,
+                    "right": 152,
+                    "width": 72
+                },
+                {
+                    "left": 160,
+                    "right": 232,
+                    "width": 72
+                },
+                {
+                    "left": 240,
+                    "right": 276,
+                    "width": 36
+                },
+                {
+                    "left": 284,
+                    "right": 364,
+                    "width": 80
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-light-en 390px header height",
+            "passed": true,
+            "actual": 52,
+            "expected": 52
+        },
+        {
+            "name": "personal-settings-light-bn 390px horizontal fit",
+            "passed": true,
+            "viewportWidth": 390,
+            "documentWidth": 380,
+            "headerHeight": 52,
+            "controls": [
+                {
+                    "left": 80,
+                    "right": 152,
+                    "width": 72
+                },
+                {
+                    "left": 160,
+                    "right": 232,
+                    "width": 72
+                },
+                {
+                    "left": 240,
+                    "right": 276,
+                    "width": 36
+                },
+                {
+                    "left": 284,
+                    "right": 364,
+                    "width": 80
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-light-bn 390px header height",
+            "passed": true,
+            "actual": 52,
+            "expected": 52
+        },
+        {
+            "name": "personal-settings-light-en 1440px horizontal fit",
+            "passed": true,
+            "viewportWidth": 1440,
+            "documentWidth": 1430,
+            "headerHeight": 56,
+            "controls": [
+                {
+                    "left": 951,
+                    "right": 1023,
+                    "width": 72
+                },
+                {
+                    "left": 1031,
+                    "right": 1103,
+                    "width": 72
+                },
+                {
+                    "left": 1111,
+                    "right": 1147,
+                    "width": 36
+                },
+                {
+                    "left": 1155,
+                    "right": 1402,
+                    "width": 247
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-light-en 1440px header height",
+            "passed": true,
+            "actual": 56,
+            "expected": 56
+        },
+        {
+            "name": "homepage 1440px horizontal fit",
+            "passed": true,
+            "viewportWidth": 1440,
+            "documentWidth": 1430,
+            "headerHeight": 56,
+            "controls": [
+                {
+                    "left": 951,
+                    "right": 1023,
+                    "width": 72
+                },
+                {
+                    "left": 1031,
+                    "right": 1103,
+                    "width": 72
+                },
+                {
+                    "left": 1111,
+                    "right": 1147,
+                    "width": 36
+                },
+                {
+                    "left": 1155,
+                    "right": 1402,
+                    "width": 247
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "homepage 1440px header height",
+            "passed": true,
+            "actual": 56,
+            "expected": 56
+        },
+        {
+            "name": "dark destructive-button text contrast",
+            "passed": true,
+            "count": 10,
+            "buttons": [
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                },
+                {
+                    "text": "rgb(255, 255, 255)",
+                    "background": "rgb(198, 40, 40)",
+                    "focusRing": "",
+                    "label": "Delete section",
+                    "contrast": 5.62
+                }
+            ]
+        },
+        {
+            "name": "dark sidebar/header top pixel match",
+            "passed": true,
+            "sidebarPixel": [
+                15,
+                16,
+                19,
+                255
+            ],
+            "headerPixel": [
+                15,
+                16,
+                19,
+                255
+            ],
+            "maximumChannelDifference": 1
+        },
+        {
+            "name": "dark collapsed sidebar spacing at 1440px",
+            "passed": true,
+            "overflowY": "auto",
+            "centers": [
+                96,
+                140,
+                184,
+                228,
+                272,
+                316,
+                360,
+                404,
+                448,
+                492,
+                536,
+                580,
+                624,
+                668,
+                712,
+                756,
+                800,
+                844,
+                888
+            ],
+            "labels": [
+                "Dashboard",
+                "Articles",
+                "Categories",
+                "Tags",
+                "Photos and media",
+                "Photo galleries",
+                "Videos",
+                "Contributors",
+                "Homepage",
+                "Breaking news",
+                "Notice strips",
+                "Comments",
+                "Newsletter",
+                "Analytics",
+                "Advertising",
+                "Settings",
+                "Site settings",
+                "Admin accounts",
+                "Audit logs"
+            ],
+            "scrollHeight": 848,
+            "clientHeight": 816,
+            "gaps": [
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44
+            ],
+            "regularSpacing": true,
+            "scrollable": true,
+            "finalItemsVisible": true
+        },
+        {
+            "name": "dark collapsed sidebar spacing at 768px",
+            "passed": true,
+            "overflowY": "auto",
+            "centers": [
+                96,
+                140,
+                184,
+                228,
+                272,
+                316,
+                360,
+                404,
+                448,
+                492,
+                536,
+                580,
+                624,
+                668,
+                712,
+                756,
+                800,
+                844,
+                888
+            ],
+            "labels": [
+                "Dashboard",
+                "Articles",
+                "Categories",
+                "Tags",
+                "Photos and media",
+                "Photo galleries",
+                "Videos",
+                "Contributors",
+                "Homepage",
+                "Breaking news",
+                "Notice strips",
+                "Comments",
+                "Newsletter",
+                "Analytics",
+                "Advertising",
+                "Settings",
+                "Site settings",
+                "Admin accounts",
+                "Audit logs"
+            ],
+            "scrollHeight": 848,
+            "clientHeight": 816,
+            "gaps": [
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44,
+                44
+            ],
+            "regularSpacing": true,
+            "scrollable": true,
+            "finalItemsVisible": true
+        },
+        {
+            "name": "dark mobile drawer at 390px",
+            "passed": true,
+            "background": "rgb(23, 24, 28)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "dark mobile drawer at 500px",
+            "passed": true,
+            "background": "rgb(23, 24, 28)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "dark mobile drawer at 700px",
+            "passed": true,
+            "background": "rgb(23, 24, 28)",
+            "opacity": "1",
+            "backdropFilter": "none",
+            "state": "open",
+            "zIndex": 61,
+            "paddingBottom": "0px",
+            "overflowY": "auto",
+            "safeAreaPadding": "16px",
+            "overlay": {
+                "background": "rgba(0, 0, 0, 0.45)",
+                "opacity": "1",
+                "zIndex": 60
+            },
+            "drawerStyleIsOpaque": true,
+            "scrollable": true,
+            "overlayStacking": true
+        },
+        {
+            "name": "personal-settings-dark-en 390px horizontal fit",
+            "passed": true,
+            "viewportWidth": 390,
+            "documentWidth": 380,
+            "headerHeight": 52,
+            "controls": [
+                {
+                    "left": 80,
+                    "right": 152,
+                    "width": 72
+                },
+                {
+                    "left": 160,
+                    "right": 232,
+                    "width": 72
+                },
+                {
+                    "left": 240,
+                    "right": 276,
+                    "width": 36
+                },
+                {
+                    "left": 284,
+                    "right": 364,
+                    "width": 80
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-dark-en 390px header height",
+            "passed": true,
+            "actual": 52,
+            "expected": 52
+        },
+        {
+            "name": "personal-settings-dark-bn 390px horizontal fit",
+            "passed": true,
+            "viewportWidth": 390,
+            "documentWidth": 380,
+            "headerHeight": 52,
+            "controls": [
+                {
+                    "left": 80,
+                    "right": 152,
+                    "width": 72
+                },
+                {
+                    "left": 160,
+                    "right": 232,
+                    "width": 72
+                },
+                {
+                    "left": 240,
+                    "right": 276,
+                    "width": 36
+                },
+                {
+                    "left": 284,
+                    "right": 364,
+                    "width": 80
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-dark-bn 390px header height",
+            "passed": true,
+            "actual": 52,
+            "expected": 52
+        },
+        {
+            "name": "personal-settings-dark-en 1440px horizontal fit",
+            "passed": true,
+            "viewportWidth": 1440,
+            "documentWidth": 1430,
+            "headerHeight": 56,
+            "controls": [
+                {
+                    "left": 951,
+                    "right": 1023,
+                    "width": 72
+                },
+                {
+                    "left": 1031,
+                    "right": 1103,
+                    "width": 72
+                },
+                {
+                    "left": 1111,
+                    "right": 1147,
+                    "width": 36
+                },
+                {
+                    "left": 1155,
+                    "right": 1402,
+                    "width": 247
+                }
+            ],
+            "noHorizontalOverflow": true,
+            "controlsFit": true
+        },
+        {
+            "name": "personal-settings-dark-en 1440px header height",
+            "passed": true,
+            "actual": 56,
+            "expected": 56
+        }
+    ],
+    "failures": []
+}

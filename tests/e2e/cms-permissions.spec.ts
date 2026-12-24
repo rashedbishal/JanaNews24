@@ -39,9 +39,7 @@ const createPages = [
 const alwaysAllowed = [
     '/admin',
     '/admin/notifications',
-    '/admin/settings/profile',
-    '/admin/settings/password',
-    '/admin/settings/appearance',
+    '/admin/personal-settings',
 ];
 
 async function status(page: Page, path: string) {

@@ -5,14 +5,14 @@ use App\Domains\Identity\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('password settings page is displayed without password confirmation', function () {
+test('combined personal settings page includes password rules without confirmation data', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('admin.settings.password.edit'))
+        ->get(route('admin.personal-settings.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/settings/password')
+            ->component('admin/personal-settings/index')
             ->has('passwordRules'));
 });
 
@@ -30,7 +30,7 @@ test('password can be updated using the current password', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('admin.settings.password.edit'));
+        ->assertRedirect(route('admin.personal-settings.index'));
 
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
     expect(AuditLog::query()->where('action', 'profile.password_changed')->exists())
@@ -52,15 +52,13 @@ test('password update requires the correct current password', function () {
         ->assertRedirect(route('admin.settings.password.edit'));
 });
 
-test('profile and appearance settings remain available', function () {
+test('legacy profile and appearance paths lead to the combined settings page', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->get(route('admin.settings.profile.edit'))
-        ->assertOk();
+        ->assertRedirect(route('admin.personal-settings.index'));
 
     $this->get(route('admin.settings.appearance.edit'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/settings/appearance'));
+        ->assertRedirect(route('admin.personal-settings.index'));
 });

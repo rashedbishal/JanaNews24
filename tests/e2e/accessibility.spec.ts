@@ -63,8 +63,7 @@ const cmsPages = [
     '/admin/admin-users',
     '/admin/admin-users/create',
     '/admin/settings',
-    '/admin/settings/profile',
-    '/admin/settings/password',
+    '/admin/personal-settings',
 ];
 
 test.describe('axe: public and reader pages', () => {

@@ -6,6 +6,7 @@ use App\Domains\Audit\Services\AuditLogger;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ class ProfileController extends Controller
 
         abort_unless($user instanceof User, 403);
 
-        return Inertia::render('admin/settings/profile', [
+        return Inertia::render('admin/personal-settings/index', [
             'profile' => [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -33,6 +34,7 @@ class ProfileController extends Controller
                 'email_verified_at' => $user->email_verified_at?->toISOString(),
             ],
             'mustVerifyEmail' => $user->email !== null,
+            'passwordRules' => PasswordPolicy::describe(),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -71,7 +73,8 @@ class ProfileController extends Controller
             ]);
         });
 
-        return to_route('admin.settings.profile.edit')
+        return redirect()
+            ->route('admin.personal-settings.index')
             ->with('success', __('admin.flash.profile_updated'));
     }
 }

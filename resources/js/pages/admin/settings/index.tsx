@@ -151,7 +151,14 @@ export default function SiteSettingsIndex({
         { key: 'comments', label: t('settings.group.comments') },
         { key: 'display', label: t('settings.group.display') },
         { key: 'pages', label: t('settings.group.pages') },
-        { key: 'appearance', label: t('settings.group.appearance') },
+        ...(canEdit
+            ? [
+                  {
+                      key: 'appearance' as const,
+                      label: t('settings.group.appearance'),
+                  },
+              ]
+            : []),
     ];
     const pageOptions: { key: PageKey; label: string }[] = [
         { key: 'about', label: t('settings.page.about') },
@@ -165,9 +172,6 @@ export default function SiteSettingsIndex({
     // Saving stores only the open group, so the others can stay unsaved.
     const [savedSettings, setSavedSettings] = useState(settings);
     const activeSettings = form.data.settings;
-    const isActiveGroupDirty =
-        serializeSnapshot(activeSettings[activeGroup]) !==
-        serializeSnapshot(savedSettings[activeGroup]);
     const [logoPickerOpen, setLogoPickerOpen] = useState(false);
     const [logo, setLogo] = useState<MediaPickerItem | null>(null);
     const [selfTestState, setSelfTestState] = useState<
@@ -192,14 +196,6 @@ export default function SiteSettingsIndex({
                     [group]: submitted,
                 })),
         });
-    }
-
-    function discardActiveGroup(): void {
-        form.setData('settings', {
-            ...activeSettings,
-            [activeGroup]: savedSettings[activeGroup],
-        });
-        form.clearErrors();
     }
 
     function updateSite(patch: Partial<SettingsData['site']>): void {
@@ -287,1080 +283,926 @@ export default function SiteSettingsIndex({
                     description={t('settings.message_38238b2c27')}
                 />
 
-                {!canEdit && (
-                    <div data-admin-read-only-notice role="status">
-                        <Info aria-hidden="true" />
-                        <div>
-                            <h2>{t('settings.readOnly.title')}</h2>
-                            <p>{t('settings.readOnly.description')}</p>
-                        </div>
+                <nav
+                    data-admin-site-settings-nav
+                    role="tablist"
+                    aria-label={t('settings.message_2d229df322')}
+                    className="flex flex-wrap gap-2 border-b pb-3"
+                >
+                    {groups.map((group) => (
+                        <button
+                            key={group.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeGroup === group.key}
+                            className={`rounded-md px-3 py-2 text-sm ${
+                                activeGroup === group.key
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'hover:bg-muted'
+                            }`}
+                            onClick={() => {
+                                setActiveGroup(group.key);
+                                form.setData('group', group.key);
+                                form.clearErrors();
+                            }}
+                        >
+                            {group.label}
+                        </button>
+                    ))}
+                </nav>
+                {canEdit && (
+                    <div
+                        data-admin-login-background-settings
+                        hidden={activeGroup !== 'appearance'}
+                    >
+                        <LoginBackgroundSettings
+                            canEdit={canEdit}
+                            settings={activeSettings.appearance}
+                            loginBackground={loginBackground}
+                            loginBackgroundMedia={loginBackgroundMedia}
+                        />
                     </div>
                 )}
-                <div data-admin-site-settings-layout>
-                    <nav
-                        data-admin-site-settings-nav
-                        role="tablist"
-                        aria-orientation="vertical"
-                        aria-label={t('settings.message_2d229df322')}
-                    >
-                        {groups.map((group) => (
-                            <button
-                                key={group.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={activeGroup === group.key}
-                                onClick={() => {
-                                    setActiveGroup(group.key);
-                                    form.setData('group', group.key);
-                                    form.clearErrors();
-                                }}
-                            >
-                                {group.label}
-                            </button>
-                        ))}
-                    </nav>
-                    <div data-admin-site-settings-content>
-                        <div
-                            data-admin-login-background-settings
-                            hidden={activeGroup !== 'appearance'}
-                        >
-                            <LoginBackgroundSettings
-                                canEdit={canEdit}
-                                settings={activeSettings.appearance}
-                                loginBackground={loginBackground}
-                                loginBackgroundMedia={loginBackgroundMedia}
-                            />
-                        </div>
-                        <form
-                            onSubmit={submit}
-                            data-admin-settings-card
-                            hidden={activeGroup === 'appearance'}
-                        >
-                            <fieldset disabled={!canEdit} className="space-y-6">
-                                {activeGroup === 'site' && (
-                                    <section className="grid gap-5 sm:grid-cols-2">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="site-name">
-                                                {t(
-                                                    'settings.message_03b5f1150b',
-                                                )}
-                                            </Label>
-                                            <Input
-                                                id="site-name"
-                                                value={activeSettings.site.name}
-                                                onChange={(event) =>
-                                                    updateSite({
-                                                        name: event.target
-                                                            .value,
-                                                    })
-                                                }
-                                                maxLength={60}
-                                                required
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.site.name,
-                                                )}
-                                                max={60}
-                                            />
-                                            <InputError
-                                                message={error(
-                                                    'settings.site.name',
-                                                )}
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="site-tagline">
-                                                {t(
-                                                    'settings.message_3cda3f0a9d',
-                                                )}
-                                            </Label>
-                                            <Input
-                                                id="site-tagline"
-                                                value={
-                                                    activeSettings.site.tagline
-                                                }
-                                                onChange={(event) =>
-                                                    updateSite({
-                                                        tagline:
-                                                            event.target.value,
-                                                    })
-                                                }
-                                                maxLength={120}
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.site.tagline,
-                                                )}
-                                                max={120}
-                                            />
-                                        </div>
-                                        <div className="grid gap-2 sm:col-span-2">
-                                            <span className="text-sm font-medium">
-                                                {t('settings.logo')}
-                                            </span>
-                                            {logo ? (
-                                                <MediaImage
-                                                    src={logo.url}
-                                                    variants={logo.variants}
-                                                    alt={
-                                                        logo.alt ??
-                                                        logo.original_name
-                                                    }
-                                                    className="max-h-32 w-fit rounded-md border object-contain"
-                                                />
-                                            ) : (
-                                                <p className="text-sm text-muted-foreground">
-                                                    {activeSettings.site
-                                                        .logo_media_id
-                                                        ? t(
-                                                              'settings.logoSelected',
-                                                              {
-                                                                  id: activeSettings
-                                                                      .site
-                                                                      .logo_media_id,
-                                                              },
-                                                          )
-                                                        : t(
-                                                              'settings.logoNone',
-                                                          )}
-                                                </p>
-                                            )}
-                                            <div className="flex flex-wrap gap-2">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() =>
-                                                        setLogoPickerOpen(true)
-                                                    }
-                                                >
-                                                    {t('settings.logoChoose')}
-                                                </Button>
-                                                {activeSettings.site
-                                                    .logo_media_id && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        onClick={() => {
-                                                            setLogo(null);
-                                                            updateSite({
-                                                                logo_media_id:
-                                                                    null,
-                                                            });
-                                                        }}
-                                                    >
-                                                        {t(
-                                                            'settings.logoRemove',
-                                                        )}
-                                                    </Button>
-                                                )}
-                                            </div>
-                                            <InputError
-                                                message={error(
-                                                    'settings.site.logo_media_id',
-                                                )}
-                                            />
-                                        </div>
-                                        {canBackup && (
-                                            <div className="grid gap-3 rounded-lg border p-4 sm:col-span-2">
-                                                <div>
-                                                    <h3 className="font-semibold">
-                                                        {t(
-                                                            'settings.backup.title',
-                                                        )}
-                                                    </h3>
-                                                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                                                        {t(
-                                                            'settings.backup.description',
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <Button
-                                                        asChild
-                                                        variant="outline"
-                                                    >
-                                                        <a
-                                                            href={
-                                                                downloadBackup()
-                                                                    .url
-                                                            }
-                                                            download
-                                                        >
-                                                            {t(
-                                                                'settings.backup.download',
-                                                            )}
-                                                        </a>
-                                                    </Button>
-                                                </div>
-                                            </div>
+                <form
+                    onSubmit={submit}
+                    className="max-w-4xl space-y-6"
+                    hidden={activeGroup === 'appearance'}
+                >
+                    <fieldset disabled={!canEdit} className="space-y-6">
+                        {activeGroup === 'site' && (
+                            <section className="grid gap-5 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="site-name">
+                                        {t('settings.message_03b5f1150b')}
+                                    </Label>
+                                    <Input
+                                        id="site-name"
+                                        value={activeSettings.site.name}
+                                        onChange={(event) =>
+                                            updateSite({
+                                                name: event.target.value,
+                                            })
+                                        }
+                                        maxLength={60}
+                                        required
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.site.name,
                                         )}
-                                    </section>
-                                )}
-
-                                {activeGroup === 'contact' && (
-                                    <section className="grid gap-5">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="contact-email">
+                                        max={60}
+                                    />
+                                    <InputError
+                                        message={error('settings.site.name')}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="site-tagline">
+                                        {t('settings.message_3cda3f0a9d')}
+                                    </Label>
+                                    <Input
+                                        id="site-tagline"
+                                        value={activeSettings.site.tagline}
+                                        onChange={(event) =>
+                                            updateSite({
+                                                tagline: event.target.value,
+                                            })
+                                        }
+                                        maxLength={120}
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.site.tagline,
+                                        )}
+                                        max={120}
+                                    />
+                                </div>
+                                <div className="grid gap-2 sm:col-span-2">
+                                    <span className="text-sm font-medium">
+                                        {t('settings.logo')}
+                                    </span>
+                                    {logo ? (
+                                        <MediaImage
+                                            src={logo.url}
+                                            variants={logo.variants}
+                                            alt={logo.alt ?? logo.original_name}
+                                            className="max-h-32 w-fit rounded-md border object-contain"
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">
+                                            {activeSettings.site.logo_media_id
+                                                ? t('settings.logoSelected', {
+                                                      id: activeSettings.site
+                                                          .logo_media_id,
+                                                  })
+                                                : t('settings.logoNone')}
+                                        </p>
+                                    )}
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() =>
+                                                setLogoPickerOpen(true)
+                                            }
+                                        >
+                                            {t('settings.logoChoose')}
+                                        </Button>
+                                        {activeSettings.site.logo_media_id && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    setLogo(null);
+                                                    updateSite({
+                                                        logo_media_id: null,
+                                                    });
+                                                }}
+                                            >
+                                                {t('settings.logoRemove')}
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <InputError
+                                        message={error(
+                                            'settings.site.logo_media_id',
+                                        )}
+                                    />
+                                </div>
+                                {canBackup && (
+                                    <div className="grid gap-3 rounded-lg border p-4 sm:col-span-2">
+                                        <div>
+                                            <h3 className="font-semibold">
+                                                {t('settings.backup.title')}
+                                            </h3>
+                                            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                                                 {t(
-                                                    'settings.message_8a121853ec',
-                                                )}
-                                            </Label>
-                                            <Input
-                                                id="contact-email"
-                                                type="email"
-                                                value={
-                                                    activeSettings.contact.email
-                                                }
-                                                onChange={(event) =>
-                                                    updateContact({
-                                                        email: event.target
-                                                            .value,
-                                                    })
-                                                }
-                                                maxLength={191}
-                                            />
-                                            <InputError
-                                                message={error(
-                                                    'settings.contact.email',
-                                                )}
-                                            />
-                                            <p className="text-sm text-muted-foreground">
-                                                {t(
-                                                    'settings.message_1ae6c1dde5',
+                                                    'settings.backup.description',
                                                 )}
                                             </p>
                                         </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="contact-phone">
-                                                {t(
-                                                    'settings.message_4c530870ea',
-                                                )}
-                                            </Label>
-                                            <Input
-                                                id="contact-phone"
-                                                value={
-                                                    activeSettings.contact.phone
-                                                }
-                                                onChange={(event) =>
-                                                    updateContact({
-                                                        phone: event.target
-                                                            .value,
-                                                    })
-                                                }
-                                                maxLength={30}
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.contact
-                                                        .phone,
-                                                )}
-                                                max={30}
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="contact-address">
-                                                {t(
-                                                    'settings.message_f89792b10a',
-                                                )}
-                                            </Label>
-                                            <textarea
-                                                id="contact-address"
-                                                value={
-                                                    activeSettings.contact
-                                                        .address
-                                                }
-                                                onChange={(event) =>
-                                                    updateContact({
-                                                        address:
-                                                            event.target.value,
-                                                    })
-                                                }
-                                                maxLength={250}
-                                                rows={3}
-                                                className="rounded-md border bg-background px-3 py-2 text-sm"
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.contact
-                                                        .address,
-                                                )}
-                                                max={250}
-                                            />
-                                        </div>
-                                    </section>
-                                )}
-
-                                {activeGroup === 'social' && (
-                                    <section className="grid gap-5">
-                                        {(
-                                            [
-                                                ['facebook', 'Facebook'],
-                                                ['youtube', 'YouTube'],
-                                                ['x', 'X'],
-                                            ] as const
-                                        ).map(([key, label]) => (
-                                            <div
-                                                key={key}
-                                                className="grid gap-2"
-                                            >
-                                                <Label
-                                                    htmlFor={`social-${key}`}
+                                        <div>
+                                            <Button asChild variant="outline">
+                                                <a
+                                                    href={downloadBackup().url}
+                                                    download
                                                 >
-                                                    {label}
-                                                </Label>
+                                                    {t(
+                                                        'settings.backup.download',
+                                                    )}
+                                                </a>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
+                            </section>
+                        )}
+
+                        {activeGroup === 'contact' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-email">
+                                        {t('settings.message_8a121853ec')}
+                                    </Label>
+                                    <Input
+                                        id="contact-email"
+                                        type="email"
+                                        value={activeSettings.contact.email}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                email: event.target.value,
+                                            })
+                                        }
+                                        maxLength={191}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            'settings.contact.email',
+                                        )}
+                                    />
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('settings.message_1ae6c1dde5')}
+                                    </p>
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-phone">
+                                        {t('settings.message_4c530870ea')}
+                                    </Label>
+                                    <Input
+                                        id="contact-phone"
+                                        value={activeSettings.contact.phone}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                phone: event.target.value,
+                                            })
+                                        }
+                                        maxLength={30}
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.contact.phone,
+                                        )}
+                                        max={30}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="contact-address">
+                                        {t('settings.message_f89792b10a')}
+                                    </Label>
+                                    <textarea
+                                        id="contact-address"
+                                        value={activeSettings.contact.address}
+                                        onChange={(event) =>
+                                            updateContact({
+                                                address: event.target.value,
+                                            })
+                                        }
+                                        maxLength={250}
+                                        rows={3}
+                                        className="rounded-md border bg-background px-3 py-2 text-sm"
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.contact.address,
+                                        )}
+                                        max={250}
+                                    />
+                                </div>
+                            </section>
+                        )}
+
+                        {activeGroup === 'social' && (
+                            <section className="grid gap-5">
+                                {(
+                                    [
+                                        ['facebook', 'Facebook'],
+                                        ['youtube', 'YouTube'],
+                                        ['x', 'X'],
+                                    ] as const
+                                ).map(([key, label]) => (
+                                    <div key={key} className="grid gap-2">
+                                        <Label htmlFor={`social-${key}`}>
+                                            {label}
+                                        </Label>
+                                        <Input
+                                            id={`social-${key}`}
+                                            type="url"
+                                            value={activeSettings.social[key]}
+                                            onChange={(event) =>
+                                                updateSocial({
+                                                    [key]: event.target.value,
+                                                })
+                                            }
+                                            maxLength={255}
+                                            placeholder="https://"
+                                        />
+                                        <InputError
+                                            message={error(
+                                                `settings.social.${key}`,
+                                            )}
+                                        />
+                                    </div>
+                                ))}
+                            </section>
+                        )}
+
+                        {activeGroup === 'seo' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="seo-description">
+                                        {t('settings.message_8660110599')}
+                                    </Label>
+                                    <textarea
+                                        id="seo-description"
+                                        value={
+                                            activeSettings.seo
+                                                .default_meta_description
+                                        }
+                                        onChange={(event) =>
+                                            updateSeo({
+                                                default_meta_description:
+                                                    event.target.value,
+                                            })
+                                        }
+                                        maxLength={160}
+                                        rows={3}
+                                        className="rounded-md border bg-background px-3 py-2 text-sm"
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.seo
+                                                .default_meta_description,
+                                        )}
+                                        max={160}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            'settings.seo.default_meta_description',
+                                        )}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="robots-rules">
+                                        {t('settings.message_1e5ab6d32b')}
+                                    </Label>
+                                    <textarea
+                                        id="robots-rules"
+                                        value={activeSettings.seo.robots_rules}
+                                        onChange={(event) =>
+                                            updateSeo({
+                                                robots_rules:
+                                                    event.target.value,
+                                            })
+                                        }
+                                        rows={6}
+                                        className="rounded-md border bg-background px-3 py-2 font-mono text-sm"
+                                    />
+                                </div>
+                            </section>
+                        )}
+
+                        {activeGroup === 'uploads' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    {(
+                                        [
+                                            [
+                                                'max_image_mb',
+                                                t(
+                                                    'settings.message_55248e6eb2',
+                                                ),
+                                            ],
+                                            [
+                                                'max_video_mb',
+                                                t(
+                                                    'settings.message_c8a0c858d4',
+                                                ),
+                                            ],
+                                        ] as const
+                                    ).map(([key, label]) => (
+                                        <div key={key} className="grid gap-2">
+                                            <Label htmlFor={`upload-${key}`}>
+                                                {label}
+                                            </Label>
+                                            <div data-admin-input-suffix>
                                                 <Input
-                                                    id={`social-${key}`}
-                                                    type="url"
+                                                    id={`upload-${key}`}
+                                                    type="number"
+                                                    min={1}
+                                                    max={
+                                                        key === 'max_image_mb'
+                                                            ? uploadLimits.absoluteMaxImageMb
+                                                            : uploadLimits.absoluteMaxVideoMb
+                                                    }
                                                     value={
-                                                        activeSettings.social[
+                                                        activeSettings.uploads[
                                                             key
                                                         ]
                                                     }
                                                     onChange={(event) =>
-                                                        updateSocial({
+                                                        updateUploads({
                                                             [key]: event.target
                                                                 .value,
                                                         })
                                                     }
-                                                    maxLength={255}
-                                                    placeholder="https://"
+                                                    required
                                                 />
-                                                <InputError
-                                                    message={error(
-                                                        `settings.social.${key}`,
-                                                    )}
-                                                />
+                                                <span>MB</span>
                                             </div>
-                                        ))}
-                                    </section>
-                                )}
-
-                                {activeGroup === 'seo' && (
-                                    <section className="grid gap-5">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="seo-description">
-                                                {t(
-                                                    'settings.message_8660110599',
-                                                )}
-                                            </Label>
-                                            <textarea
-                                                id="seo-description"
-                                                value={
-                                                    activeSettings.seo
-                                                        .default_meta_description
-                                                }
-                                                onChange={(event) =>
-                                                    updateSeo({
-                                                        default_meta_description:
-                                                            event.target.value,
-                                                    })
-                                                }
-                                                maxLength={160}
-                                                rows={3}
-                                                className="rounded-md border bg-background px-3 py-2 text-sm"
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.seo
-                                                        .default_meta_description,
-                                                )}
-                                                max={160}
-                                            />
                                             <InputError
                                                 message={error(
-                                                    'settings.seo.default_meta_description',
+                                                    `settings.uploads.${key}`,
                                                 )}
                                             />
+                                            <p className="text-sm text-muted-foreground">
+                                                {key === 'max_image_mb'
+                                                    ? t(
+                                                          'settings.upload.imageCeiling',
+                                                          {
+                                                              limit: uploadLimits.absoluteMaxImageMb,
+                                                          },
+                                                      )
+                                                    : t(
+                                                          'settings.upload.videoCeiling',
+                                                          {
+                                                              limit: uploadLimits.absoluteMaxVideoMb,
+                                                          },
+                                                      )}
+                                            </p>
                                         </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="robots-rules">
+                                    ))}
+                                </div>
+                                <div className="rounded-lg border p-4">
+                                    <h3 className="font-medium">
+                                        {t('settings.upload.diagnostics')}
+                                    </h3>
+                                    <dl
+                                        data-admin-server-limits
+                                        className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3"
+                                    >
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.cmsLimit')}
+                                            </dt>
+                                            <dd>
+                                                {uploadLimits.imageMb} MB images
+                                                · {uploadLimits.videoMb} MB
+                                                videos
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.chunkSize')}
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    uploadLimits.chunkBytes,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
                                                 {t(
-                                                    'settings.message_1e5ab6d32b',
+                                                    'settings.upload.singleRequestLimit',
                                                 )}
-                                            </Label>
-                                            <textarea
-                                                id="robots-rules"
-                                                value={
-                                                    activeSettings.seo
-                                                        .robots_rules
-                                                }
-                                                onChange={(event) =>
-                                                    updateSeo({
-                                                        robots_rules:
-                                                            event.target.value,
-                                                    })
-                                                }
-                                                rows={6}
-                                                className="rounded-md border bg-background px-3 py-2 font-mono text-sm"
-                                            />
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    serverUploadLimits.singleRequestMaxBytes,
+                                                )}
+                                            </dd>
                                         </div>
-                                    </section>
-                                )}
-
-                                {activeGroup === 'uploads' && (
-                                    <section className="grid gap-5">
-                                        <div className="grid gap-5 sm:grid-cols-2">
-                                            {(
-                                                [
-                                                    [
-                                                        'max_image_mb',
-                                                        t(
-                                                            'settings.message_55248e6eb2',
-                                                        ),
-                                                    ],
-                                                    [
-                                                        'max_video_mb',
-                                                        t(
-                                                            'settings.message_c8a0c858d4',
-                                                        ),
-                                                    ],
-                                                ] as const
-                                            ).map(([key, label]) => (
-                                                <div
-                                                    key={key}
-                                                    className="grid gap-2"
-                                                >
-                                                    <Label
-                                                        htmlFor={`upload-${key}`}
-                                                    >
-                                                        {label}
-                                                    </Label>
-                                                    <div
-                                                        data-admin-input-suffix
-                                                    >
-                                                        <Input
-                                                            id={`upload-${key}`}
-                                                            type="number"
-                                                            min={1}
-                                                            max={
-                                                                key ===
-                                                                'max_image_mb'
-                                                                    ? uploadLimits.absoluteMaxImageMb
-                                                                    : uploadLimits.absoluteMaxVideoMb
-                                                            }
-                                                            value={
-                                                                activeSettings
-                                                                    .uploads[
-                                                                    key
-                                                                ]
-                                                            }
-                                                            onChange={(event) =>
-                                                                updateUploads({
-                                                                    [key]: event
-                                                                        .target
-                                                                        .value,
-                                                                })
-                                                            }
-                                                            required
-                                                        />
-                                                        <span>MB</span>
-                                                    </div>
-                                                    <InputError
-                                                        message={error(
-                                                            `settings.uploads.${key}`,
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.phpLimits')}
+                                            </dt>
+                                            <dd>
+                                                upload_max_filesize{' '}
+                                                {
+                                                    serverUploadLimits
+                                                        .uploadMaxFilesize.value
+                                                }
+                                                ; post_max_size{' '}
+                                                {
+                                                    serverUploadLimits
+                                                        .postMaxSize.value
+                                                }
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.memory')}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits
+                                                        .memoryLimit.value
+                                                }{' '}
+                                                · ~
+                                                {
+                                                    serverUploadLimits.estimatedImageDecodeMb
+                                                }{' '}
+                                                MB image decode
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.executionTime',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.maxExecutionTime ===
+                                                0
+                                                    ? t(
+                                                          'settings.upload.unlimited',
+                                                      )
+                                                    : `${serverUploadLimits.maxExecutionTime} s`}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.maxFiles')}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits.maxFileUploads
+                                                }
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t('settings.upload.diskSpace')}
+                                            </dt>
+                                            <dd>
+                                                {formatBytes(
+                                                    serverUploadLimits.freeDiskBytes,
+                                                )}
+                                            </dd>
+                                        </div>
+                                        <div
+                                            data-state={
+                                                serverUploadLimits.uploadTempWritable
+                                                    ? 'ready'
+                                                    : 'unavailable'
+                                            }
+                                        >
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.temporaryDirectory',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.uploadTempWritable
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div
+                                            data-state={
+                                                serverUploadLimits.chunkStorageWritable
+                                                    ? 'ready'
+                                                    : 'unavailable'
+                                            }
+                                        >
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.chunkStorage',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.chunkStorageWritable
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div
+                                            data-state={
+                                                serverUploadLimits.sessionTableInstalled
+                                                    ? 'ready'
+                                                    : 'unavailable'
+                                            }
+                                        >
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.sessionTable',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {serverUploadLimits.sessionTableInstalled
+                                                    ? t('settings.upload.ready')
+                                                    : t(
+                                                          'settings.upload.unavailable',
+                                                      )}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                {t(
+                                                    'settings.upload.staleSessions',
+                                                )}
+                                            </dt>
+                                            <dd>
+                                                {
+                                                    serverUploadLimits.staleSessions
+                                                }
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    <div data-admin-upload-warnings>
+                                        {!serverUploadLimits.uploadTempWritable && (
+                                            <>
+                                                <UploadWarning
+                                                    severity="danger"
+                                                    title={t(
+                                                        'settings.upload.dangerTitle',
+                                                    )}
+                                                    text={t(
+                                                        'settings.upload.tempUnavailable',
+                                                    )}
+                                                />
+                                                {!serverUploadLimits.fileUploads && (
+                                                    <UploadWarning
+                                                        severity="danger"
+                                                        title={t(
+                                                            'settings.upload.dangerTitle',
+                                                        )}
+                                                        text={t(
+                                                            'settings.upload.fileUploadsDisabled',
                                                         )}
                                                     />
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {key === 'max_image_mb'
-                                                            ? t(
-                                                                  'settings.upload.imageCeiling',
-                                                                  {
-                                                                      limit: uploadLimits.absoluteMaxImageMb,
-                                                                  },
-                                                              )
-                                                            : t(
-                                                                  'settings.upload.videoCeiling',
-                                                                  {
-                                                                      limit: uploadLimits.absoluteMaxVideoMb,
-                                                                  },
-                                                              )}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div className="rounded-lg border p-4">
-                                            <h3 className="font-medium">
-                                                {t(
-                                                    'settings.upload.diagnostics',
                                                 )}
-                                            </h3>
-                                            <dl
-                                                data-admin-server-limits
-                                                className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3"
-                                            >
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.cmsLimit',
+                                            </>
+                                        )}
+                                        {!serverUploadLimits.chunkStorageWritable && (
+                                            <UploadWarning
+                                                severity="danger"
+                                                title={t(
+                                                    'settings.upload.dangerTitle',
+                                                )}
+                                                text={t(
+                                                    'settings.upload.storageUnavailable',
+                                                )}
+                                            />
+                                        )}
+                                        {!serverUploadLimits.sessionTableInstalled && (
+                                            <UploadWarning
+                                                severity="danger"
+                                                title={t(
+                                                    'settings.upload.dangerTitle',
+                                                )}
+                                                text={t(
+                                                    'settings.upload.tableMissing',
+                                                )}
+                                            />
+                                        )}
+                                        {!serverUploadLimits.memoryLimit
+                                            .unlimited &&
+                                            serverUploadLimits.memoryLimit
+                                                .bytes !== null &&
+                                            serverUploadLimits.memoryLimit
+                                                .bytes <
+                                                serverUploadLimits.estimatedImageDecodeMb *
+                                                    2 *
+                                                    1024 *
+                                                    1024 && (
+                                                <UploadWarning
+                                                    severity="warning"
+                                                    title={t(
+                                                        'settings.upload.warningTitle',
+                                                    )}
+                                                    text={t(
+                                                        'settings.upload.memoryLow',
+                                                    )}
+                                                />
+                                            )}
+                                        {serverUploadLimits.freeDiskBytes !==
+                                            null &&
+                                            serverUploadLimits.freeDiskBytes <
+                                                serverUploadLimits.diskSafetyMarginBytes && (
+                                                <>
+                                                    <UploadWarning
+                                                        severity="warning"
+                                                        title={t(
+                                                            'settings.upload.warningTitle',
                                                         )}
-                                                    </dt>
-                                                    <dd>
-                                                        {uploadLimits.imageMb}{' '}
-                                                        MB images ·{' '}
-                                                        {uploadLimits.videoMb}{' '}
-                                                        MB videos
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.chunkSize',
+                                                        text={t(
+                                                            'settings.upload.diskLow',
                                                         )}
-                                                    </dt>
-                                                    <dd>
-                                                        {formatBytes(
+                                                    />
+                                                    {serverUploadLimits.singleRequestMaxBytes <
+                                                        Math.min(
                                                             uploadLimits.chunkBytes,
-                                                        )}
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.singleRequestLimit',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {formatBytes(
-                                                            serverUploadLimits.singleRequestMaxBytes,
-                                                        )}
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.phpLimits',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        upload_max_filesize{' '}
-                                                        {
-                                                            serverUploadLimits
-                                                                .uploadMaxFilesize
-                                                                .value
-                                                        }
-                                                        ; post_max_size{' '}
-                                                        {
-                                                            serverUploadLimits
-                                                                .postMaxSize
-                                                                .value
-                                                        }
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.memory',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {
-                                                            serverUploadLimits
-                                                                .memoryLimit
-                                                                .value
-                                                        }{' '}
-                                                        · ~
-                                                        {
-                                                            serverUploadLimits.estimatedImageDecodeMb
-                                                        }{' '}
-                                                        MB image decode
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.executionTime',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {serverUploadLimits.maxExecutionTime ===
-                                                        0
-                                                            ? t(
-                                                                  'settings.upload.unlimited',
-                                                              )
-                                                            : `${serverUploadLimits.maxExecutionTime} s`}
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.maxFiles',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {
-                                                            serverUploadLimits.maxFileUploads
-                                                        }
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.diskSpace',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {formatBytes(
-                                                            serverUploadLimits.freeDiskBytes,
-                                                        )}
-                                                    </dd>
-                                                </div>
-                                                <div
-                                                    data-state={
-                                                        serverUploadLimits.uploadTempWritable
-                                                            ? 'ready'
-                                                            : 'unavailable'
-                                                    }
-                                                >
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.temporaryDirectory',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {serverUploadLimits.uploadTempWritable
-                                                            ? t(
-                                                                  'settings.upload.ready',
-                                                              )
-                                                            : t(
-                                                                  'settings.upload.unavailable',
-                                                              )}
-                                                    </dd>
-                                                </div>
-                                                <div
-                                                    data-state={
-                                                        serverUploadLimits.chunkStorageWritable
-                                                            ? 'ready'
-                                                            : 'unavailable'
-                                                    }
-                                                >
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.chunkStorage',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {serverUploadLimits.chunkStorageWritable
-                                                            ? t(
-                                                                  'settings.upload.ready',
-                                                              )
-                                                            : t(
-                                                                  'settings.upload.unavailable',
-                                                              )}
-                                                    </dd>
-                                                </div>
-                                                <div
-                                                    data-state={
-                                                        serverUploadLimits.sessionTableInstalled
-                                                            ? 'ready'
-                                                            : 'unavailable'
-                                                    }
-                                                >
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.sessionTable',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {serverUploadLimits.sessionTableInstalled
-                                                            ? t(
-                                                                  'settings.upload.ready',
-                                                              )
-                                                            : t(
-                                                                  'settings.upload.unavailable',
-                                                              )}
-                                                    </dd>
-                                                </div>
-                                                <div>
-                                                    <dt className="text-muted-foreground">
-                                                        {t(
-                                                            'settings.upload.staleSessions',
-                                                        )}
-                                                    </dt>
-                                                    <dd>
-                                                        {
-                                                            serverUploadLimits.staleSessions
-                                                        }
-                                                    </dd>
-                                                </div>
-                                            </dl>
-                                            <div data-admin-upload-warnings>
-                                                {!serverUploadLimits.uploadTempWritable && (
-                                                    <>
+                                                            uploadLimits.maxChunkBytes,
+                                                        ) && (
                                                         <UploadWarning
                                                             severity="danger"
                                                             title={t(
                                                                 'settings.upload.dangerTitle',
                                                             )}
                                                             text={t(
-                                                                'settings.upload.tempUnavailable',
-                                                            )}
-                                                        />
-                                                        {!serverUploadLimits.fileUploads && (
-                                                            <UploadWarning
-                                                                severity="danger"
-                                                                title={t(
-                                                                    'settings.upload.dangerTitle',
-                                                                )}
-                                                                text={t(
-                                                                    'settings.upload.fileUploadsDisabled',
-                                                                )}
-                                                            />
-                                                        )}
-                                                    </>
-                                                )}
-                                                {!serverUploadLimits.chunkStorageWritable && (
-                                                    <UploadWarning
-                                                        severity="danger"
-                                                        title={t(
-                                                            'settings.upload.dangerTitle',
-                                                        )}
-                                                        text={t(
-                                                            'settings.upload.storageUnavailable',
-                                                        )}
-                                                    />
-                                                )}
-                                                {!serverUploadLimits.sessionTableInstalled && (
-                                                    <UploadWarning
-                                                        severity="danger"
-                                                        title={t(
-                                                            'settings.upload.dangerTitle',
-                                                        )}
-                                                        text={t(
-                                                            'settings.upload.tableMissing',
-                                                        )}
-                                                    />
-                                                )}
-                                                {!serverUploadLimits.memoryLimit
-                                                    .unlimited &&
-                                                    serverUploadLimits
-                                                        .memoryLimit.bytes !==
-                                                        null &&
-                                                    serverUploadLimits
-                                                        .memoryLimit.bytes <
-                                                        serverUploadLimits.estimatedImageDecodeMb *
-                                                            2 *
-                                                            1024 *
-                                                            1024 && (
-                                                        <UploadWarning
-                                                            severity="warning"
-                                                            title={t(
-                                                                'settings.upload.warningTitle',
-                                                            )}
-                                                            text={t(
-                                                                'settings.upload.memoryLow',
+                                                                'settings.upload.smallUploadLimitLow',
                                                             )}
                                                         />
                                                     )}
-                                                {serverUploadLimits.freeDiskBytes !==
-                                                    null &&
-                                                    serverUploadLimits.freeDiskBytes <
-                                                        serverUploadLimits.diskSafetyMarginBytes && (
-                                                        <>
-                                                            <UploadWarning
-                                                                severity="warning"
-                                                                title={t(
-                                                                    'settings.upload.warningTitle',
-                                                                )}
-                                                                text={t(
-                                                                    'settings.upload.diskLow',
-                                                                )}
-                                                            />
-                                                            {serverUploadLimits.singleRequestMaxBytes <
-                                                                Math.min(
-                                                                    uploadLimits.chunkBytes,
-                                                                    uploadLimits.maxChunkBytes,
-                                                                ) && (
-                                                                <UploadWarning
-                                                                    severity="danger"
-                                                                    title={t(
-                                                                        'settings.upload.dangerTitle',
-                                                                    )}
-                                                                    text={t(
-                                                                        'settings.upload.smallUploadLimitLow',
-                                                                    )}
-                                                                />
-                                                            )}
-                                                        </>
-                                                    )}
-                                                <UploadWarning
-                                                    severity="info"
-                                                    title={t(
-                                                        'settings.upload.infoTitle',
-                                                    )}
-                                                    text={t(
-                                                        'settings.upload.proxyNote',
-                                                    )}
-                                                />
-                                            </div>
-                                            {canUpload &&
-                                                serverUploadLimits.sessionTableInstalled && (
-                                                    <div
-                                                        data-admin-upload-self-test
-                                                        className="mt-4 flex flex-wrap items-center gap-3"
-                                                    >
-                                                        <Button
-                                                            type="button"
-                                                            variant="outline"
-                                                            disabled={
-                                                                selfTestState ===
-                                                                'running'
-                                                            }
-                                                            onClick={() =>
-                                                                void testUploadConnection()
-                                                            }
-                                                        >
-                                                            {selfTestState ===
-                                                            'running'
-                                                                ? t(
-                                                                      'media.upload.selfTestRunning',
-                                                                  )
-                                                                : t(
-                                                                      'media.upload.selfTest',
-                                                                  )}
-                                                        </Button>
-                                                        {selfTestState !==
-                                                            'idle' &&
-                                                            selfTestState !==
-                                                                'running' && (
-                                                                <p
-                                                                    role={
-                                                                        selfTestState ===
-                                                                        'error'
-                                                                            ? 'alert'
-                                                                            : 'status'
-                                                                    }
-                                                                    className={
-                                                                        selfTestState ===
-                                                                        'error'
-                                                                            ? 'text-sm text-destructive'
-                                                                            : 'text-sm text-green-700 dark:text-green-300'
-                                                                    }
-                                                                >
-                                                                    {t(
-                                                                        selfTestState ===
-                                                                            'success'
-                                                                            ? 'media.upload.selfTestDone'
-                                                                            : 'media.upload.selfTestFailed',
-                                                                    )}
-                                                                </p>
-                                                            )}
-                                                    </div>
-                                                )}
-                                        </div>
-                                    </section>
-                                )}
-
-                                {activeGroup === 'comments' && (
-                                    <label className="flex items-center gap-3">
-                                        <input
-                                            type="checkbox"
-                                            checked={
-                                                activeSettings.comments.enabled
-                                            }
-                                            onChange={(event) =>
-                                                updateComments({
-                                                    enabled:
-                                                        event.target.checked,
-                                                })
-                                            }
-                                            className="size-4 accent-primary"
+                                                </>
+                                            )}
+                                        <UploadWarning
+                                            severity="info"
+                                            title={t(
+                                                'settings.upload.infoTitle',
+                                            )}
+                                            text={t(
+                                                'settings.upload.proxyNote',
+                                            )}
                                         />
-                                        <span className="text-sm">
-                                            {t('settings.message_0a2e78a830')}
-                                        </span>
-                                    </label>
-                                )}
-
-                                {activeGroup === 'display' && (
-                                    <section className="grid gap-5">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="display-numerals">
-                                                {t(
-                                                    'settings.message_94ca4a28a6',
-                                                )}
-                                            </Label>
-                                            <select
-                                                id="display-numerals"
-                                                value={
-                                                    activeSettings.display
-                                                        .numerals
-                                                }
-                                                onChange={(event) =>
-                                                    updateDisplay({
-                                                        numerals:
-                                                            event.target
-                                                                .value === 'en'
-                                                                ? 'en'
-                                                                : 'bn',
-                                                    })
-                                                }
-                                                className={selectClass}
+                                    </div>
+                                    {canUpload &&
+                                        serverUploadLimits.sessionTableInstalled && (
+                                            <div
+                                                data-admin-upload-self-test
+                                                className="mt-4 flex flex-wrap items-center gap-3"
                                             >
-                                                <option value="bn">
-                                                    {t(
-                                                        'settings.message_d1df923bc3',
-                                                    )}
-                                                </option>
-                                                <option value="en">
-                                                    {t(
-                                                        'settings.message_4982e2f333',
-                                                    )}
-                                                </option>
-                                            </select>
-                                            <p className="text-sm text-muted-foreground">
-                                                {t('settings.numerals_help')}
-                                            </p>
-                                        </div>
-                                        <label className="flex items-center gap-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={
-                                                    activeSettings.display
-                                                        .secondary_calendar
-                                                }
-                                                onChange={(event) =>
-                                                    updateDisplay({
-                                                        secondary_calendar:
-                                                            event.target
-                                                                .checked,
-                                                    })
-                                                }
-                                                className="size-4 accent-primary"
-                                            />
-                                            <span className="text-sm">
-                                                {t(
-                                                    'settings.message_67a52b8609',
-                                                )}
-                                            </span>
-                                        </label>
-                                    </section>
-                                )}
-
-                                {activeGroup === 'pages' && (
-                                    <section className="space-y-5">
-                                        <div className="flex flex-wrap gap-2">
-                                            {pageOptions.map((page) => (
                                                 <Button
-                                                    key={page.key}
                                                     type="button"
-                                                    variant={
-                                                        activePage === page.key
-                                                            ? 'default'
-                                                            : 'outline'
+                                                    variant="outline"
+                                                    disabled={
+                                                        selfTestState ===
+                                                        'running'
                                                     }
                                                     onClick={() =>
-                                                        setActivePage(page.key)
+                                                        void testUploadConnection()
                                                     }
                                                 >
-                                                    {page.label}
+                                                    {selfTestState === 'running'
+                                                        ? t(
+                                                              'media.upload.selfTestRunning',
+                                                          )
+                                                        : t(
+                                                              'media.upload.selfTest',
+                                                          )}
                                                 </Button>
-                                            ))}
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="page-title">
-                                                {t(
-                                                    'settings.message_ccab06b35d',
-                                                )}
-                                            </Label>
-                                            <Input
-                                                id="page-title"
-                                                value={
-                                                    activeSettings.pages[
-                                                        activePage
-                                                    ].title
-                                                }
-                                                onChange={(event) =>
-                                                    updatePage({
-                                                        title: event.target
-                                                            .value,
-                                                    })
-                                                }
-                                                maxLength={100}
-                                                required
-                                            />
-                                            <CharCounter
-                                                count={countCharacters(
-                                                    activeSettings.pages[
-                                                        activePage
-                                                    ].title,
-                                                )}
-                                                max={100}
-                                            />
-                                            <InputError
-                                                message={error(
-                                                    `settings.pages.${activePage}.title`,
-                                                )}
-                                            />
-                                        </div>
-                                        <div
-                                            data-admin-static-pages-editor
-                                            className="grid gap-2"
-                                        >
-                                            <Label>
-                                                {t(
-                                                    'settings.message_d94c68764a',
-                                                )}
-                                            </Label>
-                                            <ArticleEditor
-                                                value={
-                                                    activeSettings.pages[
-                                                        activePage
-                                                    ].body
-                                                }
-                                                onChange={(body) =>
-                                                    updatePage({ body })
-                                                }
-                                                editable={canEdit}
-                                                placeholder={t(
-                                                    'settings.message_d1b3281204',
-                                                )}
-                                                error={error(
-                                                    `settings.pages.${activePage}.body`,
-                                                )}
-                                            />
-                                        </div>
-                                    </section>
-                                )}
-                            </fieldset>
-                            {canEdit &&
-                                activeGroup !== 'appearance' &&
-                                isActiveGroupDirty && (
-                                    <div
-                                        data-admin-settings-savebar
-                                        role="region"
-                                        aria-label={t(
-                                            'settings.saveBar.unsaved',
+                                                {selfTestState !== 'idle' &&
+                                                    selfTestState !==
+                                                        'running' && (
+                                                        <p
+                                                            role={
+                                                                selfTestState ===
+                                                                'error'
+                                                                    ? 'alert'
+                                                                    : 'status'
+                                                            }
+                                                            className={
+                                                                selfTestState ===
+                                                                'error'
+                                                                    ? 'text-sm text-destructive'
+                                                                    : 'text-sm text-green-700 dark:text-green-300'
+                                                            }
+                                                        >
+                                                            {t(
+                                                                selfTestState ===
+                                                                    'success'
+                                                                    ? 'media.upload.selfTestDone'
+                                                                    : 'media.upload.selfTestFailed',
+                                                            )}
+                                                        </p>
+                                                    )}
+                                            </div>
                                         )}
+                                </div>
+                            </section>
+                        )}
+
+                        {activeGroup === 'comments' && (
+                            <label className="flex items-center gap-3">
+                                <input
+                                    type="checkbox"
+                                    checked={activeSettings.comments.enabled}
+                                    onChange={(event) =>
+                                        updateComments({
+                                            enabled: event.target.checked,
+                                        })
+                                    }
+                                    className="size-4 accent-primary"
+                                />
+                                <span className="text-sm">
+                                    {t('settings.message_0a2e78a830')}
+                                </span>
+                            </label>
+                        )}
+
+                        {activeGroup === 'display' && (
+                            <section className="grid gap-5">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="display-numerals">
+                                        {t('settings.message_94ca4a28a6')}
+                                    </Label>
+                                    <select
+                                        id="display-numerals"
+                                        value={activeSettings.display.numerals}
+                                        onChange={(event) =>
+                                            updateDisplay({
+                                                numerals:
+                                                    event.target.value === 'en'
+                                                        ? 'en'
+                                                        : 'bn',
+                                            })
+                                        }
+                                        className={selectClass}
                                     >
-                                        <span>
-                                            {t('settings.saveBar.unsaved')}
-                                        </span>
-                                        {form.errors.group && (
-                                            <p role="alert">
-                                                {form.errors.group}
-                                            </p>
-                                        )}
+                                        <option value="bn">
+                                            {t('settings.message_d1df923bc3')}
+                                        </option>
+                                        <option value="en">
+                                            {t('settings.message_4982e2f333')}
+                                        </option>
+                                    </select>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('settings.numerals_help')}
+                                    </p>
+                                </div>
+                                <label className="flex items-center gap-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={
+                                            activeSettings.display
+                                                .secondary_calendar
+                                        }
+                                        onChange={(event) =>
+                                            updateDisplay({
+                                                secondary_calendar:
+                                                    event.target.checked,
+                                            })
+                                        }
+                                        className="size-4 accent-primary"
+                                    />
+                                    <span className="text-sm">
+                                        {t('settings.message_67a52b8609')}
+                                    </span>
+                                </label>
+                            </section>
+                        )}
+
+                        {activeGroup === 'pages' && (
+                            <section className="space-y-5">
+                                <div className="flex flex-wrap gap-2">
+                                    {pageOptions.map((page) => (
                                         <Button
+                                            key={page.key}
                                             type="button"
-                                            variant="ghost"
-                                            disabled={form.processing}
-                                            onClick={discardActiveGroup}
+                                            variant={
+                                                activePage === page.key
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            onClick={() =>
+                                                setActivePage(page.key)
+                                            }
                                         >
-                                            {t('common.discard')}
+                                            {page.label}
                                         </Button>
-                                        <Button disabled={form.processing}>
-                                            {form.processing
-                                                ? t(
-                                                      'settings.message_5b795f76d2',
-                                                  )
-                                                : t('common.save')}
-                                        </Button>
-                                    </div>
-                                )}
-                        </form>
-                    </div>
-                </div>
+                                    ))}
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="page-title">
+                                        {t('settings.message_ccab06b35d')}
+                                    </Label>
+                                    <Input
+                                        id="page-title"
+                                        value={
+                                            activeSettings.pages[activePage]
+                                                .title
+                                        }
+                                        onChange={(event) =>
+                                            updatePage({
+                                                title: event.target.value,
+                                            })
+                                        }
+                                        maxLength={100}
+                                        required
+                                    />
+                                    <CharCounter
+                                        count={countCharacters(
+                                            activeSettings.pages[activePage]
+                                                .title,
+                                        )}
+                                        max={100}
+                                    />
+                                    <InputError
+                                        message={error(
+                                            `settings.pages.${activePage}.title`,
+                                        )}
+                                    />
+                                </div>
+                                <div
+                                    data-admin-static-pages-editor
+                                    className="grid gap-2"
+                                >
+                                    <Label>
+                                        {t('settings.message_d94c68764a')}
+                                    </Label>
+                                    <ArticleEditor
+                                        value={
+                                            activeSettings.pages[activePage]
+                                                .body
+                                        }
+                                        onChange={(body) =>
+                                            updatePage({ body })
+                                        }
+                                        editable={canEdit}
+                                        placeholder={t(
+                                            'settings.message_d1b3281204',
+                                        )}
+                                        error={error(
+                                            `settings.pages.${activePage}.body`,
+                                        )}
+                                    />
+                                </div>
+                            </section>
+                        )}
+                    </fieldset>
+                    {canEdit && (
+                        <div className="flex items-center gap-3 border-t pt-4">
+                            <Button disabled={form.processing}>
+                                {form.processing
+                                    ? t('settings.message_5b795f76d2')
+                                    : t('settings.message_0b7db6a6a2')}
+                            </Button>
+                            {form.errors.group && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-destructive"
+                                >
+                                    {form.errors.group}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                </form>
             </div>
             <MediaPicker
                 open={logoPickerOpen}

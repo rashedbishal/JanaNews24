@@ -376,7 +376,7 @@ function SectionEditor({
                         trigger={
                             <Button
                                 type="button"
-                                variant="destructive-outline"
+                                variant="destructive"
                                 size="sm"
                             >
                                 {t('homepage.message_f66dfbafc0')}

@@ -1,0 +1,15 @@
+{
+    "resources/js/components/admin/login-background-settings.tsx:799": "Interactive focal-position button.",
+    "resources/js/components/admin/data-table.tsx:170": "Sortable table-header button.",
+    "resources/js/pages/admin/audit-logs/index.tsx:218": "Interactive audit-detail link.",
+    "resources/js/pages/admin/dashboard.tsx:98": "Article-title link.",
+    "resources/js/pages/admin/dashboard.tsx:142": "Dashboard navigation link.",
+    "resources/js/pages/admin/dashboard.tsx:271": "Article-title link.",
+    "resources/js/pages/admin/external-videos/index.tsx:123": "External video link.",
+    "resources/js/components/admin/pagination.tsx:42": "Pagination button.",
+    "resources/js/components/admin/media-picker.tsx:540": "Selectable media tile.",
+    "resources/js/components/admin/published-article-search.tsx:142": "Selectable search-result button.",
+    "resources/js/components/admin/page-header.tsx:45": "Breadcrumb link.",
+    "resources/js/pages/admin/comments/index.tsx:313": "Interactive status-tab button.",
+    "resources/js/pages/admin/articles/index.tsx:157": "Article-title link."
+}
