@@ -153,8 +153,8 @@ steps, and the Pass/Fail/Blocked condition.
 | Severity | Medium |
 | Area | Admin account create/edit form / shared CMS form fields |
 | Evidence | The create-account form placed profile, permissions and password cards in uneven columns; optional fields had no optional label; required fields did not consistently show required markers. |
-| Fix | Create mode uses profile/password cards side by side with permissions full width; phone mode stacks Profile, Password, then Permissions. Edit mode stacks Profile then full-width Permissions. The email/phone rule is shown once below the Profile heading instead of inside a field row. Shared `FormField` components show `*` for required fields and `(optional)` for optional fields. Sensitive permission entries visibly say Sensitive. At 639px and below, permission summaries stack, permission rows use one column, and save controls wrap. |
-| Retest | Open `/admin/admin-users/create` at desktop, 390px and 320px; confirm balanced cards, required/optional labels, password placement, no overflow, and visible sensitive-permission text. |
+| Fix | Create mode uses profile/password cards side by side with permissions full width; phone mode stacks Profile, Password, then Permissions. Edit mode stacks Profile then full-width Permissions. The email/phone rule is shown once below the Profile heading instead of inside a field row. Shared `FormField` components show `*` for required fields and `(optional)` for optional fields. Sensitive permission entries visibly say Sensitive. At 639px and below, account fields and permission summaries are contained, permission group legends stay in one centered line, permission rows use one column, and save controls wrap. |
+| Retest | Open `/admin/admin-users/create` at desktop, 390px and 320px; confirm balanced cards, required/optional labels, password placement, no overflow, centered single-line permission headers, and visible sensitive-permission text. |
 
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 

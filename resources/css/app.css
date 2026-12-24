@@ -5573,6 +5573,15 @@ html.admin-theme {
         padding: 0.875rem;
     }
 
+    .admin-theme [data-admin-account-profile-fields],
+    .admin-theme [data-admin-account-profile-fields] > *,
+    .admin-theme [data-admin-account-profile-card] input,
+    .admin-theme [data-admin-account-profile-card] textarea,
+    .admin-theme [data-admin-account-profile-card] select {
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .admin-theme [data-admin-permission-summary] {
         position: static;
         align-items: stretch;
@@ -5597,12 +5606,18 @@ html.admin-theme {
     }
 
     .admin-theme [data-admin-permission-group] legend {
-        flex-wrap: wrap;
+        width: fit-content;
+        max-width: calc(100% - 1rem);
+        margin-inline: auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        white-space: nowrap;
     }
 
     .admin-theme [data-admin-permission-count] {
-        width: 100%;
-        margin-left: 2.375rem;
+        flex: 0 0 auto;
+        margin-left: 0;
+        white-space: nowrap;
     }
 
     .admin-theme [data-admin-permission-rows] {
