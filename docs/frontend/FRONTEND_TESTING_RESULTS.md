@@ -149,12 +149,12 @@ steps, and the Pass/Fail/Blocked condition.
 
 | Field | Details |
 | --- | --- |
-| Status | Fix implemented; browser retest required |
+| Status | Resolved |
 | Severity | Medium |
 | Area | Admin account create/edit form / shared CMS form fields |
 | Evidence | The create-account form placed profile, permissions and password cards in uneven columns; optional fields had no optional label; required fields did not consistently show required markers. |
 | Fix | Create mode uses profile/password cards side by side with permissions full width; phone mode stacks Profile, Password, then Permissions. Edit mode stacks Profile then full-width Permissions. The email/phone rule is shown once below the Profile heading instead of inside a field row. Shared `FormField` components show `*` for required fields and `(optional)` for optional fields. Sensitive permission entries visibly say Sensitive. At 1023px and below, Profile fields use one column. At 639px and below, account fields are width-constrained, the topbar hides brand/theme/notification controls where needed, permission summaries stack, permission legend text wraps fully instead of truncating, permission rows use one column, and save controls wrap. |
-| Retest | Open `/admin/admin-users/create` and edit a staff account at desktop, 390px and 320px; confirm balanced cards, required/optional labels, password placement, no overflow, centered full-text permission headers, contained topbar controls, and visible sensitive-permission text. |
+| Retest | Resolved on 2026-12-24 at 320px: designation, topbar controls, full permission text, edit layout and page overflow all passed. |
 
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
@@ -337,7 +337,7 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 - Detailed checklist progress: **35 completed / 480 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
-- Recently passed: **1.2.5 broad-grants admin account**.
+- Recently passed: **1.2.6 view-only admin account**.
 - Next item: **1.2.7 no-grants admin account**.
 - Active blockers: **None at the current step**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.

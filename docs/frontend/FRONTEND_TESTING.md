@@ -194,6 +194,29 @@ each milestone.
   pages open, mutation/create/edit/delete controls are unavailable, and
   `/admin/admin-users` remains denied.
 - [ ] 1.2.7 — Admin account with no module grants.
+
+  **Exact setup for 1.2.7**
+  1. Confirm the manual database is `jananews_test_saadman`.
+  2. Sign in as the active manual super admin.
+  3. Open `/admin/admin-users` and click **Create Admin**.
+  4. Enter Name `No Grants Manual Admin`.
+  5. Enter Email `no_grants_admin_manual@jananews.test`; leave Phone blank.
+  6. Leave optional Designation and Bio empty.
+  7. Set Role to `admin`, not `super_admin`.
+  8. In Permissions, click **Clear all permissions** and confirm `0 permissions selected`.
+  9. Enter Password `Strong-password-123!` and the same value in
+     **Password Confirmation**.
+  10. Click **Create Account**.
+  11. Sign out and sign in with `no_grants_admin_manual@jananews.test` /
+      `Strong-password-123!`.
+  12. Confirm `/admin` and `/admin/profile` or the profile/password area load;
+      module pages may remain open only by route behavior for permitted account areas.
+  13. Directly open `/admin/articles`, `/admin/media`, `/admin/categories`,
+      `/admin/admin-users`, and `/admin/settings`; each must be denied or show
+      the designed 403/no-access state.
+
+  **Pass condition:** role is `admin`, permissions are exactly zero, dashboard,
+  profile/password remain usable, and all module routes/admin-account routes are denied.
 - [ ] 1.2.8 — Admin account with `create` or `edit` but no `view` grant, for AA-07.
 - [ ] 1.2.9 — Deactivated staff account.
 - [ ] 1.2.10 — Test email inbox for registration and verification flows.
