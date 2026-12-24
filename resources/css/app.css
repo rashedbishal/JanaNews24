@@ -5561,6 +5561,24 @@ html.admin-theme {
 }
 
 @media (max-width: 639px) {
+    .admin-theme [data-admin-topbar] {
+        gap: 0.25rem;
+        padding-inline: 0.75rem;
+    }
+
+    .admin-theme [data-admin-topbar] > div:first-child {
+        min-width: 0;
+        gap: 0.25rem;
+    }
+
+    .admin-theme [data-admin-topbar] > div:first-child > span {
+        display: none;
+    }
+
+    .admin-theme [data-admin-topbar] > div:last-child {
+        gap: 0.25rem;
+    }
+
     .admin-theme [data-admin-account-layout],
     .admin-theme [data-admin-account-layout][data-admin-account-mode='edit'] {
         gap: 0.75rem;
@@ -5580,6 +5598,8 @@ html.admin-theme {
     .admin-theme [data-admin-account-profile-card] select {
         min-width: 0;
         max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .admin-theme [data-admin-permission-summary] {
@@ -5611,6 +5631,20 @@ html.admin-theme {
         margin-inline: auto;
         flex-wrap: nowrap;
         align-items: center;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .admin-theme [data-admin-permission-module-icon] {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .admin-theme [data-admin-permission-group] legend > span:nth-child(2) {
+        min-width: 0;
+        max-width: 9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 
