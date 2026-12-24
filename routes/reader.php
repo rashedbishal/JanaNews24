@@ -5,6 +5,7 @@ use App\Domains\Readers\Http\Controllers\Public\ReaderAuthController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderBookmarksController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderPasswordController;
 use App\Domains\Readers\Http\Controllers\Public\ReaderVerificationController;
+use App\Http\Middleware\EnsureReaderIsVerified;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest:reader')->group(function (): void {
@@ -41,7 +42,9 @@ Route::middleware('auth:reader')->group(function (): void {
     Route::post('/email/verification-notification', [ReaderVerificationController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
+});
 
+Route::middleware(['auth:reader', EnsureReaderIsVerified::class])->group(function (): void {
     Route::get('/', [ReaderAccountController::class, 'show'])->name('account');
     Route::patch('/', [ReaderAccountController::class, 'update'])->name('account.update');
     Route::put('/password', [ReaderAccountController::class, 'updatePassword'])

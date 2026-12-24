@@ -81,6 +81,18 @@ it('verifies a reader through a signed email link', function (): void {
     expect($reader->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
+it('requires email verification before reader profile and bookmarks pages', function (): void {
+    $reader = Reader::factory()->unverified()->create();
+
+    $this->actingAs($reader, 'reader')
+        ->get(route('reader.account'))
+        ->assertRedirect(route('reader.verification.notice', absolute: false));
+
+    $this->actingAs($reader, 'reader')
+        ->get(route('reader.bookmarks.index'))
+        ->assertRedirect(route('reader.verification.notice', absolute: false));
+});
+
 it('reader profiles expose no avatar fields or relations', function (): void {
     $reader = Reader::factory()->create();
 

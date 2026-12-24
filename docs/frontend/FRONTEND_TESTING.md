@@ -108,8 +108,8 @@ each milestone.
 - [x] 1.1.8 — Start the application with `composer dev`.
 - [x] 1.1.9 — Restart `composer dev` after changing `resources/js/app.tsx` or another entrypoint.
 - [x] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors. **Passed on 2026-12-24 after removing duplicate Inertia boot and resolving the public SSR hydration mismatch.**
-- [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads. **Blocked: no continuous queue worker process was running on 2026-12-24.**
-- [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup. **Blocked: no continuous scheduler process was running on 2026-12-24.**
+- [x] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads. **Passed on 2026-12-24: queue worker was running and processed jobs successfully.**
+- [x] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup. **Passed on 2026-12-24: `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24.**
 - [x] 1.1.13 — Record the test copy URL, commit, database name and test date.
 - [ ] 1.1.14 — Run `npm run test:e2e` first and record the result. Items it covers (see FRONTEND_AUTOMATION.md) need no repeat by hand.
 - [x] 1.1.15 — Confirm this copy uses only `jananews_e2e` for automation and `jananews_test_saadman` for manual testing; the colleague's copy uses `jananews_e2e_crud`.
@@ -118,7 +118,7 @@ each milestone.
 
 - [x] 1.2.1 — Anonymous browser with no existing cookies.
 - [x] 1.2.2 — Verified reader account.
-- [ ] 1.2.3 — Unverified reader account.
+- [x] 1.2.3 — Unverified reader account. **Passed on 2026-12-24: `lamiarahmanatushi@gmail.com` was redirected to `/account/verify-email` from both `/account` and `/account/bookmarks`.**
 - [ ] 1.2.4 — Active `super_admin` account.
 - [ ] 1.2.5 — Active `admin` account with broad grants.
 - [ ] 1.2.6 — View-only `admin` account.
@@ -879,5 +879,8 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-23 | Owner | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked | The app loaded; clean-browser CSP/hot-reload confirmation remains. |
 | 2026-12-24 | AI-assisted test run | Chromium; colleague MySQL `jananews_e2e` | cc657cd | 1.1.13 passed; 1.1.14 historical; 1.1.15 passed | Test URL: `http://192.168.0.113:8000`; manual DB: `jananews_test_saadman`; 217 passed, 7 skipped, 0 failed, 2 flaky. Both flaky cases passed on retry and isolated reruns. This copy now uses `jananews_e2e`; the colleague uses `jananews_e2e_crud`. |
 | 2026-12-24 | Owner | Chromium; public `/` and `http://192.168.0.113:8000` | f367355 | 1.1.10 and 3.1.6 passed; 1.1.11 and 1.1.12 blocked | F-019 and F-020 resolved. No duplicate-root or hydration warning remained, and the breaking/headline strip stayed smooth while scrolling. No continuous queue worker or scheduler process was running. |
+| 2026-12-24 | Owner | Terminal queue worker | 9ec363b | 1.1.11 passed | `php artisan queue:work --tries=3` remained running and processed jobs successfully. |
+| 2026-12-24 | Owner | Terminal scheduler | 9ec363b | 1.1.12 passed | `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24. |
+| 2026-12-24 | Owner | Chromium; manual reader database | 9ec363b | 1.2.3 passed | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |

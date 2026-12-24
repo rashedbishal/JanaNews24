@@ -80,6 +80,36 @@ actual rolling pace.
 | Scope | The equivalent dev-process restart was used instead of `composer dev`. |
 | Result | Passed. |
 
+### 1.1.11 — Laravel queue worker
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | A continuous `php artisan queue:work --tries=3` worker was running and processed jobs successfully. |
+| Scope | Notifications, view tracking and upload work |
+| Result | Passed. |
+
+### 1.1.12 — Laravel scheduler
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | `php artisan schedule:work` stayed active and ran `articles:publish-due` successfully at 09:23 and 09:24, each completing without error. |
+| Scope | Scheduled publishing |
+| Result | Passed. |
+
+### 1.2.3 — Unverified reader account
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | Registered or identified `lamiarahmanatushi@gmail.com` in `jananews_test_saadman`; `/account` and `/account/bookmarks` both redirected to `/account/verify-email`. |
+| Browser/device | Chromium |
+| Result | Passed: unverified-reader profile and bookmark access are blocked. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |
@@ -115,6 +145,17 @@ actual rolling pace.
 | Owner | Frontend |
 | Retest | Scroll the homepage up and down while the ticker is moving; confirm normal unaffected motion speed and no lag or stutter. |
 | Retest result | Passed: the breaking/headline strip remained smooth and normal-speed while scrolling. |
+
+### F-021 — Unverified reader can open profile and bookmarks
+
+| Field | Details |
+| --- | --- |
+| Status | Resolved |
+| Severity | High |
+| Area | Reader account verification / protected routes |
+| Evidence | Before the fix, the unverified reader `lamiarahmanatushi@gmail.com` could open `/account` and `/account/bookmarks`. |
+| Fix | Applied the existing `EnsureReaderIsVerified` middleware to the reader profile, password, profile-update and bookmarks routes; verification notice and resend remain accessible. |
+| Retest | `/account` and `/account/bookmarks` now redirect to `/account/verify-email`. |
 
 ## Findings
 
@@ -248,10 +289,10 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **29 completed / 486 remaining** of 515 items.
+- Detailed checklist progress: **32 completed / 483 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
 - Recently resolved: **F-019** hydration mismatch and **F-020** ticker scrolling lag.
-- Active blockers: **1.1.11 queue worker** and **1.1.12 scheduler** have no continuous process running.
+- Active blockers: **None at the current step**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 
 - [ ] Environment and database verified.
