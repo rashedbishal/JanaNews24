@@ -5560,6 +5560,65 @@ html.admin-theme {
     }
 }
 
+@media (max-width: 639px) {
+    .admin-theme [data-admin-account-layout],
+    .admin-theme [data-admin-account-layout][data-admin-account-mode='edit'] {
+        gap: 0.75rem;
+    }
+
+    .admin-theme [data-admin-account-profile-card],
+    .admin-theme [data-admin-account-password-card],
+    .admin-theme [data-admin-account-permissions-card],
+    .admin-theme [data-admin-account-status-card] {
+        padding: 0.875rem;
+    }
+
+    .admin-theme [data-admin-permission-summary] {
+        position: static;
+        align-items: stretch;
+        flex-direction: column;
+        padding: 0.625rem;
+    }
+
+    .admin-theme [data-admin-permission-summary] > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-theme [data-admin-permission-summary] button {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-theme [data-admin-permission-group] {
+        padding: 0.625rem;
+    }
+
+    .admin-theme [data-admin-permission-group] legend {
+        flex-wrap: wrap;
+    }
+
+    .admin-theme [data-admin-permission-count] {
+        width: 100%;
+        margin-left: 2.375rem;
+    }
+
+    .admin-theme [data-admin-permission-rows] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-theme [data-admin-account-savebar] {
+        flex-wrap: wrap;
+    }
+
+    .admin-theme [data-admin-account-savebar] > * {
+        min-width: 0;
+        flex: 1 1 7rem;
+    }
+}
+
 @media (max-width: 767px) {
     .admin-theme [data-admin-settings-card] {
         padding: 1rem;
