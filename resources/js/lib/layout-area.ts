@@ -21,6 +21,18 @@ export function layoutArea(page: string): LayoutArea {
     return page.startsWith('admin/') ? 'admin' : 'app';
 }
 
+/** Keep root-template theme scopes in sync during Inertia navigation. */
+export function syncDocumentThemeScope(
+    page: string,
+    classList: Pick<DOMTokenList, 'toggle'>,
+): void {
+    classList.toggle('admin-theme', layoutArea(page) === 'admin');
+    classList.toggle(
+        'public-site',
+        page.startsWith('public/') || page.startsWith('reader/'),
+    );
+}
+
 /** Attach the admin shell to the resolved page instead of relying on a mutable layout cache. */
 export function attachAdminLayout<T extends PageWithLayout>(
     pageName: string,

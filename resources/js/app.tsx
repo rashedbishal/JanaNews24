@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
+import {
+    createInertiaApp,
+    router,
+    type ResolvedComponent,
+} from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -9,6 +13,7 @@ import PublicLayout from '@/layouts/public-layout';
 import {
     attachAdminLayout,
     layoutArea,
+    syncDocumentThemeScope,
     type LayoutArea,
 } from '@/lib/layout-area';
 import { installHttpErrorMessages } from '@/lib/http-error-messages';
@@ -57,6 +62,12 @@ function ClientOnlyToaster() {
 // Before the router subscribes, so unsaved-change guards can hold back Back.
 installPopstateInterceptor();
 installHttpErrorMessages();
+router.on('navigate', (event) => {
+    syncDocumentThemeScope(
+        event.detail.page.component,
+        document.documentElement.classList,
+    );
+});
 
 void createInertiaApp({
     title: (title) =>

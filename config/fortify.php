@@ -76,6 +76,10 @@ return [
 
     'home' => '/admin',
 
+    'redirects' => [
+        'logout' => '/admin/login',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain

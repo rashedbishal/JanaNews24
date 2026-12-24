@@ -100,7 +100,7 @@ it('refreshes shared role and permission props after grants change and the staff
     $firstPage = inertiaDashboardAfterLogin($this, $user);
     expect($firstPage['props']['auth']['permissions'])->toBe([AdminPermission::ArticlesView->value]);
 
-    $this->post(route('logout'))->assertRedirect(route('public.home'));
+    $this->post(route('logout'))->assertRedirect(route('login'));
     DB::table('user_permissions')->where('user_id', $user->getKey())->delete();
     DB::table('user_permissions')->insert([
         'user_id' => $user->getKey(),
