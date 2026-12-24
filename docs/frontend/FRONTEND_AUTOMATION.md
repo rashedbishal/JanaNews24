@@ -15,6 +15,11 @@ passed, 7 skipped (tracked gaps below), 0 failed, 0 flaky, 12.8 minutes.** The
 unit suite has 104 passing tests. The current runner defaults to
 `jananews_e2e_crud` and refuses `jananews_e2e`.
 
+A supplementary 2026-12-24 run against `jananews_e2e` recorded **217 passed, 7
+skipped, 0 failed, 2 flaky, 13.9 minutes**; both flaky cases passed on retry and
+in isolated reruns. It predates the current database guard and is retained only
+as historical evidence, not as the current runner baseline.
+
 ## Suites
 
 | Suite | Command | What it covers |

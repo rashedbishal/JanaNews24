@@ -76,9 +76,9 @@ each milestone.
 - [ ] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors.
 - [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads.
 - [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup.
-- [ ] 1.1.13 — Record the test copy URL, commit, database name and test date.
+- [x] 1.1.13 — Record the test copy URL, commit, database name and test date.
 - [ ] 1.1.14 — Run `npm run test:e2e` first and record the result. Items it covers (see FRONTEND_AUTOMATION.md) need no repeat by hand.
-- [ ] 1.1.15 — Confirm automated tests use only `jananews_e2e` and manual testing only `jananews_test_saadman`.
+- [x] 1.1.15 — Confirm automated tests use only `jananews_e2e_crud` and manual testing only `jananews_test_saadman`.
 
 ### Required accounts
 
@@ -843,5 +843,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-23 | Owner | LAN browser; CMS Login page settings and `/admin/login` | f517294 | 1.1.3 passed | Private storage existed and was writable; image selection, save, reload persistence and login-page display all passed. |
 | 2026-12-23 | Owner | LAN browser; `/admin/media` and public `/media/` URL | 7607b7c | 1.1.4 passed | Both storage links existed; a WebP upload opened in the CMS and at a public `/media/...` URL. |
 | 2026-12-23 | Owner | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked | The app loaded; clean-browser CSP/hot-reload confirmation remains. |
+| 2026-12-24 | AI-assisted test run | Chromium; colleague MySQL `jananews_e2e` | cc657cd | 1.1.13 passed; 1.1.14 historical; 1.1.15 passed | Test URL: `http://192.168.0.113:8000`; manual DB: `jananews_test_saadman`; 217 passed, 7 skipped, 0 failed, 2 flaky. Both flaky cases passed on retry and isolated reruns. Current rerun requires `jananews_e2e_crud`. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |

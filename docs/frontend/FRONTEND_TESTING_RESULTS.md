@@ -42,7 +42,6 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 | Evidence | `APP_ENV=local`, `DB_DATABASE=jananews_test_saadman`, and `APP_URL=http://192.168.0.113:8000`. |
 | Scope | The manual-testing database is local to the owner's testing copy and is separate from the Playwright database. |
 | Result | Passed; do not use the shared production database or reset `jananews_test_saadman`. |
->>>>>>> f517294 (Record private database verification)
 
 ### 1.1.3 — Private storage
 
@@ -196,6 +195,8 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 | Finding | Date       | Browser/device                            | Result | Notes                                                                                                                                                      |
 | ------- | ---------- | ----------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F-001   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
+| Playwright axe light-theme case | 2026-12-24 | Chromium on Linux | Passed | Isolated rerun passed 9/9 including setup; run predates the database guard. |
+| Playwright two-tab settings-save case | 2026-12-24 | Chromium on Linux | Passed | Isolated rerun passed 9/9 including setup; run predates the database guard. |
 | F-002   |            |                                           |        |                                                                                                                                                            |
 | F-003   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Related-articles sidebar had no internal scrollbar, stayed below the public header strips, and the article scrolled normally.                              |
 | F-004   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Search was retested with `স্মার্টফোন`; results, navigation, empty state and console behavior passed after restarting Vite.                                    |
@@ -236,11 +237,14 @@ against that database. The current runner defaults to the separate
 
 | Result | Count |
 | --- | --- |
-| Passed | **219** (including 8 sign-in setups) |
+| Passed | **217** (including 8 sign-in setups) |
 | Skipped (`test.fixme`, tracked backend/owner items) | 7 |
 | Failed | 0 |
-| Flaky | 0 |
-| Duration | 12.8 minutes |
+| Flaky | 2; both passed on retry and passed isolated reruns |
+| Duration | 13.9 minutes |
+
+The isolated reruns were 9/9 passing for the public/reader light-theme axe case
+and 9/9 passing for the conflicting two-tab settings-save resilience case.
 
 - [x] Unit/component suite passes: 104 passed, 17 intentionally skipped (gated audits).
 - [x] `tsc`, `npm run i18n:check`, `vp check` (code; only the Markdown files under `docs/` are reported as unformatted) and Pint pass.
