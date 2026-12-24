@@ -110,6 +110,16 @@ actual rolling pace.
 | Browser/device | Chromium |
 | Result | Passed: unverified-reader profile and bookmark access are blocked. |
 
+### 1.2.4 — Active super admin
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | `super_admin@jananews.test` was active in `jananews_test_saadman`, signed in, opened `/admin`, and could access `/admin/admin-users`. |
+| Browser/device | Chromium |
+| Result | Passed. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |
@@ -289,7 +299,7 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **32 completed / 483 remaining** of 515 items.
+- Detailed checklist progress: **33 completed / 482 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
 - Recently resolved: **F-019** hydration mismatch and **F-020** ticker scrolling lag.
 - Active blockers: **None at the current step**.

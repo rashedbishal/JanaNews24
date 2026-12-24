@@ -119,7 +119,7 @@ each milestone.
 - [x] 1.2.1 — Anonymous browser with no existing cookies.
 - [x] 1.2.2 — Verified reader account.
 - [x] 1.2.3 — Unverified reader account. **Passed on 2026-12-24: `lamiarahmanatushi@gmail.com` was redirected to `/account/verify-email` from both `/account` and `/account/bookmarks`.**
-- [ ] 1.2.4 — Active `super_admin` account.
+- [x] 1.2.4 — Active `super_admin` account. **Passed on 2026-12-24: `super_admin@jananews.test` opened `/admin` and `/admin/admin-users` in the manual database.**
 - [ ] 1.2.5 — Active `admin` account with broad grants.
 - [ ] 1.2.6 — View-only `admin` account.
 - [ ] 1.2.7 — Admin account with no module grants.
@@ -882,5 +882,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-24 | Owner | Terminal queue worker | 9ec363b | 1.1.11 passed | `php artisan queue:work --tries=3` remained running and processed jobs successfully. |
 | 2026-12-24 | Owner | Terminal scheduler | 9ec363b | 1.1.12 passed | `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24. |
 | 2026-12-24 | Owner | Chromium; manual reader database | 9ec363b | 1.2.3 passed | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`. |
+| 2026-12-24 | Owner | Chromium; manual staff database | 2b269b2 | 1.2.4 passed | Active manual `super_admin@jananews.test` opened `/admin` and `/admin/admin-users`. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
