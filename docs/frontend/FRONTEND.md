@@ -28,6 +28,15 @@ Accessibility, Failure and recovery, Performance and visual stability, SEO, and
 Final sign-off. Work through the next unchecked detailed item and wait for
 confirmed browser, device or command evidence before checking it.
 
+Instruction quality is mandatory: for each manual item, first give the tester
+a complete numbered instruction block with exact URL, button/link labels,
+field labels and values, database/account, role/permission state, browser/device
+setup, verification pages or controls, and the Pass/Fail/Blocked condition.
+Do not assume prior knowledge or use vague phrases. First explain all actions,
+then separately ask for observed evidence. For item 1.2.5, follow the exact
+procedure recorded in `FRONTEND_TESTING.md` rather than inventing a shorter
+flow.
+
 After every tester action or outcome, report:
 
 1. exact checklist items completed or changed;

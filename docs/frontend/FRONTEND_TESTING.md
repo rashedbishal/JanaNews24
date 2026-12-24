@@ -24,6 +24,15 @@ This is the duty of the tester and of every AI assistant continuing the pass:
 - Within a phase, use the checklist in numeric order: guide the tester through
   exactly one next item or one small related group, wait for the tester's
   observed result, then record the outcome before advancing.
+- Before the result prompt for a manual item, give the tester a complete
+  numbered instruction block: exact URL, exact button/link names, exact field
+  labels and values, exact account/role/database, exact actions to perform,
+  exact pages/controls to verify, and what result constitutes Pass, Fail, or
+  Blocked. Do not use vague phrases such as "set broad permissions" or "check
+  the relevant modules" without defining every selection and URL.
+- Separate instructions from the evidence request. First explain what to do;
+  only then ask for the observed result. Do not combine the instructions with
+  an ambiguous result form that assumes the tester already knows the workflow.
 - Do not repeat or hand-check an automated item unless the checklist explicitly
   marks it as manual-only or subjective. When it passes automation, retain it as
   completed only if the protocol explicitly accepts the automated result.
@@ -121,6 +130,41 @@ each milestone.
 - [x] 1.2.3 — Unverified reader account. **Passed on 2026-12-24: `lamiarahmanatushi@gmail.com` was redirected to `/account/verify-email` from both `/account` and `/account/bookmarks`.**
 - [x] 1.2.4 — Active `super_admin` account. **Passed on 2026-12-24: `super_admin@jananews.test` opened `/admin` and `/admin/admin-users` in the manual database.**
 - [ ] 1.2.5 — Active `admin` account with broad grants.
+
+  **Exact setup for 1.2.5**
+  1. Confirm the manual browser database is `jananews_test_saadman`; never use
+     the Playwright database or `jananews_test`.
+  2. Sign in at `/admin/login` as the active manual super admin.
+  3. Open `/admin/admin-users`.
+  4. Click **Create Admin** or the page's create/add button.
+  5. Enter a unique account name, for example `Broad Manual Admin`.
+  6. Enter a unique manual-database email, for example
+     `broad_admin_manual@jananews.test`. Leave the phone field empty.
+  7. Fill designation and bio only if desired; they are optional for this test.
+  8. Set **Role** to `admin`, not `super_admin`.
+  9. In **Permissions**, click **Select all permissions**. This grants every
+     module permission available to an admin, not super-admin account
+     management. Do not select `super_admin`; do not leave any permission group
+     accidentally cleared.
+  10. Enter password `Strong-password-123!` and the same value again in
+      **Password Confirmation**.
+  11. Click **Create Account** or the form's final create/save button.
+  12. Confirm the account appears in `/admin/admin-users` as role `admin`,
+      active, with broad permissions recorded.
+  13. Sign out, then sign in with the new email and password.
+  14. Open `/admin` and confirm the dashboard loads.
+  15. Open at least these routes:
+      `/admin/articles`, `/admin/media`, `/admin/categories`,
+      `/admin/admin-users` should remain denied because account management is
+      reserved for `super_admin`.
+  16. Stop and record the exact account email, browser/device, pages that opened,
+      and the expected `/admin/admin-users` denial.
+
+  **Pass condition:** the account is active, role `admin`, has broad module
+  grants, opens `/admin` and representative module pages, and cannot open
+  `/admin/admin-users`. **Fail:** the account is not active or correctly
+  assigned; broad module pages are denied unexpectedly; or account management
+  is accessible.
 - [ ] 1.2.6 — View-only `admin` account.
 - [ ] 1.2.7 — Admin account with no module grants.
 - [ ] 1.2.8 — Admin account with `create` or `edit` but no `view` grant, for AA-07.

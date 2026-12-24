@@ -11,6 +11,11 @@ tester action: completed checkboxes, remaining checkboxes, current phase,
 recent blocker, and a preliminary remaining-working-days estimate based on the
 actual rolling pace.
 
+Evidence prompts must follow explicit instructions. Do not ask a tester to
+"create a broad admin" or "check permissions" without first listing exact URLs,
+button names, fields, values, role, grant-selection method, sign-out/sign-in
+steps, and the Pass/Fail/Blocked condition.
+
 - Start with the checklist item's exact number and write `Passed`, `Failed`,
   `Blocked` or `Resolved` in the status field.
 - Include the date, environment, tester, commit and browser/device when known.
