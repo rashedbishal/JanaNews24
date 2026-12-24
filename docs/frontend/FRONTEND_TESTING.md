@@ -129,7 +129,7 @@ each milestone.
 - [x] 1.2.2 — Verified reader account.
 - [x] 1.2.3 — Unverified reader account. **Passed on 2026-12-24: `lamiarahmanatushi@gmail.com` was redirected to `/account/verify-email` from both `/account` and `/account/bookmarks`.**
 - [x] 1.2.4 — Active `super_admin` account. **Passed on 2026-12-24: `super_admin@jananews.test` opened `/admin` and `/admin/admin-users` in the manual database.**
-- [ ] 1.2.5 — Active `admin` account with broad grants.
+- [x] 1.2.5 — Active `admin` account with broad grants. **Passed on 2026-12-24: `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied.**
 
   **Exact setup for 1.2.5**
   1. Confirm the manual browser database is `jananews_test_saadman`; never use
@@ -166,6 +166,33 @@ each milestone.
   assigned; broad module pages are denied unexpectedly; or account management
   is accessible.
 - [ ] 1.2.6 — View-only `admin` account.
+
+  **Exact setup for 1.2.6**
+  1. Confirm the manual browser database is `jananews_test_saadman`.
+  2. Sign in at `/admin/login` as the active manual super admin.
+  3. Open `/admin/admin-users` and click **Create Admin** or the create/add button.
+  4. Enter Name `View Only Manual Admin`.
+  5. Enter Email `view_admin_manual@jananews.test`; leave Phone blank.
+  6. Leave optional Designation and Bio empty.
+  7. Set Role to `admin`, not `super_admin`.
+  8. In Permissions, first click **Clear all permissions**.
+  9. Select only permissions whose names end in `.view`. Do not select create,
+     edit, delete, moderation, export, settings.edit, or any admin-account grant.
+  10. Enter Password `Strong-password-123!` and the same value again under
+      **Password Confirmation**.
+  11. Click **Create Account** or the form's final create/save button.
+  12. Sign out and sign in with `view_admin_manual@jananews.test` and
+      `Strong-password-123!`.
+  13. Open `/admin/articles`, `/admin/media`, `/admin/categories`, and
+      `/admin/comments`; confirm index/list pages open.
+  14. Open an article create/edit URL or use the visible controls; confirm no
+      create, edit, delete or publish controls are shown and direct URL access
+      returns authorization denial.
+  15. Try `/admin/admin-users`; confirm it remains denied.
+
+  **Pass condition:** role is `admin`, only `.view` grants are assigned, list
+  pages open, mutation/create/edit/delete controls are unavailable, and
+  `/admin/admin-users` remains denied.
 - [ ] 1.2.7 — Admin account with no module grants.
 - [ ] 1.2.8 — Admin account with `create` or `edit` but no `view` grant, for AA-07.
 - [ ] 1.2.9 — Deactivated staff account.
@@ -927,5 +954,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-24 | Owner | Terminal scheduler | 9ec363b | 1.1.12 passed | `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24. |
 | 2026-12-24 | Owner | Chromium; manual reader database | 9ec363b | 1.2.3 passed | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`. |
 | 2026-12-24 | Owner | Chromium; manual staff database | 2b269b2 | 1.2.4 passed | Active manual `super_admin@jananews.test` opened `/admin` and `/admin/admin-users`. |
+| 2026-12-24 | Owner | Chromium; manual staff database | 849bb4d | 1.2.5 passed | Broad manual admin `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |

@@ -125,6 +125,16 @@ steps, and the Pass/Fail/Blocked condition.
 | Browser/device | Chromium |
 | Result | Passed. |
 
+### 1.2.5 — Broad-grants admin
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-24 |
+| Evidence | `broad_admin_manual@jananews.test` was active with role `admin`; `/admin`, `/admin/articles`, `/admin/media`, and `/admin/categories` opened. `/admin/admin-users` was denied. |
+| Browser/device | Chromium |
+| Result | Passed. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |
@@ -304,9 +314,10 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **33 completed / 482 remaining** of 515 items.
+- Detailed checklist progress: **34 completed / 481 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
-- Recently resolved: **F-019** hydration mismatch and **F-020** ticker scrolling lag.
+- Recently passed: **1.2.5 broad-grants admin account**.
+- Next item: **1.2.6 view-only admin account**.
 - Active blockers: **None at the current step**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 
