@@ -35,20 +35,21 @@ const dotenv = readEnvFile([
     'DB_PORT',
     'DB_USERNAME',
     'DB_PASSWORD',
+    'E2E_DB_DATABASE',
+    'E2E_DB_HOST',
+    'E2E_DB_PORT',
+    'E2E_DB_USERNAME',
+    'E2E_DB_PASSWORD',
 ]);
 
 export const e2eDatabase =
-    process.env.E2E_DB_DATABASE ?? 'jananews_e2e_crud';
+    process.env.E2E_DB_DATABASE ??
+    dotenv.E2E_DB_DATABASE ??
+    'jananews_e2e';
 
-if (e2eDatabase === 'jananews_e2e') {
+if (!/_e2e(?:_[a-z0-9]+)*$/i.test(e2eDatabase)) {
     throw new Error(
-        'Refusing to run: the frontend developer database jananews_e2e is not an E2E target.',
-    );
-}
-
-if (!/_e2e$/.test(e2eDatabase)) {
-    throw new Error(
-        `Refusing to run: E2E_DB_DATABASE "${e2eDatabase}" must end in "_e2e" because the suite runs migrate:fresh.`,
+        `Refusing to run: E2E_DB_DATABASE "${e2eDatabase}" must contain a dedicated "_e2e" database name (optionally with a suffix) because the suite runs migrate:fresh.`,
     );
 }
 
@@ -61,11 +62,27 @@ export const serverEnv: Record<string, string> = {
     APP_DEBUG: 'false',
     APP_URL: e2eBaseURL,
     DB_CONNECTION: 'mysql',
-    DB_HOST: process.env.E2E_DB_HOST ?? dotenv.DB_HOST ?? '127.0.0.1',
-    DB_PORT: process.env.E2E_DB_PORT ?? dotenv.DB_PORT ?? '3306',
+    DB_HOST:
+        process.env.E2E_DB_HOST ??
+        dotenv.E2E_DB_HOST ??
+        dotenv.DB_HOST ??
+        '127.0.0.1',
+    DB_PORT:
+        process.env.E2E_DB_PORT ??
+        dotenv.E2E_DB_PORT ??
+        dotenv.DB_PORT ??
+        '3306',
     DB_DATABASE: e2eDatabase,
-    DB_USERNAME: process.env.E2E_DB_USERNAME ?? dotenv.DB_USERNAME ?? '',
-    DB_PASSWORD: process.env.E2E_DB_PASSWORD ?? dotenv.DB_PASSWORD ?? '',
+    DB_USERNAME:
+        process.env.E2E_DB_USERNAME ??
+        dotenv.E2E_DB_USERNAME ??
+        dotenv.DB_USERNAME ??
+        '',
+    DB_PASSWORD:
+        process.env.E2E_DB_PASSWORD ??
+        dotenv.E2E_DB_PASSWORD ??
+        dotenv.DB_PASSWORD ??
+        '',
     // Sessions and cache live inside the disposable database so nothing leaks
     // into (or from) the developer's own app on this machine.
     SESSION_DRIVER: 'database',

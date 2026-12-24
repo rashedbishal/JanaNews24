@@ -230,10 +230,9 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Automated testing progress
 
-Historical full run: 2026-12-23, `npm run test:e2e`, Chromium on Linux. That
-run predates the current database guard and used `jananews_e2e`; do not repeat it
-against that database. The current runner defaults to the separate
-`jananews_e2e_crud` database and refuses `jananews_e2e`.
+Historical full run: 2026-12-23, `npm run test:e2e`, Chromium on Linux. It used
+the dedicated `jananews_e2e` database. The local `.env` now declares that value;
+the colleague's copy overrides it with `jananews_e2e_crud`.
 
 | Result | Count |
 | --- | --- |
@@ -249,8 +248,8 @@ and 9/9 passing for the conflicting two-tab settings-save resilience case.
 - [x] Unit/component suite passes: 104 passed, 17 intentionally skipped (gated audits).
 - [x] `tsc`, `npm run i18n:check`, `vp check` (code; only the Markdown files under `docs/` are reported as unformatted) and Pint pass.
 - [x] Browser suite covers the public site, reader and staff accounts, every CMS module, accessibility (axe WCAG 2.2 AA, keyboard, focus), network failure and SEO. Map: [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md).
-- [ ] Re-run the browser suite only after the dedicated `jananews_e2e_crud`
-  database is available. The conflict-resolution work did not run browser or
-  database tests.
+- [ ] Re-run the browser suite against this copy's dedicated `jananews_e2e`
+  database. The colleague's separate `jananews_e2e_crud` database must not be
+  used for this environment.
 - [ ] Still manual: real devices and browsers, screen readers, browser zoom as experienced, subjective visual quality, live e-mail, Core Web Vitals, production CSP (list in the automation document).
 - [ ] The 7 skipped tests become active when their backend items (BE-06 to BE-10) and owner decisions are done.

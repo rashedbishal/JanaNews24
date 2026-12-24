@@ -31,4 +31,6 @@ The current dashboard's stat cards are individual border-only tiles, and its art
 2. Put `.admin-theme` on the admin document's `<html>` element, not a React wrapper, so Radix and Sonner portals inherit the scoped theme.
 3. Keep shared UI primitive classes and default rendering unchanged; use scoped token overrides and admin-only component classes.
 4. Preserve all navigation, authorization, labels, accessibility attributes, keyboard interactions, mobile collapse, locale/theme controls, and page data.
-5. Do not query or write to the `jananews_e2e` database.
+5. Do not query or write to any manual/developer database; Playwright may use
+   only this developer's `_e2e` database or the colleague's separately
+   configured `_e2e` database.

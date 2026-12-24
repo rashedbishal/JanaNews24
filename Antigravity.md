@@ -62,7 +62,7 @@ Controllers stay thin: Form Request -> authorization middleware -> Action/Servic
 
 composer lint · composer types:check · php artisan test · npm run check · npm run types:check · npm run test · npm run i18n:check ·
 npm run build:ssr · gated audit tests: RUN_AUDIT_TESTS=1 php artisan test tests/Audit
-E2E: npm run e2e (Playwright against the throwaway `jananews_e2e_crud` database; never use the developer database or frontend developer's `jananews_e2e` database).
+E2E: npm run e2e (Playwright against this developer's throwaway database selected by `E2E_DB_DATABASE`; default `jananews_e2e`, while the colleague uses `jananews_e2e_crud`. Never use manual/developer databases).
 
 ## HARD SAFETY RULES
 
