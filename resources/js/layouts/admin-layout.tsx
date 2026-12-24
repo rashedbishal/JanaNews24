@@ -745,6 +745,7 @@ export default function AdminLayout({ children }: Props) {
                                     type="button"
                                     variant="ghost"
                                     size="icon"
+                                    data-admin-topbar-notifications
                                     aria-label={t(
                                         'common.unreadNotifications',
                                         {

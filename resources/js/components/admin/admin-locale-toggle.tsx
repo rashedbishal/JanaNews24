@@ -19,6 +19,7 @@ export function AdminLocaleToggle() {
         <ToggleGroup
             type="single"
             value={locale}
+            data-admin-locale-toggle
             onValueChange={selectLocale}
             aria-label={t('common.language')}
             variant="outline"
