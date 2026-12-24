@@ -264,6 +264,44 @@ test.describe('admin accounts', () => {
         await page.goto('/admin/admin-users');
         await expect(page.locator('table:visible')).toHaveCount(1);
     });
+
+    test('the 320px admin-users page and topbar dropdowns stay in bounds', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto('/admin/admin-users');
+
+        await expect(page.locator('[data-admin-super-admin-card]')).toBeVisible();
+        expect(
+            await page.evaluate(
+                () =>
+                    document.documentElement.scrollWidth -
+                    document.documentElement.clientWidth,
+            ),
+        ).toBeLessThanOrEqual(1);
+
+        const accountTrigger = page.locator('[data-admin-account-trigger]');
+        await expect(accountTrigger).toBeVisible();
+        await accountTrigger.click();
+        const accountMenu = page.locator('[data-admin-account-menu]');
+        await expect(accountMenu).toBeVisible();
+        const accountBox = await accountMenu.boundingBox();
+        expect(accountBox).not.toBeNull();
+        expect(accountBox!.x).toBeGreaterThanOrEqual(0);
+        expect(accountBox!.x + accountBox!.width).toBeLessThanOrEqual(320);
+
+        await page.keyboard.press('Escape');
+
+        await page.locator('[data-admin-topbar-notifications]').click();
+        const notificationMenu = page.locator(
+            '[data-admin-notification-menu]',
+        );
+        await expect(notificationMenu).toBeVisible();
+        const notificationBox = await notificationMenu.boundingBox();
+        expect(notificationBox).not.toBeNull();
+        expect(notificationBox!.x).toBeGreaterThanOrEqual(0);
+        expect(notificationBox!.x + notificationBox!.width).toBeLessThanOrEqual(320);
+    });
 });
 
 test.describe('audit log', () => {

@@ -370,7 +370,12 @@ function UserMenu({ user }: { user: User }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-2 px-2">
+                <Button
+                    variant="ghost"
+                    data-admin-account-trigger
+                    className="gap-2 px-2"
+                    aria-label={t('common.profileSettings')}
+                >
                     <Avatar className="size-8">
                         <AvatarImage
                             src={user.avatar ?? undefined}
@@ -386,7 +391,20 @@ function UserMenu({ user }: { user: User }) {
                     <ChevronDown className="size-4" />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent
+                align="end"
+                data-admin-account-menu
+                className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)]"
+                style={{
+                    position: 'fixed',
+                    right: 8,
+                    bottom: 8,
+                    left: 8,
+                    width: 'calc(100vw - 16px)',
+                    maxWidth: 'calc(100vw - 16px)',
+                    transform: 'none',
+                }}
+            >
                 <DropdownMenuLabel>
                     <span className="block truncate">{user.name}</span>
                     {user.designation && (
@@ -768,7 +786,16 @@ export default function AdminLayout({ children }: Props) {
                             <DropdownMenuContent
                                 data-admin-notification-menu
                                 align="end"
-                                className="w-[360px]"
+                                className="w-[calc(100vw-1rem)] max-w-[360px]"
+                                style={{
+                                    position: 'fixed',
+                                    top: 60,
+                                    right: 8,
+                                    left: 8,
+                                    width: 'calc(100vw - 16px)',
+                                    maxWidth: '360px',
+                                    transform: 'none',
+                                }}
                             >
                                 <DropdownMenuLabel
                                     data-admin-notification-menu-header

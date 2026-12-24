@@ -293,7 +293,20 @@ export default function AdminUsersIndex({ admins }: Props) {
                                     <MoreHorizontal aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent
+                                align="end"
+                                data-admin-account-row-menu
+                                className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)]"
+                                style={{
+                                    position: 'fixed',
+                                    right: 8,
+                                    bottom: 8,
+                                    left: 8,
+                                    width: 'calc(100vw - 16px)',
+                                    maxWidth: 'calc(100vw - 16px)',
+                                    transform: 'none',
+                                }}
+                            >
                                 <DropdownMenuItem asChild>
                                     <Link href={edit({ user: admin.id })}>
                                         {t('adminUsers.edit')}

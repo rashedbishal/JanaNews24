@@ -156,6 +156,17 @@ steps, and the Pass/Fail/Blocked condition.
 | Fix | Create mode uses profile/password cards side by side with permissions full width; phone mode stacks Profile, Password, then Permissions. Edit mode stacks Profile then full-width Permissions. The email/phone rule is shown once below the Profile heading instead of inside a field row. Shared `FormField` components show `*` for required fields and `(optional)` for optional fields. Sensitive permission entries visibly say Sensitive. At 1023px and below, Profile fields use one column. At 639px and below, account fields are width-constrained, the topbar hides brand/theme/notification controls where needed, permission summaries stack, permission legend text wraps fully instead of truncating, permission rows use one column, and save controls wrap. |
 | Retest | Resolved on 2026-12-24 at 320px: designation, topbar controls, full permission text, edit layout and page overflow all passed. |
 
+### F-023 — Mobile admin-users block and dropdown overflow
+
+| Field | Details |
+| --- | --- |
+| Status | Resolved |
+| Severity | High |
+| Area | Admin users index / topbar account menu / notification menu / action dropdowns |
+| Evidence | At 320px, the super-admin block and account dropdown layouts exceeded or misaligned with the viewport; account and notification dropdowns could render outside the page. |
+| Fix | Super-admin and regular account cards use responsive mobile grids and contained identity text. Topbar account trigger is 320px-safe. Mobile account, notification and row-action menus are Radix-popper-aware, viewport-bound, and no-overflow. |
+| Retest | A focused Playwright 320px test passed; manual live measurement found no page overflow and account/notification/row dropdowns within viewport bounds. |
+
 ### 1.1.10 — Vite, hot reload, CSS and CSP
 
 | Field | Details |
