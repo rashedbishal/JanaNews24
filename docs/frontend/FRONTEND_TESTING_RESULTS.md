@@ -6,6 +6,11 @@ in [FRONTEND_TESTING.md](./FRONTEND_TESTING.md).
 
 ## Entry protocol
 
+For this manual-testing phase, every session must report progress after every
+tester action: completed checkboxes, remaining checkboxes, current phase,
+recent blocker, and a preliminary remaining-working-days estimate based on the
+actual rolling pace.
+
 - Start with the checklist item's exact number and write `Passed`, `Failed`,
   `Blocked` or `Resolved` in the status field.
 - Include the date, environment, tester, commit and browser/device when known.

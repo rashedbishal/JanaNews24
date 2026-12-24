@@ -13,6 +13,33 @@ The central reference for frontend work on this project. Read it before changing
 
 ## Where we left off (2026-12-23)
 
+## Manual-testing operating protocol
+
+Every future AI or human session continuing frontend testing must read
+`FRONTEND_TESTING.md`, `FRONTEND_AUTOMATION.md`, `FRONTEND_TESTING_RESULTS.md`,
+and this reference before testing. The session must guide manual testing
+phase-by-phase and step-by-step, rather than restarting or relying on the
+automated suite as if it were a manual sign-off.
+
+The default order is Test Preparation, Global checks, Public site, Reader
+accounts, Staff authentication, CMS shell and permissions, CMS content modules,
+CMS curation modules, CMS engagement and revenue, CMS system modules,
+Accessibility, Failure and recovery, Performance and visual stability, SEO, and
+Final sign-off. Work through the next unchecked detailed item and wait for
+confirmed browser, device or command evidence before checking it.
+
+After every tester action or outcome, report:
+
+1. exact checklist items completed or changed;
+2. completed and remaining detailed checkbox counts;
+3. current phase and next item;
+4. confirmed passed, failed or blocked items;
+5. a preliminary remaining-days estimate from the rolling test pace.
+
+Record pass/fail/block evidence in `FRONTEND_TESTING_RESULTS.md`, update the
+matching detailed checkbox and Chapter 16 session row, and leave `Blocked`
+without checking a dependency that is unavailable.
+
 **Automation is the first gate now.** Run `npm run test:e2e` before any manual pass; whatever it passes does not need repeating by hand (the list of manual-only items is in [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md)). The suite resets `jananews_e2e` on every run and refuses to run against any database whose name does not end in `_e2e`.
 
 **Fixed this session (frontend, uncommitted until the owner asks):**

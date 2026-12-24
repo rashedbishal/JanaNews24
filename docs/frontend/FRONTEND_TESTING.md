@@ -12,6 +12,40 @@ checks.
 
 This is the duty of the tester and of every AI assistant continuing the pass:
 
+- This document is the session-driving source of truth. At the start of every
+  manual-testing session, read this protocol, the current Phase 1–15 tracker,
+  [FRONTEND.md](./FRONTEND.md), [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md),
+  and [FRONTEND_TESTING_RESULTS.md](./FRONTEND_TESTING_RESULTS.md).
+- Continue the manual pass in this order: Test Preparation (Phase 1), Global
+  checks, Public site, Reader accounts, Staff authentication, CMS shell and
+  permissions, CMS content modules, CMS curation modules, CMS engagement and
+  revenue, CMS system modules, Accessibility, Failure and recovery, Performance,
+  SEO, and Final sign-off.
+- Within a phase, use the checklist in numeric order: guide the tester through
+  exactly one next item or one small related group, wait for the tester's
+  observed result, then record the outcome before advancing.
+- Do not repeat or hand-check an automated item unless the checklist explicitly
+  marks it as manual-only or subjective. When it passes automation, retain it as
+  completed only if the protocol explicitly accepts the automated result.
+- After every tester action or reported outcome, update the live progress:
+  total detailed checkboxes completed, remaining, current phase, and recent
+  blockers. Report the phase/session's progress after every action.
+- Estimate remaining time only from evidence: record completed items and elapsed
+  testing sessions, calculate a rolling completion pace, and show a provisional
+  range for remaining working days. Until enough sessions establish a pace, say
+  the estimate is preliminary rather than presenting it as a deadline.
+- For every result, ask for or record the exact checklist ID, pass/fail/block,
+  date, environment, tester, commit, browser/device, test account, reproduction
+  evidence, impact, owner and retest step. Use exact findings, not assumptions.
+- Update [FRONTEND_TESTING_RESULTS.md](./FRONTEND_TESTING_RESULTS.md) immediately:
+  add the pass/fail/block entry, update the matching checkbox only after
+  confirmed evidence, and append one Chapter 16 test-record row after each
+  meaningful session.
+- Never mark an item passed because automation or a previous AI message passed
+  it unless this checklist explicitly says that manual acceptance is not needed.
+- The next unchecked item in the current phase is the only default next action.
+  The tester may explicitly choose another order or stop for a blocker.
+
 - Read this document, [FRONTEND.md](./FRONTEND.md), [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md),
   and [FRONTEND_TESTING_RESULTS.md](./FRONTEND_TESTING_RESULTS.md) before testing.
 - Follow the four phases in [FRONTEND.md](./FRONTEND.md), not only the document
