@@ -11,7 +11,6 @@ const activeState: NoticeMarqueePauseState = {
     dragging: false,
     focused: false,
     pageVisible: true,
-    inViewport: true,
     reducedMotion: false,
     touchReleasePaused: false,
 };
@@ -32,7 +31,7 @@ describe('notice strip marquee helpers', () => {
         expect(normalizeNoticeOffset(10, 0)).toBe(0);
     });
 
-    it('pauses for interaction, reduced motion, hidden tabs and offscreen strips', () => {
+    it('pauses for interaction, reduced motion and hidden tabs', () => {
         expect(shouldPauseNoticeMarquee(activeState)).toBe(false);
 
         for (const reason of [
@@ -49,9 +48,6 @@ describe('notice strip marquee helpers', () => {
 
         expect(
             shouldPauseNoticeMarquee({ ...activeState, pageVisible: false }),
-        ).toBe(true);
-        expect(
-            shouldPauseNoticeMarquee({ ...activeState, inViewport: false }),
         ).toBe(true);
     });
 });

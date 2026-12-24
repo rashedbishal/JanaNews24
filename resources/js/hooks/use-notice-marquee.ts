@@ -36,7 +36,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
     const [dragging, setDragging] = useState(false);
     const [focused, setFocused] = useState(false);
     const [pageVisible, setPageVisible] = useState(true);
-    const [inViewport, setInViewport] = useState(true);
     const [reducedMotion, setReducedMotion] = useState(false);
     const [touchReleasePaused, setTouchReleasePaused] = useState(false);
 
@@ -45,7 +44,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         dragging,
         focused,
         pageVisible,
-        inViewport,
         reducedMotion,
         touchReleasePaused,
     });
@@ -126,23 +124,9 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         const visibilityChange = () => setPageVisible(!document.hidden);
         document.addEventListener('visibilitychange', visibilityChange);
 
-        const container = containerRef.current;
-        const observer =
-            container && typeof IntersectionObserver !== 'undefined'
-                ? new IntersectionObserver(
-                      ([entry]) => setInViewport(entry.isIntersecting),
-                      { threshold: 0 },
-                  )
-                : null;
-
-        if (container && observer) {
-            observer.observe(container);
-        }
-
         return () => {
             media.removeEventListener('change', updateMotionPreference);
             document.removeEventListener('visibilitychange', visibilityChange);
-            observer?.disconnect();
         };
     }, []);
 

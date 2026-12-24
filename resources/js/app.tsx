@@ -59,69 +59,78 @@ function ClientOnlyToaster() {
     return mounted ? <Toaster /> : null;
 }
 
-// Before the router subscribes, so unsaved-change guards can hold back Back.
-installPopstateInterceptor();
-installHttpErrorMessages();
-router.on('navigate', (event) => {
-    syncDocumentThemeScope(
-        event.detail.page.component,
-        document.documentElement.classList,
-    );
-});
+type InertiaBootWindow = Window & {
+    __jananewsInertiaBooted?: boolean;
+};
 
-void createInertiaApp({
-    title: (title) =>
-        title
-            ? title.includes(' | ')
-                ? title
-                : `${title} | ${appName}`
-            : appName,
-    // Inertia waits for this before it asks `layout` for the page's layout.
-    resolve: async (name) => {
-        const area = layoutArea(name);
-        const [page, layout] = await Promise.all([
-            resolvePageComponent<ResolvedComponent>(
-                `./pages/${name}.tsx`,
-                import.meta.glob<ResolvedComponent>(
-                    [
-                        './pages/**/*.tsx',
-                        '!./pages/**/__tests__/**',
-                        '!./pages/**/*.test.tsx',
-                    ],
-                    { import: 'default' },
-                ),
-            ),
-            loadStaffLayout(area),
-        ]);
+const inertiaBootWindow = window as InertiaBootWindow;
 
-        if (layout && isStaffArea(area)) {
-            staffLayouts[area] = layout;
-        }
+if (!inertiaBootWindow.__jananewsInertiaBooted) {
+    inertiaBootWindow.__jananewsInertiaBooted = true;
 
-        return layout ? attachAdminLayout(name, page, layout) : page;
-    },
-    layout: (name) => {
-        const area = layoutArea(name);
-
-        if (area === 'none' || area === 'admin') {
-            return null;
-        }
-
-        return isStaffArea(area) ? staffLayouts[area] : PublicLayout;
-    },
-    strictMode: true,
-    withApp(app) {
-        return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <ClientOnlyToaster />
-            </TooltipProvider>
+    // Before the router subscribes, so unsaved-change guards can hold back Back.
+    installPopstateInterceptor();
+    installHttpErrorMessages();
+    router.on('navigate', (event) => {
+        syncDocumentThemeScope(
+            event.detail.page.component,
+            document.documentElement.classList,
         );
-    },
-    progress: {
-        color: '#4B5563',
-    },
-});
+    });
 
-// This will set light / dark mode on load...
-initializeTheme();
+    void createInertiaApp({
+        title: (title) =>
+            title
+                ? title.includes(' | ')
+                    ? title
+                    : `${title} | ${appName}`
+                : appName,
+        // Inertia waits for this before it asks `layout` for the page's layout.
+        resolve: async (name) => {
+            const area = layoutArea(name);
+            const [page, layout] = await Promise.all([
+                resolvePageComponent<ResolvedComponent>(
+                    `./pages/${name}.tsx`,
+                    import.meta.glob<ResolvedComponent>(
+                        [
+                            './pages/**/*.tsx',
+                            '!./pages/**/__tests__/**',
+                            '!./pages/**/*.test.tsx',
+                        ],
+                        { import: 'default' },
+                    ),
+                ),
+                loadStaffLayout(area),
+            ]);
+
+            if (layout && isStaffArea(area)) {
+                staffLayouts[area] = layout;
+            }
+
+            return layout ? attachAdminLayout(name, page, layout) : page;
+        },
+        layout: (name) => {
+            const area = layoutArea(name);
+
+            if (area === 'none' || area === 'admin') {
+                return null;
+            }
+
+            return isStaffArea(area) ? staffLayouts[area] : PublicLayout;
+        },
+        strictMode: true,
+        withApp(app) {
+            return (
+                <TooltipProvider delayDuration={0}>
+                    {app}
+                    <ClientOnlyToaster />
+                </TooltipProvider>
+            );
+        },
+        progress: {
+            color: '#4B5563',
+        },
+    });
+
+    initializeTheme();
+}

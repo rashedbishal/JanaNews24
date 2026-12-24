@@ -84,11 +84,37 @@ actual rolling pace.
 
 | Field | Details |
 | --- | --- |
-| Status | Blocked — clean-browser retest required |
-| Date | 2026-12-23 |
-| Evidence | The app loaded, but the console reported MCP/browser logger activity, React DevTools, a permissions-policy `unload` violation, and three blocked Google Fonts stylesheet requests under CSP. |
-| Initial assessment | React DevTools and MCP/browser logger lines are tooling messages. The `unload` and Google Fonts entries need confirmation in a clean browser before classification. |
-| Result | Not passed yet; hot reload and application CSS still need a clean confirmation. |
+| Status | Passed in browser retest |
+| Date | 2026-12-24 |
+| Evidence | Clean browser at `http://192.168.0.113:8000` reported ReactDOMClient `createRoot()` being called on an existing container and an SSR hydration mismatch in the public desktop navigation. Server-rendered and client-rendered navigation classes differed for `DesktopNavigationItem` and `MoreMenu`. |
+| Browser/device | Chromium, public `/` page |
+| Retest | Hard-refresh `/`; confirm no `createRoot()` reuse warning or hydration mismatch is logged, and confirm styles and hot reload remain usable. |
+| Retest result | Passed: no duplicate `createRoot()` or hydration mismatch warning remained. |
+
+### F-019 — Public homepage SSR hydration mismatch
+
+| Field | Details |
+| --- | --- |
+| Status | Resolved |
+| Severity | Medium |
+| Area | Public homepage / SSR hydration / desktop navigation |
+| Evidence | Chromium logged ReactDOM `createRoot()` reuse and hydration mismatch. The server/client diff showed navigation item and more-menu classes changing between SSR HTML and client rendering. |
+| Impact | Public hydration is unstable and can introduce visual or console regressions. |
+| Owner | Frontend |
+| Retest | Hard-refresh `/` in Chromium and confirm both the duplicate-root warning and hydration mismatch are absent. |
+
+### F-020 — Breaking/headline strip scrolling becomes laggy
+
+| Field | Details |
+| --- | --- |
+| Status | Resolved |
+| Severity | Medium |
+| Area | Public homepage / breaking and headline strip (3.1.6) |
+| Evidence | The owner observed that the breaking/headlines bar becomes laggy and unsmooth while scrolling, rather than retaining normal speed unaffected by page scroll and only pointer hover/drag behavior. |
+| Impact | Core public ticker motion is difficult to perceive and differs from the intended continuous motion. |
+| Owner | Frontend |
+| Retest | Scroll the homepage up and down while the ticker is moving; confirm normal unaffected motion speed and no lag or stutter. |
+| Retest result | Passed: the breaking/headline strip remained smooth and normal-speed while scrolling. |
 
 ## Findings
 
@@ -200,6 +226,8 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 | Finding | Date       | Browser/device                            | Result | Notes                                                                                                                                                      |
 | ------- | ---------- | ----------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F-001   | 2026-12-22 | Incognito browser at `192.168.0.113:8000` | Passed | Hydration warning gone. Header suggestions appeared, Arrow Up/Down worked, selecting a suggestion navigated correctly, and no new console errors appeared. |
+| F-019 | 2026-12-24 | Chromium at `192.168.0.113:8000` | Resolved | Duplicate `createRoot()` call and public desktop-navigation SSR hydration mismatch passed after the Inertia boot guard fix. |
+| F-020 | 2026-12-24 | Chromium at `192.168.0.113:8000` | Resolved | Breaking/headline strip remained smooth and normal-speed while scrolling after viewport-pausing was removed. |
 | Playwright axe light-theme case | 2026-12-24 | Chromium on Linux | Passed | Isolated rerun passed 9/9 including setup; run predates the database guard. |
 | Playwright two-tab settings-save case | 2026-12-24 | Chromium on Linux | Passed | Isolated rerun passed 9/9 including setup; run predates the database guard. |
 | F-002   |            |                                           |        |                                                                                                                                                            |
@@ -219,6 +247,12 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 | 5 — Reader authentication               | Passed | Empty submission used browser-native required-field validation; wrong-password messaging, valid login, account redirect, session persistence, logout and access protection all passed without new console errors. |
 
 ## Manual testing progress
+
+- Detailed checklist progress: **29 completed / 486 remaining** of 515 items.
+- Current phase: **1 — Test Preparation**.
+- Recently resolved: **F-019** hydration mismatch and **F-020** ticker scrolling lag.
+- Active blockers: **1.1.11 queue worker** and **1.1.12 scheduler** have no continuous process running.
+- Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 
 - [ ] Environment and database verified.
 - [x] Smoke test completed.

@@ -107,9 +107,9 @@ each milestone.
 - [x] 1.1.7 — Confirm `APP_URL` is not `localhost` when testing from another device.
 - [x] 1.1.8 — Start the application with `composer dev`.
 - [x] 1.1.9 — Restart `composer dev` after changing `resources/js/app.tsx` or another entrypoint.
-- [ ] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors.
-- [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads.
-- [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup.
+- [x] 1.1.10 — Confirm the Vite dev server, hot reload and CSS load without CSP errors. **Passed on 2026-12-24 after removing duplicate Inertia boot and resolving the public SSR hydration mismatch.**
+- [ ] 1.1.11 — Confirm the Laravel queue worker is running when testing notifications, view tracking or uploads. **Blocked: no continuous queue worker process was running on 2026-12-24.**
+- [ ] 1.1.12 — Confirm the Laravel scheduler is running when testing publishing, notice strips, notifications, analytics cleanup or upload cleanup. **Blocked: no continuous scheduler process was running on 2026-12-24.**
 - [x] 1.1.13 — Record the test copy URL, commit, database name and test date.
 - [ ] 1.1.14 — Run `npm run test:e2e` first and record the result. Items it covers (see FRONTEND_AUTOMATION.md) need no repeat by hand.
 - [x] 1.1.15 — Confirm this copy uses only `jananews_e2e` for automation and `jananews_test_saadman` for manual testing; the colleague's copy uses `jananews_e2e_crud`.
@@ -200,7 +200,7 @@ Run these checks on every major page type, not only the home page.
 - [ ] 3.1.3 — Lead story appears above the first fold as intended.
 - [ ] 3.1.4 — Lead image loads with the correct crop and dimensions.
 - [ ] 3.1.5 — Latest/category/article cards show correct title, category, date and image.
-- [ ] 3.1.6 — Breaking bar loads, moves correctly and does not create a horizontal scrollbar.
+- [x] 3.1.6 — Breaking bar loads, moves correctly and does not create a horizontal scrollbar. **Passed on 2026-12-24: moving strip remained smooth and normal-speed while the homepage was scrolled.**
 - [ ] 3.1.7 — Notice strip loads only when active and uses the correct styling.
 - [ ] 3.1.8 — Breaking bar pauses on keyboard focus and pointer hover where designed.
 - [ ] 3.1.9 — Breaking bar respects `prefers-reduced-motion`.
@@ -878,5 +878,6 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-23 | Owner | LAN browser; `/admin/media` and public `/media/` URL | 7607b7c | 1.1.4 passed | Both storage links existed; a WebP upload opened in the CMS and at a public `/media/...` URL. |
 | 2026-12-23 | Owner | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked | The app loaded; clean-browser CSP/hot-reload confirmation remains. |
 | 2026-12-24 | AI-assisted test run | Chromium; colleague MySQL `jananews_e2e` | cc657cd | 1.1.13 passed; 1.1.14 historical; 1.1.15 passed | Test URL: `http://192.168.0.113:8000`; manual DB: `jananews_test_saadman`; 217 passed, 7 skipped, 0 failed, 2 flaky. Both flaky cases passed on retry and isolated reruns. This copy now uses `jananews_e2e`; the colleague uses `jananews_e2e_crud`. |
+| 2026-12-24 | Owner | Chromium; public `/` and `http://192.168.0.113:8000` | f367355 | 1.1.10 and 3.1.6 passed; 1.1.11 and 1.1.12 blocked | F-019 and F-020 resolved. No duplicate-root or hydration warning remained, and the breaking/headline strip stayed smooth while scrolling. No continuous queue worker or scheduler process was running. |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
