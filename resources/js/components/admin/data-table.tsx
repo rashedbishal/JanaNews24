@@ -63,7 +63,7 @@ export function DataTable<Row>({
 
     return (
         <div className="admin-data-table space-y-4">
-            <div className="space-y-3 md:hidden">
+            <div className="space-y-3" data-admin-data-table-cards>
                 {sort && (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                         <span className="text-muted-foreground">
@@ -140,7 +140,8 @@ export function DataTable<Row>({
                 </ul>
             </div>
             <div
-                className="relative hidden overflow-x-auto rounded-lg border md:block"
+                className="relative hidden overflow-x-auto rounded-lg border"
+                data-admin-data-table-grid
                 aria-busy={loading}
             >
                 <table className="w-full text-left text-sm">

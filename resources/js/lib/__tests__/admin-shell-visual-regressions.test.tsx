@@ -209,6 +209,16 @@ describe('admin shell visual regressions', () => {
         expect(css).toContain('padding-bottom: env(safe-area-inset-bottom)');
     });
 
+    it('uses available table width and preserves the mobile table card surface', () => {
+        expect(css).toMatch(
+            /\.admin-theme \.admin-data-table\s*\{[^}]*container-type:\s*inline-size/s,
+        );
+        expect(css).toContain('@container admin-data-table (min-width: 56rem)');
+        expect(css).toMatch(
+            /\.admin-theme \.admin-data-table \.admin-inset-list\s*\{[^}]*background:\s*var\(--card\)/s,
+        );
+    });
+
     it('does not restore hover fills on noninteractive admin containers', () => {
         const containerHover =
             /(?:\[data-slot=['"]card['"]\]|\[data-admin-[^\]]*(?:card|section|item|panel)[^\]]*\]|\.admin-data-table tbody tr|\.admin-inset-list\s*>\s*li)/;

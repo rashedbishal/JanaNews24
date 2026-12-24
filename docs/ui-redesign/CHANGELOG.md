@@ -1,5 +1,13 @@
 # UI redesign changelog
 
+## Responsive CMS table layouts
+
+- Switched shared data tables to their compact list presentation based on
+  available content width, avoiding cramped tables beside the desktop sidebar.
+- Restored a visible card surface around compact table rows and constrained the
+  admin main content so narrow layouts do not widen the page.
+- Added responsive viewport coverage for the authenticated admin route matrix.
+
 ## Chunk 63 — Admin consistency fixes
 
 - Restored the original horizontal tabs, unboxed form width, and in-flow save

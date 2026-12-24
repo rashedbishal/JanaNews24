@@ -28,14 +28,18 @@ const adminRoutes = [
     '/admin/articles',
     '/admin/articles/create',
     '/admin/categories',
+    '/admin/categories/create',
     '/admin/tags',
     '/admin/contributors',
+    '/admin/contributors/create',
     '/admin/media',
     '/admin/galleries',
+    '/admin/galleries/create',
     '/admin/external-videos',
     '/admin/homepage',
     '/admin/breaking-news',
     '/admin/notice-strips',
+    '/admin/notice-strips/create',
     '/admin/comments',
     '/admin/newsletter',
     '/admin/analytics',
@@ -43,6 +47,7 @@ const adminRoutes = [
     '/admin/notifications',
     '/admin/audit-logs',
     '/admin/admin-users',
+    '/admin/admin-users/create',
     '/admin/settings',
     '/admin/personal-settings',
 ];
@@ -319,6 +324,65 @@ test.describe('integrated frontend coverage', () => {
 
             expect(response?.status(), route).toBeLessThan(400);
             await expect(page.locator('body'), route).not.toBeEmpty();
+        }
+
+        await expectNoRuntimeFailures(pageErrors, failedRequests);
+    });
+
+    test('admin pages remain within narrow phone and tablet viewports', async ({
+        page,
+    }) => {
+        test.setTimeout(120_000);
+        const { pageErrors, failedRequests } = collectRuntimeFailures(page);
+
+        await loginAsAdmin(page);
+
+        for (const width of [390, 828]) {
+            await page.setViewportSize({ width, height: 900 });
+
+            for (const route of adminRoutes) {
+                const response = await page.goto(route);
+
+                expect(
+                    response?.status(),
+                    `${route} at ${width}px`,
+                ).toBeLessThan(400);
+
+                const dimensions = await page
+                    .locator('[data-admin-main]')
+                    .evaluate((main) => ({
+                        mainWidth: main.clientWidth,
+                        mainScrollWidth: main.scrollWidth,
+                        documentWidth: document.documentElement.clientWidth,
+                        documentScrollWidth:
+                            document.documentElement.scrollWidth,
+                    }));
+
+                expect(
+                    dimensions.mainScrollWidth,
+                    `${route} main content at ${width}px`,
+                ).toBeLessThanOrEqual(dimensions.mainWidth + 1);
+                expect(
+                    dimensions.documentScrollWidth,
+                    `${route} document at ${width}px`,
+                ).toBeLessThanOrEqual(dimensions.documentWidth + 1);
+
+                if (route === '/admin/contributors') {
+                    const cards = page.locator('[data-admin-data-table-cards]');
+                    await expect(cards).toBeVisible();
+                    await expect(
+                        page.locator('[data-admin-data-table-grid]'),
+                    ).toBeHidden();
+
+                    const surface = await cards
+                        .locator('.admin-inset-list')
+                        .evaluate(
+                            (element) =>
+                                getComputedStyle(element).backgroundColor,
+                        );
+                    expect(surface).not.toBe('rgba(0, 0, 0, 0)');
+                }
+            }
         }
 
         await expectNoRuntimeFailures(pageErrors, failedRequests);

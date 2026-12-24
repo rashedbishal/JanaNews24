@@ -2037,6 +2037,40 @@ html.admin-theme {
     scrollbar-width: thin;
 }
 
+.admin-theme .admin-data-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    container-name: admin-data-table;
+    container-type: inline-size;
+}
+
+.admin-theme .admin-data-table [data-admin-data-table-cards] {
+    display: block;
+}
+
+.admin-theme .admin-data-table [data-admin-data-table-grid] {
+    display: none;
+}
+
+.admin-theme .admin-data-table .admin-inset-list {
+    overflow: hidden;
+    border: 1px solid var(--admin-card-border);
+    border-radius: var(--admin-radius-card);
+    background: var(--card);
+    box-shadow: var(--admin-card-shadow);
+}
+
+@container admin-data-table (min-width: 56rem) {
+    .admin-theme .admin-data-table [data-admin-data-table-cards] {
+        display: none;
+    }
+
+    .admin-theme .admin-data-table [data-admin-data-table-grid] {
+        display: block;
+    }
+}
+
 .admin-theme .admin-data-table .admin-inset-list > li {
     padding: 1rem 1.25rem;
 }
@@ -3858,6 +3892,9 @@ html.admin-theme {
 
 .admin-theme [data-admin-newsletter-table] {
     overflow: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     border: 1px solid var(--admin-card-border);
     border-radius: var(--admin-radius-card);
     background: var(--card);
@@ -5233,6 +5270,9 @@ html.admin-theme {
 
 .admin-theme [data-admin-audit-table] {
     overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     border: 1px solid var(--admin-card-border);
     border-radius: var(--admin-radius-card);
     background: var(--card);

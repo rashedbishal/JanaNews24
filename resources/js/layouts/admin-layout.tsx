@@ -891,7 +891,7 @@ export default function AdminLayout({ children }: Props) {
                     id={MAIN_CONTENT_ID}
                     data-admin-main
                     tabIndex={-1}
-                    className="flex-1 p-4 outline-none md:p-6"
+                    className="min-w-0 flex-1 p-4 outline-none md:p-6"
                 >
                     <AdminPageErrorBoundary
                         key={currentUrl}
