@@ -117,8 +117,6 @@ function NoticeMarquee({ items }: { items: NoticeStripItem[] }) {
             aria-live="off"
             tabIndex={0}
             data-paused={marquee.paused}
-            onPointerEnter={marquee.onPointerEnter}
-            onPointerLeave={marquee.onPointerLeave}
             onPointerDown={marquee.onPointerDown}
             onPointerMove={marquee.onPointerMove}
             onPointerUp={marquee.onPointerUp}
@@ -129,7 +127,11 @@ function NoticeMarquee({ items }: { items: NoticeStripItem[] }) {
             onBlurCapture={marquee.onBlurCapture}
             className={`relative bg-band text-band-foreground ${
                 marquee.dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
-            } ${marquee.reducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}`}
+            } ${
+                marquee.reducedMotion
+                    ? 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                    : 'overflow-hidden'
+            }`}
             style={{ touchAction: 'pan-y' }}
         >
             <div

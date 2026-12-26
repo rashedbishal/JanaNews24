@@ -7,7 +7,6 @@ import {
 } from '@/lib/notice-marquee';
 
 const activeState: NoticeMarqueePauseState = {
-    hovered: false,
     dragging: false,
     focused: false,
     pageVisible: true,
@@ -35,7 +34,6 @@ describe('notice strip marquee helpers', () => {
         expect(shouldPauseNoticeMarquee(activeState)).toBe(false);
 
         for (const reason of [
-            'hovered',
             'dragging',
             'focused',
             'reducedMotion',

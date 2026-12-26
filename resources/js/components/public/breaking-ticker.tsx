@@ -61,8 +61,6 @@ function TickerMarquee({ items }: Props) {
                 </Link>
                 <div
                     ref={marquee.containerRef}
-                    onPointerEnter={marquee.onPointerEnter}
-                    onPointerLeave={marquee.onPointerLeave}
                     onPointerDown={marquee.onPointerDown}
                     onPointerMove={marquee.onPointerMove}
                     onPointerUp={marquee.onPointerUp}
@@ -81,7 +79,7 @@ function TickerMarquee({ items }: Props) {
                             event.currentTarget.scrollLeft = 0;
                         }
                     }}
-                    className={`min-w-0 flex-1 [scrollbar-width:none] ${
+                    className={`min-w-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                         marquee.reducedMotion
                             ? 'overflow-x-auto'
                             : marquee.dragging

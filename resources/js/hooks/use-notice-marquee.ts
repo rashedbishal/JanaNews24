@@ -32,7 +32,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
     const suppressClick = useRef(false);
     const touchResumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [copyCount, setCopyCount] = useState(2);
-    const [hovered, setHovered] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [focused, setFocused] = useState(false);
     const [pageVisible, setPageVisible] = useState(true);
@@ -40,7 +39,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
     const [touchReleasePaused, setTouchReleasePaused] = useState(false);
 
     const paused = shouldPauseNoticeMarquee({
-        hovered,
         dragging,
         focused,
         pageVisible,
@@ -168,21 +166,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         [],
     );
 
-    function onPointerEnter(event: PointerEvent<HTMLDivElement>): void {
-        if (
-            event.pointerType === 'mouse' &&
-            window.matchMedia('(pointer: fine)').matches
-        ) {
-            setHovered(true);
-        }
-    }
-
-    function onPointerLeave(event: PointerEvent<HTMLDivElement>): void {
-        if (event.pointerType === 'mouse') {
-            setHovered(false);
-        }
-    }
-
     function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
         if (event.button !== 0) {
             return;
@@ -289,8 +272,6 @@ export function useNoticeMarquee(pixelsPerSecond: number) {
         paused,
         dragging,
         reducedMotion,
-        onPointerEnter,
-        onPointerLeave,
         onPointerDown,
         onPointerMove,
         onPointerUp: finishPointer,

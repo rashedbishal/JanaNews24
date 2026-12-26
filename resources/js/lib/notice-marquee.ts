@@ -1,5 +1,4 @@
 export type NoticeMarqueePauseState = {
-    hovered: boolean;
     dragging: boolean;
     focused: boolean;
     pageVisible: boolean;
@@ -34,7 +33,6 @@ export function shouldPauseNoticeMarquee(
     state: NoticeMarqueePauseState,
 ): boolean {
     return (
-        state.hovered ||
         state.dragging ||
         state.focused ||
         !state.pageVisible ||

@@ -145,6 +145,47 @@ steps, and the Pass/Fail/Blocked condition.
 | Browser/device | Chromium |
 | Result | Passed. |
 
+### 1.2.7 — Admin account with no module grants
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-26 |
+| Evidence | `no_grants_admin_manual@jananews.test` loaded `/admin` and `/admin/personal-settings`. `/admin/articles`, `/admin/media`, `/admin/categories`, `/admin/admin-users`, and `/admin/settings` all returned 403. The `/admin/profile` reference in the checklist was incorrect; the live profile/password page is `/admin/personal-settings`. |
+| Browser/device | Chromium |
+| Result | Passed. |
+
+### 1.2.8 — Create permission dependency (AA-07)
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-26 |
+| Evidence | `edit_noview_manual@jananews.test` saved with `View article list and details` plus `Create articles`. The account form automatically added `articles.view` as the required dependency for `articles.create`; no mutation-only grant was retained. `/admin`, `/admin/personal-settings`, `/admin/articles`, and `/admin/articles/create` loaded. `/admin/media`, `/admin/admin-users`, and `/admin/settings` returned 403. |
+| Browser/device | Google Chrome; Linux desktop |
+| Result | Passed. |
+
+### 1.2.9 — Deactivated staff account
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-26 |
+| Evidence | `inactive_manual@jananews.test` was active and could open `/admin`; after super-admin deactivation, its open session redirected to `/admin/login` on the next request. A subsequent sign-in was denied with `These credentials do not match our records.`, the same response as a wrong password. |
+| Browser/device | Google Chrome; Linux desktop |
+| Result | Passed. |
+
+### 1.2.10 — Test email inbox
+
+| Field | Details |
+| --- | --- |
+| Status | Blocked |
+| Date | 2026-12-26 |
+| Evidence | Live registration, verification, reset and notification delivery require an SMTP/live inbox. The current manual environment uses `MAIL_MAILER=log`, so it does not deliver mail to a real inbox. |
+| Browser/device | Not applicable |
+| Dependency | Live production email service and test inbox |
+| Retest | Retest after deployment or when a dedicated SMTP test inbox is configured. |
+
 ### F-022 — Admin account form layout and field requirement labels
 
 | Field | Details |
@@ -357,11 +398,11 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **35 completed / 480 remaining** of 515 items.
+- Detailed checklist progress: **38 completed / 477 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
-- Recently passed: **1.2.6 view-only admin account**.
-- Next item: **1.2.7 no-grants admin account**.
-- Active blockers: **None at the current step**.
+- Recently passed: **1.2.9 deactivated staff account**.
+- Next item: **1.3.1 phone portrait viewport**.
+- Active blockers: **1.2.10 live email inbox**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 
 - [ ] Environment and database verified.
