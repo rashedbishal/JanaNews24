@@ -31,6 +31,7 @@ import { AppContent } from '@/components/app-content';
 import AppLogo from '@/components/app-logo';
 import { AppShell } from '@/components/app-shell';
 import { AdminPageErrorBoundary } from '@/components/admin/admin-page-error-boundary';
+import { AdminPageTransition } from '@/components/admin/page-transition';
 import { AdminLocaleToggle } from '@/components/admin/admin-locale-toggle';
 import { AdminThemeToggle } from '@/components/admin/admin-theme-toggle';
 import { FlashToaster } from '@/components/admin/flash-toaster';
@@ -469,6 +470,43 @@ export default function AdminLayout({ children }: Props) {
     }, [initialNotificationFeed]);
 
     useEffect(() => {
+        return router.on('before', (event) => {
+            const visit = event.detail.visit;
+
+            if (
+                visit.method.toLowerCase() !== 'get' ||
+                visit.async ||
+                visit.prefetch
+            ) {
+                return;
+            }
+
+            const currentUrl = new URL(window.location.href);
+            const destination = new URL(visit.url, currentUrl);
+            const isAdminContentPath = (pathname: string) =>
+                (pathname === '/admin' || pathname.startsWith('/admin/')) &&
+                ![
+                    '/admin/login',
+                    '/admin/forgot-password',
+                    '/admin/reset-password',
+                ].some(
+                    (authPath) =>
+                        pathname === authPath ||
+                        pathname.startsWith(`${authPath}/`),
+                );
+
+            if (
+                currentUrl.origin === destination.origin &&
+                currentUrl.pathname !== destination.pathname &&
+                isAdminContentPath(currentUrl.pathname) &&
+                isAdminContentPath(destination.pathname)
+            ) {
+                visit.viewTransition = true;
+            }
+        });
+    }, []);
+
+    useEffect(() => {
         const updateScrollState = () => setHasScrolled(window.scrollY > 0);
 
         updateScrollState();
@@ -879,14 +917,16 @@ export default function AdminLayout({ children }: Props) {
                     tabIndex={-1}
                     className="min-w-0 flex-1 p-4 outline-none md:p-6"
                 >
-                    <AdminPageErrorBoundary
-                        key={currentUrl}
-                        fallback={pageErrorFallback}
-                    >
-                        <UnsavedChangesProvider>
-                            {children}
-                        </UnsavedChangesProvider>
-                    </AdminPageErrorBoundary>
+                    <AdminPageTransition>
+                        <AdminPageErrorBoundary
+                            key={currentUrl}
+                            fallback={pageErrorFallback}
+                        >
+                            <UnsavedChangesProvider>
+                                {children}
+                            </UnsavedChangesProvider>
+                        </AdminPageErrorBoundary>
+                    </AdminPageTransition>
                 </main>
             </AppContent>
         </AppShell>

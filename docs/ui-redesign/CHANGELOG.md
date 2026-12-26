@@ -1,5 +1,26 @@
 # UI redesign changelog
 
+## Reference-led CMS interaction redesign
+
+- Replaced independent selected-tab fills with one measured active surface that
+  travels and resizes across the existing CMS tab groups; tab selection and
+  navigation behavior remain unchanged.
+- Added coordinated tab-content transitions and overlapping admin-page
+  cross-fades while keeping the persistent shell stationary. Hover lift is
+  limited to interactive gallery and dashboard rows.
+- Re-composed the existing dashboard into a primary article surface and
+  supporting metrics/content column at wide widths; no data or actions were
+  added or removed.
+
+## Reference-led CMS interaction polish
+
+- Unified the existing article, Site settings, comment, advertising, media
+  picker, and login-background device tabs under one responsive segmented
+  treatment without changing their existing actions or selection behavior.
+- Reduced card and floating-surface shadow weight, standardized motion easing
+  and timings, added subtle page-header and panel entrances, and respected
+  reduced-motion preferences.
+
 ## Responsive CMS table layouts
 
 - Switched shared data tables to their compact list presentation based on

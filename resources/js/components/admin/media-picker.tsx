@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Image, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import {
     Dialog,
     DialogContent,
@@ -354,10 +355,15 @@ export function MediaPicker({
                         {t('media.message_becc1589c5')}
                     </DialogDescription>
                 </DialogHeader>
-                <div data-admin-media-picker-tabs className="flex gap-2">
+                <AdminAnimatedTabs
+                    data-admin-media-picker-tabs
+                    className="flex gap-2"
+                >
                     <Button
                         type="button"
                         variant={tab === 'library' ? 'default' : 'outline'}
+                        data-admin-tab-trigger
+                        data-active={tab === 'library'}
                         onClick={() => setTab('library')}
                     >
                         {t('media.message_a90b21b053')}
@@ -366,14 +372,20 @@ export function MediaPicker({
                         <Button
                             type="button"
                             variant={tab === 'upload' ? 'default' : 'outline'}
+                            data-admin-tab-trigger
+                            data-active={tab === 'upload'}
                             onClick={() => setTab('upload')}
                         >
                             <Upload />
                             {t('media.message_faa9383d4f')}
                         </Button>
                     )}
-                </div>
-                <div data-admin-media-picker-body>
+                </AdminAnimatedTabs>
+                <div
+                    key={tab}
+                    data-admin-tab-content
+                    data-admin-media-picker-body
+                >
                     {tab === 'upload' ? (
                         <>
                             <label

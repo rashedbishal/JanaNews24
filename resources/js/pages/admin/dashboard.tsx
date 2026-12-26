@@ -50,10 +50,22 @@ type Props = {
     widgets: DashboardWidgets;
 };
 
-function Metric({ label, value }: { label: string; value: number }) {
+function Metric({
+    label,
+    value,
+    emphasis = 'normal',
+}: {
+    label: string;
+    value: number;
+    emphasis?: 'normal' | 'primary';
+}) {
     const { formatNumber } = useT();
     return (
-        <div data-admin-stat className="rounded-lg border p-4">
+        <div
+            data-admin-stat
+            data-emphasis={emphasis}
+            className="rounded-lg border p-4"
+        >
             <p className="text-sm text-muted-foreground">{label}</p>
             <p data-admin-stat-value className="mt-1 text-2xl font-semibold">
                 {formatNumber(value)}
@@ -127,6 +139,8 @@ export default function Dashboard({ widgets }: Props) {
     const { t, formatNumber } = useT();
     const { hasPermission } = useAdminPermissions();
     const direct = widgets.direct_posting;
+    const hasSupportingWidgets =
+        widgets.comments_pending !== undefined || Boolean(widgets.top_articles);
 
     return (
         <>
@@ -175,6 +189,7 @@ export default function Dashboard({ widgets }: Props) {
                         <Metric
                             label={t('status.article.published')}
                             value={direct.counts.published}
+                            emphasis="primary"
                         />
                         <Metric
                             label={t('status.article.scheduled')}
@@ -191,89 +206,120 @@ export default function Dashboard({ widgets }: Props) {
                     </div>
                 )}
 
-                {direct && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {t('articles.direct.recentArticles')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <ArticleList
-                                title={t('articles.direct.scheduledArticles')}
-                                articles={direct.scheduled_articles}
-                            />
-                            <ArticleList
-                                title={t('articles.direct.latestLive')}
-                                articles={direct.latest_live}
-                            />
-                            <ArticleList
-                                title={t('articles.direct.recentArticles')}
-                                articles={direct.recent_articles}
-                            />
-                        </CardContent>
-                    </Card>
-                )}
-
-                {(widgets.comments_pending !== undefined ||
-                    widgets.top_articles) && (
-                    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-                        {widgets.comments_pending !== undefined && (
-                            <Card>
+                {(direct || hasSupportingWidgets) && (
+                    <div
+                        data-admin-dashboard-content
+                        data-has-primary={Boolean(direct)}
+                        data-has-support={hasSupportingWidgets}
+                        className={
+                            direct && hasSupportingWidgets
+                                ? 'grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.85fr)]'
+                                : hasSupportingWidgets
+                                  ? 'grid gap-4 lg:grid-cols-2'
+                                  : 'grid gap-4'
+                        }
+                    >
+                        {direct && (
+                            <Card data-admin-dashboard-card="primary">
                                 <CardHeader>
                                     <CardTitle>
-                                        {t('common.message_29ec7e3495')}
+                                        {t('articles.direct.recentArticles')}
                                     </CardTitle>
                                 </CardHeader>
-                                <CardContent>
-                                    <Metric
-                                        label={t('common.message_2f6100d21d')}
-                                        value={widgets.comments_pending}
+                                <CardContent className="space-y-6">
+                                    <ArticleList
+                                        title={t(
+                                            'articles.direct.scheduledArticles',
+                                        )}
+                                        articles={direct.scheduled_articles}
+                                    />
+                                    <ArticleList
+                                        title={t('articles.direct.latestLive')}
+                                        articles={direct.latest_live}
+                                    />
+                                    <ArticleList
+                                        title={t(
+                                            'articles.direct.recentArticles',
+                                        )}
+                                        articles={direct.recent_articles}
                                     />
                                 </CardContent>
                             </Card>
                         )}
-                        {widgets.top_articles && (
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {t('common.message_45df002dc6')}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3 text-sm">
-                                    {widgets.top_articles.articles.length ? (
-                                        <ol className="admin-inset-list">
-                                            {widgets.top_articles.articles.map(
-                                                (article) => (
-                                                    <li
-                                                        key={article.id}
-                                                        className="flex justify-between gap-3"
-                                                    >
-                                                        <span className="truncate">
-                                                            {article.title}
-                                                        </span>
-                                                        <span className="shrink-0">
-                                                            {formatNumber(
-                                                                article.views,
-                                                            )}
-                                                        </span>
-                                                    </li>
-                                                ),
+                        {hasSupportingWidgets && (
+                            <div
+                                data-admin-dashboard-support
+                                className={
+                                    direct
+                                        ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-1'
+                                        : 'grid gap-4 sm:grid-cols-2'
+                                }
+                            >
+                                {widgets.comments_pending !== undefined && (
+                                    <Card data-admin-dashboard-card="support">
+                                        <CardHeader>
+                                            <CardTitle>
+                                                {t('common.message_29ec7e3495')}
+                                            </CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <Metric
+                                                label={t(
+                                                    'common.message_2f6100d21d',
+                                                )}
+                                                value={widgets.comments_pending}
+                                            />
+                                        </CardContent>
+                                    </Card>
+                                )}
+                                {widgets.top_articles && (
+                                    <Card data-admin-dashboard-card="support">
+                                        <CardHeader>
+                                            <CardTitle>
+                                                {t('common.message_45df002dc6')}
+                                            </CardTitle>
+                                        </CardHeader>
+                                        <CardContent className="space-y-3 text-sm">
+                                            {widgets.top_articles.articles
+                                                .length ? (
+                                                <ol className="admin-inset-list">
+                                                    {widgets.top_articles.articles.map(
+                                                        (article) => (
+                                                            <li
+                                                                key={article.id}
+                                                                className="flex justify-between gap-3"
+                                                            >
+                                                                <span className="truncate">
+                                                                    {
+                                                                        article.title
+                                                                    }
+                                                                </span>
+                                                                <span className="shrink-0">
+                                                                    {formatNumber(
+                                                                        article.views,
+                                                                    )}
+                                                                </span>
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ol>
+                                            ) : (
+                                                <p className="text-muted-foreground">
+                                                    {t(
+                                                        'common.message_2812f87f89',
+                                                    )}
+                                                </p>
                                             )}
-                                        </ol>
-                                    ) : (
-                                        <p className="text-muted-foreground">
-                                            {t('common.message_2812f87f89')}
-                                        </p>
-                                    )}
-                                    <Link
-                                        href={analyticsIndex().url}
-                                        className="inline-block text-primary hover:underline"
-                                    >
-                                        {t('common.message_38a5778c69')}
-                                    </Link>
-                                </CardContent>
-                            </Card>
+                                            <Link
+                                                href={analyticsIndex().url}
+                                                className="inline-block text-primary hover:underline"
+                                            >
+                                                {t('common.message_38a5778c69')}
+                                            </Link>
+                                        </CardContent>
+                                    </Card>
+                                )}
+                            </div>
                         )}
                     </div>
                 )}

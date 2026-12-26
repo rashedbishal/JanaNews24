@@ -7,6 +7,7 @@ import {
     type FilterDefinition,
 } from '@/components/admin/filter-bar';
 import { PageHeader } from '@/components/admin/page-header';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import { DataTable, type DataTableColumn } from '@/components/admin/data-table';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
@@ -252,7 +253,7 @@ export default function ArticlesIndex({
                     }
                 />
                 {canDelete && (
-                    <div
+                    <AdminAnimatedTabs
                         className="admin-article-view-tabs flex flex-wrap gap-2"
                         role="tablist"
                     >
@@ -264,6 +265,7 @@ export default function ArticlesIndex({
                                     : 'outline'
                             }
                             role="tab"
+                            data-admin-tab-trigger
                             aria-selected={filters.view === 'active'}
                             onClick={() =>
                                 router.get(
@@ -286,6 +288,7 @@ export default function ArticlesIndex({
                                     : 'outline'
                             }
                             role="tab"
+                            data-admin-tab-trigger
                             aria-selected={filters.view === 'deleted'}
                             onClick={() =>
                                 router.get(
@@ -300,7 +303,7 @@ export default function ArticlesIndex({
                         >
                             {t('articles.deletedTab')}
                         </Button>
-                    </div>
+                    </AdminAnimatedTabs>
                 )}
                 <FilterBar
                     url={index().url}
@@ -308,70 +311,74 @@ export default function ArticlesIndex({
                     initialValues={filters}
                 />
 
-                <DataTable
-                    paginator={articles}
-                    columns={columns}
-                    rowKey={(article) => article.id}
-                    sort={{
-                        url: index().url,
-                        query: filters,
-                        sort: filters.sort,
-                        direction: filters.direction,
-                    }}
-                    rowActions={
-                        canDelete
-                            ? (article) =>
-                                  filters.view === 'deleted' ? (
-                                      <Button
-                                          type="button"
-                                          size="sm"
-                                          onClick={() =>
-                                              router.post(
-                                                  restoreDeleted.url({
-                                                      article: article.id,
-                                                  }),
-                                              )
-                                          }
-                                      >
-                                          {t('articles.restore')}
-                                      </Button>
-                                  ) : article.status === 'archived' ? (
-                                      <ConfirmDialog
-                                          trigger={
-                                              <Button
-                                                  type="button"
-                                                  size="sm"
-                                                  variant="destructive-outline"
-                                              >
-                                                  {t('articles.delete')}
-                                              </Button>
-                                          }
-                                          title={t(
-                                              'articles.deleteConfirmTitle',
-                                          )}
-                                          description={t(
-                                              'articles.deleteConfirmDescription',
-                                          )}
-                                          confirmLabel={t('articles.delete')}
-                                          onConfirm={() =>
-                                              router.delete(
-                                                  destroy.url({
-                                                      article: article.id,
-                                                  }),
-                                              )
-                                          }
-                                      />
-                                  ) : null
-                            : undefined
-                    }
-                    emptyState={
-                        <EmptyState
-                            title={t('articles.message_78a064ad35')}
-                            description={t('articles.message_5ac0e2f168')}
-                            icon={Newspaper}
-                        />
-                    }
-                />
+                <div key={filters.view} data-admin-tab-content>
+                    <DataTable
+                        paginator={articles}
+                        columns={columns}
+                        rowKey={(article) => article.id}
+                        sort={{
+                            url: index().url,
+                            query: filters,
+                            sort: filters.sort,
+                            direction: filters.direction,
+                        }}
+                        rowActions={
+                            canDelete
+                                ? (article) =>
+                                      filters.view === 'deleted' ? (
+                                          <Button
+                                              type="button"
+                                              size="sm"
+                                              onClick={() =>
+                                                  router.post(
+                                                      restoreDeleted.url({
+                                                          article: article.id,
+                                                      }),
+                                                  )
+                                              }
+                                          >
+                                              {t('articles.restore')}
+                                          </Button>
+                                      ) : article.status === 'archived' ? (
+                                          <ConfirmDialog
+                                              trigger={
+                                                  <Button
+                                                      type="button"
+                                                      size="sm"
+                                                      variant="destructive-outline"
+                                                  >
+                                                      {t('articles.delete')}
+                                                  </Button>
+                                              }
+                                              title={t(
+                                                  'articles.deleteConfirmTitle',
+                                              )}
+                                              description={t(
+                                                  'articles.deleteConfirmDescription',
+                                              )}
+                                              confirmLabel={t(
+                                                  'articles.delete',
+                                              )}
+                                              onConfirm={() =>
+                                                  router.delete(
+                                                      destroy.url({
+                                                          article: article.id,
+                                                      }),
+                                                  )
+                                              }
+                                          />
+                                      ) : null
+                                : undefined
+                        }
+                        emptyState={
+                            <EmptyState
+                                title={t('articles.message_78a064ad35')}
+                                description={t('articles.message_5ac0e2f168')}
+                                icon={Newspaper}
+                            />
+                        }
+                    />
+                </div>
             </div>
         </>
     );

@@ -77,11 +77,11 @@ Status map: article `published` and notice `live` use success; article/notice `s
 | Small chips and icon controls    | `8px`    |
 | Status pills                     | `9999px` |
 
-| Shadow               | Value                                                                 |
-| -------------------- | --------------------------------------------------------------------- |
-| Card                 | `0 1px 2px rgb(16 24 40 / 4%), 0 10px 28px -14px rgb(16 24 40 / 10%)` |
-| Active sidebar item  | `0 1px 3px rgb(16 24 40 / 8%)`                                        |
-| Floating menu/dialog | `0 12px 32px rgb(16 24 40 / 12%)`                                     |
+| Shadow               | Value                                                               |
+| -------------------- | ------------------------------------------------------------------- |
+| Card                 | `0 1px 2px rgb(16 24 40 / 3%), 0 6px 18px -12px rgb(16 24 40 / 9%)` |
+| Active item          | `0 1px 2px rgb(16 24 40 / 6%)`                                      |
+| Floating menu/dialog | `0 10px 26px rgb(16 24 40 / 10%)`                                   |
 
 Dark mode uses the same radii, with low-opacity black shadows retained only where they help separate floating surfaces. It uses
 `#0F1013` canvas, `#17181C` cards, and `#1D1E23` nested surfaces; no pure-black or pure-white blocks are used.
@@ -103,7 +103,7 @@ Dark mode uses the same radii, with low-opacity black shadows retained only wher
 ## Icons and motion
 
 - Continue using Lucide. Admin icons use `1.5` stroke width, `18px` in navigation and `16px` inline.
-- Color/background transitions are limited to `120–150ms`. Reduced-motion preferences disable these transitions.
+- Motion tokens are 140ms for micro-interactions, 200ms for UI changes, 240ms for page cross-fades and panels, and 320ms for tab travel. Tab movement uses `cubic-bezier(0.22, 1, 0.36, 1)`; the other transitions use `cubic-bezier(0.2, 0.8, 0.2, 1)`. Admin pages cross-fade as overlapping views while the persistent shell remains stationary; this avoids a blank beat between pages. Only interactive surfaces lift on hover. Reduced-motion preferences shorten these animations to 1ms.
 - Keyboard interaction, focus order, focus visibility, labels, roles and accessibility attributes remain unchanged.
 
 ## Component rules
@@ -114,10 +114,12 @@ Dark mode uses the same radii, with low-opacity black shadows retained only wher
 - Primary buttons use near-black on light mode and light text on dark mode; controls use a `12px` radius and a light visible border. Inputs are 40px high with a visible coral-accent focus ring.
 - Destructive primary actions use the solid danger tokens; secondary remove actions and destructive status badges use the soft danger tokens. Contrast is at least 4.83:1 for solid text, 6.60:1 for soft text, and 6.52:1 for the light focus ring; dark mode values are 5.62:1, 7.89:1, and 7.74:1 respectively.
 - Tables retain sorting, selection, pagination and row actions. Header text is compact and muted; rows use inset hairlines. Responsive table/card presentation follows the available content width, and compact rows sit on an opaque card surface so the sidebar does not force a too-narrow table. Hover feedback is reserved for interactive links, controls, and selectable tiles, not static list or table containers.
+- Article, Site settings, comments, advertising, media-picker, and login-background device tabs share one horizontally scrollable navigation surface. One measured active surface travels between triggers and resizes to fit; each page retains ownership of selection and navigation. The associated content enters as part of the same view change.
+- The dashboard keeps its existing metrics, article lists, pending-comment count, and top-article list. At wide widths, the recent-article surface leads and the existing supporting cards form a quieter side column; the composition stacks at smaller widths.
 - Existing stat values remain unchanged and render with short centered divider ticks, becoming a 2×2 grid at narrow widths.
 - Admin scrollbars are thin, use a transparent track, have no arrow buttons, and remain scoped to `.admin-theme`.
 - Dialogs, dropdowns, tooltips, selects and Sonner toasts inherit theme variables through the root element, including when rendered into portals.
-- No marketing dashboard widgets, global search, charts, new navigation or page-layout rearrangements are copied from the theme reference.
+- Dashboard metrics and existing articles/comments/analytics content may be regrouped into primary and supporting surfaces; no new widgets, data, routes, or workflows are introduced.
 
 ## R3 media and gallery surfaces
 

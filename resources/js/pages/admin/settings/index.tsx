@@ -13,6 +13,7 @@ import type { FormDataKeys } from '@inertiajs/core';
 import type { JSONContent } from '@tiptap/core';
 import { ArticleEditor } from '@/components/editor/article-editor';
 import { PageHeader } from '@/components/admin/page-header';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -283,10 +284,10 @@ export default function SiteSettingsIndex({
                     description={t('settings.message_38238b2c27')}
                 />
 
-                <nav
-                    data-admin-site-settings-nav
+                <AdminAnimatedTabs
                     role="tablist"
                     aria-label={t('settings.message_2d229df322')}
+                    data-admin-site-settings-nav
                     className="flex flex-wrap gap-2 border-b pb-3"
                 >
                     {groups.map((group) => (
@@ -294,6 +295,7 @@ export default function SiteSettingsIndex({
                             key={group.key}
                             type="button"
                             role="tab"
+                            data-admin-tab-trigger
                             aria-selected={activeGroup === group.key}
                             className={`rounded-md px-3 py-2 text-sm ${
                                 activeGroup === group.key
@@ -309,9 +311,10 @@ export default function SiteSettingsIndex({
                             {group.label}
                         </button>
                     ))}
-                </nav>
+                </AdminAnimatedTabs>
                 {canEdit && (
                     <div
+                        data-admin-tab-content
                         data-admin-login-background-settings
                         hidden={activeGroup !== 'appearance'}
                     >
@@ -328,7 +331,12 @@ export default function SiteSettingsIndex({
                     className="max-w-4xl space-y-6"
                     hidden={activeGroup === 'appearance'}
                 >
-                    <fieldset disabled={!canEdit} className="space-y-6">
+                    <fieldset
+                        key={activeGroup}
+                        data-admin-tab-content
+                        disabled={!canEdit}
+                        className="space-y-6"
+                    >
                         {activeGroup === 'site' && (
                             <section className="grid gap-5 sm:grid-cols-2">
                                 <div className="grid gap-2">

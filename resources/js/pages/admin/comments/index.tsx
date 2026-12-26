@@ -4,6 +4,7 @@ import { selectClass } from '@/lib/control-styles';
 import { useState, type FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { PageHeader } from '@/components/admin/page-header';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Input } from '@/components/ui/input';
@@ -272,9 +273,10 @@ export default function CommentsIndex({
                     description={t('comments.message_477bca8d38')}
                 />
 
-                <nav
-                    data-admin-comment-tabs
+                <AdminAnimatedTabs
+                    role="navigation"
                     aria-label={t('comments.message_7aa2c28d8d')}
+                    data-admin-comment-tabs
                     className="flex flex-wrap gap-2"
                 >
                     {[
@@ -306,6 +308,7 @@ export default function CommentsIndex({
                                     : undefined
                             }
                             data-active={filters.status === tab.value}
+                            data-admin-tab-trigger
                             data-comment-status-tab={tab.value}
                             className={`rounded-md px-3 py-2 text-sm ${
                                 filters.status === tab.value
@@ -324,7 +327,7 @@ export default function CommentsIndex({
                             </span>
                         </Link>
                     ))}
-                </nav>
+                </AdminAnimatedTabs>
 
                 <form
                     data-admin-comments-filters
@@ -468,7 +471,11 @@ export default function CommentsIndex({
                 </div>
 
                 {comments.data.length ? (
-                    <div data-admin-comment-list>
+                    <div
+                        key={filters.status}
+                        data-admin-tab-content
+                        data-admin-comment-list
+                    >
                         <div data-admin-comment-rows>
                             {comments.data.map((comment) => (
                                 <article
@@ -577,6 +584,8 @@ export default function CommentsIndex({
                     </div>
                 ) : (
                     <p
+                        key={filters.status}
+                        data-admin-tab-content
                         data-admin-comments-empty
                         className="rounded-lg border p-8 text-center text-sm text-muted-foreground"
                     >

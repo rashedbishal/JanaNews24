@@ -10,6 +10,7 @@ import { useForm } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import InputError from '@/components/input-error';
 import {
     MediaPicker,
@@ -771,7 +772,7 @@ export default function LoginBackgroundSettings({
                                     {t('settings.loginBackground.previewHelp')}
                                 </p>
                             </div>
-                            <div
+                            <AdminAnimatedTabs
                                 role="tablist"
                                 aria-label={t(
                                     'settings.loginBackground.previewDevices',
@@ -791,6 +792,7 @@ export default function LoginBackgroundSettings({
                                         key={tab}
                                         type="button"
                                         role="tab"
+                                        data-admin-tab-trigger
                                         aria-selected={previewTab === tab}
                                         onClick={() => setPreviewTab(tab)}
                                         className={`rounded-md px-2 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring ${
@@ -804,7 +806,7 @@ export default function LoginBackgroundSettings({
                                         )}
                                     </button>
                                 ))}
-                            </div>
+                            </AdminAnimatedTabs>
                             {previewFailed && (
                                 <p
                                     role="status"
@@ -815,7 +817,11 @@ export default function LoginBackgroundSettings({
                                     )}
                                 </p>
                             )}
-                            <div className="grid min-w-0 gap-4">
+                            <div
+                                key={previewTab}
+                                data-admin-tab-content
+                                className="grid min-w-0 gap-4"
+                            >
                                 {visibleDevices.map((device) => (
                                     <DevicePreview
                                         key={device.key}

@@ -3,6 +3,7 @@ import { TrackFormChanges } from '@/components/admin/unsaved-changes';
 import { Form, Head, router, useFormContext } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { PageHeader } from '@/components/admin/page-header';
+import { AdminAnimatedTabs } from '@/components/admin/animated-tabs';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -516,7 +517,7 @@ export default function AdvertisingIndex({
                     description={t('advertising.message_6b2e5d06ac')}
                 />
 
-                <div
+                <AdminAnimatedTabs
                     role="tablist"
                     aria-label={t('advertising.message_4eb82572ad')}
                     data-admin-advertising-tabs
@@ -549,6 +550,7 @@ export default function AdvertisingIndex({
                             id={`advertising-tab-${tab.id}`}
                             type="button"
                             role="tab"
+                            data-admin-tab-trigger
                             aria-selected={activeTab === tab.id}
                             aria-controls={`advertising-panel-${tab.id}`}
                             tabIndex={activeTab === tab.id ? 0 : -1}
@@ -558,7 +560,7 @@ export default function AdvertisingIndex({
                             {tab.label}
                         </button>
                     ))}
-                </div>
+                </AdminAnimatedTabs>
 
                 <Section
                     id="advertising-panel-campaigns"
