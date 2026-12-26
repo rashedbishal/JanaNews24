@@ -85,6 +85,46 @@ Read the relevant code before editing. For each fix: (1) write or update a test 
 checks above, (4) commit with a clear message, one logical change per commit. Update docs when behaviour changes. Report honestly:
 say what you ran, what passed, what you could not verify.
 
+## Session startup and developer choice
+
+At the start of a new session, read this file and ask the developer which mode they want. Do not silently choose a mode or start
+work:
+
+1. Continue frontend manual testing.
+2. Continue frontend development/fixes.
+3. Run a separate code or documentation task.
+4. Review status only.
+
+Present the recommended choice based on the current project state, but leave the final decision to the developer. Use an interactive
+choice with a short description of the consequence of each option.
+
+## Frontend manual-testing protocol
+
+When the developer chooses manual testing:
+
+- Read `docs/frontend/FRONTEND_TESTING.md`, `docs/frontend/FRONTEND_AUTOMATION.md`, `docs/frontend/FRONTEND_TESTING_RESULTS.md`, and
+  `docs/frontend/FRONTEND.md` before testing.
+- Use `FRONTEND_TESTING.md` as the source of truth. Continue in numbered order unless the developer explicitly chooses another item.
+- Start with the next unchecked detailed item, not the first item or a previously completed item.
+- Never run `npm run test:e2e`, `npm run test`, Playwright, or another automated browser suite on your own initiative during a manual
+  testing session. The developer has already recorded automated results and may explicitly request a rerun; wait for that request.
+- Give one item or one small logically related group first. Before asking for evidence, provide a complete numbered instruction block:
+  exact LAN URL, exact button and field labels, exact values, database/account/role state, browser/device setup, direct routes, and
+  exact Pass/Fail/Blocked conditions.
+- Do not assume the developer already knows a route or workflow. If the live route differs from the checklist, inspect the route
+  source, correct the checklist, and explain the correction.
+- Separate instructions from the evidence request. Ask only for observed evidence after the instructions are complete.
+- Record the exact checklist ID, pass/fail/block, date, environment, tester, commit, browser/device, account, reproduction evidence,
+  impact, owner and retest step. Use exact findings, not guesses.
+- Update the matching checkbox and `FRONTEND_TESTING_RESULTS.md` immediately after confirmed evidence. Add a Chapter 16 session row
+  after a meaningful testing session.
+- After every action or reported outcome, report: completed and remaining detailed checkbox counts, current phase, recently passed
+  item, next item, active blockers, and a preliminary remaining-days estimate based on actual pace.
+- Use `Blocked`, never `Passed`, when a dependency is unavailable. Live email is an accepted blocker until deployment or dedicated
+  SMTP test setup.
+- Real phones, Safari/iOS, Firefox, real zoom, screen readers, Core Web Vitals, production CSP and live mail are not replaced by
+  browser emulation or automation. Keep those items in the manual/real-device matrix until actual evidence exists.
+
 ## Docs
 
 docs/backend/ARCHITECTURE.md (authoritative design, check the notes at the top for superseded parts), docs/backend/BUILD_PLAYBOOK.md

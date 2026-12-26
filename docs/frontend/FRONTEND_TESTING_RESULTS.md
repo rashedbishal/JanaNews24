@@ -11,6 +11,21 @@ tester action: completed checkboxes, remaining checkboxes, current phase,
 recent blocker, and a preliminary remaining-working-days estimate based on the
 actual rolling pace.
 
+## Session startup and handoff protocol
+
+At the start of a future JanaNews24 session, the AI or human tester must first
+offer a choice rather than starting work automatically:
+
+1. Continue frontend manual testing.
+2. Continue frontend development/fixes.
+3. Work on a separate task.
+4. Review status only.
+
+If manual testing is selected, read this document, `FRONTEND_TESTING.md`,
+`FRONTEND_AUTOMATION.md`, and `FRONTEND.md`. Resume from the "Manual testing
+progress" section and guide exactly one next item or one small related group.
+Do not run automated suites unless the developer explicitly requests a rerun.
+
 Evidence prompts must follow explicit instructions. Do not ask a tester to
 "create a broad admin" or "check permissions" without first listing exact URLs,
 button names, fields, values, role, grant-selection method, sign-out/sign-in
@@ -185,6 +200,16 @@ steps, and the Pass/Fail/Blocked condition.
 | Browser/device | Not applicable |
 | Dependency | Live production email service and test inbox |
 | Retest | Retest after deployment or when a dedicated SMTP test inbox is configured. |
+
+### 1.3.1 — Phone portrait
+
+| Field | Details |
+| --- | --- |
+| Status | Passed |
+| Date | 2026-12-26 |
+| Evidence | Chromium device emulation at 360×800 passed for the public homepage, `/latest`, `/search`, articles, reader login and admin login. The admin login intentionally shows only the login form on mobile, with no image container below it. Tickers, overflow, menus and controls worked as intended. |
+| Browser/device | Google Chrome; Linux desktop; Chrome device emulation 360×800 |
+| Result | Passed in emulation. Real-phone verification remains a separate browser-matrix item. |
 
 ### F-022 — Admin account form layout and field requirement labels
 
@@ -398,10 +423,10 @@ Backend and decisions (tests are marked `fixme`, see FRONTEND_AUTOMATION.md):
 
 ## Manual testing progress
 
-- Detailed checklist progress: **38 completed / 477 remaining** of 515 items.
+- Detailed checklist progress: **39 completed / 476 remaining** of 515 items.
 - Current phase: **1 — Test Preparation**.
-- Recently passed: **1.2.9 deactivated staff account**.
-- Next item: **1.3.1 phone portrait viewport**.
+- Recently passed: **1.3.1 phone portrait viewport**.
+- Next item: **1.3.2 phone large viewport**.
 - Active blockers: **1.2.10 live email inbox**.
 - Preliminary estimate: **10–20 working days**, recalculated from actual session pace.
 

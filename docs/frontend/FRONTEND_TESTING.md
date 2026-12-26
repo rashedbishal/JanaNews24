@@ -12,6 +12,21 @@ checks.
 
 This is the duty of the tester and of every AI assistant continuing the pass:
 
+- **Session choice is mandatory.** At session start, offer the developer a choice:
+  (1) continue manual frontend testing, (2) continue frontend development/fixes,
+  (3) work on a separate task, or (4) review status only. Wait for the developer's choice.
+- **Manual testing is interactive.** Do not act as if the developer already knows the
+  procedure. Give exact URLs, labels, values, accounts, roles, databases, browser/device
+  setup and Pass/Fail/Blocked conditions before requesting evidence.
+- **No unsolicited automation.** Never start `npm run test:e2e`, `npm run test`, Playwright,
+  unit suites or browser suites merely because a manual session starts. Only run it when
+  the developer explicitly requests that run or the project instructions separately require
+  it for a development fix.
+- **Session source of truth.** Read this document, `FRONTEND.md`,
+  `FRONTEND_AUTOMATION.md`, and `FRONTEND_TESTING_RESULTS.md` before manual testing.
+- **One step at a time.** Use the next unchecked detailed item unless the developer
+  explicitly chooses another item or stops for a blocker.
+
 - This document is the session-driving source of truth. At the start of every
   manual-testing session, read this protocol, the current Phase 1–15 tracker,
   [FRONTEND.md](./FRONTEND.md), [FRONTEND_AUTOMATION.md](./FRONTEND_AUTOMATION.md),
@@ -289,7 +304,7 @@ Test the important pages at each viewport. Use a real phone for at least one por
 
 | ID    | Label                   | Viewport/device | Status |
 | ----- | ----------------------- | --------------- | ------ |
-| 1.3.1 | Phone portrait          | 360×800         | [ ]    |
+| 1.3.1 | Phone portrait          | 360×800         | [x]    |
 | 1.3.2 | Phone large             | 390×844         | [ ]    |
 | 1.3.3 | Phone landscape         | 667×375         | [ ]    |
 | 1.3.4 | Tablet portrait         | 768×1024        | [ ]    |
@@ -1046,4 +1061,5 @@ Run this section on representative public, reader, auth and CMS pages.
 | 2026-12-26 | Owner | Google Chrome; Linux desktop; manual staff database | 3e6782c | 1.2.8 passed | Create-article grant automatically included article view. Article dashboard/list/create pages loaded; media, admin-users and settings returned 403. |
 | 2026-12-26 | Owner | Google Chrome; Linux desktop; manual staff database | 3e6782c | 1.2.9 passed | Deactivated staff session redirected to `/admin/login`; later login used the same wrong-password message, preventing account enumeration. |
 | 2026-12-26 | Owner | Live email environment unavailable | 3e6782c | 1.2.10 blocked | Manual `.env` uses `MAIL_MAILER=log`; live inbox testing is deferred until deployment. |
-|  |  |  |  |  |  |
+| 2026-12-26 | Owner | Chrome emulation; 360×800; Linux desktop | c018621 | 1.3.1 passed | Public, reader and admin pages contained correctly. Mobile admin login intentionally remained form-only with no image panel. |
+| 2026-12-26 | Owner | Session stop; no live email or real-device testing | c018621 | Paused at 39/515 | Next item is 1.3.2. Future sessions must offer manual testing, development, separate task or status review first and must not run automation unsolicited. |

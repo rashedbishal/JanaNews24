@@ -27,3 +27,16 @@ The guest login language control still sends `PATCH /admin/locale`; the existing
 **Validation:** `composer lint`, `composer types:check`, `php artisan test` (279 tests, 2,684 assertions), `npm run types:check`, `npm run test` (98 tests), `npm run i18n:check`, and `npm run build:ssr` pass. Changed frontend files pass the scoped Vite+ check. `phpunit.xml` points to the dedicated MySQL test database `jananews_test`; no developer-database migration was run. `npm run check` remains blocked only by the same seven pre-existing Markdown formatting findings listed under Chunk 55. A guest-browser smoke check confirmed the split layout and 30% 70% focal position at 1366×768, 1920×1080, and 2560×1440, no image at 390×844, no horizontal overflow, and the locale control sends `PATCH /admin/locale`.
 
 **Manual follow-up:** The CMS editor requires an authorized staff session, so media selection/upload, pin dragging, save/remove, dark-mode previews, and deletion refusal still need the requested Settings → Login page checklist in a signed-in browser.
+
+## 2026-12-26 — Manual-testing session handoff
+
+- Saved the 360×800 phone-portrait result as passed: 39 of 515 detailed manual
+  checks are complete, with item 1.3.2 next.
+- Recorded live email as blocked until SMTP/live-inbox testing is available.
+- Added explicit future-session startup instructions to `Antigravity.md` and the
+  frontend testing documents:
+  - offer manual testing, development/fixes, a separate task, or status review;
+  - do not choose or start a mode silently;
+  - never run automated browser/unit suites unsolicited during manual testing;
+  - guide exactly one next manual item with complete URLs, controls, evidence and
+    Pass/Fail/Blocked conditions.
