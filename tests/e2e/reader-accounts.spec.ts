@@ -73,10 +73,10 @@ test.describe('registration and verification', () => {
             .click();
         await expect(page.getByText(/পাঠানো হয়েছে/).first()).toBeVisible();
 
-        // Unverified readers may see their account, but the article page does not
-        // offer bookmarking until the address is verified.
+        // Unverified readers are held at verification: the account page sends them
+        // back, and the article page does not offer bookmarking.
         await page.goto('/account');
-        await expect(page.locator('#email')).toHaveValue(who.email);
+        await expect(page).toHaveURL(/\/account\/verify-email/);
         await page.goto('/news/6');
         await expect(page.getByRole('button', { name: /বুকমার্ক/ })).toHaveCount(
             0,
@@ -115,6 +115,7 @@ test.describe('registration and verification', () => {
     }) => {
         const who = newReader();
         await register(page, who);
+        await expect(page).toHaveURL(/\/account\/verify-email/);
         const path = verificationPath(who.email);
 
         const tampered = path.replace(/signature=[^&]+/, 'signature=deadbeef');

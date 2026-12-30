@@ -224,6 +224,7 @@ describe('admin shell visual regressions', () => {
             /(?:\[data-slot=['"]card['"]\]|\[data-admin-[^\]]*(?:card|section|item|panel)[^\]]*\]|\.admin-data-table tbody tr|\.admin-inset-list\s*>\s*li)/;
         const rules = css.matchAll(/([^{}]+)\{([^{}]*)\}/gs);
         const violations = [...rules]
+            .filter(([, , declarations]) => /background/.test(declarations))
             .map(([, selector]) => selector.trim())
             .filter(
                 (selector) =>

@@ -324,11 +324,12 @@ test.describe('newsletter and contact', () => {
         expect(unsubscribeToken).toMatch(/^[A-Za-z0-9]{64}$/);
         expect(column('is_active')).toBe('0');
 
-        // Confirming lands on the home page with a confirmation message.
+        // Confirming shows a status page that says the subscription is confirmed.
         const runtime = watchRuntime(page);
         await page.goto(`/newsletter/confirm/${confirmToken}`);
-        await expect(page).toHaveURL(/\/$/);
-        await expect(toasts(page).first()).toContainText('নিশ্চিত');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText(
+            'নিশ্চিত',
+        );
         expect(column('is_active')).toBe('1');
 
         // A used confirmation link is a clean 404.
@@ -338,10 +339,11 @@ test.describe('newsletter and contact', () => {
             ).status(),
         ).toBe(404);
 
-        // Unsubscribing lands on the home page and switches the address off.
+        // Opening the link only asks; the button switches the address off.
         await page.goto(`/newsletter/unsubscribe/${unsubscribeToken}`);
-        await expect(page).toHaveURL(/\/$/);
-        await expect(toasts(page).first()).toContainText('বাতিল');
+        expect(column('is_active')).toBe('1');
+        await page.getByRole('button', { name: 'সাবস্ক্রিপশন বাতিল করুন' }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         expect(column('is_active')).toBe('0');
         runtime.expectClean();
 
@@ -440,7 +442,9 @@ test.describe('bookmarks (verified reader)', () => {
         await link.click();
         await expect(page).toHaveURL(/\/news\/4\//);
 
-        await page.getByRole('button', { name: /বুকমার্ক/ }).first().click();
+        const remove = page.getByRole('button', { name: /বুকমার্ক/ }).first();
+        await remove.click();
+        await expect(remove).toHaveAttribute('aria-pressed', 'false');
         await page.goto('/account/bookmarks');
         await expect(page.locator('main a[href^="/news/4/"]')).toHaveCount(0);
     });

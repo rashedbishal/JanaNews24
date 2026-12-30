@@ -80,10 +80,7 @@ export function AdminAccountForm(props: Props) {
 
     return (
         <form onSubmit={submit} className="space-y-6" data-admin-account-form>
-            <div
-                data-admin-account-layout
-                data-admin-account-mode={props.mode}
-            >
+            <div data-admin-account-layout data-admin-account-mode={props.mode}>
                 <section data-admin-account-profile-card>
                     <h2>{t('adminUsers.profile')}</h2>
                     <p data-admin-account-contact-rule>
@@ -163,7 +160,12 @@ export function AdminAccountForm(props: Props) {
                         <div className="space-y-2">
                             <Label htmlFor="admin-role">
                                 {t('adminUsers.role')}
-                                <span className="ml-1 text-destructive" aria-hidden="true">*</span>
+                                <span
+                                    className="ml-1 text-destructive"
+                                    aria-hidden="true"
+                                >
+                                    *
+                                </span>
                             </Label>
                             <select
                                 id="admin-role"
@@ -233,7 +235,12 @@ export function AdminAccountForm(props: Props) {
                             <div className="space-y-2">
                                 <Label htmlFor="admin-password">
                                     {t('adminUsers.password')}
-                                    <span className="ml-1 text-destructive" aria-hidden="true">*</span>
+                                    <span
+                                        className="ml-1 text-destructive"
+                                        aria-hidden="true"
+                                    >
+                                        *
+                                    </span>
                                 </Label>
                                 <PasswordInput
                                     id="admin-password"
@@ -255,7 +262,12 @@ export function AdminAccountForm(props: Props) {
                             <div className="space-y-2">
                                 <Label htmlFor="admin-password-confirmation">
                                     {t('adminUsers.passwordConfirmation')}
-                                    <span className="ml-1 text-destructive" aria-hidden="true">*</span>
+                                    <span
+                                        className="ml-1 text-destructive"
+                                        aria-hidden="true"
+                                    >
+                                        *
+                                    </span>
                                 </Label>
                                 <PasswordInput
                                     id="admin-password-confirmation"

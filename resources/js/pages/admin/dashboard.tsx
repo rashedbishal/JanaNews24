@@ -213,10 +213,10 @@ export default function Dashboard({ widgets }: Props) {
                         data-has-support={hasSupportingWidgets}
                         className={
                             direct && hasSupportingWidgets
-                                ? 'grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.85fr)]'
+                                ? 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.85fr)]'
                                 : hasSupportingWidgets
-                                  ? 'grid gap-4 lg:grid-cols-2'
-                                  : 'grid gap-4'
+                                  ? 'grid grid-cols-1 gap-4 lg:grid-cols-2'
+                                  : 'grid grid-cols-1 gap-4'
                         }
                     >
                         {direct && (
@@ -251,8 +251,8 @@ export default function Dashboard({ widgets }: Props) {
                                 data-admin-dashboard-support
                                 className={
                                     direct
-                                        ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-1'
-                                        : 'grid gap-4 sm:grid-cols-2'
+                                        ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1'
+                                        : 'grid grid-cols-1 gap-4 sm:grid-cols-2'
                                 }
                             >
                                 {widgets.comments_pending !== undefined && (

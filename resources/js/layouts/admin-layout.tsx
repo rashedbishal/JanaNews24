@@ -375,13 +375,9 @@ function UserMenu({ user }: { user: User }) {
                     variant="ghost"
                     data-admin-account-trigger
                     className="gap-2 px-2"
-                    aria-label={t('common.profileSettings')}
                 >
-                    <Avatar className="size-8">
-                        <AvatarImage
-                            src={user.avatar ?? undefined}
-                            alt={user.name}
-                        />
+                    <Avatar className="size-8" aria-hidden="true">
+                        <AvatarImage src={user.avatar ?? undefined} alt="" />
                         <AvatarFallback>
                             {getInitials(user.name)}
                         </AvatarFallback>
@@ -389,7 +385,10 @@ function UserMenu({ user }: { user: User }) {
                     <span className="hidden max-w-40 truncate text-sm md:inline">
                         {user.name}
                     </span>
-                    <ChevronDown className="size-4" />
+                    <span className="sr-only">
+                        {t('common.profileSettings')}
+                    </span>
+                    <ChevronDown className="size-4" aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent

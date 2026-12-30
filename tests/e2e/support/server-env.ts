@@ -43,9 +43,7 @@ const dotenv = readEnvFile([
 ]);
 
 export const e2eDatabase =
-    process.env.E2E_DB_DATABASE ??
-    dotenv.E2E_DB_DATABASE ??
-    'jananews_e2e';
+    process.env.E2E_DB_DATABASE ?? dotenv.E2E_DB_DATABASE ?? 'jananews_e2e';
 
 if (!/_e2e(?:_[a-z0-9]+)*$/i.test(e2eDatabase)) {
     throw new Error(

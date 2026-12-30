@@ -335,7 +335,7 @@ export default function SiteSettingsIndex({
                         key={activeGroup}
                         data-admin-tab-content
                         disabled={!canEdit}
-                        className="space-y-6"
+                        className="min-w-0 space-y-6"
                     >
                         {activeGroup === 'site' && (
                             <section className="grid gap-5 sm:grid-cols-2">

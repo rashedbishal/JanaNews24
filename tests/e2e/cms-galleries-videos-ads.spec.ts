@@ -267,7 +267,20 @@ test.describe('external videos', () => {
         await expect(page.locator(`#video-credit-${id}`)).toHaveValue(credit);
         expect(original).toBeTruthy();
 
-        await page.getByRole('button', { name: 'Remove' }).first().click();
+        // A video that an article uses cannot be removed; the button says so.
+        const removable = page
+            .getByRole('button', { name: 'Remove' })
+            .and(page.locator(':enabled'));
+
+        if ((await removable.count()) === 0) {
+            await expect(
+                page.getByRole('button', { name: 'Remove' }).first(),
+            ).toBeDisabled();
+
+            return;
+        }
+
+        await removable.first().click();
         await expect(dialog(page)).toBeVisible();
         await dialog(page)
             .getByRole('button', { name: /cancel/i })
@@ -288,12 +301,12 @@ test.describe('external videos', () => {
 });
 
 test.describe('advertising', () => {
-    const section = (page: Page, heading: string) =>
-        page
-            .locator('section', {
-                has: page.getByRole('heading', { name: heading, exact: true }),
-            })
-            .first();
+    /** The page shows one tab at a time, so open the tab before using it. */
+    const section = async (page: Page, heading: string) => {
+        await page.getByRole('tab', { name: heading, exact: true }).click();
+
+        return page.getByRole('tabpanel', { name: heading, exact: true });
+    };
 
     test('a banner is created with an HTTPS destination, placed, shown publicly and then switched off', async ({
         page,
@@ -302,13 +315,15 @@ test.describe('advertising', () => {
         const target = `https://example.com/e2e-ad-${uid()}`;
         const title = `E2E ad ${uid()}`;
         await page.goto('/admin/advertising');
-        const ads = section(page, 'Ad');
+        const ads = await section(page, 'Ad');
 
         await ads.getByLabel('Title', { exact: true }).first().fill(title);
-        await ads
-            .getByLabel('Type', { exact: true })
-            .first()
-            .selectOption('image_banner');
+        // The type is a segmented control that starts on the picture banner.
+        await expect(
+            ads
+                .locator('[data-admin-advertising-type-hint="image_banner"]')
+                .first(),
+        ).toBeVisible();
         await ads.getByLabel('Main picture').first().selectOption({ index: 1 });
 
         // A non-HTTPS address is refused beside the field.
@@ -327,7 +342,7 @@ test.describe('advertising', () => {
 
         // Place it on the home page, top.
         await page.reload();
-        const placements = section(page, 'Placement');
+        const placements = await section(page, 'Placement');
         const adId = await placements
             .getByLabel('Ad', { exact: true })
             .first()
@@ -369,7 +384,7 @@ test.describe('advertising', () => {
     }) => {
         const name = `E2E campaign ${uid()}`;
         await page.goto('/admin/advertising');
-        const campaigns = section(page, 'Campaigns');
+        const campaigns = await section(page, 'Campaigns');
         const create = campaigns.locator('form').first();
 
         await create.getByLabel('Campaign name').fill(name);
@@ -391,7 +406,7 @@ test.describe('advertising', () => {
 
     test('a network refuses a malformed publisher id', async ({ page }) => {
         await page.goto('/admin/advertising');
-        const networks = section(page, 'Ad network');
+        const networks = await section(page, 'Ad network');
         await networks
             .getByLabel('Network name')
             .first()
@@ -417,7 +432,8 @@ test.describe('advertising', () => {
         );
 
         await page.goto('/admin/advertising');
-        const options = await section(page, 'Placement')
+        const placementSection = await section(page, 'Placement');
+        const options = await placementSection
             .getByLabel('Placement', { exact: true })
             .first()
             .locator('option')

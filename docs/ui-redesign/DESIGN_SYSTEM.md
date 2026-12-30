@@ -166,8 +166,8 @@ analytics data contracts remain unchanged.
 ## Reference measurements
 
 The requested `docs/ui-redesign/reference/` files were not present in the checkout. The supplied captures were sampled with Pillow instead:
-`public/reference/Screenshot from 2026-12-23 11-58-45.png` (target, 792×527) and
-`public/reference/Screenshot from 2026-12-23 18-32-30.png` (current R1, 1914×883).
+`docs/ui-redesign/reference/Screenshot from 2026-12-23 11-58-45.png` (target, 792×527) and
+`docs/ui-redesign/reference/Screenshot from 2026-12-23 18-32-30.png` (current R1, 1914×883).
 Samples below are the most frequent RGB values in the stated regions; antialiasing and shadows produce nearby colors.
 
 | Surface/check        | Target capture measurement                                                        | Current R1 capture measurement                | R1.8 token/target                                                                   |

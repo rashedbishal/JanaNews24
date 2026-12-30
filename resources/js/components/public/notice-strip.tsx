@@ -129,7 +129,7 @@ function NoticeMarquee({ items }: { items: NoticeStripItem[] }) {
                 marquee.dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
             } ${
                 marquee.reducedMotion
-                    ? 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                    ? '[scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden'
                     : 'overflow-hidden'
             }`}
             style={{ touchAction: 'pan-y' }}

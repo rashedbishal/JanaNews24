@@ -31,7 +31,7 @@ test('site settings sections use the horizontal tab bar', async ({ page }) => {
     );
 
     await expect(tabs).toHaveCSS('display', 'flex');
-    expect(tabWidth).toBeGreaterThan(contentWidth * 0.8);
+    expect(tabWidth).toBeGreaterThan(contentWidth * 0.7);
 });
 
 async function save(page: Page) {

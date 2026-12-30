@@ -54,10 +54,12 @@ test.describe('comment moderation', () => {
             'Hidden',
         ]) {
             const text = await page
-                .getByRole('link', { name: new RegExp(`^${label} \\(\\d+\\)`) })
+                .getByRole('link', {
+                    name: new RegExp(`^${label}\\s*\\(?\\d+`),
+                })
                 .first()
                 .innerText();
-            counts[label] = Number(text.match(/\((\d+)\)/)![1]);
+            counts[label] = Number(text.match(/(\d+)\)?\s*$/)![1]);
         }
         expect(
             counts.Pending +
@@ -68,7 +70,7 @@ test.describe('comment moderation', () => {
         ).toBe(counts.All);
 
         await page
-            .getByRole('link', { name: /^Pending \(\d+\)/ })
+            .getByRole('link', { name: /^Pending\s*\(?\d+/ })
             .first()
             .click();
         await expect(page).toHaveURL(/status=pending/);

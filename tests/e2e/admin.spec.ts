@@ -6,6 +6,7 @@ async function loginAs(
     page: import('@playwright/test').Page,
     email: string,
 ): Promise<void> {
+    clearThrottles();
     await page.goto('/admin/login');
     await page.locator('input[name="login"]').fill(email);
     await page.locator('input[name="password"]').fill('password');
@@ -95,6 +96,10 @@ test('super admin shell remains rendered when switching admin language', async (
     await expect(page.locator('header').first()).toBeVisible();
     await page.getByRole('radio', { name: /বাংলা|Bangla/i }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+
+    // The language is stored on the account, so restore it for later specs.
+    await page.getByRole('radio', { name: /ইংরেজি|English/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
 test('limited admin retains the shell on a forbidden page', async ({

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { authState, toasts, uid, watchRuntime } from './support/helpers';
+import {
+    authState,
+    phpEval,
+    toasts,
+    uid,
+    watchRuntime,
+} from './support/helpers';
 
 test.use({ storageState: authState.superAdmin });
 
@@ -412,14 +418,20 @@ test.describe('categories and tags', () => {
         // Edit in place.
         await row.locator('input[name="name"]').first().fill(`${name}x`);
         await row.getByRole('button', { name: 'Save' }).click();
-        await expect(toasts(page).first()).toBeVisible();
+        await expect
+            .poll(() =>
+                phpEval(
+                    `echo DB::table('tags')->where('slug', '${name}')->value('name');`,
+                ),
+            )
+            .toBe(`${name}x`);
 
         // Delete asks first.
         await page.reload();
         await page.locator('#filter-search').fill(name);
         await page.locator('#filter-search').press('Enter');
-        const saved = await tagRow(page, `${name}x`);
-        await saved.getByRole('button', { name: 'Delete' }).click();
+        const savedRow = await tagRow(page, `${name}x`);
+        await savedRow.getByRole('button', { name: 'Delete' }).click();
         const dialog = page
             .getByRole('alertdialog')
             .or(page.getByRole('dialog'));
@@ -428,7 +440,13 @@ test.describe('categories and tags', () => {
             .getByRole('button', { name: /delete/i })
             .last()
             .click();
-        await expect(toasts(page).first()).toBeVisible();
+        await expect
+            .poll(() =>
+                phpEval(
+                    `echo DB::table('tags')->where('slug', '${name}')->count();`,
+                ),
+            )
+            .toBe('0');
         await page.reload();
         const remaining = await page
             .locator('input[name="name"]')

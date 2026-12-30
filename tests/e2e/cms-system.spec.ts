@@ -193,9 +193,15 @@ test.describe('admin accounts', () => {
         await session.context.close();
 
         await page.goto(editUrl);
-        await page.locator('#reset-password').fill(`${STRONG}2`);
-        await page.locator('#reset-password-confirmation').fill(`${STRONG}2`);
         await page.getByRole('button', { name: 'Set a new password' }).click();
+        const resetDialog = page.locator('[data-admin-reset-password-dialog]');
+        await resetDialog.locator('#reset-password').fill(`${STRONG}2`);
+        await resetDialog
+            .locator('#reset-password-confirmation')
+            .fill(`${STRONG}2`);
+        await resetDialog
+            .getByRole('button', { name: 'Set a new password' })
+            .click();
         await expect(toasts(page).first()).toBeVisible();
         session = await signIn(browser, email, STRONG);
         await expect(session.page).toHaveURL(/\/admin\/login/);
@@ -256,9 +262,14 @@ test.describe('admin accounts', () => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('/admin/admin-users');
         await expect(page.locator('table:visible')).toHaveCount(0);
+        await page
+            .getByRole('button', { name: /^Actions: / })
+            .first()
+            .click();
         await expect(
-            page.getByRole('link', { name: 'Edit account' }).first(),
+            page.getByRole('menuitem', { name: 'Edit account' }).first(),
         ).toBeVisible();
+        await page.keyboard.press('Escape');
 
         await page.setViewportSize({ width: 1366, height: 768 });
         await page.goto('/admin/admin-users');
@@ -271,12 +282,12 @@ test.describe('admin accounts', () => {
         await page.setViewportSize({ width: 320, height: 800 });
         await page.goto('/admin/admin-users');
 
-        await expect(page.locator('[data-admin-super-admin-card]')).toBeVisible();
+        await expect(
+            page.locator('[data-admin-super-admin-card]'),
+        ).toBeVisible();
         const superRow = page.locator('[data-admin-super-admin-row]').first();
         await expect(superRow).toBeVisible();
-        const superIdentity = superRow.locator(
-            '[data-admin-account-identity]',
-        );
+        const superIdentity = superRow.locator('[data-admin-account-identity]');
         await expect(superIdentity).toBeVisible();
         expect(
             (await superIdentity.boundingBox())!.width,
@@ -313,23 +324,21 @@ test.describe('admin accounts', () => {
         await page.keyboard.press('Escape');
 
         await page.locator('[data-admin-topbar-notifications]').click();
-        const notificationMenu = page.locator(
-            '[data-admin-notification-menu]',
-        );
+        const notificationMenu = page.locator('[data-admin-notification-menu]');
         await expect(notificationMenu).toBeVisible();
         const notificationBox = await notificationMenu.boundingBox();
         expect(notificationBox).not.toBeNull();
         expect(notificationBox!.x).toBeGreaterThanOrEqual(0);
-        expect(notificationBox!.x + notificationBox!.width).toBeLessThanOrEqual(320);
-        const notificationTriggerBox =
-            await page
-                .locator('[data-admin-topbar-notifications]')
-                .boundingBox();
+        expect(notificationBox!.x + notificationBox!.width).toBeLessThanOrEqual(
+            320,
+        );
+        const notificationTriggerBox = await page
+            .locator('[data-admin-topbar-notifications]')
+            .boundingBox();
         expect(notificationTriggerBox).not.toBeNull();
         expect(
             notificationBox!.y -
-                (notificationTriggerBox!.y +
-                    notificationTriggerBox!.height),
+                (notificationTriggerBox!.y + notificationTriggerBox!.height),
         ).toBeLessThanOrEqual(8);
     });
 });
@@ -508,14 +517,15 @@ test.describe('profile, password, theme and language', () => {
         const html = page.locator('html');
         const wasDark =
             (await html.getAttribute('class'))?.includes('dark') ?? false;
-        await page
-            .getByRole('button', { name: /dark mode|light mode/i })
+        const themeToggle = page.locator('[data-admin-theme-toggle]');
+        await themeToggle
+            .getByLabel(wasDark ? 'Light mode' : 'Dark mode', { exact: true })
             .click();
         await expect(html).toHaveClass(wasDark ? /^(?!.*dark).*$/ : /dark/);
         await page.reload();
         await expect(html).toHaveClass(wasDark ? /^(?!.*dark).*$/ : /dark/);
-        await page
-            .getByRole('button', { name: /dark mode|light mode/i })
+        await themeToggle
+            .getByLabel(wasDark ? 'Dark mode' : 'Light mode', { exact: true })
             .click();
 
         // Language: Bangla, then back to English, on every kind of page.

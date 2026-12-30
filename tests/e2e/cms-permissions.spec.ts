@@ -221,7 +221,7 @@ test.describe('admin without grants', () => {
         await page.goto('/admin');
         const labels = await sidebarLabels(page);
         expect(labels).toEqual(
-            expect.arrayContaining(['Dashboard', 'Settings', 'Password']),
+            expect.arrayContaining(['Dashboard', 'Settings']),
         );
         for (const hidden of [
             'Articles',

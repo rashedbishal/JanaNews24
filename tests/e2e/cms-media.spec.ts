@@ -150,7 +150,7 @@ test.describe('image uploads', () => {
         });
         await page.getByRole('button', { name: 'Upload', exact: true }).click();
         await expect(
-            page.getByText(/exceeds the configured 10 MB limit|10 MB/).first(),
+            page.getByText(/exceeds the configured \d+ MB limit/).first(),
         ).toBeVisible();
 
         await upload(page, {
