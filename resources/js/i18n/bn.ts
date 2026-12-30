@@ -918,7 +918,6 @@ export const bn = {
     'auth.message_86940c8927': 'ইমেইল ঠিকানা',
     'auth.message_a532c1fcf1': 'পাসওয়ার্ড আবার লিখুন',
     'auth.message_a6d851b766': 'যাচাইকরণ কোড ব্যবহার করুন',
-    'auth.message_a74fa4fa54': 'রিকভারি কোড',
     'auth.message_ad6bb77913': 'পাসওয়ার্ড',
     'auth.message_b5689b3c2f': 'নতুন পাসওয়ার্ড',
     'auth.message_cbc0ebe2d1': 'ইমেইল যাচাই',

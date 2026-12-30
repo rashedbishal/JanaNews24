@@ -68,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function ignoreViteHotFileForBrowserTests(): void
     {
-        if (app()->isLocal() && env('E2E_IGNORE_VITE_HOT')) {
+        if (app()->isLocal() && config('app.e2e_ignore_vite_hot')) {
             Vite::useHotFile(storage_path('framework/e2e-no-vite-hot'));
         }
     }

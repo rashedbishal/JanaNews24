@@ -53,20 +53,20 @@ without checking a dependency that is unavailable.
 
 **Fixed this session (frontend, uncommitted until the owner asks):**
 
-| ID | Fix |
-| --- | --- |
-| F-007 | Saving an article straight after typing posted an empty or stale slug, which the server rejected with no visible message (`article-form.tsx` now makes the slug first) |
-| F-008 | A title already used by another article failed silently; the error now shows on the title, translated |
-| F-009 | CMS flash toasts repeated whenever the layout re-rendered; the article form's second "saved" toast was removed |
+| ID    | Fix                                                                                                                                                                                                                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-007 | Saving an article straight after typing posted an empty or stale slug, which the server rejected with no visible message (`article-form.tsx` now makes the slug first)                                                                           |
+| F-008 | A title already used by another article failed silently; the error now shows on the title, translated                                                                                                                                            |
+| F-009 | CMS flash toasts repeated whenever the layout re-rendered; the article form's second "saved" toast was removed                                                                                                                                   |
 | F-010 | A throttled (429), expired-session (419) or maintenance (503) response showed Laravel's raw English page in a modal, and an offline click did nothing; now a translated toast, with Reload for an expired session (`lib/http-error-messages.ts`) |
-| F-011 | A Vitest file under `pages/` was bundled into the production build (472 KB chunk); the page glob now excludes tests |
-| F-012 | Staff profile showed no limits for name, e-mail, phone and designation although the server enforces 150/191/20/150; limits and counters added |
-| F-013 | Closing any dialog opened from a plain button (media details, pickers) dropped focus on the page body; the shared dialog now returns focus to the opener |
-| F-014 | Public category submenu toggles and card category links were under 24 px (WCAG 2.2) |
-| F-015 | Article text-size buttons had an accessible name that did not match their visible label; now icons with a name |
-| F-016 | The staff sign-in page had no skip link |
-| F-017 | Colour contrast: gallery placeholder (light) and article SEO preview address (dark) |
-| F-018 | The public pages did not advertise the RSS feed |
+| F-011 | A Vitest file under `pages/` was bundled into the production build (472 KB chunk); the page glob now excludes tests                                                                                                                              |
+| F-012 | Staff profile showed no limits for name, e-mail, phone and designation although the server enforces 150/191/20/150; limits and counters added                                                                                                    |
+| F-013 | Closing any dialog opened from a plain button (media details, pickers) dropped focus on the page body; the shared dialog now returns focus to the opener                                                                                         |
+| F-014 | Public category submenu toggles and card category links were under 24 px (WCAG 2.2)                                                                                                                                                              |
+| F-015 | Article text-size buttons had an accessible name that did not match their visible label; now icons with a name                                                                                                                                   |
+| F-016 | The staff sign-in page had no skip link                                                                                                                                                                                                          |
+| F-017 | Colour contrast: gallery placeholder (light) and article SEO preview address (dark)                                                                                                                                                              |
+| F-018 | The public pages did not advertise the RSS feed                                                                                                                                                                                                  |
 
 **For the backend developer** (tests exist and are marked `fixme`; see the tracked-gaps table in the automation document):
 

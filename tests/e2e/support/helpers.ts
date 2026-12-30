@@ -193,7 +193,7 @@ export async function logoutReader(page: Page) {
     const done = page.waitForResponse(
         (response) =>
             response.request().method() === 'POST' &&
-            /\/account\/logout$/.test(response.url()),
+            response.url().endsWith('/account/logout'),
     );
     await page.getByRole('button', { name: /লগআউট|logout/i }).click();
     await done;

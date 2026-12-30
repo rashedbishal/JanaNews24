@@ -35,8 +35,8 @@ The guest login language control still sends `PATCH /admin/locale`; the existing
 - Recorded live email as blocked until SMTP/live-inbox testing is available.
 - Added explicit future-session startup instructions to `Antigravity.md` and the
   frontend testing documents:
-  - offer manual testing, development/fixes, a separate task, or status review;
-  - do not choose or start a mode silently;
-  - never run automated browser/unit suites unsolicited during manual testing;
-  - guide exactly one next manual item with complete URLs, controls, evidence and
-    Pass/Fail/Blocked conditions.
+    - offer manual testing, development/fixes, a separate task, or status review;
+    - do not choose or start a mode silently;
+    - never run automated browser/unit suites unsolicited during manual testing;
+    - guide exactly one next manual item with complete URLs, controls, evidence and
+      Pass/Fail/Blocked conditions.

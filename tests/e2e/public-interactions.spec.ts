@@ -251,7 +251,7 @@ test.describe('comments', () => {
             const answered = page.waitForResponse(
                 (r) =>
                     r.request().method() === 'POST' &&
-                    /\/news\/3\/comments$/.test(r.url()),
+                    r.url().endsWith('/news/3/comments'),
             );
             await page.getByRole('button', { name: 'মন্তব্য পাঠান' }).click();
             statuses.push((await answered).status());

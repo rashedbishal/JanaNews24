@@ -355,7 +355,7 @@ test.describe('profile', () => {
             .or(page.getByRole('dialog'));
         const warned =
             dialogSeen || (await prompt.isVisible().catch(() => false));
-        expect(warned || (await page.url()).includes('/account')).toBeTruthy();
+        expect(warned || page.url().includes('/account')).toBeTruthy();
 
         await page.goto('/account');
         await page.locator('#name').fill(name);

@@ -146,157 +146,162 @@ each milestone.
 - [x] 1.2.4 — Active `super_admin` account. **Passed on 2026-12-24: `super_admin@jananews.test` opened `/admin` and `/admin/admin-users` in the manual database.**
 - [x] 1.2.5 — Active `admin` account with broad grants. **Passed on 2026-12-24: `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied.**
 
-  **Exact setup for 1.2.5**
-  1. Confirm the manual browser database is `jananews_test_saadman`; never use
-     the Playwright database or `jananews_test`.
-  2. Sign in at `/admin/login` as the active manual super admin.
-  3. Open `/admin/admin-users`.
-  4. Click **Create Admin** or the page's create/add button.
-  5. Enter a unique account name, for example `Broad Manual Admin`.
-  6. Enter a unique manual-database email, for example
-     `broad_admin_manual@jananews.test`. Leave the phone field empty.
-  7. Fill designation and bio only if desired; they are optional for this test.
-  8. Set **Role** to `admin`, not `super_admin`.
-  9. In **Permissions**, click **Select all permissions**. This grants every
-     module permission available to an admin, not super-admin account
-     management. Do not select `super_admin`; do not leave any permission group
-     accidentally cleared.
-  10. Enter password `Strong-password-123!` and the same value again in
-      **Password Confirmation**.
-  11. Click **Create Account** or the form's final create/save button.
-  12. Confirm the account appears in `/admin/admin-users` as role `admin`,
-      active, with broad permissions recorded.
-  13. Sign out, then sign in with the new email and password.
-  14. Open `/admin` and confirm the dashboard loads.
-  15. Open at least these routes:
-      `/admin/articles`, `/admin/media`, `/admin/categories`,
-      `/admin/admin-users` should remain denied because account management is
-      reserved for `super_admin`.
-  16. Stop and record the exact account email, browser/device, pages that opened,
-      and the expected `/admin/admin-users` denial.
+    **Exact setup for 1.2.5**
+    1. Confirm the manual browser database is `jananews_test_saadman`; never use
+       the Playwright database or `jananews_test`.
+    2. Sign in at `/admin/login` as the active manual super admin.
+    3. Open `/admin/admin-users`.
+    4. Click **Create Admin** or the page's create/add button.
+    5. Enter a unique account name, for example `Broad Manual Admin`.
+    6. Enter a unique manual-database email, for example
+       `broad_admin_manual@jananews.test`. Leave the phone field empty.
+    7. Fill designation and bio only if desired; they are optional for this test.
+    8. Set **Role** to `admin`, not `super_admin`.
+    9. In **Permissions**, click **Select all permissions**. This grants every
+       module permission available to an admin, not super-admin account
+       management. Do not select `super_admin`; do not leave any permission group
+       accidentally cleared.
+    10. Enter password `Strong-password-123!` and the same value again in
+        **Password Confirmation**.
+    11. Click **Create Account** or the form's final create/save button.
+    12. Confirm the account appears in `/admin/admin-users` as role `admin`,
+        active, with broad permissions recorded.
+    13. Sign out, then sign in with the new email and password.
+    14. Open `/admin` and confirm the dashboard loads.
+    15. Open at least these routes:
+        `/admin/articles`, `/admin/media`, `/admin/categories`,
+        `/admin/admin-users` should remain denied because account management is
+        reserved for `super_admin`.
+    16. Stop and record the exact account email, browser/device, pages that opened,
+        and the expected `/admin/admin-users` denial.
 
-  **Pass condition:** the account is active, role `admin`, has broad module
-  grants, opens `/admin` and representative module pages, and cannot open
-  `/admin/admin-users`. **Fail:** the account is not active or correctly
-  assigned; broad module pages are denied unexpectedly; or account management
-  is accessible.
+    **Pass condition:** the account is active, role `admin`, has broad module
+    grants, opens `/admin` and representative module pages, and cannot open
+    `/admin/admin-users`. **Fail:** the account is not active or correctly
+    assigned; broad module pages are denied unexpectedly; or account management
+    is accessible.
+
 - [x] 1.2.6 — View-only `admin` account. **Passed on 2026-12-24: `view_admin_manual@jananews.test` opened list pages, mutation controls were unavailable or denied, and `/admin/admin-users` was denied.**
 
-  **Exact setup for 1.2.6**
-  1. Confirm the manual browser database is `jananews_test_saadman`.
-  2. Sign in at `/admin/login` as the active manual super admin.
-  3. Open `/admin/admin-users` and click **Create Admin** or the create/add button.
-  4. Enter Name `View Only Manual Admin`.
-  5. Enter Email `view_admin_manual@jananews.test`; leave Phone blank.
-  6. Leave optional Designation and Bio empty.
-  7. Set Role to `admin`, not `super_admin`.
-  8. In Permissions, first click **Clear all permissions**.
-  9. Select only permissions whose names end in `.view`. Do not select create,
-     edit, delete, moderation, export, settings.edit, or any admin-account grant.
-  10. Enter Password `Strong-password-123!` and the same value again under
-      **Password Confirmation**.
-  11. Click **Create Account** or the form's final create/save button.
-  12. Sign out and sign in with `view_admin_manual@jananews.test` and
-      `Strong-password-123!`.
-  13. Open `/admin/articles`, `/admin/media`, `/admin/categories`, and
-      `/admin/comments`; confirm index/list pages open.
-  14. Open an article create/edit URL or use the visible controls; confirm no
-      create, edit, delete or publish controls are shown and direct URL access
-      returns authorization denial.
-  15. Try `/admin/admin-users`; confirm it remains denied.
+    **Exact setup for 1.2.6**
+    1. Confirm the manual browser database is `jananews_test_saadman`.
+    2. Sign in at `/admin/login` as the active manual super admin.
+    3. Open `/admin/admin-users` and click **Create Admin** or the create/add button.
+    4. Enter Name `View Only Manual Admin`.
+    5. Enter Email `view_admin_manual@jananews.test`; leave Phone blank.
+    6. Leave optional Designation and Bio empty.
+    7. Set Role to `admin`, not `super_admin`.
+    8. In Permissions, first click **Clear all permissions**.
+    9. Select only permissions whose names end in `.view`. Do not select create,
+       edit, delete, moderation, export, settings.edit, or any admin-account grant.
+    10. Enter Password `Strong-password-123!` and the same value again under
+        **Password Confirmation**.
+    11. Click **Create Account** or the form's final create/save button.
+    12. Sign out and sign in with `view_admin_manual@jananews.test` and
+        `Strong-password-123!`.
+    13. Open `/admin/articles`, `/admin/media`, `/admin/categories`, and
+        `/admin/comments`; confirm index/list pages open.
+    14. Open an article create/edit URL or use the visible controls; confirm no
+        create, edit, delete or publish controls are shown and direct URL access
+        returns authorization denial.
+    15. Try `/admin/admin-users`; confirm it remains denied.
 
-  **Pass condition:** role is `admin`, only `.view` grants are assigned, list
-  pages open, mutation/create/edit/delete controls are unavailable, and
-  `/admin/admin-users` remains denied.
+    **Pass condition:** role is `admin`, only `.view` grants are assigned, list
+    pages open, mutation/create/edit/delete controls are unavailable, and
+    `/admin/admin-users` remains denied.
+
 - [x] 1.2.7 — Admin account with no module grants.
 
-  **Exact setup for 1.2.7**
-  1. Confirm the manual database is `jananews_test_saadman`.
-  2. Sign in as the active manual super admin.
-  3. Open `/admin/admin-users` and click **Create Admin**.
-  4. Enter Name `No Grants Manual Admin`.
-  5. Enter Email `no_grants_admin_manual@jananews.test`; leave Phone blank.
-  6. Leave optional Designation and Bio empty.
-  7. Set Role to `admin`, not `super_admin`.
-  8. In Permissions, click **Clear all permissions** and confirm `0 permissions selected`.
-  9. Enter Password `Strong-password-123!` and the same value in
-     **Password Confirmation**.
-  10. Click **Create Account**.
-  11. Sign out and sign in with `no_grants_admin_manual@jananews.test` /
-      `Strong-password-123!`.
-  12. Confirm `/admin` and `/admin/personal-settings` load; the profile and
-      password-changing page is the Personal Settings page.
-  13. Directly open `/admin/articles`, `/admin/media`, `/admin/categories`,
-      `/admin/admin-users`, and `/admin/settings`; each must be denied or show
-      the designed 403/no-access state.
+    **Exact setup for 1.2.7**
+    1. Confirm the manual database is `jananews_test_saadman`.
+    2. Sign in as the active manual super admin.
+    3. Open `/admin/admin-users` and click **Create Admin**.
+    4. Enter Name `No Grants Manual Admin`.
+    5. Enter Email `no_grants_admin_manual@jananews.test`; leave Phone blank.
+    6. Leave optional Designation and Bio empty.
+    7. Set Role to `admin`, not `super_admin`.
+    8. In Permissions, click **Clear all permissions** and confirm `0 permissions selected`.
+    9. Enter Password `Strong-password-123!` and the same value in
+       **Password Confirmation**.
+    10. Click **Create Account**.
+    11. Sign out and sign in with `no_grants_admin_manual@jananews.test` /
+        `Strong-password-123!`.
+    12. Confirm `/admin` and `/admin/personal-settings` load; the profile and
+        password-changing page is the Personal Settings page.
+    13. Directly open `/admin/articles`, `/admin/media`, `/admin/categories`,
+        `/admin/admin-users`, and `/admin/settings`; each must be denied or show
+        the designed 403/no-access state.
 
-  **Pass condition:** role is `admin`, permissions are exactly zero, dashboard,
-  profile/password remain usable, and all module routes/admin-account routes are denied.
+    **Pass condition:** role is `admin`, permissions are exactly zero, dashboard,
+    profile/password remain usable, and all module routes/admin-account routes are denied.
+
 - [x] 1.2.8 — Admin account with `create` or `edit` but no `view` grant, for AA-07.
 
-  **Exact setup for 1.2.8**
-  1. Confirm the manual database is `jananews_test_saadman`.
-  2. Sign in as the active manual super admin.
-  3. Open `/admin/admin-users` and click **Create Admin**.
-  4. Enter Name `Edit No View Manual Admin`.
-  5. Enter Email `edit_noview_manual@jananews.test`; leave Phone blank.
-  6. Leave optional Designation and Bio empty.
-  7. Set Role to `admin`, not `super_admin`.
-  8. Click **Clear all permissions** and confirm `0 permissions selected`.
-  9. Select `articles.create` or `articles.edit` only. Do not manually select
-     `articles.view`.
-  10. Enter Password `Strong-password-123!` and the same value under
-      **Password Confirmation**.
-  11. Click **Create Account**.
-  12. If the form or server automatically adds `articles.view` as a required
-      dependency, record that state. This is the expected safe behavior and is
-      a pass for the permission-dependency rule.
-  13. Sign out and sign in with `edit_noview_manual@jananews.test` /
-      `Strong-password-123!`.
-  14. Open `/admin`, `/admin/personal-settings`, `/admin/articles`, and
-      `/admin/articles/create`; also try `/admin/media`, `/admin/admin-users`,
-      `/admin/settings`, and direct article-edit URLs if one is available.
-  15. Confirm the dashboard, personal settings and profile/password area remain
-      accessible only to personal-account areas. The account must not see or
-      enter any module represented by a mutation permission without its view grant.
+    **Exact setup for 1.2.8**
+    1. Confirm the manual database is `jananews_test_saadman`.
+    2. Sign in as the active manual super admin.
+    3. Open `/admin/admin-users` and click **Create Admin**.
+    4. Enter Name `Edit No View Manual Admin`.
+    5. Enter Email `edit_noview_manual@jananews.test`; leave Phone blank.
+    6. Leave optional Designation and Bio empty.
+    7. Set Role to `admin`, not `super_admin`.
+    8. Click **Clear all permissions** and confirm `0 permissions selected`.
+    9. Select `articles.create` or `articles.edit` only. Do not manually select
+       `articles.view`.
+    10. Enter Password `Strong-password-123!` and the same value under
+        **Password Confirmation**.
+    11. Click **Create Account**.
+    12. If the form or server automatically adds `articles.view` as a required
+        dependency, record that state. This is the expected safe behavior and is
+        a pass for the permission-dependency rule.
+    13. Sign out and sign in with `edit_noview_manual@jananews.test` /
+        `Strong-password-123!`.
+    14. Open `/admin`, `/admin/personal-settings`, `/admin/articles`, and
+        `/admin/articles/create`; also try `/admin/media`, `/admin/admin-users`,
+        `/admin/settings`, and direct article-edit URLs if one is available.
+    15. Confirm the dashboard, personal settings and profile/password area remain
+        accessible only to personal-account areas. The account must not see or
+        enter any module represented by a mutation permission without its view grant.
 
-  **Pass condition:** the saved account must not retain `articles.create` or
-  `articles.edit` without `articles.view`. The dependency UI/server may add
-  `articles.view` automatically; in that case the account may use the article
-  list and create/edit routes permitted by its saved grants, while unrelated
-  modules and `/admin/admin-users` remain 403.
+    **Pass condition:** the saved account must not retain `articles.create` or
+    `articles.edit` without `articles.view`. The dependency UI/server may add
+    `articles.view` automatically; in that case the account may use the article
+    list and create/edit routes permitted by its saved grants, while unrelated
+    modules and `/admin/admin-users` remain 403.
+
 - [x] 1.2.9 — Deactivated staff account.
 
-  **Exact setup for 1.2.9**
-  1. Confirm the manual database is `jananews_test_saadman`.
-  2. Sign in as the active manual super admin.
-  3. Open `/admin/admin-users`.
-  4. Create or reuse an account that will not be needed later. If creating it,
-     use Name `Inactive Manual Admin`, Email
-     `inactive_manual@jananews.test`, Password `Strong-password-123!`,
-     Role `admin`, and clear all permissions.
-  5. Sign out and verify the new account can sign in to `/admin/login`.
-  6. Open at least `/admin` and `/admin/personal-settings`, then leave that
-     staff browser signed in.
-  7. In a separate browser window or browser profile, sign in as the manual
-     super admin.
-  8. Open `/admin/admin-users`, find `inactive_manual@jananews.test`, open its
-     edit page, and click **Deactivate account**.
-  9. Confirm the deactivation confirmation if one appears.
-  10. Return to the staff browser that was already signed in.
-  11. Navigate to `/admin/personal-settings` or refresh `/admin`.
-  12. The next request must end the session and redirect to `/admin/login`, or
-      return the designed inactive-account/no-access response.
-  13. In that browser or an incognito window, sign in again with
-      `inactive_manual@jananews.test` and `Strong-password-123!`.
-  14. Confirm login is denied. Record whether the inactive-account message is
-      identical to the wrong-password message.
+    **Exact setup for 1.2.9**
+    1. Confirm the manual database is `jananews_test_saadman`.
+    2. Sign in as the active manual super admin.
+    3. Open `/admin/admin-users`.
+    4. Create or reuse an account that will not be needed later. If creating it,
+       use Name `Inactive Manual Admin`, Email
+       `inactive_manual@jananews.test`, Password `Strong-password-123!`,
+       Role `admin`, and clear all permissions.
+    5. Sign out and verify the new account can sign in to `/admin/login`.
+    6. Open at least `/admin` and `/admin/personal-settings`, then leave that
+       staff browser signed in.
+    7. In a separate browser window or browser profile, sign in as the manual
+       super admin.
+    8. Open `/admin/admin-users`, find `inactive_manual@jananews.test`, open its
+       edit page, and click **Deactivate account**.
+    9. Confirm the deactivation confirmation if one appears.
+    10. Return to the staff browser that was already signed in.
+    11. Navigate to `/admin/personal-settings` or refresh `/admin`.
+    12. The next request must end the session and redirect to `/admin/login`, or
+        return the designed inactive-account/no-access response.
+    13. In that browser or an incognito window, sign in again with
+        `inactive_manual@jananews.test` and `Strong-password-123!`.
+    14. Confirm login is denied. Record whether the inactive-account message is
+        identical to the wrong-password message.
 
-  **Pass condition:** an active staff account can sign in, deactivation takes
-  effect on its open session at the next request, and the account cannot sign
-  in again while inactive. Reactivation is not required by this item.
+    **Pass condition:** an active staff account can sign in, deactivation takes
+    effect on its open session at the next request, and the account cannot sign
+    in again while inactive. Reactivation is not required by this item.
+
 - [ ] 1.2.10 — Test email inbox for registration and verification flows.
-  **Status: Blocked — live email testing will occur after deployment.**
+      **Status: Blocked — live email testing will occur after deployment.**
 
 ### Required viewport matrix
 
@@ -1042,24 +1047,24 @@ Run this section on representative public, reader, auth and CMS pages.
 
 ## 16. Test record
 
-| Date | Tester | Browser/device | Commit | Result | Issue links/notes |
-| --- | --- | --- | --- | --- | --- |
-| 2026-12-23 | Owner | N/A — environment verification | 7c2cf00 | Phase 1 started; 1.1.1 passed | Private manual database confirmed: `jananews_test_saadman`; Playwright uses `jananews_e2e`. |
-| 2026-12-23 | Owner | LAN browser; CMS Login page settings and `/admin/login` | f517294 | 1.1.3 passed | Private storage existed and was writable; image selection, save, reload persistence and login-page display all passed. |
-| 2026-12-23 | Owner | LAN browser; `/admin/media` and public `/media/` URL | 7607b7c | 1.1.4 passed | Both storage links existed; a WebP upload opened in the CMS and at a public `/media/...` URL. |
-| 2026-12-23 | Owner | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked | The app loaded; clean-browser CSP/hot-reload confirmation remains. |
-| 2026-12-24 | AI-assisted test run | Chromium; colleague MySQL `jananews_e2e` | cc657cd | 1.1.13 passed; 1.1.14 historical; 1.1.15 passed | Test URL: `http://192.168.0.113:8000`; manual DB: `jananews_test_saadman`; 217 passed, 7 skipped, 0 failed, 2 flaky. Both flaky cases passed on retry and isolated reruns. This copy now uses `jananews_e2e`; the colleague uses `jananews_e2e_crud`. |
-| 2026-12-24 | Owner | Chromium; public `/` and `http://192.168.0.113:8000` | f367355 | 1.1.10 and 3.1.6 passed; 1.1.11 and 1.1.12 blocked | F-019 and F-020 resolved. No duplicate-root or hydration warning remained, and the breaking/headline strip stayed smooth while scrolling. No continuous queue worker or scheduler process was running. |
-| 2026-12-24 | Owner | Terminal queue worker | 9ec363b | 1.1.11 passed | `php artisan queue:work --tries=3` remained running and processed jobs successfully. |
-| 2026-12-24 | Owner | Terminal scheduler | 9ec363b | 1.1.12 passed | `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24. |
-| 2026-12-24 | Owner | Chromium; manual reader database | 9ec363b | 1.2.3 passed | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`. |
-| 2026-12-24 | Owner | Chromium; manual staff database | 2b269b2 | 1.2.4 passed | Active manual `super_admin@jananews.test` opened `/admin` and `/admin/admin-users`. |
-| 2026-12-24 | Owner | Chromium; manual staff database | 849bb4d | 1.2.5 passed | Broad manual admin `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied. |
-| 2026-12-24 | AI-assisted browser retest | Chromium 320px | c1b8d78 | Admin-users/mobile dropdown responsiveness passed | Super-admin block, account/notification menus and row-action dropdowns stayed within the 320px viewport; no horizontal overflow. |
-| 2026-12-24 | Owner | Chromium; manual staff database | 3b9e32b | 1.2.6 passed | View-only manual admin `view_admin_manual@jananews.test` opened list pages; mutations and `/admin/admin-users` were denied. |
-| 2026-12-26 | Owner | Chromium; manual staff database | 3e6782c | 1.2.7 passed | No-grants admin loaded `/admin` and `/admin/personal-settings`; articles, media, categories, admin-users and settings returned 403. Checklist `/admin/profile` reference corrected to `/admin/personal-settings`. |
-| 2026-12-26 | Owner | Google Chrome; Linux desktop; manual staff database | 3e6782c | 1.2.8 passed | Create-article grant automatically included article view. Article dashboard/list/create pages loaded; media, admin-users and settings returned 403. |
-| 2026-12-26 | Owner | Google Chrome; Linux desktop; manual staff database | 3e6782c | 1.2.9 passed | Deactivated staff session redirected to `/admin/login`; later login used the same wrong-password message, preventing account enumeration. |
-| 2026-12-26 | Owner | Live email environment unavailable | 3e6782c | 1.2.10 blocked | Manual `.env` uses `MAIL_MAILER=log`; live inbox testing is deferred until deployment. |
-| 2026-12-26 | Owner | Chrome emulation; 360×800; Linux desktop | c018621 | 1.3.1 passed | Public, reader and admin pages contained correctly. Mobile admin login intentionally remained form-only with no image panel. |
-| 2026-12-26 | Owner | Session stop; no live email or real-device testing | c018621 | Paused at 39/515 | Next item is 1.3.2. Future sessions must offer manual testing, development, separate task or status review first and must not run automation unsolicited. |
+| Date       | Tester                     | Browser/device                                               | Commit  | Result                                             | Issue links/notes                                                                                                                                                                                                                                     |
+| ---------- | -------------------------- | ------------------------------------------------------------ | ------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-23 | Owner                      | N/A — environment verification                               | 7c2cf00 | Phase 1 started; 1.1.1 passed                      | Private manual database confirmed: `jananews_test_saadman`; Playwright uses `jananews_e2e`.                                                                                                                                                           |
+| 2026-12-23 | Owner                      | LAN browser; CMS Login page settings and `/admin/login`      | f517294 | 1.1.3 passed                                       | Private storage existed and was writable; image selection, save, reload persistence and login-page display all passed.                                                                                                                                |
+| 2026-12-23 | Owner                      | LAN browser; `/admin/media` and public `/media/` URL         | 7607b7c | 1.1.4 passed                                       | Both storage links existed; a WebP upload opened in the CMS and at a public `/media/...` URL.                                                                                                                                                         |
+| 2026-12-23 | Owner                      | LAN browser; restarted `npm run dev` and `php artisan serve` | 0c4ec7e | 1.1.9 passed; 1.1.10 blocked                       | The app loaded; clean-browser CSP/hot-reload confirmation remains.                                                                                                                                                                                    |
+| 2026-12-24 | AI-assisted test run       | Chromium; colleague MySQL `jananews_e2e`                     | cc657cd | 1.1.13 passed; 1.1.14 historical; 1.1.15 passed    | Test URL: `http://192.168.0.113:8000`; manual DB: `jananews_test_saadman`; 217 passed, 7 skipped, 0 failed, 2 flaky. Both flaky cases passed on retry and isolated reruns. This copy now uses `jananews_e2e`; the colleague uses `jananews_e2e_crud`. |
+| 2026-12-24 | Owner                      | Chromium; public `/` and `http://192.168.0.113:8000`         | f367355 | 1.1.10 and 3.1.6 passed; 1.1.11 and 1.1.12 blocked | F-019 and F-020 resolved. No duplicate-root or hydration warning remained, and the breaking/headline strip stayed smooth while scrolling. No continuous queue worker or scheduler process was running.                                                |
+| 2026-12-24 | Owner                      | Terminal queue worker                                        | 9ec363b | 1.1.11 passed                                      | `php artisan queue:work --tries=3` remained running and processed jobs successfully.                                                                                                                                                                  |
+| 2026-12-24 | Owner                      | Terminal scheduler                                           | 9ec363b | 1.1.12 passed                                      | `php artisan schedule:work` ran `articles:publish-due` successfully at 09:23 and 09:24.                                                                                                                                                               |
+| 2026-12-24 | Owner                      | Chromium; manual reader database                             | 9ec363b | 1.2.3 passed                                       | Unverified `lamiarahmanatushi@gmail.com` was blocked from `/account` and `/account/bookmarks`, with redirects to `/account/verify-email`.                                                                                                             |
+| 2026-12-24 | Owner                      | Chromium; manual staff database                              | 2b269b2 | 1.2.4 passed                                       | Active manual `super_admin@jananews.test` opened `/admin` and `/admin/admin-users`.                                                                                                                                                                   |
+| 2026-12-24 | Owner                      | Chromium; manual staff database                              | 849bb4d | 1.2.5 passed                                       | Broad manual admin `broad_admin_manual@jananews.test` opened dashboard, articles, media and categories; `/admin/admin-users` was denied.                                                                                                              |
+| 2026-12-24 | AI-assisted browser retest | Chromium 320px                                               | c1b8d78 | Admin-users/mobile dropdown responsiveness passed  | Super-admin block, account/notification menus and row-action dropdowns stayed within the 320px viewport; no horizontal overflow.                                                                                                                      |
+| 2026-12-24 | Owner                      | Chromium; manual staff database                              | 3b9e32b | 1.2.6 passed                                       | View-only manual admin `view_admin_manual@jananews.test` opened list pages; mutations and `/admin/admin-users` were denied.                                                                                                                           |
+| 2026-12-26 | Owner                      | Chromium; manual staff database                              | 3e6782c | 1.2.7 passed                                       | No-grants admin loaded `/admin` and `/admin/personal-settings`; articles, media, categories, admin-users and settings returned 403. Checklist `/admin/profile` reference corrected to `/admin/personal-settings`.                                     |
+| 2026-12-26 | Owner                      | Google Chrome; Linux desktop; manual staff database          | 3e6782c | 1.2.8 passed                                       | Create-article grant automatically included article view. Article dashboard/list/create pages loaded; media, admin-users and settings returned 403.                                                                                                   |
+| 2026-12-26 | Owner                      | Google Chrome; Linux desktop; manual staff database          | 3e6782c | 1.2.9 passed                                       | Deactivated staff session redirected to `/admin/login`; later login used the same wrong-password message, preventing account enumeration.                                                                                                             |
+| 2026-12-26 | Owner                      | Live email environment unavailable                           | 3e6782c | 1.2.10 blocked                                     | Manual `.env` uses `MAIL_MAILER=log`; live inbox testing is deferred until deployment.                                                                                                                                                                |
+| 2026-12-26 | Owner                      | Chrome emulation; 360×800; Linux desktop                     | c018621 | 1.3.1 passed                                       | Public, reader and admin pages contained correctly. Mobile admin login intentionally remained form-only with no image panel.                                                                                                                          |
+| 2026-12-26 | Owner                      | Session stop; no live email or real-device testing           | c018621 | Paused at 39/515                                   | Next item is 1.3.2. Future sessions must offer manual testing, development, separate task or status review first and must not run automation unsolicited.                                                                                             |

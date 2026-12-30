@@ -414,7 +414,7 @@ test.describe('resumable uploads', () => {
             }
             if (
                 request.method() === 'POST' &&
-                /\/admin\/media\/uploads$/.test(request.url())
+                request.url().endsWith('/admin/media/uploads')
             ) {
                 sessionStarts += 1;
             }

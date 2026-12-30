@@ -95,7 +95,7 @@ test.describe('photo galleries', () => {
         // Publishing makes it public and listed, with the caption.
         const published = page.waitForResponse(
             (r) =>
-                r.request().method() === 'POST' && /\/publish$/.test(r.url()),
+                r.request().method() === 'POST' && r.url().endsWith('/publish'),
         );
         await page.getByRole('button', { name: 'Publish' }).click();
         await published;
@@ -114,7 +114,7 @@ test.describe('photo galleries', () => {
         // Archiving takes it off the public site.
         const archived = page.waitForResponse(
             (r) =>
-                r.request().method() === 'POST' && /\/archive$/.test(r.url()),
+                r.request().method() === 'POST' && r.url().endsWith('/archive'),
         );
         await page.getByRole('button', { name: 'Archive' }).click();
         await confirmIfAsked(page);

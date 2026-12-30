@@ -56,6 +56,8 @@ return [
 
     'vite_hot_file' => env('VITE_HOT_FILE'),
 
+    'e2e_ignore_vite_hot' => (bool) env('E2E_IGNORE_VITE_HOT', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -952,7 +952,6 @@ export const en = {
     'auth.message_86940c8927': 'Email address',
     'auth.message_a532c1fcf1': 'Enter the password again',
     'auth.message_a6d851b766': 'Use the verification code',
-    'auth.message_a74fa4fa54': 'Recovery code',
     'auth.message_ad6bb77913': 'Password',
     'auth.message_b5689b3c2f': 'New password',
     'auth.message_cbc0ebe2d1': 'Email verification',
