@@ -1,0 +1,149 @@
+name: deploy
+
+# Deploys to Hostinger shared hosting over SSH.
+#
+#   - Runs only after the "tests" workflow has passed on a push to main
+#     (or by hand from the Actions tab, on main only).
+#   - The production .env is created and edited by hand on the server. This
+#     workflow never creates, uploads, overwrites or deletes it.
+#
+# Repository secrets this workflow needs (Settings > Secrets and variables > Actions):
+#   SSH_PRIVATE_KEY   private key whose public half is added in hPanel > SSH Access
+#   SSH_HOST          server IP or hostname shown in hPanel > SSH Access
+#   SSH_PORT          SSH port shown in hPanel (Hostinger uses 65002)
+#   SSH_USERNAME      SSH username shown in hPanel (looks like u123456789)
+#   SSH_APP_PATH      absolute folder holding the app and its .env
+#   SSH_PUBLIC_PATH   absolute folder the domain is served from (the document root)
+#
+# Layouts (the deploy detects which one you use):
+#   - document root set to <app>/public in hPanel (recommended): SSH_APP_PATH is
+#     <app>, SSH_PUBLIC_PATH is <app>/public; the .env sits outside the served folder
+#   - app outside the web root: the web root receives a copy of public/
+#   - app in a sub-folder of the web root: the folder is blocked from the web
+#   - SSH_APP_PATH == SSH_PUBLIC_PATH: a managed block in .htaccess sends every
+#     request into public/
+# Before the site goes live the deploy checks from the server that the domain is
+# served from SSH_PUBLIC_PATH and that .env cannot be downloaded; if not, it stays in
+# maintenance mode and the workflow fails.
+# Optional:
+#   SSH_PHP_BIN       absolute path to the PHP 8.3 binary when `php` on the server is older
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time; a running deployment is never cancelled half way.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_branch == 'main')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, intl, exif, bcmath, zip, curl, xml, fileinfo
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install PHP dependencies (production only)
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --classmap-authoritative
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      # The build boots Laravel (Wayfinder generates route helpers), so it needs a
+      # throw-away .env. It is deleted straight after and is never packaged.
+      - name: Build frontend assets
+        env:
+          VITE_APP_NAME: JanaNews24
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          npm run build
+          rm -f .env
+
+      - name: Package the release
+        run: |
+          test -f public/build/manifest.json
+          tar czf "${RUNNER_TEMP}/release.tar.gz" \
+            --exclude='bootstrap/cache/*.php' \
+            --exclude='public/hot' \
+            --exclude='public/storage' \
+            --exclude='public/media' \
+            app artisan bootstrap config database lang public resources routes vendor composer.json composer.lock
+          ls -lh "${RUNNER_TEMP}/release.tar.gz"
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null \
+            || { echo "::error::SSH_PRIVATE_KEY is not a valid private key."; exit 1; }
+
+      - name: Upload the release
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          scp -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -P "$SSH_PORT" \
+            "${RUNNER_TEMP}/release.tar.gz" \
+            "${SSH_USERNAME}@${SSH_HOST}:/tmp/jananews-release-${GITHUB_RUN_ID}.tar.gz"
+
+      - name: Deploy on the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_APP_PATH: ${{ secrets.SSH_APP_PATH }}
+          SSH_PUBLIC_PATH: ${{ secrets.SSH_PUBLIC_PATH }}
+          SSH_PHP_BIN: ${{ secrets.SSH_PHP_BIN }}
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -p "$SSH_PORT" \
+            "${SSH_USERNAME}@${SSH_HOST}" \
+            bash -s -- "$SSH_APP_PATH" "$SSH_PUBLIC_PATH" "${SSH_PHP_BIN:-php}" "/tmp/jananews-release-${GITHUB_RUN_ID}.tar.gz" \
+            < .github/deploy/remote-deploy.sh
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
