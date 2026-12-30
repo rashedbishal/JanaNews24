@@ -6,6 +6,8 @@ use App\Domains\Media\Actions\PruneMediaUploadSessions;
 use App\Domains\Media\Models\Media;
 use App\Domains\Media\Models\MediaUploadSession;
 use App\Domains\Media\Services\MediaUploadStorage;
+use App\Domains\Media\Services\UploadServerDiagnostics;
+use App\Domains\Media\Support\DiskSpace;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -108,7 +110,7 @@ it('records parallel chunk writes without losing indexes', function (): void {
             [
                 'APP_ENV' => 'testing',
                 'DB_CONNECTION' => 'mysql',
-                'DB_DATABASE' => 'jananews_test',
+                'DB_DATABASE' => (string) config('database.connections.mysql.database'),
                 'CACHE_STORE' => 'array',
                 'SESSION_DRIVER' => 'array',
             ],
@@ -382,4 +384,61 @@ it('cleans abandoned assembling sessions but preserves active assembly work', fu
         ->and(MediaUploadSession::query()->whereKey($activeId)->exists())->toBeTrue()
         ->and(is_dir($staleDirectory))->toBeFalse()
         ->and(is_dir($activeDirectory))->toBeTrue();
+});
+
+/**
+ * Hosts such as Hostinger disable disk_free_space(); the answer is then unknown.
+ */
+function fakeDiskSpace(?int $freeBytes): void
+{
+    app()->instance(DiskSpace::class, new class($freeBytes) extends DiskSpace
+    {
+        public function __construct(private readonly ?int $fakeFreeBytes) {}
+
+        public function freeBytes(string $path): ?int
+        {
+            return $this->fakeFreeBytes;
+        }
+    });
+}
+
+function initUploadPayload(): array
+{
+    $chunkSize = (int) config('media.min_chunk_bytes');
+
+    return [
+        'type' => 'video',
+        'name' => 'disk.mp4',
+        'size' => $chunkSize,
+        'mime' => 'video/mp4',
+        'chunk_size' => $chunkSize,
+        'total_chunks' => 1,
+    ];
+}
+
+it('still starts an upload when the host hides free disk space', function (): void {
+    fakeDiskSpace(null);
+
+    $this->postJson(route('admin.media.uploads.init'), initUploadPayload())->assertCreated();
+});
+
+it('refuses an upload that cannot fit on the disk', function (): void {
+    fakeDiskSpace(1);
+
+    $this->postJson(route('admin.media.uploads.init'), initUploadPayload())
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('upload');
+});
+
+it('reports unknown free disk space on the settings diagnostics instead of failing', function (): void {
+    fakeDiskSpace(null);
+
+    expect(app(UploadServerDiagnostics::class)->inspect()['freeDiskBytes'])->toBeNull();
+});
+
+it('reads free disk space as null for a path it cannot inspect', function (): void {
+    $disk = new DiskSpace;
+
+    expect($disk->freeBytes(storage_path()))->toBeInt()->toBeGreaterThan(0)
+        ->and($disk->freeBytes(storage_path('does-not-exist-'.Str::random(8))))->toBeNull();
 });

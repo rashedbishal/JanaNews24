@@ -7,11 +7,11 @@ use App\Domains\Media\Enums\MediaType;
 use App\Domains\Media\Models\MediaUploadSession;
 use App\Domains\Media\Services\MediaUploadLimits;
 use App\Domains\Media\Services\MediaUploadStorage;
+use App\Domains\Media\Support\DiskSpace;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 
 class InitializeMediaUpload
 {
@@ -27,6 +27,7 @@ class InitializeMediaUpload
         private readonly MediaUploadLimits $limits,
         private readonly MediaUploadStorage $storage,
         private readonly PruneMediaUploadSessions $prune,
+        private readonly DiskSpace $diskSpace,
     ) {}
 
     /**
@@ -87,14 +88,11 @@ class InitializeMediaUpload
         $this->prune->handle();
 
         $basePath = storage_path('app/private');
-        $freeBytes = disk_free_space(is_dir($basePath) ? $basePath : dirname($basePath));
+        $freeBytes = $this->diskSpace->freeBytes(is_dir($basePath) ? $basePath : dirname($basePath));
         $requiredBytes = ($size * 2) + (int) config('media.disk_safety_margin_bytes');
 
-        if ($freeBytes === false) {
-            throw new RuntimeException('Could not determine free disk space for media uploads.');
-        }
-
-        if ($freeBytes < $requiredBytes) {
+        // Hosts that hide free disk space (null) cannot be checked; the upload goes ahead.
+        if ($freeBytes !== null && $freeBytes < $requiredBytes) {
             throw ValidationException::withMessages([
                 'upload' => __('media.upload_insufficient_disk'),
             ]);

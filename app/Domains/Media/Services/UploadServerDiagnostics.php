@@ -2,6 +2,7 @@
 
 namespace App\Domains\Media\Services;
 
+use App\Domains\Media\Support\DiskSpace;
 use App\Domains\Media\Support\IniSize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,7 @@ class UploadServerDiagnostics
         $temporaryDirectory = ini_get('upload_tmp_dir') ?: sys_get_temp_dir();
         $chunkDirectory = storage_path('app/private/media-uploads');
         $chunkParent = dirname($chunkDirectory);
-        $freeBytes = disk_free_space($chunkParent);
+        $freeBytes = app(DiskSpace::class)->freeBytes($chunkParent);
         $sessionTableExists = Schema::hasTable('media_upload_sessions');
 
         return [
@@ -34,7 +35,7 @@ class UploadServerDiagnostics
             'chunkBytes' => (int) config('media.chunk_bytes'),
             'singleRequestMaxBytes' => app(MediaUploadLimits::class)->singleRequestMaxBytes(),
             'diskSafetyMarginBytes' => (int) config('media.disk_safety_margin_bytes'),
-            'freeDiskBytes' => $freeBytes === false ? null : (int) $freeBytes,
+            'freeDiskBytes' => $freeBytes,
             'staleSessions' => $sessionTableExists
                 ? DB::table('media_upload_sessions')
                     ->where(static fn ($query) => $query
