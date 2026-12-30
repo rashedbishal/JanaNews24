@@ -397,10 +397,15 @@ test.describe('advertising', () => {
         const card = campaigns.locator('form', {
             has: page.locator('input[name="name"]'),
         });
-        const names = await card
-            .locator('input[name="name"]')
-            .evaluateAll((i) => (i as HTMLInputElement[]).map((x) => x.value));
-        expect(names).toContain(name);
+        await expect
+            .poll(async () =>
+                card
+                    .locator('input[name="name"]')
+                    .evaluateAll((i) =>
+                        (i as HTMLInputElement[]).map((x) => x.value),
+                    ),
+            )
+            .toContain(name);
         expect(page.url()).toContain('/admin/advertising');
     });
 

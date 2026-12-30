@@ -105,7 +105,8 @@ test.describe('homepage curation', () => {
         const block = section(page, name);
         await block.getByLabel('Section name').fill(`${name} renamed`);
         await block.getByRole('button', { name: 'Save section' }).click();
-        await expect(toasts(page).first()).toBeVisible();
+        // An earlier toast may still be on screen, so wait for the saved name itself.
+        await expect(section(page, `${name} renamed`)).toBeVisible();
         await page.reload();
         await expect(section(page, `${name} renamed`)).toBeVisible();
 
