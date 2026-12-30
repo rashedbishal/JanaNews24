@@ -5,7 +5,9 @@ namespace App\Domains\Editorial\Services;
 use App\Domains\Editorial\Models\Article;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class ArticleSearch
 {
@@ -35,7 +37,7 @@ class ArticleSearch
             $articles
                 ->where('articles.title', 'like', '%'.addcslashes($searchTerm, '\\%_').'%')
                 ->selectRaw('1 AS search_relevance');
-        } else {
+        } elseif ($this->usesFullText()) {
             $booleanQuery = implode(' ', array_map(
                 static fn (string $term): string => '+'.$term,
                 $this->terms($searchTerm),
@@ -44,6 +46,8 @@ class ArticleSearch
             $articles
                 ->selectRaw("{$fullText} AS search_relevance", [$booleanQuery])
                 ->whereRaw($fullText, [$booleanQuery]);
+        } else {
+            $this->applyLikeSearch($articles, $this->terms($searchTerm));
         }
 
         if ($categoryId !== null) {
@@ -82,6 +86,52 @@ class ArticleSearch
                 'from' => $from,
                 'to' => $to,
             ], static fn (mixed $value): bool => $value !== null && $value !== ''));
+    }
+
+    /**
+     * The full-text index needs MySQL's ngram parser, which MariaDB does not have.
+     */
+    public function usesFullText(): bool
+    {
+        $driver = (string) config('search.articles', 'auto');
+
+        if ($driver !== 'auto') {
+            return $driver === 'fulltext';
+        }
+
+        $connection = DB::connection();
+
+        return $connection instanceof MySqlConnection && ! $connection->isMaria();
+    }
+
+    /**
+     * Every term must appear in the title, summary or body; a title hit ranks highest.
+     *
+     * @param  Builder<Article>  $articles
+     * @param  list<string>  $terms
+     */
+    private function applyLikeSearch(Builder $articles, array $terms): void
+    {
+        $relevance = [];
+        $bindings = [];
+
+        foreach ($terms as $term) {
+            $pattern = '%'.addcslashes($term, '\\%_').'%';
+
+            $articles->where(static function (Builder $match) use ($pattern): void {
+                $match
+                    ->where('articles.title', 'like', $pattern)
+                    ->orWhere('articles.summary', 'like', $pattern)
+                    ->orWhere('articles.body_plain_text', 'like', $pattern);
+            });
+
+            $relevance[] = '(CASE WHEN articles.title LIKE ? THEN 4 ELSE 0 END'
+                .' + CASE WHEN articles.summary LIKE ? THEN 2 ELSE 0 END'
+                .' + CASE WHEN articles.body_plain_text LIKE ? THEN 1 ELSE 0 END)';
+            array_push($bindings, $pattern, $pattern, $pattern);
+        }
+
+        $articles->selectRaw(implode(' + ', $relevance).' AS search_relevance', $bindings);
     }
 
     /**

@@ -6,19 +6,38 @@ use App\Domains\Editorial\Services\RelatedArticles;
 use App\Domains\Taxonomy\Enums\CategoryKind;
 use App\Domains\Taxonomy\Models\Category;
 use App\Domains\Taxonomy\Models\Tag;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, DatabaseMigrations::class);
 
+/**
+ * The site searches with a MySQL ngram index, or with LIKE matching on MariaDB
+ * (which has no ngram parser). Each search test runs against both engines.
+ */
+function useSearchEngine(string $engine): void
+{
+    $connection = DB::connection();
+    $isMariaDb = $connection instanceof MySqlConnection && $connection->isMaria();
+
+    if ($engine === 'fulltext' && $isMariaDb) {
+        test()->markTestSkipped('MariaDB has no ngram full-text parser.');
+    }
+
+    config(['search.articles' => $engine]);
+}
+
 beforeEach(function (): void {
     Cache::flush();
 });
 
-it('finds the expected hits across thirty Bangla fixture sentences and strips boolean syntax', function (): void {
+it('finds the expected hits across thirty Bangla fixture sentences and strips boolean syntax', function (string $engine): void {
+    useSearchEngine($engine);
     Cache::flush();
     $fixtures = require base_path('tests/Fixtures/bangla-search-sentences.php');
     $expectedIds = [];
@@ -78,9 +97,10 @@ it('finds the expected hits across thirty Bangla fixture sentences and strips bo
         ->assertInertia(fn (Assert $page) => $page
             ->where('highlight_terms', ['ঘূর্ণিঝড়'])
             ->where('articles.total', 3));
-});
+})->with(['fulltext', 'like']);
 
-it('falls back to title matching for one-character Bangla queries', function (): void {
+it('falls back to title matching for one-character Bangla queries', function (string $engine): void {
+    useSearchEngine($engine);
     Article::factory()->create([
         'title' => 'ঢাকায় নতুন সড়ক পরিকল্পনা',
         'body_plain_text' => 'পরিকল্পনা নিয়ে আলোচনা হয়েছে।',
@@ -99,9 +119,10 @@ it('falls back to title matching for one-character Bangla queries', function ():
         ->assertInertia(fn (Assert $page) => $page
             ->where('articles.total', 1)
             ->where('articles.data.0.title', 'ঢাকায় নতুন সড়ক পরিকল্পনা'));
-});
+})->with(['fulltext', 'like']);
 
-it('ranks a backdated highly relevant result above a newer weakly relevant result', function (): void {
+it('ranks a backdated highly relevant result above a newer weakly relevant result', function (string $engine): void {
+    useSearchEngine($engine);
     $highlyRelevant = Article::factory()->create([
         'title' => 'ঢাকা সেতু ঢাকা সেতু প্রকল্প',
         'summary' => 'ঢাকা সেতু নির্মাণে অগ্রগতি।',
@@ -122,9 +143,10 @@ it('ranks a backdated highly relevant result above a newer weakly relevant resul
         ->assertInertia(fn (Assert $page) => $page
             ->where('articles.data.0.id', $highlyRelevant->getKey())
             ->where('articles.data.1.id', $newerWeaklyRelevant->getKey()));
-});
+})->with(['fulltext', 'like']);
 
-it('applies editorial category and Dhaka-local date filters to search results', function (): void {
+it('applies editorial category and Dhaka-local date filters to search results', function (string $engine): void {
+    useSearchEngine($engine);
     $category = Category::factory()->create([
         'name' => 'নগর',
         'slug' => 'search-city',
@@ -165,7 +187,7 @@ it('applies editorial category and Dhaka-local date filters to search results', 
             ->where('filters.category', $category->slug)
             ->where('articles.total', 1)
             ->where('articles.data.0.id', $included->getKey()));
-});
+})->with(['fulltext', 'like']);
 
 it('pins published related-link targets first and excludes unpublished and unrelated articles', function (): void {
     Cache::flush();

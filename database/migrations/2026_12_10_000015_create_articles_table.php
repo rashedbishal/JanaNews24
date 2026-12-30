@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -8,6 +9,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
+    {
+        // A table left by an attempt that stopped before the index was added is kept.
+        if (! Schema::hasTable('articles')) {
+            $this->createArticlesTable();
+        }
+
+        $this->addFullTextIndex();
+    }
+
+    private function createArticlesTable(): void
     {
         Schema::create('articles', function (Blueprint $table) {
             $table->id();
@@ -52,8 +63,21 @@ return new class extends Migration
             $table->index(['assigned_editor_id', 'status']);
             $table->index('slug');
         });
+    }
 
-        if (DB::getDriverName() === 'mysql') {
+    /**
+     * The ngram parser is MySQL-only. MariaDB (for example Hostinger) has none, so
+     * there the site searches with LIKE matching and needs no index.
+     */
+    private function addFullTextIndex(): void
+    {
+        $connection = DB::connection();
+
+        if (! $connection instanceof MySqlConnection || $connection->isMaria()) {
+            return;
+        }
+
+        if (! Schema::hasIndex('articles', 'ft_articles_search')) {
             DB::statement('ALTER TABLE articles ADD FULLTEXT ft_articles_search (title, summary, body_plain_text) WITH PARSER ngram');
         }
     }
