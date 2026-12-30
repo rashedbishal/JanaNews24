@@ -4,7 +4,9 @@ use App\Domains\Audit\Models\AuditLog;
 use App\Domains\Identity\Enums\AdminPermission;
 use App\Domains\Identity\Enums\StaffRole;
 use App\Domains\Identity\Models\User;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 it('defines exactly the delegated permission catalogue with the expected group and sensitivity', function (): void {
     expect(array_column(AdminPermission::cases(), 'value'))->toBe([
@@ -188,14 +190,47 @@ it('refuses to bootstrap when an active super admin already exists', function ()
     $superAdmin->role = StaffRole::SuperAdmin;
     $superAdmin->save();
 
+    // It refuses straight away, before asking for any details.
     $this->artisan('admin:bootstrap-super-admin')
-        ->expectsQuestion('Name', 'Another Super Admin')
-        ->expectsQuestion('Email (optional)', 'another-root@example.test')
-        ->expectsQuestion('Phone (optional)', '')
-        ->expectsQuestion('Password (minimum 12 characters)', 'SecureBootstrap123!')
-        ->expectsQuestion('Confirm password', 'SecureBootstrap123!')
+        ->expectsOutputToContain('An active super admin already exists')
+        ->assertExitCode(1);
+
+    $this->artisan('admin:bootstrap-super-admin', ['--name' => 'Another', '--email' => 'another-root@example.test', '--generate-password' => true])
         ->expectsOutputToContain('An active super admin already exists')
         ->assertExitCode(1);
 
     expect(User::query()->where('role', StaffRole::SuperAdmin->value)->count())->toBe(1);
+});
+
+it('creates the first super admin with a generated password when asked', function (): void {
+    $exitCode = Artisan::call('admin:bootstrap-super-admin', [
+        '--name' => 'Generated Owner',
+        '--email' => 'generated-owner@example.test',
+        '--phone' => '',
+        '--generate-password' => true,
+        '--no-interaction' => true,
+    ]);
+    $output = Artisan::output();
+
+    expect($exitCode)->toBe(0)
+        ->and(preg_match('/^Password: (\S+)$/m', $output, $matches))->toBe(1);
+
+    $password = $matches[1];
+    $superAdmin = User::query()->where('email', 'generated-owner@example.test')->firstOrFail();
+
+    expect($password)->toHaveLength(20)
+        ->and(Hash::check($password, $superAdmin->password))->toBeTrue()
+        ->and($superAdmin->role)->toBe(StaffRole::SuperAdmin)
+        ->and($superAdmin->is_active)->toBeTrue()
+        ->and($output)->toContain('/admin/login')
+        ->and($output)->toContain('Login: generated-owner@example.test');
+});
+
+it('rejects a weak typed password and creates nothing', function (): void {
+    $this->artisan('admin:bootstrap-super-admin', ['--name' => 'Weak Owner', '--email' => 'weak-owner@example.test', '--phone' => ''])
+        ->expectsQuestion('Password (minimum 12 characters)', 'short')
+        ->expectsQuestion('Confirm password', 'short')
+        ->assertExitCode(1);
+
+    expect(User::query()->where('email', 'weak-owner@example.test')->exists())->toBeFalse();
 });
