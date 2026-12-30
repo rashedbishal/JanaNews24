@@ -202,14 +202,32 @@ esac
 
 "$PHP_BIN" <<'PHP' || fail "The server PHP is missing something this app needs (see above)."
 <?php
+// Required: the extensions Laravel's packages demand (composer check-platform-reqs)
+// plus what this app uses directly: MySQL, GD with WebP for image variants.
+$required = [
+    'pdo_mysql', 'mbstring', 'gd', 'fileinfo', 'openssl',
+    'ctype', 'dom', 'filter', 'iconv', 'json', 'libxml', 'session', 'tokenizer',
+];
+// Optional: the app still runs without these, with a reduced feature.
+$optional = [
+    'zip' => 'the CMS backup download will not work',
+    'curl' => 'outgoing HTTP requests fall back to PHP streams',
+    'intl' => 'nothing in the app depends on it today',
+];
+
 $missing = [];
-foreach (['pdo_mysql', 'mbstring', 'gd', 'intl', 'fileinfo', 'exif', 'zip', 'curl', 'xml', 'openssl', 'bcmath'] as $extension) {
+foreach ($required as $extension) {
     if (! extension_loaded($extension)) {
         $missing[] = "PHP extension {$extension}";
     }
 }
 if (extension_loaded('gd') && ! function_exists('imagewebp')) {
     $missing[] = 'GD with WebP support (imagewebp)';
+}
+foreach ($optional as $extension => $effect) {
+    if (! extension_loaded($extension)) {
+        echo "::warning::Optional PHP extension {$extension} is not installed: {$effect}.\n";
+    }
 }
 foreach ($missing as $item) {
     fwrite(STDERR, "Missing: {$item}\n");
