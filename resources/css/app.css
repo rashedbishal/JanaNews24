@@ -9,10 +9,10 @@
 
 @theme {
     --font-sans:
-        'Noto Sans Bengali', 'Instrument Sans', ui-sans-serif, system-ui,
-        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Kalpurush', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --font-serif: 'Noto Serif Bengali', ui-serif, Georgia, serif;
+    --font-serif: 'Kalpurush', ui-serif, Georgia, serif;
 
     --color-kicker: var(--kicker);
     --color-flag: var(--flag);
@@ -69,8 +69,8 @@
 
 html[lang='en'] {
     --font-sans:
-        'Instrument Sans', 'Hind Siliguri', ui-sans-serif, system-ui,
-        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Instrument Sans', 'Kalpurush', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 }
 

@@ -3,7 +3,7 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { bunny, local } from 'laravel-vite-plugin/fonts';
 import { networkInterfaces } from 'node:os';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -38,15 +38,10 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Noto Sans Bengali', {
-                    weights: [400, 500, 600, 700],
-                    subsets: ['bengali', 'latin'],
-                    preload: [{ weight: 400 }, { weight: 700 }],
-                }),
-                bunny('Noto Serif Bengali', {
-                    weights: [600, 700, 800],
-                    subsets: ['bengali', 'latin'],
-                    preload: [{ weight: 700 }],
+                // Kalpurush has one (regular) weight: bold text is drawn by the browser.
+                local('Kalpurush', {
+                    src: 'resources/fonts/kalpurush.woff2',
+                    preload: true,
                 }),
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
