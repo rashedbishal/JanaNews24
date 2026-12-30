@@ -4,6 +4,8 @@ return [
     'display_timezone' => 'Asia/Dhaka',
     'currency' => 'BDT',
     'locale' => 'bn',
+    // SampleContentSeeder normally refuses to run on a site that already has articles.
+    'allow_sample_content_with_articles' => (bool) env('ALLOW_SAMPLE_CONTENT_WITH_ARTICLES', false),
     'day_periods' => [
         ['label' => 'ভোর', 'start' => '04:00', 'end' => '05:59'],
         ['label' => 'সকাল', 'start' => '06:00', 'end' => '11:59'],
