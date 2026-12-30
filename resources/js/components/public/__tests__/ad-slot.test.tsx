@@ -90,6 +90,20 @@ describe('AdSlot', () => {
         expect(markup).toContain('src="/media/wide.webp"');
     });
 
+    it('never lets a picture grow taller than its slot, so a wrong shape cannot push the page down', () => {
+        const markup = renderToStaticMarkup(
+            <AdSlot placementKey="sidebar_2" />,
+        );
+
+        // sidebar_2 is 970x250: that is the tallest the picture may become.
+        expect(markup).toContain('max-height:250px');
+
+        // With a taller phone picture, the phone picture sets the limit.
+        expect(
+            renderToStaticMarkup(<AdSlot placementKey="sidebar_1" />),
+        ).toContain('max-height:250px');
+    });
+
     it('keeps one picture for every screen when no phone picture is set', () => {
         const markup = renderToStaticMarkup(
             <AdSlot placementKey="sidebar_2" />,

@@ -97,7 +97,7 @@ export function NewsTimeline({ articles, serverTime }: Props) {
             </ol>
             <Link
                 href={latestRoute()}
-                className="font-bold text-primary hover:underline"
+                className="inline-flex min-h-6 items-center font-bold text-primary hover:underline"
             >
                 সর্বশেষ সব খবর
             </Link>

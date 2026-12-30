@@ -126,6 +126,14 @@ function AdCreativeView({ ad }: { ad: AdCreative }) {
                         width={ad.width}
                         height={ad.height}
                         className="mx-auto h-auto max-w-full object-contain"
+                        // A picture of the wrong shape (a small square in a wide
+                        // banner slot) must not grow taller than the slot allows.
+                        style={{
+                            maxHeight: Math.max(
+                                ad.height,
+                                ad.mobile_height ?? 0,
+                            ),
+                        }}
                         loading="lazy"
                     />
                 </picture>
