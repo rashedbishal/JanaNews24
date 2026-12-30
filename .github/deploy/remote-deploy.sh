@@ -13,7 +13,6 @@ APP_PATH="${1:?APP_PATH is required}"
 PUBLIC_PATH="${2:?PUBLIC_PATH is required}"
 PHP_BIN="${3:-php}"
 ARCHIVE="${4:?ARCHIVE is required}"
-BACKUP_KEEP=5
 STAGE="preflight"
 MAINTENANCE_STARTED=0
 
@@ -234,26 +233,6 @@ foreach ($missing as $item) {
 }
 exit($missing === [] ? 0 : 1);
 PHP
-
-command -v mysqldump >/dev/null 2>&1 || fail "mysqldump is not available on the server, so the pre-deploy database backup cannot run."
-
-# ── Backup the database while the site is still serving traffic ─────────────
-STAGE="database backup"
-BACKUP_DIR="${HOME}/jananews-backups"
-mkdir -p "$BACKUP_DIR"
-chmod 700 "$BACKUP_DIR"
-BACKUP_FILE="${BACKUP_DIR}/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
-
-MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump \
-    --single-transaction --no-tablespaces \
-    -h "$(env_value DB_HOST)" -P "$(env_value DB_PORT)" \
-    -u "$(env_value DB_USERNAME)" "$(env_value DB_DATABASE)" \
-    | gzip > "$BACKUP_FILE"
-chmod 600 "$BACKUP_FILE"
-echo "Database backup written to ${BACKUP_FILE}"
-
-# Keep only the newest backups.
-ls -1t "${BACKUP_DIR}"/pre-deploy-*.sql.gz 2>/dev/null | tail -n +"$((BACKUP_KEEP + 1))" | xargs -r rm -f --
 
 # ── Maintenance mode: from here the live site is being changed ──────────────
 STAGE="maintenance mode"
